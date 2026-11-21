@@ -2439,6 +2439,7 @@ async function finalizarJuegoGuessr(){
             <div class="endgame-area-action">
                 <div style="display:flex; flex-direction:column; gap:7px; width:100%;">
                     ${cartelGuardado}
+                    ${typeof obtenerHtmlBannerRetoDiario === 'function' ? obtenerHtmlBannerRetoDiario() : ''}
                     ${botonCompartirDiario}
                     <div style="display:flex; gap:8px; width:100%;">
                         <button onclick="abrirModalRanking(${paramRanking})" class="btn-3d btn-endgame-rank" style="flex:1; font-size:.82rem; padding:9px 12px;"><img src="medalla-oro.webp" alt="Ranking" style="width:17px; height:17px; object-fit:contain;"> Ranking</button>
