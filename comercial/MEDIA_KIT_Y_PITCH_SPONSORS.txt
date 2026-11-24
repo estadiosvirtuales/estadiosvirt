@@ -1,0 +1,62 @@
+================================================================================
+🏟️ ESTADIOS VIRTUALES — MEDIA KIT COMERCIAL Y GUÍA DE CONTACTO PARA AUSPICIANTES
+Web: www.estadiosvirtuales.com | TikTok: @estadiosvirtuales (+17.000 seguidores)
+================================================================================
+
+Este documento contiene los textos exactos, métricas oficiales de Google Analytics
+y propuestas comerciales para cerrar acuerdos con tiendas de camisetas retro,
+cuadros de estadios 3D, medias antideslizantes, botineros y marcas deportivas.
+
+--------------------------------------------------------------------------------
+1. MENSAJE CORTO PARA INSTAGRAM DM / WHATSAPP (Primer contacto)
+--------------------------------------------------------------------------------
+(Copiar, pegar y reemplazar [Marca/Tienda] y el rubro [camisetas / cuadros])
+
+Hola cracks de [Nombre de la Marca/Tienda]! ¿Cómo andan?
+Les escribo desde @estadiosvirtuales (somos una comunidad de más de 17.000 fanáticos de las canchas y el fútbol en TikTok).
+
+Desarrollé estadiosvirtuales.com, un juego web de fútbol donde los pibes pasan en promedio más de 5 minutos enteros compitiendo y adivinando estadios.
+
+Para este mes estamos sumando un auspiciante exclusivo del rubro [camisetas / cuadros / indumentaria] con un formato nativo muy copado: poner su cartel LED oficial adentro de los estadios del juego, destacarlos en el Reto Diario y sumarlos a los videos de TikTok.
+
+¿Tienen ganas de que les cuente cómo funciona y ver si armamos algo juntos? ¡Un abrazo grande!
+
+--------------------------------------------------------------------------------
+2. LA PROPUESTA / MEDIA KIT COMPLETO (Para cuando te responden "Dale, contame")
+--------------------------------------------------------------------------------
+
+¡Buenísimo! Te paso un resumen rápido de lo que armamos:
+
+📊 1. NUESTRA AUDIENCIA (Nicho 100% Futbolero)
+• TikTok: +17.000 seguidores orgánicos que interactúan diariamente con trivias de estadios y fútbol argentino/internacional.
+• Plataforma Web (estadiosvirtuales.com) — Métricas de Google Analytics:
+  - +5 minutos de permanencia media por usuario (en redes sociales un anuncio se pasa en 1 segundo; acá el hincha está 5 minutos con atención plena compitiendo).
+  - 77,4% de tasa de interacción real (22,6% de rebote: quien entra se queda jugando 3 o 4 partidas seguidas).
+  - Comunidad pura: 100% fanáticos de fútbol, coleccionistas e hinchas de cancha.
+
+🏟️ 2. ¿DÓNDE APARECE TU MARCA?
+1. Cartel LED Perimetral en Cancha: Aparece con estética de transmisión televisiva al terminar cada partida de StadiumGuessr, con tu logo, beneficio y botón directo a tu Instagram/tienda.
+2. Sponsor Oficial del Reto Diario: Naming rights del modo más jugado («Reto Diario · Presentado por [TuMarca]») con cupón de descuento exclusivo para tu tienda.
+3. Tira de Partners Oficiales: En el pie de página de toda la web.
+4. Presencia en TikTok: Mención de tu marca en los videos y comentario fijado con el link a tu perfil en los retos del mes.
+
+🤝 3. OPCIONES DE ACUERDO PARA ESTE MES
+
+• Opción A (Sponsor Mensual Exclusivo):
+  Presencia durante 30 días en la Web + TikTok con exclusividad de tu rubro (no entra ninguna otra tienda de tu rubro).
+  👉 Inversión: $45.000 ARS por mes.
+
+• Opción B (Combo Canje + Fee Comunitario):
+  Para tiendas de indumentaria/cuadros: 1 producto físico para premiar al campeón del mes en Modo Carrera + un fee reducido de difusión.
+  👉 Inversión: 1 Producto + $25.000 ARS.
+
+Si les sirve la idea, lo dejamos activo hoy mismo y ya queda funcionando en la web y en los próximos videos.
+
+--------------------------------------------------------------------------------
+3. CHECKLIST COMERCIAL AL CERRAR:
+--------------------------------------------------------------------------------
+1. Pedir el logo en PNG transparente (ideal si tienen versión en blanco para carteles LED).
+2. Pedir el link de destino (con UTM si quieren medir clics en su Google Analytics).
+3. Confirmar la fecha de inicio y cierre (ej. del 1 al 31 del mes).
+4. Activar el patrocinio en 'js/sponsors.js' pasando 'activo: true'.
+================================================================================
