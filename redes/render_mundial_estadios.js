@@ -706,6 +706,69 @@ El Gigante de Arroyito de Rosario Central frente al colosal Mâs Monumental de R
 🎮 Jugá gratis a StadiumGuessr en: estadiosvirtuales.com
 
 #CopaAmericaDeEstadios #CopaAmerica #BocaJuniors #Independiente #LaBombonera #LibertadoresDeAmerica #Boca #TodoRojo #FutbolArgentino #FutbolSudamericano #EstadiosVirtuales #Estadios`
+    },
+    'semifinal-2': {
+        slug: '02-RACING-VS-ROSARIO-CENTRAL',
+        fase: 'SEMIFINALES',
+        faseSiguiente: 'la Gran Final',
+        llaveNumero: 'SEMIFINAL 2 / 2',
+        cruceSiguiente: 'Boca Juniors vs. Independiente (Semifinal 1)',
+        tituloBadge: '🏆 COPA AMÉRICA DE ESTADIOS · SEMIFINAL 2/2',
+        pregunta: '¿QUIÉN PASA A LA GRAN FINAL?',
+        subtitulo: 'Racing Club vs. Rosario Central',
+        subtituloVotacion: 'VOTÁ EN COMENTARIOS: ¿1 Ó 2? 🗳️',
+        videoFileName: 'CopaAmerica_Semifinal_02_Racing_vs_Rosario_Central.mp4',
+        portadaFileName: 'Portada_CopaAmerica_Semifinal_02_Racing_Rosario_Central.jpg',
+        team1: {
+            numero: '1',
+            nombre: 'RACING CLUB',
+            estadio: 'Presidente Perón',
+            apodo: 'El Cilindro de Avellaneda',
+            ciudadPais: 'Avellaneda, Argentina',
+            capacidadTexto: '51.000 esp.',
+            escudoFile: 'Racing.webp',
+            borderColor: '#1bb1e7',
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Cilindro(listo)x2\\Estadio Presidente Perón.mp4"
+        },
+        team2: {
+            numero: '2',
+            nombre: 'ROSARIO CENTRAL',
+            estadio: 'Gigante de Arroyito',
+            apodo: 'El Gigante de Arroyito',
+            ciudadPais: 'Rosario, Argentina',
+            capacidadTexto: '46.955 esp.',
+            escudoFile: 'Rosario Central.webp',
+            borderColor: '#ffc700',
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Gigante(listo)x2\\gigante.mp4"
+        },
+        copy: `=== OPCIÓN 1: TIKTOK (CORTA, DIRECTA Y LIBRE DE BLOQUEOS) ===
+🏆 ¡SEGUNDA SEMIFINAL DE LA COPA AMÉRICA DE ESTADIOS! 🇦🇷🔥
+¡BATALLA MONUMENTAL: RACING CLUB VS ROSARIO CENTRAL POR EL PASE A LA GRAN FINAL!
+
+🏟️ SEMIFINAL 2:
+1️⃣ EL CILINDRO (Racing Club · Presidente Perón)
+2️⃣ EL GIGANTE (Rosario Central · Gigante de Arroyito)
+
+👉 COMENTÁ "1" O "2" para clasificar a tu favorito a la Gran Final. 🗳️
+¿El coloso de Avellaneda o la caldera de Arroyito?
+
+#CopaAmericaDeEstadios #CopaAmerica #RacingClub #RosarioCentral #ElCilindro #GiganteDeArroyito #Racing #Rosario #EstadiosVirtuales #Estadios #Futbol
+
+
+=== OPCIÓN 2: INSTAGRAM / REELS / COMPLETA ===
+🏆 COPA AMÉRICA DE ESTADIOS | SEMIFINAL 2/2 🔥🇦🇷
+¡SE DEFINE EL SEGUNDO FINALISTA DE AMÉRICA! Dos de las canchas con más mística, historia y fervor popular del continente se enfrentan cara a cara por el último pasaje a la GRAN FINAL.
+
+🏟️ SEMIFINAL 2:
+1️⃣ ESTADIO PRESIDENTE PERÓN (Racing Club · 51.000 esp.)
+2️⃣ ESTADIO GIGANTE DE ARROYITO (Rosario Central · 46.955 esp.)
+
+👉 COMENTÁ "1" O "2" para definir cuál de los dos estadios llega a la Gran Final. 🗳️
+⚔️ El clasificado enfrentará en la Gran Final al vencedor de la otra llave (Boca Juniors vs. Independiente).
+
+🎮 Jugá gratis a StadiumGuessr en: estadiosvirtuales.com
+
+#CopaAmericaDeEstadios #CopaAmerica #RacingClub #RosarioCentral #ElCilindro #GiganteDeArroyito #Racing #Canalla #FutbolArgentino #FutbolSudamericano #EstadiosVirtuales #Estadios`
     }
 };
 
@@ -1261,6 +1324,7 @@ async function renderizarCopaAmericaDuelo(dueloKey) {
 async function main() {
     let target = process.argv[2] || 'octavos-1';
     if (target === 'semi-1') target = 'semifinal-1';
+    if (target === 'semi-2') target = 'semifinal-2';
 
     if (target === 'octavos-all') {
         const keys = Object.keys(CONFIG_COPA_AMERICA);
