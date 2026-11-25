@@ -237,7 +237,9 @@ window.mostrarPasoTipoSala = function() {
     const vDiff = document.getElementById('guessr-view-dificultad');
     const title = document.getElementById('guessr-modal-title');
     const sub = document.getElementById('guessr-modal-sub');
+    const hubBox = document.querySelector('#guessr-modal .sg2-hub-modal-content');
 
+    if (hubBox) hubBox.classList.add('sg2-modal-compact');
     if (vModos) vModos.style.display = 'none';
     if (vDiff) vDiff.style.display = 'none';
     if (vTipoSala) vTipoSala.style.display = 'flex';
@@ -256,7 +258,9 @@ window.mostrarPasoDificultad = function(modo, extra = null) {
     const vDiff = document.getElementById('guessr-view-dificultad');
     const title = document.getElementById('guessr-modal-title');
     const sub = document.getElementById('guessr-modal-sub');
+    const hubBox = document.querySelector('#guessr-modal .sg2-hub-modal-content');
 
+    if (hubBox) hubBox.classList.add('sg2-modal-compact');
     if (vModos) vModos.style.display = 'none';
     if (vTipoSala) vTipoSala.style.display = 'none';
     if (vDiff) vDiff.style.display = 'flex';
@@ -279,8 +283,10 @@ window.volverAModosGuessr = function() {
     const vDiff = document.getElementById('guessr-view-dificultad');
     const title = document.getElementById('guessr-modal-title');
     const sub = document.getElementById('guessr-modal-sub');
+    const hubBox = document.querySelector('#guessr-modal .sg2-hub-modal-content');
 
     if (destinoDificultadActual.modo === 'reto_amigo') {
+        if (hubBox) hubBox.classList.remove('sg2-modal-compact');
         cerrarModalGuessr();
         abrirModalLigaAmigosPrivada();
         destinoDificultadActual = { modo: '', extra: null };
@@ -294,6 +300,7 @@ window.volverAModosGuessr = function() {
         return;
     }
 
+    if (hubBox) hubBox.classList.remove('sg2-modal-compact');
     if (vModos) vModos.style.display = '';
     if (vTipoSala) vTipoSala.style.display = 'none';
     if (vDiff) vDiff.style.display = 'none';
@@ -2569,13 +2576,9 @@ async function finalizarJuegoGuessr(){
                 <span style="color:#fcd34d;">🔥 +${xpGanada.toLocaleString('es-AR')} XP</span>
             </div>
             <div class="sg2-wordle-squares">${sqHtml}</div>
-            <div class="sg2-share-split">
-                <button type="button" onclick="compartirRetoDiarioWordle()" class="sg2-btn-tac emerald" style="width:100%;">
-                    <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> COMPARTIR RESULTADO
-                </button>
-                <button type="button" onclick="compartirRetoDiarioRed('wa')" class="sg2-share-ic wa" title="Compartir por WhatsApp"><i class="ph-fill ph-whatsapp-logo"></i></button>
-                <button type="button" onclick="compartirRetoDiarioRed('x')" class="sg2-share-ic x" title="Publicar en X"><i class="ph-bold ph-x-logo"></i></button>
-            </div>
+            <button type="button" onclick="compartirRetoDiarioWordle()" class="sg2-btn-tac emerald" style="width:100%;">
+                <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> COMPARTIR RESULTADO
+            </button>
         </div>`;
     }
 
@@ -6136,27 +6139,6 @@ function inicializarMapaResumenFinalV2(rondas) {
     setTimeout(() => { try { map.invalidateSize(); } catch(e) {} }, 250);
 }
 
-function compartirRetoDiarioRed(red) {
-    const hoy = new Date();
-    const fechaText = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
-    let emojis = '';
-    (guessrHistorialRondas || []).forEach(r => {
-        if (r.puntos >= 4500) emojis += '🟩 ';
-        else if (r.puntos >= 3000) emojis += '🟨 ';
-        else if (r.puntos >= 1500) emojis += '🟧 ';
-        else emojis += '🟥 ';
-    });
-    const texto = `🏟️ StadiumGuessr · Reto Diario ${fechaText}\n🏆 ${guessrPuntosTotales.toLocaleString('es-AR')} / 25.000 PTS\n${emojis.trim()}\n⚽ ¿Me superás hoy? https://www.estadiosvirtuales.com`;
-    const enc = encodeURIComponent(texto);
-    if (red === 'wa') {
-        window.open(`https://wa.me/?text=${enc}`, '_blank', 'noopener');
-    } else if (red === 'x') {
-        window.open(`https://twitter.com/intent/tweet?text=${enc}`, '_blank', 'noopener');
-    } else {
-        compartirRetoDiarioWordle();
-    }
-}
-
 window.seleccionarDiffInlineHub = seleccionarDiffInlineHub;
 window.lanzarDesdeHubV2 = lanzarDesdeHubV2;
 window.actualizarHubGuessrV2 = actualizarHubGuessrV2;
@@ -6164,4 +6146,3 @@ window.cargarMiniRankingHubV2 = cargarMiniRankingHubV2;
 window.renderizarRevealRondaV2 = renderizarRevealRondaV2;
 window.ocultarRevealRondaV2 = ocultarRevealRondaV2;
 window.inicializarMapaResumenFinalV2 = inicializarMapaResumenFinalV2;
-window.compartirRetoDiarioRed = compartirRetoDiarioRed;

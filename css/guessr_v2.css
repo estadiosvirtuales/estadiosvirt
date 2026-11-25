@@ -654,13 +654,23 @@
 .sg2-liga-banner span { font-size: 0.68rem; color: var(--sg2-text-sec); }
 
 /* Sub-views inside #guessr-modal (Duelo con Amigos / Elegir Dificultad) */
+#guessr-modal .sg2-hub-modal-content.sg2-modal-compact {
+  max-width: 520px !important;
+}
+#guessr-modal .sg2-hub-modal-content.sg2-modal-compact .sg2-player-strip,
+#guessr-modal .sg2-hub-modal-content.sg2-modal-compact .sg2-mobile-quick-stats {
+  display: none !important;
+}
+#guessr-modal .sg2-hub-modal-content.sg2-modal-compact .sg2-brand-text h2 {
+  font-size: 1.28rem;
+}
 #guessr-modal .sg2-subview-wrap {
-  max-width: 620px;
+  max-width: 100%;
   width: 100%;
-  margin: 6px auto;
+  margin: 2px auto 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 /* =============================================================================
@@ -1605,29 +1615,6 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   background: linear-gradient(160deg, rgba(244, 63, 94, 0.38), rgba(136, 19, 55, 0.72));
   border-color: rgba(251, 113, 133, 0.65);
 }
-.sg2-share-split {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-}
-.sg2-share-ic {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: #e2e8f0;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-.sg2-share-ic:hover { transform: translateY(-2px); }
-.sg2-share-ic.wa { border-color: rgba(37, 211, 102, 0.45); color: #4ade80; background: rgba(37, 211, 102, 0.08); }
-.sg2-share-ic.x { border-color: rgba(255, 255, 255, 0.22); color: #f8fafc; }
-
 .sg2-end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* 5-Stadium Route Map + Breakdown */
@@ -2071,9 +2058,6 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   .sg2-wordle-box { padding: 11px 10px; max-width: 100%; box-sizing: border-box; }
   .sg2-wordle-top { font-size: 0.66rem; }
   .sg2-w-sq { width: 34px; height: 34px; font-size: 0.66rem; }
-  .sg2-share-split { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
-  .sg2-share-split .sg2-btn-tac { padding: 9px 8px; font-size: 0.68rem; }
-  .sg2-share-ic { width: 36px; height: 36px; font-size: 16px; }
   .sg2-end-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
   .sg2-end-actions .sg2-btn-tac { padding: 9px 7px; font-size: 0.68rem; gap: 5px; }
   .sg2-summary-map-wrap { height: 150px; }
