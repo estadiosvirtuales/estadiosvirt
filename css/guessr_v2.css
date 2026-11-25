@@ -2008,11 +2008,11 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     max-width: calc(100vw - 24px) !important;
   }
 
-  /* Mobile 1v1 Taunts Dock + Emote Toast right above the Map Bottom Sheet (Zero overlap!) */
+  /* Mobile 1v1 Taunts Dock + Emote Toast right above the compact 175px Map */
   #game-ui.versus-active #taunts-container.taunts-dock {
     position: absolute !important;
     left: 10px !important;
-    bottom: calc(39dvh + 10px) !important;
+    bottom: 194px !important;
     top: auto !important;
     right: auto !important;
     margin: 0 !important;
@@ -2038,7 +2038,7 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   }
   .sg2-emote-toast {
     top: auto !important;
-    bottom: calc(39dvh + 10px) !important;
+    bottom: 194px !important;
     right: 10px !important;
     padding: 6px 10px !important;
     gap: 6px !important;
@@ -2049,35 +2049,42 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   .sg2-emote-toast span { font-size: 0.7rem; }
 
   .sg2-sheet-handle {
-    display: block;
-    width: 36px;
-    height: 4px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.24);
-    margin: 6px auto 2px;
+    display: none;
   }
 
   #modal-card.stadium-guessr-layout #guessr-floating-map-box {
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    height: 39dvh !important;
-    min-height: 240px !important;
-    border-radius: 20px 20px 0 0 !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    width: calc(100% - 20px) !important;
+    height: 175px !important;
+    min-height: 175px !important;
+    border-radius: 16px !important;
+    border: 1.5px solid rgba(16, 185, 129, 0.42) !important;
   }
   #modal-card.stadium-guessr-layout #guessr-floating-map-box.expanded,
   #modal-card.stadium-guessr-layout #guessr-floating-map-box.pinned {
-    height: 60dvh !important;
+    height: 55vh !important;
+    width: calc(100% - 20px) !important;
+  }
+  #modal-card.stadium-guessr-layout .map-header-mini-bar {
+    padding: 5px 10px !important;
+  }
+  #modal-card.stadium-guessr-layout #game-action-btn {
+    height: 33px !important;
+    min-height: 33px !important;
+    font-size: 0.72rem !important;
   }
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box {
+    left: 0 !important;
+    right: 0 !important;
     top: 0 !important;
     bottom: 218px !important;
+    width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     border-radius: 0 !important;
+    border: none !important;
     z-index: 2015 !important;
   }
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .map-header-mini-bar,
@@ -2086,7 +2093,7 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     display: none !important;
   }
   .sg2-coord-pill { display: none !important; }
-  .sg2-map-footer { padding: 8px 12px 12px; }
+  .sg2-map-footer { padding: 6px 8px; }
 
   /* Mobile Round Reveal Sheet */
   #sg2-round-reveal-deck {
