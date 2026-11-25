@@ -250,8 +250,8 @@ window.mostrarPasoTipoSala = function() {
     document.getElementById('guessr-modal').style.display = 'flex';
 };
 
-window.mostrarPasoDificultad = function(modo, extra = null) {
-    destinoDificultadActual = { modo: modo, extra: extra };
+window.mostrarPasoDificultad = function(modo, extra = null, desdeTipoSala = false) {
+    destinoDificultadActual = { modo: modo, extra: extra, desdeTipoSala: Boolean(desdeTipoSala) };
     
     const vModos = document.getElementById('guessr-view-modos');
     const vTipoSala = document.getElementById('guessr-view-tipo-sala');
@@ -293,8 +293,8 @@ window.volverAModosGuessr = function() {
         return;
     }
 
-    // Si viene de elegir dificultad para sala_privada o desafío asincrónico, vuelve a la elección de formato
-    if (destinoDificultadActual.modo === 'sala_privada' || destinoDificultadActual.modo === 'desafio_asincronico') {
+    // Si vino desde el paso intermedio de elegir tipo de sala, vuelve allí; si vino directo del Hub, vuelve al Hub
+    if (destinoDificultadActual.desdeTipoSala && (destinoDificultadActual.modo === 'sala_privada' || destinoDificultadActual.modo === 'desafio_asincronico')) {
         destinoDificultadActual = { modo: '', extra: null };
         mostrarPasoTipoSala();
         return;
@@ -5734,6 +5734,23 @@ window.cargarYPresentarDesafioAsincronico = cargarYPresentarDesafioAsincronico;
 // =============================================================================
 window.sg2HubDiffSolo = 'medio';
 window.sg2HubDiffVs = 'medio';
+window.sg2HubFriendsMode = 'sala_privada';
+
+function seleccionarModoAmigosHubV2(fmode) {
+    window.sg2HubFriendsMode = fmode === 'desafio_asincronico' ? 'desafio_asincronico' : 'sala_privada';
+    document.querySelectorAll('#sg2-friends-mode-strip .sg2-friend-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.fmode === window.sg2HubFriendsMode);
+    });
+    const lbl = document.getElementById('sg2-btn-amigos-label');
+    if (lbl) {
+        lbl.textContent = window.sg2HubFriendsMode === 'desafio_asincronico'
+            ? 'CREAR DESAFÍO 24HS'
+            : 'CREAR SALA 1v1 EN VIVO';
+    }
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch(e) {}
+    }
+}
 
 function sg2AvatarUrl(nombre, esPropio = false) {
     let raw = '';
@@ -5795,6 +5812,8 @@ function lanzarDesdeHubV2(modo) {
         guessrDificultad = diff;
         cerrarModalGuessr();
         iniciarTrivia(diff);
+    } else if (modo === 'amigos') {
+        mostrarPasoDificultad(window.sg2HubFriendsMode || 'sala_privada', null, false);
     }
 }
 
@@ -6140,6 +6159,7 @@ function inicializarMapaResumenFinalV2(rondas) {
 }
 
 window.seleccionarDiffInlineHub = seleccionarDiffInlineHub;
+window.seleccionarModoAmigosHubV2 = seleccionarModoAmigosHubV2;
 window.lanzarDesdeHubV2 = lanzarDesdeHubV2;
 window.actualizarHubGuessrV2 = actualizarHubGuessrV2;
 window.cargarMiniRankingHubV2 = cargarMiniRankingHubV2;

@@ -232,7 +232,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="estilos.css?v=20261104_4">
 <link rel="stylesheet" href="css/guessr.css?v=20261104_4">
-<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_7">
+<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_8">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261120_1">
 <link rel="stylesheet" href="css/sponsors.css">
@@ -1250,20 +1250,20 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                             <span class="sg2-pill-tag sg2-pill-purple"><i class="ph-bold ph-link"></i> SALAS PRIVADAS</span>
                         </div>
                         <h3 class="sg2-card-title">DUELO CON AMIGOS</h3>
-                        <div class="sg2-friends-split">
-                            <button type="button" class="sg2-friend-opt live" onclick="mostrarPasoDificultad('sala_privada')">
+                        <div class="sg2-friends-split" id="sg2-friends-mode-strip">
+                            <button type="button" class="sg2-friend-opt live active" data-fmode="sala_privada" onclick="seleccionarModoAmigosHubV2('sala_privada')">
                                 <strong><span class="sg2-live-dot"></span> 1v1 En Vivo</strong>
                                 <span>Sala simultánea por link en tiempo real.</span>
                             </button>
-                            <button type="button" class="sg2-friend-opt async" onclick="mostrarPasoDificultad('desafio_asincronico')">
+                            <button type="button" class="sg2-friend-opt async" data-fmode="desafio_asincronico" onclick="seleccionarModoAmigosHubV2('desafio_asincronico')">
                                 <strong><i class="ph-bold ph-hourglass-high" style="color:#c084fc;"></i> Desafío 24hs</strong>
                                 <span>Jugá tus 5 ahora y mandale el link hoy.</span>
                             </button>
                         </div>
                     </div>
                     <div class="sg2-cta-row">
-                        <button type="button" class="sg2-btn-tac violet" style="width:100%;" onclick="mostrarPasoTipoSala()">
-                            <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> CREAR SALA / DESAFÍO
+                        <button type="button" class="sg2-btn-tac violet" id="sg2-btn-amigos-go" style="width:100%;" onclick="lanzarDesdeHubV2('amigos')">
+                            <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> <span id="sg2-btn-amigos-label">CREAR SALA 1v1 EN VIVO</span>
                         </button>
                     </div>
                 </div>
@@ -1299,23 +1299,23 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 
             <!-- VISTA INTERMEDIA: ELEGIR FORMATO DE SALA (EN VIVO O DESAFÍO 24HS) -->
             <div id="guessr-view-tipo-sala" class="sg2-subview-wrap" style="display:none;">
-                <div class="sg2-friends-split" style="grid-template-columns:1fr; gap:10px; margin-top:0;">
-                    <button type="button" onclick="mostrarPasoDificultad('sala_privada')" class="sg2-mode-card sg2-card-1v1" style="cursor:pointer; flex-direction:row; align-items:center; justify-content:space-between;">
-                        <div>
+                <div class="sg2-sala-choices-list">
+                    <button type="button" onclick="mostrarPasoDificultad('sala_privada', null, true)" class="sg2-sala-choice live">
+                        <div class="sg2-sala-choice-body">
                             <div class="sg2-badge-row"><span class="sg2-pill-tag sg2-pill-red"><span class="sg2-live-dot"></span> SIMULTÁNEO</span></div>
-                            <h3 class="sg2-card-title" style="font-size:1.22rem;">1 vs 1 En Vivo</h3>
-                            <p class="sg2-card-desc" style="max-width:100%;">Conectate al mismo tiempo con tu amigo a través de un link y disputen 5 canchas en vivo.</p>
+                            <h3>1 vs 1 En Vivo</h3>
+                            <p>Conectate al mismo tiempo con tu amigo a través de un link y disputen 5 canchas en vivo.</p>
                         </div>
-                        <i class="ph-bold ph-caret-right" style="color:#fb7185; font-size:20px; flex-shrink:0;"></i>
+                        <i class="ph-bold ph-caret-right sg2-sala-arrow" style="color:#fb7185;"></i>
                     </button>
 
-                    <button type="button" onclick="mostrarPasoDificultad('desafio_asincronico')" class="sg2-mode-card sg2-card-friends" style="cursor:pointer; flex-direction:row; align-items:center; justify-content:space-between;">
-                        <div>
+                    <button type="button" onclick="mostrarPasoDificultad('desafio_asincronico', null, true)" class="sg2-sala-choice async">
+                        <div class="sg2-sala-choice-body">
                             <div class="sg2-badge-row"><span class="sg2-pill-tag sg2-pill-purple"><i class="ph-bold ph-hourglass-high"></i> JUGÁ CUANDO PUEDAS</span></div>
-                            <h3 class="sg2-card-title" style="font-size:1.22rem;">Desafío 24 Horas</h3>
-                            <p class="sg2-card-desc" style="max-width:100%;">Jugá tus 5 canchas ahora a tu ritmo y mandale el link para que intente superarte hoy.</p>
+                            <h3>Desafío 24 Horas</h3>
+                            <p>Jugá tus 5 canchas ahora a tu ritmo y mandale el link para que intente superarte hoy.</p>
                         </div>
-                        <i class="ph-bold ph-caret-right" style="color:#c084fc; font-size:20px; flex-shrink:0;"></i>
+                        <i class="ph-bold ph-caret-right sg2-sala-arrow" style="color:#c084fc;"></i>
                     </button>
                 </div>
 
@@ -1608,7 +1608,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <script src="js/catalogo.js"></script>
 <script src="js/escudos.js"></script>
 <script src="js/perfil.js?v=20261121_1"></script>
-<script src="js/guessr.js?v=20261125_7"></script>
+<script src="js/guessr.js?v=20261125_8"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261120_3"></script>
 <script src="juego.js"></script>
