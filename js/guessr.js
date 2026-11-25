@@ -5777,6 +5777,16 @@ function seleccionarDiffInlineHub(tipo, diff) {
         document.querySelectorAll('#sg2-vs-diff-strip .sg2-md-pill').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.diff === diff);
         });
+        const cardVs = document.getElementById('sg2-card-1v1');
+        if (cardVs) {
+            cardVs.classList.remove('sg2-vs-theme-facil', 'sg2-vs-theme-medio', 'sg2-vs-theme-dificil');
+            cardVs.classList.add(diff === 'facil' ? 'sg2-vs-theme-facil' : diff === 'dificil' ? 'sg2-vs-theme-dificil' : 'sg2-vs-theme-medio');
+        }
+        const btnVs = document.getElementById('sg2-btn-vs-go');
+        if (btnVs) {
+            btnVs.classList.remove('emerald', 'amber', 'crimson');
+            btnVs.classList.add(diff === 'facil' ? 'emerald' : diff === 'dificil' ? 'crimson' : 'amber');
+        }
     } else {
         window.sg2HubDiffSolo = diff;
         document.querySelectorAll('#sg2-solo-diff-strip .sg2-diff-chip').forEach(btn => {

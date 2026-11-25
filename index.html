@@ -232,7 +232,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="estilos.css?v=20261104_4">
 <link rel="stylesheet" href="css/guessr.css?v=20261104_4">
-<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_9">
+<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_10">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261120_1">
 <link rel="stylesheet" href="css/sponsors.css">
@@ -1165,7 +1165,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
             <!-- VISTA 1: BENTO COMMAND DECK 2.0 -->
             <div class="sg2-bento-grid" id="guessr-view-modos">
                 <!-- CARD 1: DUELO 1 vs 1 GLOBAL -->
-                <div class="sg2-mode-card sg2-card-1v1">
+                <div class="sg2-mode-card sg2-card-1v1 sg2-vs-theme-medio" id="sg2-card-1v1">
                     <img src="icono-1v1.webp" class="sg2-bg-art" alt="1v1">
                     <div>
                         <div class="sg2-badge-row">
@@ -1175,13 +1175,13 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                         <h3 class="sg2-card-title">DUELO 1 vs 1 GLOBAL</h3>
                         <p class="sg2-card-desc">Mano a mano en vivo con marcador broadcast, reacciones y 15s de presión al clavar primero.</p>
                         <div class="sg2-mini-diff-strip" id="sg2-vs-diff-strip">
-                            <button type="button" class="sg2-md-pill" data-diff="facil" onclick="seleccionarDiffInlineHub('vs','facil')">Promesa · Pistas</button>
-                            <button type="button" class="sg2-md-pill active" data-diff="medio" onclick="seleccionarDiffInlineHub('vs','medio')">Crack · Libre</button>
-                            <button type="button" class="sg2-md-pill" data-diff="dificil" onclick="seleccionarDiffInlineHub('vs','dificil')">Leyenda · 45s</button>
+                            <button type="button" class="sg2-md-pill vs-diff-facil" data-diff="facil" onclick="seleccionarDiffInlineHub('vs','facil')">Promesa · Pistas</button>
+                            <button type="button" class="sg2-md-pill vs-diff-medio active" data-diff="medio" onclick="seleccionarDiffInlineHub('vs','medio')">Crack · Libre</button>
+                            <button type="button" class="sg2-md-pill vs-diff-dificil" data-diff="dificil" onclick="seleccionarDiffInlineHub('vs','dificil')">Leyenda · 45s</button>
                         </div>
                     </div>
                     <div class="sg2-cta-row">
-                        <button type="button" class="sg2-btn-tac crimson" onclick="lanzarDesdeHubV2('versus_global')">
+                        <button type="button" class="sg2-btn-tac amber" id="sg2-btn-vs-go" onclick="lanzarDesdeHubV2('versus_global')">
                             <span class="sg2-ic"><i class="ph-bold ph-sword"></i></span> BUSCAR RIVAL
                         </button>
                         <span class="sg2-meta-kpi" id="sg2-hub-1v1-record">Tu récord: <strong>0V</strong></span>
@@ -1608,7 +1608,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <script src="js/catalogo.js"></script>
 <script src="js/escudos.js"></script>
 <script src="js/perfil.js?v=20261121_1"></script>
-<script src="js/guessr.js?v=20261125_8"></script>
+<script src="js/guessr.js?v=20261125_10"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261120_3"></script>
 <script src="juego.js"></script>
