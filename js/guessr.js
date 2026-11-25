@@ -3371,7 +3371,7 @@ function actualizarHUDSoloGuessr() {
         if (esModoDiario) {
             modeTagEl.className = 'sg2-mode-badge diario';
             modeTagEl.innerHTML = '<i class="ph-fill ph-calendar-star"></i> RETO DIARIO';
-            if (teleTxtEl) teleTxtEl.textContent = 'RETO DIARIO · REGLA ÚNICA';
+            if (teleTxtEl) teleTxtEl.textContent = 'RETO DIARIO · 5 ESTADIOS';
         } else if (esModoDesafioAsincronico) {
             modeTagEl.className = 'sg2-mode-badge desafio';
             modeTagEl.innerHTML = '<i class="ph-bold ph-hourglass-high"></i> DESAFÍO 24HS';
