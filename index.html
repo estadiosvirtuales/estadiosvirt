@@ -232,7 +232,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="estilos.css?v=20261104_4">
 <link rel="stylesheet" href="css/guessr.css?v=20261104_4">
-<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_2">
+<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_4">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261120_1">
 <link rel="stylesheet" href="css/sponsors.css">
@@ -1056,14 +1056,15 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 
 <div class="rounds-progress" id="rounds-progress" style="display:none !important;"></div>
 <h3 id="game-title" style="display:none !important;">0 PTS &nbsp;·&nbsp; RONDA 1 DE 5</h3>
-<div class="guessr-floating-map-box sg2-size-mini" id="guessr-floating-map-box">
+<div class="guessr-floating-map-box" id="guessr-floating-map-box">
     <div class="sg2-sheet-handle" onclick="toggleExpandirMapaGuessr(event)"></div>
     <div class="map-header-mini-bar" id="map-header-mini-bar" onclick="toggleExpandirMapaGuessr(event)" title="Expandir o contraer mapa">
-        <span><i class="ph-fill ph-map-trifold" style="color:#34d399;"></i> MAPA TÁCTICO</span>
-        <div class="sg2-map-size-pills" onclick="event.stopPropagation()">
-            <button type="button" class="sg2-size-pill active" id="sg2-sz-mini" onclick="setMapaSizeGuessr('mini', event)">MINI</button>
-            <button type="button" class="sg2-size-pill" id="sg2-sz-medio" onclick="setMapaSizeGuessr('medio', event)">MEDIO</button>
-            <button type="button" class="sg2-size-pill" id="sg2-sz-full" onclick="setMapaSizeGuessr('full', event)"><i class="ph-bold ph-arrows-out-simple" id="guessr-map-expand-icon"></i> FULL</button>
+        <span><i class="ph-fill ph-map-trifold" style="color:#34d399;"></i> MAPA</span>
+        <div class="sg2-map-hdr-actions">
+            <button type="button" class="sg2-map-theme-btn" id="sg2-map-theme-btn" onclick="toggleTemaMapaGuessr(event)" title="Cambiar a mapa oscuro" aria-label="Cambiar estilo del mapa">
+                <i class="ph-bold ph-moon" id="sg2-map-theme-icon"></i>
+            </button>
+            <span class="map-expand-label"><i class="ph-bold ph-arrows-out-simple" id="guessr-map-expand-icon"></i> <span id="map-expand-text">Expandir</span></span>
         </div>
     </div>
     <div id="map-guess-container">
@@ -1607,7 +1608,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <script src="js/catalogo.js"></script>
 <script src="js/escudos.js"></script>
 <script src="js/perfil.js?v=20261121_1"></script>
-<script src="js/guessr.js?v=20261125_3"></script>
+<script src="js/guessr.js?v=20261125_4"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261120_3"></script>
 <script src="juego.js"></script>

@@ -1376,7 +1376,7 @@ function mostrarResultadosMutuosVersus() {
     const radarCircle1v1 = L.circle([tLat, tLng], { radius: 900, color: '#fbbf24', fillColor: '#fbbf24', fillOpacity: 0.14, weight: 1.5 }).addTo(guessrMapInstance);
     window._sg2ExtraMapLayers.push(radarCircle1v1);
 
-    guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], { color: '#34d399', weight: 3, dashArray: '6,6' }).addTo(guessrMapInstance);
+    guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], { color: '#059669', weight: 3.5, dashArray: '6,6' }).addTo(guessrMapInstance);
 
     const miDistT = isNaN(miDist) ? '?' : (miDist < 1 ? `${Math.round(miDist * 1000)} m` : `${miDist.toFixed(1)} km`);
     const rivDistVal = rivalDataRonda ? rivalDataRonda.distancia : 9999;
@@ -1732,29 +1732,26 @@ function iniciarTrivia(dificultad = null){
     guessrHistorialCoordenadas = [];
     guessrRondaActual=1;guessrPuntosTotales=0;guessrEstadiosJugados=[];guessrHistorialRondas=[];pendingScore=null;pendingScoreType=null;userStats.guessrSeguidas=(userStats.guessrSeguidas||0)+1;guardarStats();lanzarRondaGuessr();
 }
-window.setMapaSizeGuessr = function(size = 'mini', event = null) {
+window.aplicarTemaMapaGuessr = function() {
+    const oscuro = localStorage.getItem('ev_guessr_map_dark') === 'true';
+    document.body.classList.toggle('sg2-map-dark', oscuro);
+    const btn = document.getElementById('sg2-map-theme-btn');
+    const ic = document.getElementById('sg2-map-theme-icon');
+    if (ic) ic.className = oscuro ? 'ph-bold ph-sun' : 'ph-bold ph-moon';
+    if (btn) btn.title = oscuro ? 'Volver a mapa claro' : 'Cambiar a mapa oscuro';
+};
+
+window.toggleTemaMapaGuessr = function(event = null) {
     if (event) {
         if (typeof event.stopPropagation === 'function') event.stopPropagation();
         if (typeof event.preventDefault === 'function') event.preventDefault();
     }
-    const box = document.getElementById('guessr-floating-map-box');
-    if (!box) return;
-    box.classList.remove('sg2-size-mini', 'sg2-size-medio', 'sg2-size-full', 'collapsed', 'expanded', 'pinned');
-    if (size === 'full') {
-        box.classList.add('sg2-size-full', 'pinned');
-    } else if (size === 'medio') {
-        box.classList.add('sg2-size-medio', 'expanded', 'pinned');
-    } else {
-        box.classList.add('sg2-size-mini', 'collapsed');
+    const nuevo = localStorage.getItem('ev_guessr_map_dark') !== 'true';
+    localStorage.setItem('ev_guessr_map_dark', nuevo ? 'true' : 'false');
+    window.aplicarTemaMapaGuessr();
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch(e) {}
     }
-    ['mini', 'medio', 'full'].forEach(k => {
-        const b = document.getElementById('sg2-sz-' + k);
-        if (b) b.classList.toggle('active', k === size);
-    });
-    const icon = document.getElementById('guessr-map-expand-icon');
-    if (icon) icon.className = size === 'full' ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
-    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 90);
-    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 280);
 };
 
 window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
@@ -1766,16 +1763,43 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
         if (typeof event.stopPropagation === 'function') event.stopPropagation();
         if (typeof event.preventDefault === 'function') event.preventDefault();
     }
+
     const box = document.getElementById('guessr-floating-map-box');
+    const icon = document.getElementById('guessr-map-expand-icon');
+    const txt = document.getElementById('map-expand-text');
     if (!box) return;
-    if (forzarEstado === true) {
-        setMapaSizeGuessr('medio');
-    } else if (forzarEstado === false) {
-        setMapaSizeGuessr('mini');
+
+    let quedoExpandido = false;
+    if (forzarEstado !== null) {
+        if (forzarEstado) {
+            box.classList.remove('collapsed');
+            box.classList.add('pinned', 'expanded');
+            quedoExpandido = true;
+        } else {
+            box.classList.remove('pinned', 'expanded');
+            box.classList.add('collapsed');
+            quedoExpandido = false;
+        }
     } else {
-        const isMini = box.classList.contains('sg2-size-mini') || box.classList.contains('collapsed');
-        setMapaSizeGuessr(isMini ? 'medio' : 'mini');
+        const esVisualmenteGrande = box.offsetWidth > 390 || box.offsetHeight > 300;
+        const estaActualmenteExpandido = box.classList.contains('expanded') ||
+                                         box.classList.contains('pinned') ||
+                                         (!box.classList.contains('collapsed') && esVisualmenteGrande);
+        if (estaActualmenteExpandido) {
+            box.classList.remove('pinned', 'expanded');
+            box.classList.add('collapsed');
+            quedoExpandido = false;
+        } else {
+            box.classList.remove('collapsed');
+            box.classList.add('pinned', 'expanded');
+            quedoExpandido = true;
+        }
     }
+
+    if (icon) icon.className = quedoExpandido ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
+    if (txt) txt.textContent = quedoExpandido ? 'Contraer' : 'Expandir';
+    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 90);
+    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 280);
 };
 window.seleccionarDificultadGuessr = function(diff, btn) {
     guessrDificultad = diff;
@@ -1960,7 +1984,8 @@ if (guessrDificultad === 'dificil' && !esModoDiario) {
 const btn=document.getElementById('game-action-btn');btn.style.background='';btn.style.color='';btn.style.boxShadow='';btn.style.border='';btn.style.borderTop='';btn.innerHTML=`<i class="ph-duotone ph-map-pin"></i> Clavá un pin en el mapa`;btn.className="btn-3d secondary";btn.style.width="100%";btn.disabled=true;btn.setAttribute('data-estado','juego');btn.onclick=()=>btn.getAttribute('data-estado')==='juego'?procesarArriesgoGuessr():avanzarDeRondaGuessr();
 abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim(),true);
 // PEGAR ESTO REEMPLAZANDO EL SETTIMEOUT(..., 600) DE lanzarRondaGuessr:
-    // Contraemos el mapa al inicio de cada ronda
+    // Contraemos el mapa al inicio de cada ronda y aplicamos tema del mapa (claro por defecto)
+    if (typeof aplicarTemaMapaGuessr === 'function') aplicarTemaMapaGuessr();
     if (typeof toggleExpandirMapaGuessr === 'function') toggleExpandirMapaGuessr(false);
 
     setTimeout(() => {
@@ -2004,14 +2029,18 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
             mapBox.addEventListener('mouseenter', () => {
                 if (!mapBox.classList.contains('collapsed')) {
                     const icon = document.getElementById('guessr-map-expand-icon');
+                    const txt = document.getElementById('map-expand-text');
                     if (icon) icon.className = 'ph-bold ph-arrows-in-simple';
+                    if (txt) txt.textContent = 'Contraer';
                 }
             });
             mapBox.addEventListener('mouseleave', () => {
                 mapBox.classList.remove('collapsed');
                 if (!mapBox.classList.contains('pinned') && !mapBox.classList.contains('expanded')) {
                     const icon = document.getElementById('guessr-map-expand-icon');
+                    const txt = document.getElementById('map-expand-text');
                     if (icon) icon.className = 'ph-bold ph-arrows-out-simple';
+                    if (txt) txt.textContent = 'Expandir';
                 }
             });
         }
@@ -2116,7 +2145,7 @@ window._sg2ExtraMapLayers = window._sg2ExtraMapLayers || [];
 const targetIcSolo = L.divIcon({ className: '', html: '<div class="sg2-pin-target">★</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
 guessrTargetMarker = L.marker([tLat, tLng], { icon: targetIcSolo }).addTo(guessrMapInstance);
 const radarSolo = L.circle([tLat, tLng], { radius: 420, color: '#fbbf24', fillColor: '#fbbf24', fillOpacity: 0.14, weight: 1.5 }).addTo(guessrMapInstance);
-guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], { color: '#34d399', weight: 3.5, dashArray: '6,6' }).addTo(guessrMapInstance);
+guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], { color: '#059669', weight: 3.5, dashArray: '6,6' }).addTo(guessrMapInstance);
 
 const distT = isNaN(dist) ? '?' : (dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`);
 const midLatSolo = (guessrSelectedLatLng.lat + tLat) / 2;
@@ -6079,6 +6108,7 @@ function renderizarRevealRondaV2(cfg) {
 }
 
 function inicializarMapaResumenFinalV2(rondas) {
+    if (typeof aplicarTemaMapaGuessr === 'function') aplicarTemaMapaGuessr();
     const el = document.getElementById('sg2-endgame-map');
     if (!el || typeof L === 'undefined') return;
     if (window._sg2EndgameMap) {
@@ -6093,7 +6123,7 @@ function inicializarMapaResumenFinalV2(rondas) {
     if (valid.length > 0) {
         const coords = valid.map(r => [r.lat, r.lng]);
         if (coords.length > 1) {
-            L.polyline(coords, { color: '#34d399', weight: 1.8, dashArray: '4,6', opacity: 0.65 }).addTo(map);
+            L.polyline(coords, { color: '#059669', weight: 2.2, dashArray: '5,6', opacity: 0.85 }).addTo(map);
         }
         valid.forEach(r => {
             const cls = (r.puntos || 0) >= 4000 ? '' : 'amber';
