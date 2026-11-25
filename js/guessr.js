@@ -2565,13 +2565,13 @@ async function finalizarJuegoGuessr(){
         wordleBoxHTML = `
         <div class="sg2-wordle-box">
             <div class="sg2-wordle-top">
-                <span>GRILLA WORDLE · RETO ${fechaVisualEnd}</span>
+                <span>RESULTADO DEL DÍA · ${fechaVisualEnd}</span>
                 <span style="color:#fcd34d;">🔥 +${xpGanada.toLocaleString('es-AR')} XP</span>
             </div>
             <div class="sg2-wordle-squares">${sqHtml}</div>
             <div class="sg2-share-split">
                 <button type="button" onclick="compartirRetoDiarioWordle()" class="sg2-btn-tac emerald" style="width:100%;">
-                    <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> COMPARTIR GRILLA
+                    <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> COMPARTIR RESULTADO
                 </button>
                 <button type="button" onclick="compartirRetoDiarioRed('wa')" class="sg2-share-ic wa" title="Compartir por WhatsApp"><i class="ph-fill ph-whatsapp-logo"></i></button>
                 <button type="button" onclick="compartirRetoDiarioRed('x')" class="sg2-share-ic x" title="Publicar en X"><i class="ph-bold ph-x-logo"></i></button>
