@@ -226,9 +226,13 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="estilos.css?v=20261104_4">
 <link rel="stylesheet" href="css/guessr.css?v=20261104_4">
+<link rel="stylesheet" href="css/guessr_v2.css?v=20261125_2">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261120_1">
 <link rel="stylesheet" href="css/sponsors.css">
@@ -982,49 +986,59 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <button class="close-btn" onclick="cerrarModalVideo()"><i class="ph-bold ph-x"></i></button>
 <div id="modal-video-container" class="video-container"></div>
 <div id="game-ui">
-<!-- 📍 DOCK TOP-LEFT (EXCLUSIVO MODO INDIVIDUAL Y RETO DIARIO) -->
+<!-- 🔴 MARCO DE PRESIÓN 15S (EXCLUSIVO 1v1 CUANDO EL RIVAL CLAVA PRIMERO) -->
+<div id="sg2-pressure-frame"></div>
+
+<!-- 📍 DOCK TOP-LEFT (EXCLUSIVO MODO INDIVIDUAL, RETO DIARIO Y DESAFÍO 24HS) -->
 <div id="guessr-solo-dock" class="guessr-solo-dock" style="display:none;">
     <div class="guessr-solo-pill" id="guessr-solo-pill">
-        <i class="ph-bold ph-flag" style="color:var(--accent-color);"></i>
-        <span class="solo-round-label" id="hud-round-label">Ronda 1/5</span>
-        <div class="solo-round-dots" id="hud-round-dots-bar">
-            <span class="hud-mini-dot current"></span>
-            <span class="hud-mini-dot"></span>
-            <span class="hud-mini-dot"></span>
-            <span class="hud-mini-dot"></span>
-            <span class="hud-mini-dot"></span>
+        <span class="sg2-mode-badge crack" id="sg2-solo-mode-tag"><i class="ph-bold ph-compass"></i> CRACK</span>
+        <span class="solo-round-label" id="hud-round-label" style="display:none;">Ronda 1/5</span>
+        <div class="sg2-round-stepper" id="hud-round-dots-bar">
+            <span class="sg2-r-chip active">R1</span>
+            <span class="sg2-r-chip">2</span>
+            <span class="sg2-r-chip">3</span>
+            <span class="sg2-r-chip">4</span>
+            <span class="sg2-r-chip">5</span>
         </div>
         <div class="solo-divider"></div>
         <div class="solo-score-badge">
-            <i class="ph-bold ph-trophy" style="color:#fbbf24;"></i>
             <strong id="hud-score-val">0</strong> <small>PTS</small>
         </div>
     </div>
-    <!-- 💡 BOTÓN DE PISTAS (MODO INDIVIDUAL FÁCIL) -->
+    <!-- 💡 BOTÓN DE PISTAS (EXCLUSIVO MODO PROMESA) -->
     <div id="guessr-hud-hints" class="guessr-hud-hints" style="display:none;"></div>
-    <!-- ⏱️ SEGUNDERO (MODO INDIVIDUAL DIFÍCIL) -->
-    <div class="guessr-solo-timer-pill" id="hud-timer-badge" style="display:none;">
+</div>
+
+<!-- ⏱️ CONTRARRELOJ 45s CENTRADO (EXCLUSIVO MODO LEYENDA INDIVIDUAL) -->
+<div class="guessr-solo-timer-pill" id="hud-timer-badge" style="display:none;">
+    <div class="sg2-timer-head">
         <i class="ph-bold ph-timer"></i>
         <strong id="hud-timer-val">45s</strong>
     </div>
+    <div class="sg2-timer-track"><div class="sg2-timer-fill" id="sg2-timer-fill"></div></div>
+</div>
+
+<!-- 🛰️ TELEMETRÍA AÉREA SUTIL (SOLO / DIARIO PC) -->
+<div id="sg2-drone-telemetry">
+    <span style="color:#34d399; font-weight:800; display:inline-flex; align-items:center; gap:5px;"><span class="sg2-live-dot emerald"></span> SOBREVUELO HD</span>
+    <span id="sg2-telemetry-mode-txt">STADIUMGUESSR</span>
+</div>
+
+<!-- ⚔️ TAG DE MODALIDAD 1v1 (EXCLUSIVO 1v1 PC) -->
+<div id="sg2-vs-mode-corner">
+    <span class="sg2-live-dot"></span>
+    <span id="sg2-vs-corner-txt">1v1 EN VIVO</span>
 </div>
 
 <!-- ⚔️ CONTENEDOR CENTRADO EXCLUSIVO PARA MODO 1 VS 1 / SALA PRIVADA -->
 <div id="versus-center-hud" class="versus-center-hud" style="display:none;">
-    <!-- 1. Emojis taunts de chat (Centrado) -->
-    <div id="taunts-container" class="taunts-dock" style="display: none;">
-        <button type="button" onclick="mandarTaunt('🥶')" class="taunt-btn" title="¡Qué frío!">🥶</button>
-        <button type="button" onclick="mandarTaunt('🔥')" class="taunt-btn" title="¡On fire!">🔥</button>
-        <button type="button" onclick="mandarTaunt('👑')" class="taunt-btn" title="¡Soy el rey!">👑</button>
-        <button type="button" onclick="mandarTaunt('🤡')" class="taunt-btn" title="Payaso">🤡</button>
-    </div>
-
-    <!-- 2. Fila Centrada de Marcador 1v1 + Pistas (Fácil) o Reloj (Difícil) -->
+    <!-- Fila Centrada de Marcador 1v1 + Pistas (Promesa) o Reloj (Leyenda) -->
     <div class="versus-match-row" id="versus-match-row">
         <div id="versus-live-scoreboard" class="versus-scoreboard-box" style="display:none;"></div>
-        <!-- 💡 Pistas en 1v1 Fácil -->
+        <!-- 💡 Pistas en 1v1 Promesa -->
         <div id="versus-hud-hints" class="guessr-hud-hints" style="display:none;"></div>
-        <!-- ⏱️ Reloj 45s independiente en 1v1 Difícil -->
+        <!-- ⏱️ Reloj 45s independiente en 1v1 Leyenda -->
         <div class="guessr-solo-timer-pill versus-timer-pill" id="versus-timer-badge" style="display:none;">
             <i class="ph-bold ph-timer"></i>
             <strong id="versus-timer-val">45s</strong>
@@ -1032,22 +1046,41 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
     </div>
 </div>
 
+<!-- 🎭 EMOJIS TAUNTS DE CHAT (EXCLUSIVO 1v1 · HIJO DIRECTO DE #game-ui PARA CERO CLIPPING) -->
+<div id="taunts-container" class="taunts-dock" style="display: none;">
+    <button type="button" onclick="mandarTaunt('🥶')" class="taunt-btn" title="¡Qué frío!">🥶</button>
+    <button type="button" onclick="mandarTaunt('🔥')" class="taunt-btn" title="¡On fire!">🔥</button>
+    <button type="button" onclick="mandarTaunt('👑')" class="taunt-btn" title="¡Soy el rey!">👑</button>
+    <button type="button" onclick="mandarTaunt('🤡')" class="taunt-btn" title="Payaso">🤡</button>
+</div>
+
 <div class="rounds-progress" id="rounds-progress" style="display:none !important;"></div>
 <h3 id="game-title" style="display:none !important;">0 PTS &nbsp;·&nbsp; RONDA 1 DE 5</h3>
-<div class="guessr-floating-map-box" id="guessr-floating-map-box">
+<div class="guessr-floating-map-box sg2-size-mini" id="guessr-floating-map-box">
+    <div class="sg2-sheet-handle" onclick="toggleExpandirMapaGuessr(event)"></div>
     <div class="map-header-mini-bar" id="map-header-mini-bar" onclick="toggleExpandirMapaGuessr(event)" title="Expandir o contraer mapa">
-        <span><i class="ph-bold ph-map-trifold" style="color:var(--accent-color);"></i> MAPA</span>
-        <span class="map-expand-label"><i class="ph-bold ph-arrows-out-simple" id="guessr-map-expand-icon"></i> <span id="map-expand-text">Expandir</span></span>
+        <span><i class="ph-fill ph-map-trifold" style="color:#34d399;"></i> MAPA TÁCTICO</span>
+        <div class="sg2-map-size-pills" onclick="event.stopPropagation()">
+            <button type="button" class="sg2-size-pill active" id="sg2-sz-mini" onclick="setMapaSizeGuessr('mini', event)">MINI</button>
+            <button type="button" class="sg2-size-pill" id="sg2-sz-medio" onclick="setMapaSizeGuessr('medio', event)">MEDIO</button>
+            <button type="button" class="sg2-size-pill" id="sg2-sz-full" onclick="setMapaSizeGuessr('full', event)"><i class="ph-bold ph-arrows-out-simple" id="guessr-map-expand-icon"></i> FULL</button>
+        </div>
     </div>
     <div id="map-guess-container">
         <div class="map-hint-overlay" id="map-hint-overlay">
-            <div class="map-hint-text"><i class="ph-bold ph-map-pin" style="color:var(--accent-color);"></i> Tocá el mapa</div>
+            <div class="map-hint-text"><i class="ph-bold ph-map-pin" style="color:#34d399;"></i> Tocá el mapa</div>
         </div>
     </div>
-    <button id="game-action-btn" class="btn-3d secondary">
-        <i class="ph-duotone ph-map-pin"></i> Clavá un pin en el mapa
-    </button>
+    <div class="sg2-map-footer">
+        <span class="sg2-coord-pill" id="sg2-coord-pill">Sin pin</span>
+        <button id="game-action-btn" class="btn-3d secondary">
+            <i class="ph-duotone ph-map-pin"></i> Clavá un pin en el mapa
+        </button>
+    </div>
 </div>
+
+<!-- 🏁 PLACA BROADCAST DE RESOLUCIÓN DE RONDA (SOLO / DIARIO vs 1v1) -->
+<div id="sg2-round-reveal-deck"></div>
 </div>
 </div>
 </div>
@@ -1095,178 +1128,224 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <div id="profile-modal-body" style="height: 100%;"></div>
 </div>
 </div>
-<div class="modal-overlay" id="guessr-modal" style="display:none;">
-    <div class="modal-content guessr-modal-arcade">
-        <!-- Botón de cerrar cruz -->
-        <div class="close-btn" onclick="cerrarModalGuessr()"><i class="ph-bold ph-x"></i></div>
-        
-        <!-- Header Arcade -->
-        <div class="guessr-arcade-header" id="guessr-arcade-header-box">
-            <h2 id="guessr-modal-title" class="guessr-arcade-title">
-                STADIUM<span class="text-accent">GUESSR</span>
-            </h2>
-            <p id="guessr-modal-sub" class="guessr-arcade-sub">
-                Ubicá los estadios más icónicos en el mapa. Elegí tu desafío:
-            </p>
-        </div>
-
-        <!-- VISTA 1: MENÚ PRINCIPAL DE MODOS ARCADE -->
-        <div class="guessr-modes-arcade-grid" id="guessr-view-modos">
-            
-            <!-- Card 1: 1v1 Versus Global -->
-            <button type="button" onclick="mostrarPasoDificultad('versus_global')" class="arcade-mode-card card-versus">
-                <div class="arcade-card-icon-box icon-versus">
-                    <img src="icono-1v1.webp" alt="1v1">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Duelo 1 vs 1</strong>
-                        <span class="arcade-card-badge badge-versus">
-                            <span class="live-dot-pulse"></span> EN VIVO
-                        </span>
-                    </div>
-                    <span class="arcade-card-desc">Partida rápida multijugador en tiempo real. El pin más cercano gana la serie.</span>
-                    <div class="arcade-card-footer footer-versus">
-                        Suma victorias al ranking DT
+<div class="modal-overlay" id="guessr-modal" style="display:none;" onclick="if(event.target===this)cerrarModalGuessr()">
+    <div class="modal-content sg2-hub-modal-content">
+        <div class="sg2-hub-inner">
+            <!-- TOPBAR STADIUMGUESSR 2.0 -->
+            <div class="sg2-topbar">
+                <div class="sg2-brand">
+                    <button type="button" class="sg2-back-btn" onclick="cerrarModalGuessr()" title="Cerrar"><i class="ph-bold ph-arrow-left"></i></button>
+                    <img src="mundo.webp" class="sg2-brand-logo" alt="StadiumGuessr">
+                    <div class="sg2-brand-text" id="guessr-arcade-header-box">
+                        <h2 id="guessr-modal-title">STADIUM<span>GUESSR</span></h2>
+                        <p id="guessr-modal-sub">Sobrevuelos aéreos HD · Estadios del mundo</p>
                     </div>
                 </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-            <!-- Card 2: Modo Individual -->
-            <button type="button" onclick="mostrarPasoDificultad('solo')" class="arcade-mode-card card-solo">
-                <div class="arcade-card-icon-box icon-solo">
-                    <img src="icono-individual.webp" alt="Individual">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Modo Individual</strong>
-                        <span class="arcade-card-badge badge-solo">CLÁSICO</span>
-                    </div>
-                    <span class="arcade-card-desc">5 estadios al azar a tu propio ritmo. Poné a prueba tu puntería geográfica y sumá XP.</span>
-                    <div class="arcade-card-footer footer-solo">
-                        Hasta 25.000 pts en juego
-                    </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-            <!-- Card 3: Sala Privada / Duelo con Amigos -->
-            <button type="button" onclick="mostrarPasoTipoSala()" class="arcade-mode-card card-privada">
-                <div class="arcade-card-icon-box icon-privada">
-                    <img src="icono-privada.webp" alt="Sala Privada">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Duelo con Amigos</strong>
-                        <span class="arcade-card-badge badge-privada">POR LINK</span>
-                    </div>
-                    <span class="arcade-card-desc">Crea una sala y compartí el link para jugar con amigos.</span>
-                    <div class="arcade-card-footer footer-privada">
-                        En vivo o asincrónico por 24hs
-                    </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-            <!-- Card 4: Tabla de Posiciones -->
-            <button type="button" onclick="cerrarModalGuessr(); abrirModalRanking()" class="arcade-mode-card card-ranking">
-                <div class="arcade-card-icon-box icon-ranking">
-                    <img src="icono-ranking.webp" alt="Ranking">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Tabla de Posiciones</strong>
-                        <span class="arcade-card-badge badge-ranking">TOP 50</span>
-                    </div>
-                    <span class="arcade-card-desc">Mirá quiénes son los mejores exploradores del mundo y tu posición en el ranking general.</span>
-                    <div class="arcade-card-footer footer-ranking">
-                        Récords y estadísticas en vivo
-                    </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-        </div>
-
-        <!-- VISTA INTERMEDIA: ELEGIR FORMATO DE SALA (EN VIVO O DESAFÍO 24HS) -->
-        <div id="guessr-view-tipo-sala" style="display:none; flex-direction:column; gap:12px;">
-            <div class="guessr-modes-arcade-grid" style="grid-template-columns: 1fr; gap: 10px;">
-                
-                <!-- Opción 1: En Vivo Simultáneo -->
-                <button type="button" onclick="mostrarPasoDificultad('sala_privada')" class="arcade-mode-card card-versus">
-                    <div class="arcade-card-icon-box icon-versus">
-                        <img src="icono-1v1.webp" alt="En Vivo">
-                    </div>
-                    <div class="arcade-card-body">
-                        <div class="arcade-card-top-row">
-                            <strong class="arcade-card-title">1 vs 1 En Vivo</strong>
-                            <span class="arcade-card-badge badge-versus"><span class="live-dot-pulse"></span> SIMULTÁNEO</span>
-                        </div>
-                        <span class="arcade-card-desc">Conectate al mismo tiempo con tu amigo a través de un link.</span>
-                        <div class="arcade-card-footer footer-versus">
-                            Duelo en tiempo real
+                <div class="sg2-player-strip">
+                    <div class="sg2-stat-chip streak" id="sg2-hub-chip-wins"><i class="ph-fill ph-sword" style="color:#fbbf24;"></i> <span>0V 1v1</span></div>
+                    <div class="sg2-stat-chip sp" id="sg2-hub-chip-sp"><i class="ph-fill ph-lightning" style="color:#34d399;"></i> <span>0 SP</span></div>
+                    <div class="sg2-user-pill" onclick="cerrarModalGuessr(); if(typeof abrirModalPerfil==='function') abrirModalPerfil();" title="Ver mi perfil">
+                        <div class="sg2-uav" id="sg2-hub-avatar"><img src="1.webp" alt="Avatar"></div>
+                        <div class="sg2-uinfo">
+                            <strong id="sg2-hub-nick">Jugador</strong>
+                            <span id="sg2-hub-level">NIVEL 1</span>
                         </div>
                     </div>
-                    <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-                </button>
-
-                <!-- Opción 2: Desafío 24 Horas (Asincrónico) -->
-                <button type="button" onclick="mostrarPasoDificultad('desafio_asincronico')" class="arcade-mode-card card-privada">
-                    <div class="arcade-card-icon-box icon-privada" style="background: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(147, 51, 234, 0.06) 70%); border: 1px solid rgba(168, 85, 247, 0.35);">
-                        <img src="icono-desafio-24h.webp" alt="Desafío 24 Horas" style="height:38px; width:auto; max-width:38px; object-fit:contain; filter:drop-shadow(0 0 8px rgba(168, 85, 247, 0.65));">
-                    </div>
-                    <div class="arcade-card-body">
-                        <div class="arcade-card-top-row">
-                            <strong class="arcade-card-title">Desafío 24 Horas</strong>
-                            <span class="arcade-card-badge" style="background:rgba(168, 85, 247, 0.18); color:#c084fc; border:1px solid rgba(168, 85, 247, 0.4);"><img src="icono-desafio-24h.webp" style="width:13px;height:13px;object-fit:contain;vertical-align:middle;margin-right:3px;">JUGÁ CUANDO PUEDAS</span>
-                        </div>
-                        <span class="arcade-card-desc">Jugá tus 5 canchas ahora a tu ritmo y mandale el link a tu amigo para que juegue cuando pueda hoy. Al final se comparan los puntos.</span>
-                        <div class="arcade-card-footer" style="color:#c084fc;">
-                            Ideal para cuando no pueden jugar al mismo tiempo
-                        </div>
-                    </div>
-                    <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-                </button>
-
+                </div>
             </div>
 
-            <button type="button" class="btn-3d secondary" onclick="volverAModosGuessr()" style="width:100%; padding:10px; font-size:0.85rem; margin-top:4px;">
-                <i class="ph-bold ph-arrow-left"></i> Volver a los modos
-            </button>
-        </div>
+            <!-- QUICK STATS MÓVIL -->
+            <div class="sg2-mobile-quick-stats">
+                <div class="sg2-mq-pill" style="border-color:rgba(245,158,11,0.32); color:#fde68a;" id="sg2-mob-wins"><i class="ph-fill ph-sword" style="color:#fbbf24;"></i> 0V</div>
+                <div class="sg2-mq-pill" style="border-color:rgba(16,185,129,0.32); color:#6ee7b7;" id="sg2-mob-sp"><i class="ph-fill ph-lightning" style="color:#34d399;"></i> 0 SP</div>
+                <div class="sg2-mq-pill" style="border-color:rgba(56,189,248,0.32); color:#7dd3fc;" id="sg2-mob-best" onclick="cerrarModalGuessr(); abrirModalRanking();"><i class="ph-fill ph-trophy" style="color:#fbbf24;"></i> Top 50</div>
+            </div>
 
-        <!-- VISTA 2: SELECCIÓN DE DIFICULTAD (PASO 2) -->
-        <div id="guessr-view-dificultad" style="display:none; flex-direction:column; gap:10px;">
-            <div class="guessr-diff-cards-container">
-                <button type="button" class="guessr-big-diff-btn diff-btn-facil" onclick="confirmarDificultadYEliminarModal('facil')">
-                    <div class="diff-header-row">
-                        <span class="diff-pill-tag">0.8x XP</span>
-                        <strong style="color:#00e676;">Promesa</strong>
+            <!-- VISTA 1: BENTO COMMAND DECK 2.0 -->
+            <div class="sg2-bento-grid" id="guessr-view-modos">
+                <!-- CARD 1: DUELO 1 vs 1 GLOBAL -->
+                <div class="sg2-mode-card sg2-card-1v1">
+                    <img src="icono-1v1.webp" class="sg2-bg-art" alt="1v1">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-red"><span class="sg2-live-dot"></span> EN VIVO</span>
+                            <span class="sg2-pill-tag sg2-pill-gold"><i class="ph-fill ph-lightning"></i> +2 SP POR VICTORIA</span>
+                        </div>
+                        <h3 class="sg2-card-title">DUELO 1 vs 1 GLOBAL</h3>
+                        <p class="sg2-card-desc">Mano a mano en vivo con marcador broadcast, reacciones y 15s de presión al clavar primero.</p>
+                        <div class="sg2-mini-diff-strip" id="sg2-vs-diff-strip">
+                            <button type="button" class="sg2-md-pill" data-diff="facil" onclick="seleccionarDiffInlineHub('vs','facil')">Promesa · Pistas</button>
+                            <button type="button" class="sg2-md-pill active" data-diff="medio" onclick="seleccionarDiffInlineHub('vs','medio')">Crack · Libre</button>
+                            <button type="button" class="sg2-md-pill" data-diff="dificil" onclick="seleccionarDiffInlineHub('vs','dificil')">Leyenda · 45s</button>
+                        </div>
                     </div>
-                    <p>Sobrevuelo aéreo con pistas de país y capacidad.</p>
-                </button>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac crimson" onclick="lanzarDesdeHubV2('versus_global')">
+                            <span class="sg2-ic"><i class="ph-bold ph-sword"></i></span> BUSCAR RIVAL
+                        </button>
+                        <span class="sg2-meta-kpi" id="sg2-hub-1v1-record">Tu récord: <strong>0V</strong></span>
+                    </div>
+                </div>
 
-                <button type="button" class="guessr-big-diff-btn diff-btn-medio" onclick="confirmarDificultadYEliminarModal('medio')">
-                    <div class="diff-header-row">
-                        <span class="diff-pill-tag">1.0x XP</span>
-                        <strong style="color:#eab308;">Crack</strong>
+                <!-- CARD 2: RETO DIARIO -->
+                <div class="sg2-mode-card sg2-card-daily">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-green"><span class="sg2-live-dot emerald"></span> RETO DE HOY</span>
+                            <span class="sg2-pill-tag sg2-pill-gold">REGLA ÚNICA · 1 INTENTO</span>
+                        </div>
+                        <h3 class="sg2-card-title">RETO DIARIO</h3>
+                        <p class="sg2-card-desc" style="max-width:100%;">5 estadios iguales hoy para todo el mundo. Sin pistas ni reloj; compartí tu grilla Wordle.</p>
+                        <div class="sg2-daily-boxes">
+                            <div class="sg2-daily-box">R1</div><div class="sg2-daily-box">R2</div><div class="sg2-daily-box">R3</div><div class="sg2-daily-box">R4</div><div class="sg2-daily-box">R5</div>
+                        </div>
+                        <div class="sg2-daily-timer-bar">
+                            <span><i class="ph-bold ph-clock"></i> Próximo reto</span>
+                            <strong id="sg2-hub-daily-clock">--:--:--</strong>
+                        </div>
                     </div>
-                    <p>Sobrevuelo aéreo puro sin ayudas ni límite de tiempo.</p>
-                </button>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac emerald" id="sg2-btn-jugar-diario" style="width:100%;" onclick="cerrarModalGuessr(); iniciarRetoDiario();">
+                            <span class="sg2-ic"><i class="ph-bold ph-play"></i></span> JUGAR RETO DE HOY
+                        </button>
+                    </div>
+                </div>
 
-                <button type="button" class="guessr-big-diff-btn diff-btn-dificil" onclick="confirmarDificultadYEliminarModal('dificil')">
-                    <div class="diff-header-row">
-                        <span class="diff-pill-tag">1.5x XP</span>
-                        <strong style="color:#ff4757;">Leyenda</strong>
+                <!-- CARD 3: MODO INDIVIDUAL + DIFF INLINE -->
+                <div class="sg2-mode-card sg2-card-solo">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-cyan"><i class="ph-bold ph-compass"></i> INDIVIDUAL · 5 RONDAS</span>
+                            <span class="sg2-pill-tag sg2-pill-green">HASTA 25.000 PTS</span>
+                        </div>
+                        <h3 class="sg2-card-title">MODO INDIVIDUAL</h3>
+                        <div class="sg2-diff-row" id="sg2-solo-diff-strip">
+                            <button type="button" class="sg2-diff-chip diff-facil" data-diff="facil" onclick="seleccionarDiffInlineHub('solo','facil')">
+                                <div class="dtop"><span style="color:#34d399;">Promesa</span><span class="dxp">0.8x</span></div>
+                                <p>Pistas de país, cap. y trivia</p>
+                            </button>
+                            <button type="button" class="sg2-diff-chip diff-medio active" data-diff="medio" onclick="seleccionarDiffInlineHub('solo','medio')">
+                                <div class="dtop"><span style="color:#fbbf24;">Crack</span><span class="dxp">1.0x</span></div>
+                                <p>Vuelo puro sin pistas ni reloj</p>
+                            </button>
+                            <button type="button" class="sg2-diff-chip diff-dificil" data-diff="dificil" onclick="seleccionarDiffInlineHub('solo','dificil')">
+                                <div class="dtop"><span style="color:#fb7185;">Leyenda</span><span class="dxp">1.5x</span></div>
+                                <p>45s contrarreloj sin pistas</p>
+                            </button>
+                        </div>
                     </div>
-                    <p>Contrarreloj estricto de 45 segundos sin pistas.</p>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac amber" id="sg2-btn-solo-go" onclick="lanzarDesdeHubV2('solo')">
+                            <span class="sg2-ic"><i class="ph-bold ph-airplane-takeoff"></i></span> <span id="sg2-btn-solo-label">DESPEGAR EN CRACK</span>
+                        </button>
+                        <span class="sg2-meta-kpi" id="sg2-hub-solo-record">Récord: <strong>--</strong></span>
+                    </div>
+                </div>
+
+                <!-- CARD 4: DUELO CON AMIGOS -->
+                <div class="sg2-mode-card sg2-card-friends">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-purple"><i class="ph-bold ph-link"></i> SALAS PRIVADAS</span>
+                        </div>
+                        <h3 class="sg2-card-title">DUELO CON AMIGOS</h3>
+                        <div class="sg2-friends-split">
+                            <button type="button" class="sg2-friend-opt live" onclick="mostrarPasoDificultad('sala_privada')">
+                                <strong><span class="sg2-live-dot"></span> 1v1 En Vivo</strong>
+                                <span>Sala simultánea por link en tiempo real.</span>
+                            </button>
+                            <button type="button" class="sg2-friend-opt async" onclick="mostrarPasoDificultad('desafio_asincronico')">
+                                <strong><i class="ph-bold ph-hourglass-high" style="color:#c084fc;"></i> Desafío 24hs</strong>
+                                <span>Jugá tus 5 ahora y mandale el link hoy.</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac violet" style="width:100%;" onclick="mostrarPasoTipoSala()">
+                            <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> CREAR SALA / DESAFÍO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 5: SALÓN DE LA FAMA & LIGA -->
+                <div class="sg2-mode-card sg2-card-rank">
+                    <div>
+                        <div class="sg2-badge-row" style="justify-content:space-between;">
+                            <span class="sg2-pill-tag sg2-pill-gold"><i class="ph-fill ph-trophy"></i> TOP MUNDIAL</span>
+                            <button type="button" style="background:none;border:none;color:#34d399;font-size:0.72rem;font-weight:800;cursor:pointer;" onclick="cerrarModalGuessr(); abrirModalRanking();">Ver Top 50 →</button>
+                        </div>
+                        <h3 class="sg2-card-title" style="font-size:1.25rem;">SALÓN DE LA FAMA</h3>
+                        <div class="sg2-rank-tabs" id="sg2-hub-rank-tabs">
+                            <button type="button" class="sg2-rank-tab active" data-tab="diario" onclick="cargarMiniRankingHubV2('diario', this)">DIARIO</button>
+                            <button type="button" class="sg2-rank-tab" data-tab="v_historico" onclick="cargarMiniRankingHubV2('v_historico', this)">1v1</button>
+                            <button type="button" class="sg2-rank-tab" data-tab="solo_dificil" onclick="cargarMiniRankingHubV2('solo_dificil', this)">LEYENDA</button>
+                        </div>
+                    </div>
+                    <div class="sg2-rank-list" id="sg2-hub-rank-list">
+                        <div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:0.78rem;">
+                            <i class="ph-bold ph-circle-notch animate-spin" style="color:#34d399;"></i> Cargando podio...
+                        </div>
+                    </div>
+                    <button type="button" class="sg2-liga-banner" onclick="cerrarModalGuessr(); abrirModalLigaAmigosPrivada();">
+                        <div>
+                            <strong id="sg2-hub-liga-name"><i class="ph-fill ph-users-three"></i> Liga Privada de Amigos</strong>
+                            <span id="sg2-hub-liga-sub">Creá tu liga o retá a tus amigos H2H</span>
+                        </div>
+                        <i class="ph-bold ph-caret-right" style="color:#fbbf24; font-size:17px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- VISTA INTERMEDIA: ELEGIR FORMATO DE SALA (EN VIVO O DESAFÍO 24HS) -->
+            <div id="guessr-view-tipo-sala" class="sg2-subview-wrap" style="display:none;">
+                <div class="sg2-friends-split" style="grid-template-columns:1fr; gap:10px; margin-top:0;">
+                    <button type="button" onclick="mostrarPasoDificultad('sala_privada')" class="sg2-mode-card sg2-card-1v1" style="cursor:pointer; flex-direction:row; align-items:center; justify-content:space-between;">
+                        <div>
+                            <div class="sg2-badge-row"><span class="sg2-pill-tag sg2-pill-red"><span class="sg2-live-dot"></span> SIMULTÁNEO</span></div>
+                            <h3 class="sg2-card-title" style="font-size:1.22rem;">1 vs 1 En Vivo</h3>
+                            <p class="sg2-card-desc" style="max-width:100%;">Conectate al mismo tiempo con tu amigo a través de un link y disputen 5 canchas en vivo.</p>
+                        </div>
+                        <i class="ph-bold ph-caret-right" style="color:#fb7185; font-size:20px; flex-shrink:0;"></i>
+                    </button>
+
+                    <button type="button" onclick="mostrarPasoDificultad('desafio_asincronico')" class="sg2-mode-card sg2-card-friends" style="cursor:pointer; flex-direction:row; align-items:center; justify-content:space-between;">
+                        <div>
+                            <div class="sg2-badge-row"><span class="sg2-pill-tag sg2-pill-purple"><i class="ph-bold ph-hourglass-high"></i> JUGÁ CUANDO PUEDAS</span></div>
+                            <h3 class="sg2-card-title" style="font-size:1.22rem;">Desafío 24 Horas</h3>
+                            <p class="sg2-card-desc" style="max-width:100%;">Jugá tus 5 canchas ahora a tu ritmo y mandale el link por WhatsApp para que intente superarte hoy.</p>
+                        </div>
+                        <i class="ph-bold ph-caret-right" style="color:#c084fc; font-size:20px; flex-shrink:0;"></i>
+                    </button>
+                </div>
+
+                <button type="button" class="sg2-btn-tac slate" onclick="volverAModosGuessr()" style="width:100%;">
+                    <i class="ph-bold ph-arrow-left"></i> Volver al Hub
                 </button>
             </div>
 
-            <button type="button" class="btn-3d secondary" onclick="volverAModosGuessr()" style="width:100%; padding:10px; font-size:0.85rem; margin-top:4px;">
-                <i class="ph-bold ph-arrow-left"></i> Volver a los modos
-            </button>
+            <!-- VISTA 2: SELECCIÓN DE DIFICULTAD (USADA POR SALA PRIVADA, DESAFÍO 24HS Y RETO DIRECTO DE LIGA) -->
+            <div id="guessr-view-dificultad" class="sg2-subview-wrap" style="display:none;">
+                <div class="sg2-diff-row" style="grid-template-columns:1fr; gap:10px; margin-top:0;">
+                    <button type="button" class="sg2-diff-chip diff-facil active" style="padding:14px 16px;" onclick="confirmarDificultadYEliminarModal('facil')">
+                        <div class="dtop"><strong style="color:#34d399; font-size:1rem;">Promesa</strong><span class="dxp">0.8x XP · Con Pistas</span></div>
+                        <p style="display:block; font-size:0.78rem; margin-top:4px;">Sobrevuelo aéreo con ayuda desplegable de país, capacidad y trivia.</p>
+                    </button>
+
+                    <button type="button" class="sg2-diff-chip diff-medio active" style="padding:14px 16px;" onclick="confirmarDificultadYEliminarModal('medio')">
+                        <div class="dtop"><strong style="color:#fbbf24; font-size:1rem;">Crack</strong><span class="dxp">1.0x XP · Estándar</span></div>
+                        <p style="display:block; font-size:0.78rem; margin-top:4px;">Sobrevuelo aéreo puro sin ayudas ni límite de tiempo.</p>
+                    </button>
+
+                    <button type="button" class="sg2-diff-chip diff-dificil active" style="padding:14px 16px;" onclick="confirmarDificultadYEliminarModal('dificil')">
+                        <div class="dtop"><strong style="color:#fb7185; font-size:1rem;">Leyenda</strong><span class="dxp">1.5x XP · Hardcore 45s</span></div>
+                        <p style="display:block; font-size:0.78rem; margin-top:4px;">Contrarreloj estricto de 45 segundos por ronda sin pistas.</p>
+                    </button>
+                </div>
+
+                <button type="button" class="sg2-btn-tac slate" onclick="volverAModosGuessr()" style="width:100%;">
+                    <i class="ph-bold ph-arrow-left"></i> Volver
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -1528,7 +1607,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <script src="js/catalogo.js"></script>
 <script src="js/escudos.js"></script>
 <script src="js/perfil.js?v=20261121_1"></script>
-<script src="js/guessr.js?v=20261106_1"></script>
+<script src="js/guessr.js?v=20261125_2"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261120_3"></script>
 <script src="juego.js"></script>

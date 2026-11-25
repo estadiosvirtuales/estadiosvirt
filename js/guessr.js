@@ -178,13 +178,20 @@ function cerrarModalVideo(){
     // Código clásico de limpieza visual (Sigue haciendo lo mismo de siempre abajo)
     if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
-    document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst').forEach(el => { try { el.remove(); } catch(e) {} });
+    document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    const modalCardEl = document.getElementById('modal-card');
+    if (modalCardEl) modalCardEl.classList.remove('sg2-pressure-active', 'sg2-round-resolved', 'sg2-endgame-wide', 'sg2-leyenda-active', 'sg2-versus-active');
+    if (window._sg2EndgameMap) { try { window._sg2EndgameMap.remove(); } catch(e) {} window._sg2EndgameMap = null; }
+    if (Array.isArray(window._sg2ExtraMapLayers)) { window._sg2ExtraMapLayers.forEach(l => { try { if (l && l.remove) l.remove(); } catch(e) {} }); window._sg2ExtraMapLayers = []; }
     const sb = document.getElementById('versus-live-scoreboard');
     if (sb) sb.style.display = 'none';
     const versusHud = document.getElementById('versus-center-hud');
     if (versusHud) versusHud.style.setProperty('display', 'none', 'important');
     const soloDock = document.getElementById('guessr-solo-dock');
     if (soloDock) soloDock.style.setProperty('display', 'none', 'important');
+    const soloTimerClose = document.getElementById('hud-timer-badge');
+    if (soloTimerClose) soloTimerClose.style.setProperty('display', 'none', 'important');
     const gt = document.getElementById('game-title');
     if (gt) gt.style.display = 'none';
     const taunts = document.getElementById('taunts-container');
@@ -212,10 +219,15 @@ function abrirModalGuessr() {
     destinoDificultadActual = { modo: '', extra: null };
     volverAModosGuessr();
     document.getElementById('guessr-modal').style.display = 'flex';
+    if (typeof actualizarHubGuessrV2 === 'function') actualizarHubGuessrV2();
 }
 
 function cerrarModalGuessr() {
     document.getElementById('guessr-modal').style.display = 'none';
+    if (window._sg2HubClockInterval) {
+        clearInterval(window._sg2HubClockInterval);
+        window._sg2HubClockInterval = null;
+    }
 }
 
 window.mostrarPasoTipoSala = function() {
@@ -285,8 +297,8 @@ window.volverAModosGuessr = function() {
     if (vModos) vModos.style.display = '';
     if (vTipoSala) vTipoSala.style.display = 'none';
     if (vDiff) vDiff.style.display = 'none';
-    if (title) title.innerHTML = 'STADIUM<span class="text-accent">GUESSR</span>';
-    if (sub) sub.textContent = 'Ubicá los estadios más icónicos en el mapa. Elegí tu desafío:';
+    if (title) title.innerHTML = 'STADIUM<span>GUESSR</span>';
+    if (sub) sub.textContent = 'Sobrevuelos aéreos HD · Estadios del mundo';
     destinoDificultadActual = { modo: '', extra: null };
 };
 
@@ -992,20 +1004,36 @@ function renderizarScoreboardVersus(alerta = null) {
         if (soloDock) soloDock.style.setProperty('display', 'inline-flex', 'important');
         if (hud) hud.classList.remove('hud-versus-active');
         if (gameUi) gameUi.classList.remove('versus-active');
+        const mcOff = document.getElementById('modal-card');
+        if (mcOff) mcOff.classList.remove('sg2-versus-active');
         if (taunts) taunts.style.setProperty('display', 'none', 'important');
         if (typeof actualizarHUDSoloGuessr === 'function') actualizarHUDSoloGuessr();
         return;
     }
 
-    // ⚔️ MODO 1 VS 1 ACTIVO: Ocultar completamente el dock individual
+    // ⚔️ MODO 1 VS 1 ACTIVO: Ocultar completamente el dock individual y su timer de Leyenda
     if (soloDock) soloDock.style.setProperty('display', 'none', 'important');
     if (soloPill) soloPill.style.setProperty('display', 'none', 'important');
+    const soloTimerVs = document.getElementById('hud-timer-badge');
+    if (soloTimerVs) soloTimerVs.style.setProperty('display', 'none', 'important');
     if (versusHud) versusHud.style.setProperty('display', 'flex', 'important');
     sb.style.setProperty('display', 'flex', 'important');
     if (gt) gt.style.display = 'none';
     if (hud) hud.classList.add('hud-versus-active');
     if (gameUi) gameUi.classList.add('versus-active');
     if (taunts) taunts.style.setProperty('display', 'inline-flex', 'important');
+
+    const vsCornerTxt = document.getElementById('sg2-vs-corner-txt');
+    if (vsCornerTxt) {
+        const diffLbl = guessrDificultad === 'facil' ? 'PROMESA' : guessrDificultad === 'dificil' ? 'LEYENDA 45s' : 'CRACK';
+        vsCornerTxt.textContent = `1v1 EN VIVO · ${diffLbl}`;
+    }
+    const modalCardPressure = document.getElementById('modal-card');
+    if (modalCardPressure) {
+        modalCardPressure.classList.add('sg2-versus-active');
+        modalCardPressure.classList.remove('sg2-leyenda-active');
+        modalCardPressure.classList.toggle('sg2-pressure-active', Boolean(versusTimerInterval && !miGuessConfirmado && !resultadosRondaMostrados));
+    }
 
     // Manejo de Pistas y Timer en 1 vs 1 según dificultad
     if (guessrDificultad === 'facil' && !esModoDiario) {
@@ -1134,8 +1162,6 @@ function iniciarCuentaRegresivaVersus() {
     if (guessrTimerIndividualInterval) { clearInterval(guessrTimerIndividualInterval); guessrTimerIndividualInterval = null; }
     if (versusTimerInterval) { clearInterval(versusTimerInterval); versusTimerInterval = null; }
     versusTiempoRestante = 15;
-    
-    renderizarScoreboardVersus('<i class="ph-bold ph-timer" style="color:var(--danger-color);"></i> ¡' + sanitizarHTML(versusRivalNombre) + ' arriesgó! Te quedan <b id="vs-sb-timer-sec-alert" class="vs-timer-val">' + versusTiempoRestante + 's</b>');
 
     versusTimerInterval = setInterval(() => {
         versusTiempoRestante--;
@@ -1170,6 +1196,10 @@ function iniciarCuentaRegresivaVersus() {
             confirmarArriesgoLocalVersus();
         }
     }, 1000);
+
+    const mcPress = document.getElementById('modal-card');
+    if (mcPress && !miGuessConfirmado && !resultadosRondaMostrados) mcPress.classList.add('sg2-pressure-active');
+    renderizarScoreboardVersus('<i class="ph-bold ph-timer" style="color:var(--danger-color);"></i> ¡' + sanitizarHTML(versusRivalNombre) + ' arriesgó! Te quedan <b id="vs-sb-timer-sec-alert" class="vs-timer-val">' + versusTiempoRestante + 's</b>');
 }
 
 // Procesa el click de confirmación local en el modo Versus
@@ -1316,32 +1346,73 @@ function mostrarResultadosMutuosVersus() {
         ronda: guessrRondaActual,
         estadio: bscarPropiedad(guessrEstadioCorrecto, 'Estadio'),
         club: bscarPropiedad(guessrEstadioCorrecto, 'Club'),
+        pais: bscarPropiedad(guessrEstadioCorrecto, 'País') || '',
+        capacidad: bscarPropiedad(guessrEstadioCorrecto, 'Capacidad') || '',
+        foto: bscarPropiedad(guessrEstadioCorrecto, 'Foto') || '',
+        lat: tLat,
+        lng: tLng,
         distancia: miDist,
-        puntos: misPts
+        puntos: misPts,
+        rivalPuntos: rivalDataRonda ? (rivalDataRonda.puntos || 0) : 0,
+        rivalDistancia: rivalDataRonda ? rivalDataRonda.distancia : 9999
     });
 
     if (!isNaN(miDist) && miDist < 5) userStats.medallaLocalista = true;
     if (!isNaN(miDist) && miDist < 1) userStats.guessrUnKm = true;
     actualizarDotsProgreso();
 
-    guessrTargetMarker = L.circleMarker([tLat, tLng], {radius: 9, color: '#00e676', fillColor: '#111820', fillOpacity: 1, weight: 3})
-        .addTo(guessrMapInstance).bindPopup(`<b>${bscarPropiedad(guessrEstadioCorrecto, 'Estadio')}</b>`).openPopup();
-    
-    guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], {color: '#ff4757', weight: 3, className: 'animated-flight-path'}).addTo(guessrMapInstance);
+    const modalCardRes = document.getElementById('modal-card');
+    if (modalCardRes) {
+        modalCardRes.classList.remove('sg2-pressure-active');
+        modalCardRes.classList.add('sg2-round-resolved');
+    }
+    document.querySelectorAll('.guessr-hint-balloon.active').forEach(b => b.classList.remove('active'));
+    const mhVs = document.getElementById('map-hint-overlay');
+    if (mhVs) mhVs.style.opacity = '0';
 
-    const rivalMarker = L.circleMarker([rivalDataRonda.lat, rivalDataRonda.lng], {radius: 8, color: '#2979ff', fillColor: '#111820', fillOpacity: 1, weight: 3})
-        .addTo(guessrMapInstance).bindPopup(`<b>Rival (+${rivalDataRonda.puntos} pts)</b>`);
+    window._sg2ExtraMapLayers = window._sg2ExtraMapLayers || [];
+    const targetIcon1v1 = L.divIcon({ className: '', html: '<div class="sg2-pin-target">★</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+    guessrTargetMarker = L.marker([tLat, tLng], { icon: targetIcon1v1 }).addTo(guessrMapInstance);
+    const radarCircle1v1 = L.circle([tLat, tLng], { radius: 900, color: '#fbbf24', fillColor: '#fbbf24', fillOpacity: 0.14, weight: 1.5 }).addTo(guessrMapInstance);
+    window._sg2ExtraMapLayers.push(radarCircle1v1);
 
-    L.polyline([[rivalDataRonda.lat, rivalDataRonda.lng], [tLat, tLng]], {color: '#2979ff', weight: 2, dashArray: '4,6'}).addTo(guessrMapInstance);
+    guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], { color: '#34d399', weight: 3, dashArray: '6,6' }).addTo(guessrMapInstance);
+
+    const miDistT = isNaN(miDist) ? '?' : (miDist < 1 ? `${Math.round(miDist * 1000)} m` : `${miDist.toFixed(1)} km`);
+    const rivDistVal = rivalDataRonda ? rivalDataRonda.distancia : 9999;
+    const rivDistT = (isNaN(rivDistVal) || rivDistVal >= 9999) ? 'Sin pin' : (rivDistVal < 1 ? `${Math.round(rivDistVal * 1000)} m` : `${rivDistVal.toFixed(1)} km`);
+
+    let rivalMarker = null;
+    if (rivalDataRonda && rivalDataRonda.distancia < 9999 && !(rivalDataRonda.lat === 0 && rivalDataRonda.lng === 0)) {
+        const rivalIcon = L.divIcon({ className: '', html: '<div class="sg2-pin-rival"></div>', iconSize: [22, 22], iconAnchor: [11, 22] });
+        rivalMarker = L.marker([rivalDataRonda.lat, rivalDataRonda.lng], { icon: rivalIcon }).addTo(guessrMapInstance);
+        const rivalLine = L.polyline([[rivalDataRonda.lat, rivalDataRonda.lng], [tLat, tLng]], { color: '#f43f5e', weight: 2.5, dashArray: '7,7', opacity: 0.9 }).addTo(guessrMapInstance);
+        const rivalMidLat = (rivalDataRonda.lat + tLat) / 2;
+        const rivalMidLng = (rivalDataRonda.lng + tLng) / 2;
+        const rivalBadge = L.marker([rivalMidLat, rivalMidLng], {
+            icon: L.divIcon({ className: '', html: `<div class="sg2-map-dist-pill rival">RIVAL: ${rivDistT}</div>`, iconSize: [126, 24], iconAnchor: [63, -12] }),
+            interactive: false
+        }).addTo(guessrMapInstance);
+        window._sg2ExtraMapLayers.push(rivalMarker, rivalLine, rivalBadge);
+    }
+
+    const userMidLat = (guessrSelectedLatLng.lat + tLat) / 2;
+    const userMidLng = (guessrSelectedLatLng.lng + tLng) / 2;
+    const userBadge1v1 = L.marker([userMidLat, userMidLng], {
+        icon: L.divIcon({ className: '', html: `<div class="sg2-map-dist-pill">🎯 VOS: ${miDistT}</div>`, iconSize: [126, 24], iconAnchor: [63, 28] }),
+        interactive: false
+    }).addTo(guessrMapInstance);
+    window._sg2ExtraMapLayers.push(userBadge1v1);
 
     let marcasParaEncuadrar = [guessrTargetMarker];
     if (!guessrUserMarker && guessrSelectedLatLng && guessrMapInstance) {
-        try { guessrUserMarker = L.marker(guessrSelectedLatLng).addTo(guessrMapInstance); } catch(e) {}
+        try {
+            const uIc = L.divIcon({ className: '', html: '<div class="sg2-pin-user"></div>', iconSize: [22, 22], iconAnchor: [11, 22] });
+            guessrUserMarker = L.marker(guessrSelectedLatLng, { icon: uIc }).addTo(guessrMapInstance);
+        } catch(e) {}
     }
     if (guessrUserMarker) marcasParaEncuadrar.push(guessrUserMarker);
-    if (rivalMarker && rivalDataRonda && rivalDataRonda.distancia < 9999 && !(rivalDataRonda.lat === 0 && rivalDataRonda.lng === 0)) {
-        marcasParaEncuadrar.push(rivalMarker);
-    }
+    if (rivalMarker) marcasParaEncuadrar.push(rivalMarker);
 
     const reencuadrarVersusMapa = () => {
         if (!guessrMapInstance) return;
@@ -1350,51 +1421,31 @@ function mostrarResultadosMutuosVersus() {
             const group = L.featureGroup(marcasParaEncuadrar);
             const b = group.getBounds();
             if (b.isValid()) {
-                guessrMapInstance.fitBounds(b, { padding: [50, 50], maxZoom: 14 });
+                guessrMapInstance.fitBounds(b, { padding: [70, 70], maxZoom: 14 });
             }
         } catch(e) {}
     };
 
     reencuadrarVersusMapa();
     setTimeout(reencuadrarVersusMapa, 150);
-    setTimeout(reencuadrarVersusMapa, 320);
+    setTimeout(reencuadrarVersusMapa, 360);
 
     renderizarScoreboardVersus();
 
-    const miDistT = isNaN(miDist) ? '?' : (miDist < 1 ? `${Math.round(miDist * 1000)} m` : `${miDist.toFixed(1)} km`);
-    const iconoDist = miDist < 50 ? '<i class="ph-bold ph-target" style="color:var(--accent-color);"></i>' : miDist < 200 ? '<i class="ph-bold ph-airplane-tilt"></i>' : miDist < 800 ? '<i class="ph-bold ph-map-pin"></i>' : '<i class="ph-bold ph-globe"></i>';
-
     let segundosRestantes = 3;
-    const textoAccion = guessrRondaActual < 5 ? 'Próxima ronda en' : 'Resultados en';
-
-    // 🏷️ Creación del Cartel Flotante Superior
-    const bannerViejo = document.getElementById('versus-next-round-banner');
-    if (bannerViejo) bannerViejo.remove();
-
-    const parentModal = document.getElementById('modal-card') || document.getElementById('game-ui');
-    if (parentModal) {
-        const cartel = document.createElement('div');
-        cartel.id = 'versus-next-round-banner';
-        cartel.style.cssText = 'position:absolute; top:70px; left:50%; transform:translateX(-50%); background:rgba(10,16,28,0.92); border:2px solid var(--accent-color); border-radius:30px; padding:8px 20px; color:#ffffff; font-size:0.92rem; font-weight:900; z-index:2200; box-shadow:0 8px 25px rgba(0,0,0,0.7), 0 0 18px var(--accent-glow); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; gap:8px; pointer-events:none; white-space:nowrap; animation:fadeSlideUp 0.3s ease;';
-        cartel.innerHTML = `<i class="ph-bold ph-timer animate-pulse" style="color:var(--accent-color); font-size:1.15rem;"></i> <span>${textoAccion} <b style="color:var(--accent-color); font-size:1.15rem;" id="banner-countdown-num">${segundosRestantes}</b></span>`;
-        parentModal.appendChild(cartel);
+    if (typeof renderizarRevealRondaV2 === 'function') {
+        renderizarRevealRondaV2({
+            es1v1: true,
+            estadioObj: guessrEstadioCorrecto,
+            dist: miDist,
+            pts: misPts,
+            rivalDist: rivDistVal,
+            rivalPts: rivalDataRonda ? (rivalDataRonda.puntos || 0) : 0,
+            rivalNombre: versusRivalNombre || 'Rival',
+            segsRestantes: segundosRestantes
+        });
     }
 
-    btn.innerHTML = `
-    <div class="btn-action-wrapper" style="display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 0.85rem; gap: 6px;">
-        <span class="btn-action-stats">
-            ${iconoDist} <b>${miDistT}</b> <span style="opacity: 0.4;">|</span> <b style="font-size: 0.92rem; font-weight: 900;">+${misPts} pts</b>
-        </span>
-        <span class="btn-action-text" id="versus-round-countdown" style="font-size:0.78rem; font-weight:900; opacity:0.95; white-space:nowrap;">
-            <i class="ph-bold ph-timer"></i> ${textoAccion} <b style="color:#ffffff;">${segundosRestantes}s</b>
-        </span>
-    </div>`;
-    
-    btn.style.background = "linear-gradient(135deg, rgba(10, 36, 26, 0.95) 0%, rgba(12, 24, 46, 0.98) 100%)";
-    btn.style.color = "#ffffff";
-    btn.style.border = "1.5px solid rgba(41, 121, 255, 0.5)";
-    btn.style.borderTop = "2px solid #69ff9c";
-    btn.style.boxShadow = "0 4px 16px rgba(0, 0, 0, 0.5), 0 0 16px rgba(0, 230, 118, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15)";
     btn.setAttribute('data-estado', 'resultado');
     btn.disabled = true;
 
@@ -1403,20 +1454,12 @@ function mostrarResultadosMutuosVersus() {
     // ⏱️ Motor de cuenta regresiva sincronizado de 3 a 0
     versusCountdownInterval = setInterval(() => {
         segundosRestantes--;
-        
-        const numBanner = document.getElementById('banner-countdown-num');
-        if (numBanner) numBanner.textContent = Math.max(0, segundosRestantes);
-
-        const btnCountdown = document.getElementById('versus-round-countdown');
-        if (btnCountdown) {
-            btnCountdown.innerHTML = `⏱️ ${textoAccion} <b style="color:#ffffff;">${Math.max(0, segundosRestantes)}s</b>`;
-        }
+        const revCount = document.getElementById('sg2-reveal-countdown');
+        if (revCount) revCount.textContent = Math.max(0, segundosRestantes) + 's';
 
         if (segundosRestantes <= 0) {
             clearInterval(versusCountdownInterval);
             versusCountdownInterval = null;
-            const b = document.getElementById('versus-next-round-banner');
-            if (b) b.remove();
             ejecutarPasoDeRondaVersus();
         }
     }, 1000);
@@ -1458,7 +1501,11 @@ function solicitarSiguienteRondaVersus() {
 function ejecutarPasoDeRondaVersus() {
     if (botAntesTimer) clearTimeout(botAntesTimer);
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
-    document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst').forEach(el => { try { el.remove(); } catch(e) {} });
+    document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    const mc = document.getElementById('modal-card');
+    if (mc) mc.classList.remove('sg2-round-resolved', 'sg2-pressure-active');
+    if (Array.isArray(window._sg2ExtraMapLayers)) { window._sg2ExtraMapLayers.forEach(l => { try { if (l && l.remove) l.remove(); } catch(e) {} }); window._sg2ExtraMapLayers = []; }
 
     [guessrUserMarker, guessrTargetMarker, guessrPolyline].forEach(m => {
         try { if (m) m.remove(); } catch (e) {}
@@ -1685,6 +1732,31 @@ function iniciarTrivia(dificultad = null){
     guessrHistorialCoordenadas = [];
     guessrRondaActual=1;guessrPuntosTotales=0;guessrEstadiosJugados=[];guessrHistorialRondas=[];pendingScore=null;pendingScoreType=null;userStats.guessrSeguidas=(userStats.guessrSeguidas||0)+1;guardarStats();lanzarRondaGuessr();
 }
+window.setMapaSizeGuessr = function(size = 'mini', event = null) {
+    if (event) {
+        if (typeof event.stopPropagation === 'function') event.stopPropagation();
+        if (typeof event.preventDefault === 'function') event.preventDefault();
+    }
+    const box = document.getElementById('guessr-floating-map-box');
+    if (!box) return;
+    box.classList.remove('sg2-size-mini', 'sg2-size-medio', 'sg2-size-full', 'collapsed', 'expanded', 'pinned');
+    if (size === 'full') {
+        box.classList.add('sg2-size-full', 'pinned');
+    } else if (size === 'medio') {
+        box.classList.add('sg2-size-medio', 'expanded', 'pinned');
+    } else {
+        box.classList.add('sg2-size-mini', 'collapsed');
+    }
+    ['mini', 'medio', 'full'].forEach(k => {
+        const b = document.getElementById('sg2-sz-' + k);
+        if (b) b.classList.toggle('active', k === size);
+    });
+    const icon = document.getElementById('guessr-map-expand-icon');
+    if (icon) icon.className = size === 'full' ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
+    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 90);
+    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 280);
+};
+
 window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
     if (forzarEstado && typeof forzarEstado === 'object' && (forzarEstado instanceof Event || forzarEstado.target)) {
         event = forzarEstado;
@@ -1694,50 +1766,16 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
         if (typeof event.stopPropagation === 'function') event.stopPropagation();
         if (typeof event.preventDefault === 'function') event.preventDefault();
     }
-
     const box = document.getElementById('guessr-floating-map-box');
-    const icon = document.getElementById('guessr-map-expand-icon');
     if (!box) return;
-
-    if (forzarEstado !== null) {
-        if (forzarEstado) {
-            box.classList.remove('collapsed');
-            box.classList.add('pinned', 'expanded');
-        } else {
-            box.classList.remove('pinned', 'expanded');
-            box.classList.add('collapsed');
-        }
+    if (forzarEstado === true) {
+        setMapaSizeGuessr('medio');
+    } else if (forzarEstado === false) {
+        setMapaSizeGuessr('mini');
     } else {
-        // Detecta si está expandido por clase (.expanded/.pinned) O por hover de mouse en PC (ancho > 300px sin estar colapsado)
-        const esVisualmenteGrande = box.offsetWidth > 300 || box.offsetHeight > 200;
-        const estaActualmenteExpandido = box.classList.contains('expanded') || 
-                                         box.classList.contains('pinned') || 
-                                         (!box.classList.contains('collapsed') && esVisualmenteGrande);
-        
-        if (estaActualmenteExpandido) {
-            box.classList.remove('pinned', 'expanded');
-            box.classList.add('collapsed');
-        } else {
-            box.classList.remove('collapsed');
-            box.classList.add('pinned', 'expanded');
-        }
+        const isMini = box.classList.contains('sg2-size-mini') || box.classList.contains('collapsed');
+        setMapaSizeGuessr(isMini ? 'medio' : 'mini');
     }
-
-    const estaExpandido = box.classList.contains('pinned') || box.classList.contains('expanded');
-    if (icon) {
-        icon.className = estaExpandido ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
-    }
-    const expandText = document.getElementById('map-expand-text');
-    if (expandText) {
-        expandText.textContent = estaExpandido ? 'Contraer' : 'Expandir';
-    }
-
-    setTimeout(() => {
-        if (guessrMapInstance) guessrMapInstance.invalidateSize();
-    }, 100);
-    setTimeout(() => {
-        if (guessrMapInstance) guessrMapInstance.invalidateSize();
-    }, 300);
 };
 window.seleccionarDificultadGuessr = function(diff, btn) {
     guessrDificultad = diff;
@@ -1809,34 +1847,36 @@ const disp=poolActual.filter(f=>{const l=bscarPropiedad(f,'Link del Video').toSt
     }
 
     guessrSelectedLatLng=null;actualizarDotsProgreso();
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    const mcRound = document.getElementById('modal-card');
+    if (mcRound) mcRound.classList.remove('sg2-round-resolved', 'sg2-pressure-active', 'sg2-endgame-wide', 'sg2-leyenda-active', 'sg2-versus-active');
+    if (Array.isArray(window._sg2ExtraMapLayers)) { window._sg2ExtraMapLayers.forEach(l => { try { if (l && l.remove) l.remove(); } catch(e) {} }); window._sg2ExtraMapLayers = []; }
+    const coordPillInit = document.getElementById('sg2-coord-pill');
+    if (coordPillInit) coordPillInit.textContent = 'Sin pin';
     const hintOverlay=document.getElementById('map-hint-overlay');if(hintOverlay)hintOverlay.style.opacity='1';
 
-    // 💡 PISTAS EN MODO FÁCIL CON GLOBITO INTERACTIVO (PAÍS, CAPACIDAD Y TRIVIA)
+    // 💡 PISTAS EN MODO PROMESA CON TARJETA DESPLEGABLE (PAÍS, CAPACIDAD Y TRIVIA)
     const hintsBox = document.getElementById('guessr-hud-hints');
     const versusHints = document.getElementById('versus-hud-hints');
     if (guessrDificultad === 'facil' && !esModoDiario) {
         const paisEstadio = bscarPropiedad(guessrEstadioCorrecto, 'País') || 'Internacional';
         const capEstadio = String(bscarPropiedad(guessrEstadioCorrecto, 'Capacidad')).replace(/[^0-9]/g, '');
-        const capTexto = capEstadio ? `${parseInt(capEstadio).toLocaleString('es-AR')} espectadores` : 'No especificada';
+        const capTexto = capEstadio ? `${parseInt(capEstadio).toLocaleString('es-AR')}` : 'N/D';
         const triviaEstadio = (bscarPropiedad(guessrEstadioCorrecto, 'Dato Curioso') || '¡Este estadio esconde grandes historias del fútbol mundial!').replace(/'/g, "\u2019").replace(/"/g, "\u201C");
 
         const hintsHtml = `
-            <button type="button" class="guessr-hint-btn" onclick="toggleGuessrHintBalloon(event)" title="Abrir ayuda">
-                <i class="ph-fill ph-lightbulb" style="color:var(--accent-color); font-size: 1rem;"></i>
-                <span>Ayuda</span>
+            <button type="button" class="guessr-hint-btn" onclick="toggleGuessrHintBalloon(event)" title="Ver pistas de Promesa">
+                <i class="ph-fill ph-lightbulb"></i>
+                <span>Ayuda (Promesa)</span>
             </button>
             <div class="guessr-hint-balloon" onclick="event.stopPropagation()">
-                <div class="guessr-hint-row">
-                    <img src="mundo.webp" class="hint-icon" alt="País">
-                    <span>País: <b style="color:var(--accent-color);">${paisEstadio}</b></span>
-                </div>
-                <div class="guessr-hint-row">
-                    <img src="capacidad.webp" class="hint-icon" alt="Capacidad">
-                    <span>Capacidad: <b style="color:var(--accent-color);">${capTexto}</b></span>
+                <div class="sg2-hint-kv-grid">
+                    <div class="sg2-hint-kv"><i class="ph-bold ph-globe-hemisphere-west" style="color:#38bdf8;"></i> País: <b>${sanitizarHTML(paisEstadio)}</b></div>
+                    <div class="sg2-hint-kv"><i class="ph-bold ph-users" style="color:#38bdf8;"></i> Cap: <b>${capTexto}</b></div>
                 </div>
                 <div class="guessr-hint-trivia">
-                    <b style="color:var(--text-main); display:block; margin-bottom:3px;"><i class="ph-bold ph-sparkle" style="color:var(--accent-color);"></i> Trivia:</b>
-                    ${triviaEstadio}
+                    <b style="color:#7dd3fc; display:block; margin-bottom:3px;"><i class="ph-bold ph-sparkle"></i> Trivia:</b>
+                    ${sanitizarHTML(triviaEstadio)}
                 </div>
             </div>
         `;
@@ -1897,10 +1937,12 @@ if (guessrDificultad === 'dificil' && !esModoDiario) {
 
         const timerVal = document.getElementById('hud-timer-val');
         const timerBadge = document.getElementById('hud-timer-badge');
+        const timerFill = document.getElementById('sg2-timer-fill');
         const vTimerVal = document.getElementById('versus-timer-val');
         const vTimerBadge = document.getElementById('versus-timer-badge');
         if (timerVal) timerVal.textContent = guessrTiempoRestanteIndividual + 's';
         if (timerBadge) timerBadge.classList.toggle('timer-urgent-pulse', isUrgent);
+        if (timerFill) timerFill.style.width = Math.max(0, (guessrTiempoRestanteIndividual / 45) * 100) + '%';
         if (vTimerVal) vTimerVal.textContent = guessrTiempoRestanteIndividual + 's';
         if (vTimerBadge) vTimerBadge.classList.toggle('timer-urgent-pulse', isUrgent);
         
@@ -1932,12 +1974,19 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         guessrMapInstance.on('click', e => {
             if (btn.getAttribute('data-estado') === 'resultado' || btn.getAttribute('data-estado') === 'procesando') return;
             guessrSelectedLatLng = e.latlng;
+            const sg2UserIc = L.divIcon({ className: '', html: '<div class="sg2-pin-user"></div>', iconSize: [22, 22], iconAnchor: [11, 22] });
             if (guessrUserMarker) guessrUserMarker.setLatLng(guessrSelectedLatLng);
-            else guessrUserMarker = L.marker(guessrSelectedLatLng).addTo(guessrMapInstance);
+            else guessrUserMarker = L.marker(guessrSelectedLatLng, { icon: sg2UserIc }).addTo(guessrMapInstance);
             if (typeof reproducirSonido === 'function') reproducirSonido('pin');
             const hint = document.getElementById('map-hint-overlay');
             if (hint) hint.style.opacity = '0';
-            btn.innerHTML = `<i class="ph-bold ph-paper-plane-tilt"></i> Confirmar`;
+            const coordPill = document.getElementById('sg2-coord-pill');
+            if (coordPill) {
+                const latH = guessrSelectedLatLng.lat >= 0 ? 'N' : 'S';
+                const lngH = guessrSelectedLatLng.lng >= 0 ? 'E' : 'O';
+                coordPill.textContent = `${Math.abs(guessrSelectedLatLng.lat).toFixed(2)}°${latH} · ${Math.abs(guessrSelectedLatLng.lng).toFixed(2)}°${lngH}`;
+            }
+            btn.innerHTML = `<i class="ph-fill ph-map-pin" style="color:#34d399;"></i> CONFIRMAR UBICACIÓN`;
             btn.className = "btn-3d primary";
             btn.disabled = false;
         });
@@ -1994,8 +2043,14 @@ let pts = 0;
 const nombreEstadio = bscarPropiedad(guessrEstadioCorrecto, 'Estadio');
 if (!guessrSelectedLatLng) guessrSelectedLatLng = { lat: 0, lng: 0 };
 if (!guessrUserMarker && guessrMapInstance) {
-    try { guessrUserMarker = L.marker(guessrSelectedLatLng).addTo(guessrMapInstance); } catch(e) {}
+    try {
+        const sg2FallbackIc = L.divIcon({ className: '', html: '<div class="sg2-pin-user"></div>', iconSize: [22, 22], iconAnchor: [11, 22] });
+        guessrUserMarker = L.marker(guessrSelectedLatLng, { icon: sg2FallbackIc }).addTo(guessrMapInstance);
+    } catch(e) {}
 }
+document.querySelectorAll('.guessr-hint-balloon.active').forEach(b => b.classList.remove('active'));
+const mhSolo = document.getElementById('map-hint-overlay');
+if (mhSolo) mhSolo.style.opacity = '0';
 const latUsuario = guessrSelectedLatLng.lat;
 const lngUsuario = guessrSelectedLatLng.lng;
 
@@ -2033,6 +2088,11 @@ const rondaDataObj = {
     ronda: guessrRondaActual,
     estadio: bscarPropiedad(guessrEstadioCorrecto, 'Estadio'),
     club: bscarPropiedad(guessrEstadioCorrecto, 'Club'),
+    pais: bscarPropiedad(guessrEstadioCorrecto, 'País') || '',
+    capacidad: bscarPropiedad(guessrEstadioCorrecto, 'Capacidad') || '',
+    foto: bscarPropiedad(guessrEstadioCorrecto, 'Foto') || '',
+    lat: tLat,
+    lng: tLng,
     distancia: dist,
     puntos: pts
 };
@@ -2048,64 +2108,64 @@ guessrHistorialCoordenadas.push({
 });
 // 👆 FIN DEL BLOQUE 👇
 if(!isNaN(dist)&&dist<5)userStats.medallaLocalista=true;if(!isNaN(dist)&&dist<1)userStats.guessrUnKm=true;actualizarDotsProgreso();
-guessrTargetMarker=L.circleMarker([tLat,tLng],{radius:9,color:'#00e676',fillColor:'#111820',fillOpacity:1,weight:3}).addTo(guessrMapInstance).bindPopup(`<b>${bscarPropiedad(guessrEstadioCorrecto,'Estadio')}</b>`).openPopup();
-guessrPolyline=L.polyline([[guessrSelectedLatLng.lat,guessrSelectedLatLng.lng],[tLat,tLng]],{color:'#ff4757',weight:3,className:'animated-flight-path'}).addTo(guessrMapInstance);
+
+const modalCardSolo = document.getElementById('modal-card');
+if (modalCardSolo) modalCardSolo.classList.add('sg2-round-resolved');
+
+window._sg2ExtraMapLayers = window._sg2ExtraMapLayers || [];
+const targetIcSolo = L.divIcon({ className: '', html: '<div class="sg2-pin-target">★</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+guessrTargetMarker = L.marker([tLat, tLng], { icon: targetIcSolo }).addTo(guessrMapInstance);
+const radarSolo = L.circle([tLat, tLng], { radius: 420, color: '#fbbf24', fillColor: '#fbbf24', fillOpacity: 0.14, weight: 1.5 }).addTo(guessrMapInstance);
+guessrPolyline = L.polyline([[guessrSelectedLatLng.lat, guessrSelectedLatLng.lng], [tLat, tLng]], { color: '#34d399', weight: 3.5, dashArray: '6,6' }).addTo(guessrMapInstance);
+
+const distT = isNaN(dist) ? '?' : (dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`);
+const midLatSolo = (guessrSelectedLatLng.lat + tLat) / 2;
+const midLngSolo = (guessrSelectedLatLng.lng + tLng) / 2;
+const distPillSolo = L.marker([midLatSolo, midLngSolo], {
+    icon: L.divIcon({ className: '', html: `<div class="sg2-map-dist-pill">🎯 ${distT} · +${pts.toLocaleString('es-AR')} PTS</div>`, iconSize: [176, 24], iconAnchor: [88, -6] }),
+    interactive: false
+}).addTo(guessrMapInstance);
+window._sg2ExtraMapLayers.push(radarSolo, distPillSolo);
+
 let marcasParaEncuadrar = [guessrTargetMarker];
 if (guessrUserMarker) marcasParaEncuadrar.push(guessrUserMarker);
-guessrMapInstance.fitBounds(L.featureGroup(marcasParaEncuadrar).getBounds(),{padding:[40,40], maxZoom: 14});
-actualizarHUDSoloGuessr();
-const distT=isNaN(dist)?'?':(dist<1?`${Math.round(dist*1000)} m`:`${dist.toFixed(1)} km`);
-const iconoDist = dist < 50 ? '<i class="ph-bold ph-target" style="color:var(--accent-color);"></i>' : dist < 200 ? '<i class="ph-bold ph-airplane-tilt"></i>' : dist < 800 ? '<i class="ph-bold ph-map-pin"></i>' : '<i class="ph-bold ph-globe"></i>';
-const esExc=!isNaN(dist)&&dist<100,esBien=!isNaN(dist)&&dist<500;
-const textoBotonSolitario = guessrRondaActual < 5 ? 'Siguiente ronda en' : 'Resultados en';
-let segsRestantes = 3;
-
-const actualizarBtnSolitarioCountdown = () => {
-    btn.innerHTML = `
-    <div class="btn-action-wrapper" style="display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 0.85rem; gap: 6px;">
-        <span class="btn-action-stats">
-            ${iconoDist} <b>${distT}</b> <span style="opacity: 0.4;">|</span> <b style="font-size: 0.92rem; font-weight: 900;">+${pts} pts</b>
-        </span>
-        <span class="btn-action-text" style="font-size:0.78rem; font-weight:900; opacity:0.95; white-space:nowrap;">
-            <i class="ph-bold ph-timer"></i> ${textoBotonSolitario} <b style="color:#ffffff;">${segsRestantes}s</b>
-        </span>
-    </div>`;
+const fitSoloMap = () => {
+    if (!guessrMapInstance) return;
+    try {
+        guessrMapInstance.invalidateSize();
+        guessrMapInstance.fitBounds(L.featureGroup(marcasParaEncuadrar).getBounds(), { padding: [70, 70], maxZoom: 14 });
+    } catch(e) {}
 };
-actualizarBtnSolitarioCountdown();
+fitSoloMap();
+setTimeout(fitSoloMap, 160);
+setTimeout(fitSoloMap, 340);
 
-if(esExc){
-    btn.style.background="linear-gradient(135deg, rgba(12, 38, 26, 0.95) 0%, rgba(8, 22, 16, 0.98) 100%)";
-    btn.style.color="#ffffff";
-    btn.style.border="1.5px solid #00e676";
-    btn.style.borderTop="2px solid #a7f3d0";
-    btn.style.boxShadow="0 4px 16px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 230, 118, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15)";
-}else if(esBien){
-    btn.style.background="linear-gradient(135deg, rgba(38, 28, 12, 0.95) 0%, rgba(20, 14, 8, 0.98) 100%)";
-    btn.style.color="#ffffff";
-    btn.style.border="1.5px solid #fbbf24";
-    btn.style.borderTop="2px solid #fef08a";
-    btn.style.boxShadow="0 4px 16px rgba(0, 0, 0, 0.5), 0 0 18px rgba(251, 191, 36, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15)";
-}else{
-    btn.style.background="linear-gradient(135deg, rgba(38, 14, 18, 0.95) 0%, rgba(22, 8, 10, 0.98) 100%)";
-    btn.style.color="#ffffff";
-    btn.style.border="1.5px solid #ff4757";
-    btn.style.borderTop="2px solid #fecdd3";
-    btn.style.boxShadow="0 4px 16px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 71, 87, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15)";
+actualizarHUDSoloGuessr();
+
+let segsRestantes = 3;
+if (typeof renderizarRevealRondaV2 === 'function') {
+    renderizarRevealRondaV2({
+        es1v1: false,
+        estadioObj: guessrEstadioCorrecto,
+        dist: dist,
+        pts: pts,
+        segsRestantes: segsRestantes
+    });
 }
-// 👇 SPRINT VIRAL - PASO 3: EFECTOS JUICY EN SOLITARIO 👇
-dispararJuicinessRonda(dist);
-btn.setAttribute('data-estado','resultado');
-btn.disabled=false;
 
-// ⏱️ AUTO-AVANCE A LOS 3 SEGUNDOS (Igual que en Versus, pasando sola o tocando el botón)
+dispararJuicinessRonda(dist);
+btn.setAttribute('data-estado', 'resultado');
+btn.disabled = false;
+
+// ⏱️ AUTO-AVANCE A LOS 3 SEGUNDOS (Pasando sola o tocando el botón de la placa)
 if (window.guessrSoloAdvanceTimeout) clearTimeout(window.guessrSoloAdvanceTimeout);
 if (window.guessrSoloCountdownInterval) clearInterval(window.guessrSoloCountdownInterval);
 
 window.guessrSoloCountdownInterval = setInterval(() => {
     segsRestantes--;
-    if (segsRestantes > 0) {
-        actualizarBtnSolitarioCountdown();
-    } else {
+    const revCount = document.getElementById('sg2-reveal-countdown');
+    if (revCount && segsRestantes > 0) revCount.textContent = segsRestantes + 's';
+    if (segsRestantes <= 0) {
         clearInterval(window.guessrSoloCountdownInterval);
     }
 }, 1000);
@@ -2114,7 +2174,7 @@ window.guessrSoloAdvanceTimeout = setTimeout(() => {
     clearInterval(window.guessrSoloCountdownInterval);
     window.guessrSoloAdvanceTimeout = null;
     avanzarDeRondaGuessr();
-}, 3000);
+}, 3200);
 }
 
 function avanzarDeRondaGuessr(){
@@ -2123,7 +2183,11 @@ function avanzarDeRondaGuessr(){
     window.guessrSoloAdvanceTimeout = null;
     window.guessrSoloCountdownInterval = null;
 
-    document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst').forEach(el => { try { el.remove(); } catch(e) {} });
+    document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    const mcAdv = document.getElementById('modal-card');
+    if (mcAdv) mcAdv.classList.remove('sg2-round-resolved', 'sg2-pressure-active');
+    if (Array.isArray(window._sg2ExtraMapLayers)) { window._sg2ExtraMapLayers.forEach(l => { try { if (l && l.remove) l.remove(); } catch(e) {} }); window._sg2ExtraMapLayers = []; }
     [guessrUserMarker,guessrTargetMarker,guessrPolyline].forEach(m=>{try{if(m)m.remove();}catch(e){}});
     guessrUserMarker=guessrTargetMarker=guessrPolyline=null;
     guessrRondaActual++;
@@ -2157,12 +2221,13 @@ async function finalizarJuegoGuessr(){
     container.style.height='auto';
     
     const card = document.getElementById('modal-card');
-    card.classList.remove('stadium-guessr-layout');
-    card.classList.add('resultado-final', 'resultado-final-layout');
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    card.classList.remove('stadium-guessr-layout', 'sg2-round-resolved', 'sg2-pressure-active', 'sg2-leyenda-active', 'sg2-versus-active');
+    card.classList.add('resultado-final', 'resultado-final-layout', 'sg2-endgame-wide');
     card.style.display = 'flex'; // 🛡️ Mantiene la visibilidad activa sin importar el estado previo
     
     // 🛡️ Segundo escudo: purga cualquier elemento flotante rezagado dentro de card
-    card.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst').forEach(el => { try { el.remove(); } catch(e) {} });
+    card.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
 
     if(guessrMapInstance){try{guessrMapInstance.remove();}catch(e){}guessrMapInstance=null;}
 
@@ -2256,35 +2321,118 @@ async function finalizarJuegoGuessr(){
         versusLigaOrigen = null;
 
         const botonFinal = ligaJugada 
-            ? `<button onclick="cerrarModalVideo(); abrirModalLigaAmigosPrivada();" class="btn-3d btn-endgame-save" style="padding:13px 24px;width:100%;"><i class="ph-fill ph-users-three"></i> Volver a mi Liga</button>`
-            : `<div style="display:flex;gap:10px;width:100%;">
-                <button onclick="cerrarModalVideo(); abrirModalRanking('v_historico');" class="btn-3d btn-endgame-rank" style="flex:1;font-size:.88rem;padding:12px;"><img src="medalla-oro.webp" alt="Ranking" style="width:20px;height:20px;object-fit:contain;"> Ranking 1v1</button>
-                <button onclick="cerrarModalVideo(); buscarPartidaVersus();" class="btn-3d btn-endgame-replay" style="flex:1;font-size:.88rem;padding:12px;"><i class="ph-bold ph-sword"></i> Nuevo 1 vs 1</button>
+            ? `<button onclick="cerrarModalVideo(); abrirModalLigaAmigosPrivada();" class="sg2-btn-tac emerald" style="width:100%;"><span class="sg2-ic"><i class="ph-fill ph-users-three"></i></span> VOLVER A MI LIGA</button>`
+            : `<div class="sg2-end-actions">
+                <button onclick="cerrarModalVideo(); buscarPartidaVersus();" class="sg2-btn-tac crimson"><span class="sg2-ic"><i class="ph-bold ph-sword"></i></span> NUEVO 1 VS 1</button>
+                <button onclick="cerrarModalVideo(); abrirModalRanking('v_historico');" class="sg2-btn-tac amber"><span class="sg2-ic"><i class="ph-fill ph-trophy"></i></span> RANKING 1V1</button>
                </div>`;
 
-        container.innerHTML = `
-        <div style="text-align:center; padding:30px 18px 20px; color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; height:auto; box-sizing:border-box; background: radial-gradient(circle at 50% -15%, rgba(0, 230, 118, 0.20) 0%, transparent 65%), radial-gradient(circle at 50% 105%, rgba(41, 121, 255, 0.10) 0%, transparent 55%), linear-gradient(180deg, #0c1520 0%, #060a10 100%);">
-            <div class="endgame-grid-layout">
-                <div class="endgame-area-header">
-                    <h2 style="font-size:1.6rem; font-weight:900; text-transform:uppercase; margin-bottom:4px; color:${colorResultado}; display:flex; align-items:center; justify-content:center; gap:8px;">${cartelResultado}</h2>
-                    <p style="color:var(--text-muted); margin-bottom:4px; font-size:.84rem;">Marcador Final del Mano a Mano</p>
-                    ${spPillVersus}
-                </div>
-                
-                <div class="endgame-area-ring">
-                    <div class="vs-card-banner" style="display:flex; align-items:center; gap:16px; background:var(--surface-color); border:2px solid var(--border-strong); padding:10px 18px; border-radius:14px; width:100%; box-sizing:border-box; justify-content:center;">
-                        <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">VOS</div><strong class="vs-user-score" style="font-size:1.55rem; font-weight:900;">${guessrPuntosTotales.toLocaleString('es-AR')}</strong></div>
-                        <div class="vs-text-divider" style="font-size:1.1rem; font-weight:900;">VS</div>
-                        <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">${nombreRivalFinal}</div><strong class="vs-rival-score" style="font-size:1.55rem; font-weight:900;">${rivalPuntosTotales.toLocaleString('es-AR')}</strong></div>
+        // Lectura de H2H real acumulado
+        let h2hTxt = 'Primer duelo';
+        try {
+            const h2hMap = JSON.parse(localStorage.getItem('ev_h2h_' + id) || '{}');
+            const regH = h2hMap[(versusRivalNombre || '').trim().toLowerCase()];
+            if (regH) h2hTxt = `${regH.w || 0}V - ${regH.l || 0}D${regH.d ? ' · ' + regH.d + 'E' : ''}`;
+        } catch(e) {}
+
+        const totalAm = (guessrPuntosTotales + rivalPuntosTotales) || 1;
+        const pctU = Math.min(Math.max(Math.round((guessrPuntosTotales / totalAm) * 100), 14), 86);
+        const pctR = 100 - pctU;
+        const diffFin = Math.abs(guessrPuntosTotales - rivalPuntosTotales);
+        const gano1v1 = guessrPuntosTotales > rivalPuntosTotales;
+        const empato1v1 = guessrPuntosTotales === rivalPuntosTotales;
+        const rondasGanadas = guessrHistorialRondas.filter(r => (r.puntos || 0) > (r.rivalPuntos || 0)).length;
+        const diffLbl1v1 = guessrDificultad === 'facil' ? 'PROMESA' : guessrDificultad === 'dificil' ? 'LEYENDA' : 'CRACK';
+        const titulo1v1 = gano1v1 ? '¡<span style="color:#34d399;">VICTORIA</span> EN EL MANO A MANO!' : empato1v1 ? '¡<span style="color:#38bdf8;">EMPATE</span> DE CRACKS!' : '<span style="color:#fb7185;">DERROTA</span> EN EL DUELO';
+        const sub1v1 = gano1v1
+            ? `Ganaste ${rondasGanadas} de 5 rondas por +${diffFin.toLocaleString('es-AR')} pts de diferencia.`
+            : empato1v1
+            ? `Igualaron exactamente en ${guessrPuntosTotales.toLocaleString('es-AR')} pts.`
+            : `Te faltaron ${diffFin.toLocaleString('es-AR')} pts para remontar el mano a mano.`;
+
+        const avMeUrl = sg2AvatarUrl(nombreLocal, true);
+        const avRivUrl = sg2AvatarUrl(versusRivalNombre || 'Rival', false);
+        const avMeHTML = `<div class="sg2-vp-av"><img src="${avMeUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'"></div>`;
+        const avRivHTML = `<div class="sg2-vp-av rival"><img src="${avRivUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='4.webp'"></div>`;
+
+        let filas1v1HTML = '';
+        guessrHistorialRondas.forEach(item => {
+            const pMe = item.puntos || 0;
+            const pRv = item.rivalPuntos || 0;
+            const clsRow = pMe > pRv ? 'won' : pMe < pRv ? 'lost' : 'draw';
+            const dMe = isNaN(item.distancia) ? '?' : (item.distancia < 1 ? `${Math.round(item.distancia * 1000)} m` : `${item.distancia.toFixed(1)} km`);
+            const dRvVal = item.rivalDistancia;
+            const dRv = (dRvVal === undefined || isNaN(dRvVal) || dRvVal >= 9999) ? 'Sin pin' : (dRvVal < 1 ? `${Math.round(dRvVal * 1000)} m` : `${dRvVal.toFixed(1)} km`);
+            const crestUrl = typeof resolverUrlFotoClub === 'function' ? resolverUrlFotoClub(item.club || '', item.pais || '', item.foto || '', '') : '';
+            const crestImg = `<img src="${crestUrl || 'mundo.webp'}" class="sg2-rb-crest" alt="" onerror="this.onerror=null;this.src='mundo.webp'">`;
+            filas1v1HTML += `
+            <div class="sg2-vr-row ${clsRow}">
+                <span class="sg2-font-mono" style="font-size:0.74rem; font-weight:800; color:${pMe >= pRv ? '#6ee7b7' : '#fda4af'};">R${item.ronda}</span>
+                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                    ${crestImg}
+                    <div class="sg2-rb-info">
+                        <strong>${sanitizarHTML(item.estadio || 'Estadio')}</strong>
+                        <span>${dMe} vs ${dRv}</span>
                     </div>
                 </div>
-
-                <div class="endgame-area-list">
-                    ${histHTML}
+                <div class="sg2-vr-scores">
+                    <span class="me">${pMe.toLocaleString('es-AR')}</span>
+                    <span style="color:#64748b; font-size:0.68rem;">vs</span>
+                    <span class="rv">${pRv.toLocaleString('es-AR')}</span>
                 </div>
-                
-                <div class="endgame-area-action">
+            </div>`;
+        });
+
+        container.innerHTML = `
+        <div class="sg2-end-shell">
+            <div class="sg2-end-grid">
+                <div class="sg2-end-left">
+                    <div>
+                        <span class="sg2-pill-tag ${gano1v1 ? 'sg2-pill-green' : empato1v1 ? 'sg2-pill-cyan' : 'sg2-pill-red'}"><i class="ph-fill ph-trophy"></i> DUELO 1 vs 1 FINALIZADO · ${diffLbl1v1}</span>
+                        <h2 class="sg2-end-title">${titulo1v1}</h2>
+                        <p style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">${sub1v1}</p>
+                    </div>
+
+                    <div class="sg2-vs-final-board">
+                        <div class="sg2-vs-final-players">
+                            <div class="sg2-vp-col">
+                                ${avMeHTML}
+                                <span class="sg2-vp-name">${sanitizarHTML(nombreLocal)} (Vos)</span>
+                                <span class="sg2-vp-pts">${guessrPuntosTotales.toLocaleString('es-AR')}</span>
+                            </div>
+                            <div class="sg2-vp-sep">VS</div>
+                            <div class="sg2-vp-col rival">
+                                ${avRivHTML}
+                                <span class="sg2-vp-name">${sanitizarHTML(nombreRivalFinal)}</span>
+                                <span class="sg2-vp-pts">${rivalPuntosTotales.toLocaleString('es-AR')}</span>
+                            </div>
+                        </div>
+                        <div class="sg2-bar-track">
+                            <div class="sg2-bar-fill" style="width:${pctU}%;"></div>
+                            <div class="sg2-bar-fill rival" style="width:${pctR}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="sg2-rew-grid">
+                        <div class="sg2-rew-card">
+                            <div class="sg2-rew-ic" style="background:rgba(16,185,129,0.16); color:#34d399; border:1px solid rgba(16,185,129,0.35);"><i class="ph-fill ph-lightning"></i></div>
+                            <div><strong style="color:#6ee7b7;">${gano1v1 ? '+2 SP' : '+0 SP'}</strong><span>${gano1v1 ? 'Premio victoria 1v1' : 'Seguí intentando'}</span></div>
+                        </div>
+                        <div class="sg2-rew-card">
+                            <div class="sg2-rew-ic" style="background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35);"><i class="ph-fill ph-users"></i></div>
+                            <div><strong style="color:#fcd34d;">${h2hTxt}</strong><span>Historial H2H</span></div>
+                        </div>
+                    </div>
+
                     ${botonFinal}
+                </div>
+
+                <div class="sg2-end-right">
+                    <div class="sg2-end-right-head">
+                        <span>DESGLOSE COMPARATIVO (5 RONDAS)</span>
+                        <span style="color:#34d399;">VOS vs RIVAL</span>
+                    </div>
+                    <div class="sg2-rounds-list">${filas1v1HTML}</div>
                 </div>
             </div>
         </div>`;
@@ -2362,95 +2510,142 @@ async function finalizarJuegoGuessr(){
         console.warn(`🛡️ Auto-guardado omitido para sesión bot/grabador: ${nombreParaGuardar} (${guessrPuntosTotales} pts)`);
     }
 
-    const strokeColor = guessrPuntosTotales > 15000 ? '#00e676' : guessrPuntosTotales > 8000 ? '#ff8f00' : '#ff4757';
-    const circumf = 2 * Math.PI * 44;
-    const dashOff = circumf - (circumf * Math.min(guessrPuntosTotales, 25000) / 25000);
-    const spDashOff = spGanados > 0 ? (circumf - (circumf * Math.min(spGanados, 5) / 5)) : circumf;
+    const strokeColor = guessrPuntosTotales > 15000 ? '#10b981' : guessrPuntosTotales > 8000 ? '#f59e0b' : '#f43f5e';
+    const circumfV2 = 2 * Math.PI * 51;
+    const dashOffV2 = circumfV2 - (circumfV2 * Math.min(guessrPuntosTotales, 25000) / 25000);
+    const spDashOffV2 = spGanados > 0 ? (circumfV2 - (circumfV2 * Math.min(spGanados, 12) / 12)) : circumfV2;
+    const pctGlobal = ((Math.min(guessrPuntosTotales, 25000) / 25000) * 100).toFixed(1);
     const nivelActual = NIVELES[calcularNivelIdx(userStats.xpTotal)];
-
-    const cartelGuardado = `
-    <div style="width:100%; background:linear-gradient(135deg, rgba(0,255,119,0.12) 0%, rgba(10,36,24,0.85) 100%); border:1.5px solid #00e676; border-radius:10px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:6px; box-sizing:border-box;">
-        <span style="font-size:0.74rem; font-weight:800; color:#ffffff; display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-            <i class="ph-fill ph-check-circle" style="color:#00ff77; font-size:1rem; flex-shrink:0;"></i> Récord anotado: <b id="lbl-apodo-guardado" style="color:#00ff77;">${sanitizarHTML(nombreParaGuardar)}</b>
-        </span>
-        <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="btn-3d secondary" style="padding:4px 8px; font-size:0.66rem; height:auto; min-height:auto; flex-shrink:0; border-radius:6px;">
-            <i class="ph-bold ph-pencil-simple"></i> Cambiar
-        </button>
-    </div>`;
-    
-    let botonCompartirDiario = '';
-    let botonRejugar = '';
     const paramRanking = eraRetoDiario ? "'diario'" : `'solo', '${diffActualPartida}'`;
 
+    let rangoHeader = '🏃 VOLANTE CON DESPLIEGUE';
+    if (guessrPuntosTotales >= 22000) rangoHeader = '👑 GALÁCTICO ABSOLUTO';
+    else if (guessrPuntosTotales >= 18000) rangoHeader = '⭐ CRACK DE PRIMERA';
+    else if (guessrPuntosTotales < 10000) rangoHeader = '🗺️ EXPLORADOR EN ENTRENAMIENTO';
+
+    let wordleBoxHTML = '';
     if (eraRetoDiario) {
-        botonCompartirDiario = `<button onclick="compartirRetoDiarioWordle()" class="btn-3d btn-endgame-daily-share" style="width:100%; padding:9px 12px; font-size:.82rem;"><i class="ph-bold ph-share-network"></i> Compartir Reto Diario</button>`;
-    } else {
-        botonRejugar = `<button onclick="iniciarTrivia(window.guessrDificultad || 'medio')" class="btn-3d btn-endgame-replay" style="flex:1; font-size:.82rem; padding:9px 12px;"><i class="ph-bold ph-arrow-counter-clockwise"></i> Rejugar</button>`;
+        let sqHtml = '';
+        guessrHistorialRondas.forEach(r => {
+            const p = r.puntos || 0;
+            const cls = p >= 4000 ? '' : p >= 2500 ? 'mid' : 'low';
+            const kTxt = p >= 1000 ? (p / 1000).toFixed(1) + 'k' : String(p);
+            sqHtml += `<div class="sg2-w-sq ${cls}">${kTxt}</div>`;
+        });
+        const fechaVisualEnd = String(hoyObj.getDate()).padStart(2, '0') + '/' + String(hoyObj.getMonth() + 1).padStart(2, '0');
+        wordleBoxHTML = `
+        <div class="sg2-wordle-box">
+            <div class="sg2-wordle-top">
+                <span>GRILLA WORDLE · RETO ${fechaVisualEnd}</span>
+                <span style="color:#fcd34d;">🔥 +${xpGanada.toLocaleString('es-AR')} XP</span>
+            </div>
+            <div class="sg2-wordle-squares">${sqHtml}</div>
+            <div class="sg2-share-split">
+                <button type="button" onclick="compartirRetoDiarioWordle()" class="sg2-btn-tac emerald" style="width:100%;">
+                    <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> COMPARTIR GRILLA
+                </button>
+                <button type="button" onclick="compartirRetoDiarioRed('wa')" class="sg2-share-ic wa" title="Compartir por WhatsApp"><i class="ph-fill ph-whatsapp-logo"></i></button>
+                <button type="button" onclick="compartirRetoDiarioRed('x')" class="sg2-share-ic x" title="Publicar en X"><i class="ph-bold ph-x-logo"></i></button>
+            </div>
+        </div>`;
     }
-    
+
+    let filasSoloHTML = '';
+    guessrHistorialRondas.forEach(item => {
+        const p = item.puntos || 0;
+        const cls = p >= 4000 ? '' : p >= 2500 ? 'mid' : 'low';
+        const dT = isNaN(item.distancia) ? '?' : (item.distancia < 1 ? `${Math.round(item.distancia * 1000)} m` : `${item.distancia.toFixed(1)} km`);
+        const crestUrl = typeof resolverUrlFotoClub === 'function' ? resolverUrlFotoClub(item.club || '', item.pais || '', item.foto || '', '') : '';
+        const crestImg = `<img src="${crestUrl || 'mundo.webp'}" class="sg2-rb-crest" alt="" onerror="this.onerror=null;this.src='mundo.webp'">`;
+        const subMeta = [item.club, item.pais].filter(Boolean).join(' · ') || 'Estadio mundial';
+        filasSoloHTML += `
+        <div class="sg2-rb-row">
+            <span class="sg2-rb-idx ${cls}">${item.ronda}</span>
+            ${crestImg}
+            <div class="sg2-rb-info">
+                <strong>${sanitizarHTML(item.estadio || 'Estadio')}</strong>
+                <span>${sanitizarHTML(subMeta)}</span>
+            </div>
+            <span class="sg2-rb-dist">${item.distancia < 15 ? '🎯 ' : '📍 '}${dT}</span>
+            <span class="sg2-rb-pts ${cls}">${p.toLocaleString('es-AR')}</span>
+        </div>`;
+    });
+
+    const tituloEnd = eraRetoDiario ? '¡RETO DIARIO COMPLETADO!' : '¡MISIÓN COMPLETADA!';
+    const btnSecundarioEnd = eraRetoDiario
+        ? `<button type="button" onclick="cerrarModalVideo(); abrirModalGuessr();" class="sg2-btn-tac slate"><i class="ph-bold ph-sword" style="color:#fb7185;"></i> JUGAR 1 VS 1</button>`
+        : `<button type="button" onclick="iniciarTrivia(window.guessrDificultad || 'medio')" class="sg2-btn-tac emerald"><span class="sg2-ic"><i class="ph-bold ph-arrow-counter-clockwise"></i></span> REJUGAR</button>`;
+
+    const rondasSnapshot = [...guessrHistorialRondas];
+
     container.innerHTML = `
-    <div style="text-align:center; padding:26px 14px 20px; color:var(--text-main); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:100%; height:auto; box-sizing:border-box; background: radial-gradient(circle at 50% -15%, rgba(0, 230, 118, 0.20) 0%, transparent 65%), radial-gradient(circle at 50% 105%, rgba(41, 121, 255, 0.10) 0%, transparent 55%), linear-gradient(180deg, #0c1520 0%, #060a10 100%);">
-        <div class="endgame-grid-layout">
-            <div class="endgame-area-header">
-                <h2 style="font-size:1.22rem; font-weight:900; text-transform:uppercase; margin-top:0; margin-bottom:2px; letter-spacing:-.5px;">¡Misión Completada!</h2>
-                <p style="color:var(--text-muted); margin-bottom:4px; font-size:.75rem;">Reconocimiento aéreo · <span style="color:${nivelActual.color};">${nivelActual.emoji}${nivelActual.nombre}</span></p>
-            </div>
-            
-            <!-- ⚡ DOBLE CÍRCULO: PUNTOS A LA IZQUIERDA Y SP A LA DERECHA (CON TOOLTIP) -->
-            <div class="endgame-area-ring dual-rings-row">
-                <!-- 1. CÍRCULO IZQUIERDO: PUNTOS DE LA PARTIDA -->
-                <div class="endgame-ring-glow-wrapper">
-                    <div class="endgame-ring-aura" style="width:105px; height:105px; background: radial-gradient(circle, ${strokeColor} 0\%,${strokeColor}44 42%, transparent 72%);"></div>
-                    <div class="result-score-ring" style="width:76px; height:76px; margin:0 auto; position:relative; z-index:1;">
-                        <svg width="76" height="76" viewBox="0 0 120 120" style="width:76px; height:76px;">
-                            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--border-strong)" stroke-width="10"/>
-                            <circle cx="60" cy="60" r="44" fill="none" stroke="${strokeColor}" stroke-width="10" stroke-dasharray="${circumf.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" stroke-linecap="round" style="transition:stroke-dashoffset 1.5s ease; filter:drop-shadow(0 0 8px ${strokeColor});"/>
-                        </svg>
-                        <div class="score-num">
-                            <strong style="font-size:0.92rem; color:${strokeColor}; font-weight:900; line-height:1; letter-spacing:-0.3px;">${guessrPuntosTotales.toLocaleString('es-AR')}</strong>
-                            <span style="font-size:.50rem; color:var(--text-muted); font-weight:800; margin-top:2px; letter-spacing:0.6px;">PTS</span>
+    <div class="sg2-end-shell">
+        <div class="sg2-end-grid">
+            <div class="sg2-end-left">
+                <div>
+                    <span class="sg2-pill-tag sg2-pill-gold">${rangoHeader} · ${nivelActual.nombre.toUpperCase()}</span>
+                    <h2 class="sg2-end-title">${tituloEnd}</h2>
+                    <div class="sg2-record-bar">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <i class="ph-fill ph-check-circle" style="color:#34d399;"></i> Récord anotado: <strong id="lbl-apodo-guardado" style="color:#6ee7b7;">${sanitizarHTML(nombreParaGuardar)}</strong> · +${xpGanada.toLocaleString('es-AR')} XP
+                        </span>
+                        <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="sg2-btn-mini-edit"><i class="ph-bold ph-pencil-simple"></i> Cambiar</button>
+                    </div>
+                </div>
+
+                <div class="sg2-rings-row">
+                    <div class="sg2-ring-box">
+                        <div class="sg2-ring-svg-wrap">
+                            <svg width="100%" height="100%" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="51" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="7"/>
+                                <circle cx="60" cy="60" r="51" fill="none" stroke="${strokeColor}" stroke-width="7" stroke-dasharray="${circumfV2.toFixed(1)}" stroke-dashoffset="${dashOffV2.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                            </svg>
+                            <div class="sg2-ring-center">
+                                <strong style="color:${strokeColor};">${guessrPuntosTotales.toLocaleString('es-AR')}</strong>
+                                <span>/ 25.000 PTS</span>
+                            </div>
                         </div>
+                        <span class="sg2-ring-caption">Precisión Global: ${pctGlobal}%</span>
                     </div>
-                </div>
 
-                <!-- 2. CÍRCULO DERECHO: SP DE HABILIDAD + TOOLTIP FLOTANTE -->
-                <div class="endgame-ring-glow-wrapper sp-ring-wrapper" tabindex="0">
-                    <div class="sp-tooltip-bubble">
-                        Entrená a tus jugadores con SP para aumentar la calidad de tu equipo
-                    </div>
-                    <div class="endgame-ring-aura" style="width:105px; height:105px; background: radial-gradient(circle, #00ff77 0%, rgba(0,255,119,0.35) 42%, transparent 72%);"></div>
-                    <div class="result-score-ring" style="width:76px; height:76px; margin:0 auto; position:relative; z-index:1;">
-                        <svg width="76" height="76" viewBox="0 0 120 120" style="width:76px; height:76px;">
-                            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--border-strong)" stroke-width="10"/>
-                            <circle cx="60" cy="60" r="44" fill="none" stroke="#00ff77" stroke-width="10" stroke-dasharray="${circumf.toFixed(1)}" stroke-dashoffset="${spDashOff.toFixed(1)}" stroke-linecap="round" style="transition:stroke-dashoffset 1.5s ease; filter:drop-shadow(0 0 8px #00ff77);"/>
-                        </svg>
-                        <div class="score-num">
-                            <strong style="font-size:1.02rem; color:#00ff77; font-weight:900; line-height:1; letter-spacing:-0.3px;">+${spGanados}</strong>
-                            <span style="font-size:.50rem; color:#a7f3d0; font-weight:800; margin-top:2px; letter-spacing:0.6px;">SP</span>
+                    <div class="sg2-ring-box">
+                        <div class="sg2-ring-svg-wrap">
+                            <svg width="100%" height="100%" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="51" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="7"/>
+                                <circle cx="60" cy="60" r="51" fill="none" stroke="#f59e0b" stroke-width="7" stroke-dasharray="${circumfV2.toFixed(1)}" stroke-dashoffset="${spDashOffV2.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                            </svg>
+                            <div class="sg2-ring-center">
+                                <strong style="color:#fcd34d;">+${spGanados} SP</strong>
+                                <span>BOTÍN SP</span>
+                            </div>
                         </div>
+                        <span class="sg2-ring-caption">${tirosAlArea} ${tirosAlArea === 1 ? 'Tiro al Ángulo' : 'Tiros al Ángulo'} (&lt;15 km)</span>
                     </div>
+                </div>
+
+                ${wordleBoxHTML}
+
+                <div class="sg2-end-actions">
+                    <button type="button" onclick="abrirModalRanking(${paramRanking})" class="sg2-btn-tac amber"><span class="sg2-ic"><i class="ph-fill ph-trophy"></i></span> ${eraRetoDiario ? 'RANKING HOY' : 'RANKING'}</button>
+                    ${btnSecundarioEnd}
                 </div>
             </div>
 
-            <div class="endgame-area-list">
-                ${histHTML}
-            </div>
-
-            <div class="endgame-area-action">
-                <div style="display:flex; flex-direction:column; gap:7px; width:100%;">
-                    ${cartelGuardado}
-                    ${typeof obtenerHtmlBannerRetoDiario === 'function' ? obtenerHtmlBannerRetoDiario() : ''}
-                    ${botonCompartirDiario}
-                    <div style="display:flex; gap:8px; width:100%;">
-                        <button onclick="abrirModalRanking(${paramRanking})" class="btn-3d btn-endgame-rank" style="flex:1; font-size:.82rem; padding:9px 12px;"><img src="medalla-oro.webp" alt="Ranking" style="width:17px; height:17px; object-fit:contain;"> Ranking</button>
-                        ${botonRejugar}
-                    </div>
+            <div class="sg2-end-right">
+                <div class="sg2-summary-map-wrap">
+                    <span class="sg2-summary-map-badge"><i class="ph-fill ph-globe-hemisphere-west" style="color:#34d399;"></i> RUTA DE TUS 5 ESTADIOS</span>
+                    <div id="sg2-endgame-map"></div>
                 </div>
+                <div class="sg2-rounds-list">${filasSoloHTML}</div>
             </div>
         </div>
     </div>`;
+
     container.scrollTop = 0;
     esModoDiario = false;
+    setTimeout(() => {
+        if (typeof inicializarMapaResumenFinalV2 === 'function') inicializarMapaResumenFinalV2(rondasSnapshot);
+    }, 120);
     setTimeout(() => lanzarConfetti(document.getElementById('modal-card')), 250);
 }
 
@@ -3140,19 +3335,51 @@ function actualizarHUDSoloGuessr() {
     dock.style.setProperty('display', 'inline-flex', 'important');
     if (soloPill) soloPill.style.setProperty('display', 'inline-flex', 'important');
 
+    // Mode tag & telemetry (Zero conflict across Promesa / Crack / Leyenda / Diario / 24hs)
+    const modeTagEl = document.getElementById('sg2-solo-mode-tag');
+    const teleTxtEl = document.getElementById('sg2-telemetry-mode-txt');
+    if (modeTagEl) {
+        if (esModoDiario) {
+            modeTagEl.className = 'sg2-mode-badge diario';
+            modeTagEl.innerHTML = '<i class="ph-fill ph-calendar-star"></i> RETO DIARIO';
+            if (teleTxtEl) teleTxtEl.textContent = 'RETO DIARIO · REGLA ÚNICA';
+        } else if (esModoDesafioAsincronico) {
+            modeTagEl.className = 'sg2-mode-badge desafio';
+            modeTagEl.innerHTML = '<i class="ph-bold ph-hourglass-high"></i> DESAFÍO 24HS';
+            if (teleTxtEl) teleTxtEl.textContent = 'DESAFÍO 24 HORAS · 5 ESTADIOS';
+        } else if (guessrDificultad === 'facil') {
+            modeTagEl.className = 'sg2-mode-badge promesa';
+            modeTagEl.innerHTML = '<i class="ph-fill ph-sparkle"></i> PROMESA · 0.8x';
+            if (teleTxtEl) teleTxtEl.textContent = 'MODO PROMESA · CON PISTAS';
+        } else if (guessrDificultad === 'dificil') {
+            modeTagEl.className = 'sg2-mode-badge leyenda';
+            modeTagEl.innerHTML = '<i class="ph-fill ph-flame"></i> LEYENDA · 1.5x';
+            if (teleTxtEl) teleTxtEl.textContent = 'MODO LEYENDA · 45s SIN PISTAS';
+        } else {
+            modeTagEl.className = 'sg2-mode-badge crack';
+            modeTagEl.innerHTML = '<i class="ph-bold ph-compass"></i> CRACK · 1.0x';
+            if (teleTxtEl) teleTxtEl.textContent = 'MODO CRACK · VUELO LIBRE';
+        }
+    }
+
     // Round label
     const rLabel = document.getElementById('hud-round-label');
     if (rLabel) rLabel.textContent = `Ronda ${guessrRondaActual}/5`;
 
-    // Round dots
+    // 5-Round Stepper Chips with actual completed round points
     const dotsContainer = document.getElementById('hud-round-dots-bar');
     if (dotsContainer) {
         let dotsHtml = '';
         for (let i = 1; i <= 5; i++) {
-            let cls = 'hud-mini-dot';
-            if (i < guessrRondaActual) cls += ' done';
-            else if (i === guessrRondaActual) cls += ' current';
-            dotsHtml += `<span class="${cls}"></span>`;
+            const histItem = guessrHistorialRondas.find(h => h.ronda === i);
+            if (i < guessrRondaActual) {
+                const ptsK = histItem ? (histItem.puntos >= 1000 ? (histItem.puntos / 1000).toFixed(1) + 'k' : histItem.puntos) : '';
+                dotsHtml += `<span class="sg2-r-chip done">✓${ptsK ? ` <span class="sg2-r-pts">${ptsK}</span>` : ''}</span>`;
+            } else if (i === guessrRondaActual) {
+                dotsHtml += `<span class="sg2-r-chip active">R${i}</span>`;
+            } else {
+                dotsHtml += `<span class="sg2-r-chip">${i}</span>`;
+            }
         }
         dotsContainer.innerHTML = dotsHtml;
     }
@@ -3174,6 +3401,12 @@ function actualizarHUDSoloGuessr() {
     // Timer (Leyenda / Difícil)
     const timerBadge = document.getElementById('hud-timer-badge');
     const timerVal = document.getElementById('hud-timer-val');
+    const timerFill = document.getElementById('sg2-timer-fill');
+    const mcSolo = document.getElementById('modal-card');
+    if (mcSolo) {
+        mcSolo.classList.remove('sg2-versus-active');
+        mcSolo.classList.toggle('sg2-leyenda-active', guessrDificultad === 'dificil' && !esModoDiario);
+    }
 
     if (guessrDificultad === 'dificil' && !esModoDiario) {
         if (timerBadge) timerBadge.style.setProperty('display', 'inline-flex', 'important');
@@ -3182,6 +3415,7 @@ function actualizarHUDSoloGuessr() {
             const isUrgent = guessrTiempoRestanteIndividual <= 5 && guessrTiempoRestanteIndividual > 0;
             timerBadge.classList.toggle('timer-urgent-pulse', isUrgent);
         }
+        if (timerFill) timerFill.style.width = Math.max(0, (guessrTiempoRestanteIndividual / 45) * 100) + '%';
     } else {
         if (timerBadge) timerBadge.style.setProperty('display', 'none', 'important');
     }
@@ -3664,6 +3898,18 @@ function mostrarTauntEnPantalla(emoji, esMio) {
     setTimeout(() => {
         if (burbuja && burbuja.parentNode) burbuja.remove();
     }, 1850);
+
+    // 🎭 Toast broadcast lateral (1v1)
+    if (fallbackParent) {
+        fallbackParent.querySelectorAll('.sg2-emote-toast').forEach(t => t.remove());
+        const frasesMap = { '🥶': '¡Qué frío!', '🔥': '¡On fire!', '👑': '¡Soy el rey!', '🤡': '¡Afuera!' };
+        const emisor = esMio ? (obtenerNombreDisplay() || 'Vos') : (versusRivalNombre || 'Rival');
+        const toastEl = document.createElement('div');
+        toastEl.className = 'sg2-emote-toast' + (esMio ? ' mine' : '');
+        toastEl.innerHTML = `<span class="em">${emoji}</span><div><strong>${sanitizarHTML(emisor)}</strong><span>${frasesMap[emoji] || '¡Vamos!'}</span></div>`;
+        fallbackParent.appendChild(toastEl);
+        setTimeout(() => { try { if (toastEl.parentNode) toastEl.remove(); } catch(e) {} }, 2200);
+    }
 }
 // ========================================================
 // SPRINT VIRAL - PASO 2: MOTOR DE FRASES CON FOLKLORE
@@ -5450,3 +5696,442 @@ window.copiarLinkDesafio = copiarLinkDesafio;
 window.compartirResultadoDesafio = compartirResultadoDesafio;
 window.compartirResultadoDesafioWhatsApp = compartirResultadoDesafio;
 window.cargarYPresentarDesafioAsincronico = cargarYPresentarDesafioAsincronico;
+
+// =============================================================================
+// 🚀 STADIUMGUESSR 2.0 — CONTROLADORES DE HUB BENTO, REVEAL Y MAPA FINAL
+// =============================================================================
+window.sg2HubDiffSolo = 'medio';
+window.sg2HubDiffVs = 'medio';
+
+function sg2AvatarUrl(nombre, esPropio = false) {
+    let raw = '';
+    if (esPropio) {
+        raw = (typeof getPref === 'function' ? getPref('ev_avatar_hair', '1.webp') : '1.webp') || '1.webp';
+    } else if (typeof obtenerAvatarParaUsuario === 'function') {
+        raw = obtenerAvatarParaUsuario(nombre || 'Rival') || '4.webp';
+    }
+    raw = String(raw || '').trim().replace(/\.png$/i, '.webp');
+    if (!raw || raw === 'short' || raw === 'short.webp') {
+        if (esPropio) return '1.webp';
+        let h = 0;
+        const s = String(nombre || 'Rival');
+        for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+        return ((Math.abs(h) % 10) + 1) + '.webp';
+    }
+    if (!/\.(webp|png|jpe?g|svg)$/i.test(raw)) raw += '.webp';
+    return raw;
+}
+
+function seleccionarDiffInlineHub(tipo, diff) {
+    if (tipo === 'vs') {
+        window.sg2HubDiffVs = diff;
+        document.querySelectorAll('#sg2-vs-diff-strip .sg2-md-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.diff === diff);
+        });
+    } else {
+        window.sg2HubDiffSolo = diff;
+        document.querySelectorAll('#sg2-solo-diff-strip .sg2-diff-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.diff === diff);
+        });
+        const lbl = document.getElementById('sg2-btn-solo-label');
+        const btnGo = document.getElementById('sg2-btn-solo-go');
+        const mapName = { facil: 'PROMESA', medio: 'CRACK', dificil: 'LEYENDA' };
+        if (lbl) lbl.textContent = 'DESPEGAR EN ' + (mapName[diff] || 'CRACK');
+        if (btnGo) {
+            btnGo.classList.remove('emerald', 'amber', 'crimson');
+            btnGo.classList.add(diff === 'facil' ? 'emerald' : diff === 'dificil' ? 'crimson' : 'amber');
+        }
+        const recEl = document.getElementById('sg2-hub-solo-record');
+        if (recEl && typeof userStats !== 'undefined') {
+            const key = diff === 'facil' ? 'maxScore_facil' : diff === 'dificil' ? 'maxScore_dificil' : 'maxScore_medio';
+            const val = userStats[key] || (diff === 'medio' ? (userStats.maxScore || 0) : 0);
+            recEl.innerHTML = val > 0 ? `Récord: <strong>${Number(val).toLocaleString('es-AR')}</strong>` : 'Récord: <strong>Sin jugar</strong>';
+        }
+    }
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch(e) {}
+    }
+}
+
+function lanzarDesdeHubV2(modo) {
+    if (modo === 'versus_global') {
+        guessrDificultad = window.sg2HubDiffVs || 'medio';
+        cerrarModalGuessr();
+        buscarPartidaVersus();
+    } else if (modo === 'solo') {
+        const diff = window.sg2HubDiffSolo || 'medio';
+        guessrDificultad = diff;
+        cerrarModalGuessr();
+        iniciarTrivia(diff);
+    }
+}
+
+function actualizarRelojDiarioHubV2() {
+    const el = document.getElementById('sg2-hub-daily-clock');
+    if (!el) return;
+    try {
+        const ahora = new Date();
+        const partes = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Argentina/Buenos_Aires',
+            hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false
+        }).formatToParts(ahora);
+        let h = 0, m = 0, s = 0;
+        partes.forEach(p => {
+            if (p.type === 'hour') h = parseInt(p.value, 10);
+            if (p.type === 'minute') m = parseInt(p.value, 10);
+            if (p.type === 'second') s = parseInt(p.value, 10);
+        });
+        if (h === 24) h = 0;
+        const rest = Math.max(0, 86400 - (h * 3600 + m * 60 + s));
+        const pad = n => String(n).padStart(2, '0');
+        el.textContent = `${pad(Math.floor(rest / 3600))}:${pad(Math.floor((rest % 3600) / 60))}:${pad(rest % 60)}`;
+    } catch(e) {
+        el.textContent = '00:00:00';
+    }
+}
+
+function actualizarHubGuessrV2() {
+    try {
+        const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
+        const nick = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u && u.name ? u.name.split(' ')[0] : 'Jugador');
+        const xp = (typeof userStats !== 'undefined' && userStats.xpTotal) ? userStats.xpTotal : 0;
+        const sp = (typeof userStats !== 'undefined' && userStats.puntosHabilidad) ? userStats.puntosHabilidad : 0;
+        const wins = (typeof userStats !== 'undefined' && userStats.partidasGanadas) ? userStats.partidasGanadas : 0;
+        const vsTot = (typeof userStats !== 'undefined' && userStats.partidasVersus) ? Math.max(wins, userStats.partidasVersus) : wins;
+        const losses = Math.max(0, vsTot - wins);
+        const wr = vsTot > 0 ? Math.round((wins / vsTot) * 100) : 0;
+
+        let nivelTxt = 'NIVEL 1';
+        if (typeof NIVELES !== 'undefined' && typeof calcularNivelIdx === 'function') {
+            const idx = calcularNivelIdx(xp);
+            const niv = NIVELES[idx];
+            if (niv) nivelTxt = `NV. ${idx + 1} · ${niv.nombre.replace(/\s+Lvl\s+\d+/i, '').toUpperCase()}`;
+        }
+
+        const nickEl = document.getElementById('sg2-hub-nick');
+        const lvlEl = document.getElementById('sg2-hub-level');
+        const spChip = document.getElementById('sg2-hub-chip-sp');
+        const winChip = document.getElementById('sg2-hub-chip-wins');
+        const mobSp = document.getElementById('sg2-mob-sp');
+        const mobWins = document.getElementById('sg2-mob-wins');
+        const vsRec = document.getElementById('sg2-hub-1v1-record');
+        const avBox = document.getElementById('sg2-hub-avatar');
+
+        if (nickEl) nickEl.textContent = nick;
+        if (lvlEl) lvlEl.textContent = nivelTxt;
+        if (spChip) spChip.innerHTML = `<i class="ph-fill ph-lightning" style="color:#34d399;"></i> <span>${sp} SP</span>`;
+        if (winChip) winChip.innerHTML = `<i class="ph-fill ph-sword" style="color:#fbbf24;"></i> <span>${wins}V 1v1</span>`;
+        if (mobSp) mobSp.innerHTML = `<i class="ph-fill ph-lightning" style="color:#34d399;"></i> ${sp} SP`;
+        if (mobWins) mobWins.innerHTML = `<i class="ph-fill ph-sword" style="color:#fbbf24;"></i> ${wins}V 1v1`;
+        if (vsRec) {
+            vsRec.innerHTML = vsTot > 0
+                ? `Tu récord: <strong>${wins}V - ${losses}D</strong> (${wr}% WR)`
+                : `Tu récord: <strong>Sin duelos aún</strong>`;
+        }
+        if (avBox) {
+            const avUrl = sg2AvatarUrl(nick, true);
+            avBox.innerHTML = `<img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'">`;
+        }
+
+        // Estado Reto Diario hoy
+        const idUsuario = typeof getUserId === 'function' ? getUserId() : 'guest';
+        const hoy = new Date();
+        const fechaHoy = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+        const yaJugoHoy = localStorage.getItem('ev_reto_diario_fecha_' + idUsuario) === fechaHoy;
+        const btnDiario = document.getElementById('sg2-btn-jugar-diario');
+        if (btnDiario) {
+            if (yaJugoHoy) {
+                btnDiario.innerHTML = `<span class="sg2-ic"><i class="ph-bold ph-check"></i></span> RETO DE HOY COMPLETADO`;
+                btnDiario.classList.remove('emerald');
+                btnDiario.classList.add('slate');
+            } else {
+                btnDiario.innerHTML = `<span class="sg2-ic"><i class="ph-bold ph-play"></i></span> JUGAR RETO DE HOY`;
+                btnDiario.classList.remove('slate');
+                btnDiario.classList.add('emerald');
+            }
+        }
+
+        // Liga Privada actual
+        const codLiga = localStorage.getItem('ev_codigo_liga_amigos');
+        const ligaNameEl = document.getElementById('sg2-hub-liga-name');
+        const ligaSubEl = document.getElementById('sg2-hub-liga-sub');
+        if (ligaNameEl && ligaSubEl) {
+            if (codLiga) {
+                ligaNameEl.innerHTML = `<i class="ph-fill ph-users-three"></i> Liga "${sanitizarHTML(codLiga.replace(/_/g, ' '))}"`;
+                ligaSubEl.textContent = 'Entrá a ver tabla y retar a tus amigos H2H';
+            } else {
+                ligaNameEl.innerHTML = `<i class="ph-fill ph-users-three"></i> Liga Privada de Amigos`;
+                ligaSubEl.textContent = 'Creá tu liga o unite por link para competir';
+            }
+        }
+
+        // Sincronizar selector inline solo & reloj
+        seleccionarDiffInlineHub('solo', window.sg2HubDiffSolo || 'medio');
+        seleccionarDiffInlineHub('vs', window.sg2HubDiffVs || 'medio');
+        actualizarRelojDiarioHubV2();
+        if (window._sg2HubClockInterval) clearInterval(window._sg2HubClockInterval);
+        window._sg2HubClockInterval = setInterval(actualizarRelojDiarioHubV2, 1000);
+
+        // Cargar mini podio Salón de la Fama
+        const activeTab = document.querySelector('#sg2-hub-rank-tabs .sg2-rank-tab.active');
+        cargarMiniRankingHubV2(activeTab ? activeTab.dataset.tab : 'diario', activeTab);
+    } catch(e) {
+        console.warn('[SG2 Hub] Aviso al hidratar hub:', e);
+    }
+}
+
+async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
+    document.querySelectorAll('#sg2-hub-rank-tabs .sg2-rank-tab').forEach(b => {
+        b.classList.toggle('active', b === btnEl || b.dataset.tab === tab);
+    });
+    const listEl = document.getElementById('sg2-hub-rank-list');
+    if (!listEl) return;
+
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+        listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:#94a3b8; font-size:0.76rem;">Tocá <b>Ver Top 50 →</b> para explorar los rankings.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:#94a3b8; font-size:0.76rem;"><i class="ph-bold ph-circle-notch animate-spin" style="color:#34d399;"></i> Cargando podio...</div>`;
+
+    try {
+        const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
+        const miNick = ((typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u && u.name ? u.name.split(' ')[0] : '')).trim().toLowerCase();
+        let rows = [];
+
+        if (tab === 'v_historico') {
+            const { data } = await supabaseClient.rpc('obtener_ranking_versus_global', { p_tipo: 'historico' });
+            rows = (data || [])
+                .filter(f => f.nombre_jugador && !esRegistroBot(f.nombre_jugador, f.victorias_acumuladas))
+                .map(f => ({ nombre: f.nombre_jugador.trim(), valor: Number(f.victorias_acumuladas || 0), sufijo: 'V' }));
+        } else {
+            let clave = 'guessr_dificil';
+            if (tab === 'diario') {
+                const hoy = new Date();
+                clave = 'diario_' + hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+            }
+            const { data } = await supabaseClient.from('ranking').select('nombre, puntaje').eq('juego', clave).order('puntaje', { ascending: false }).limit(80);
+            const map = {};
+            (data || []).forEach(r => {
+                const n = (r.nombre || '').trim();
+                const p = Number(r.puntaje || 0);
+                if (!n || esRegistroBot(n, p)) return;
+                const k = n.toLowerCase();
+                if (!map[k] || p > map[k].valor) map[k] = { nombre: n, valor: p, sufijo: '' };
+            });
+            rows = Object.values(map).sort((a, b) => b.valor - a.valor);
+        }
+
+        if (!rows.length) {
+            listEl.innerHTML = `<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:0.76rem;">Todavía no hay marcas hoy.<br><b style="color:#6ee7b7;">¡Inaugurá el podio!</b></div>`;
+            return;
+        }
+
+        const top4 = rows.slice(0, 4);
+        const miIdx = miNick ? rows.findIndex(r => r.nombre.toLowerCase() === miNick) : -1;
+        const mostrarList = [...top4];
+        if (miIdx >= 4) {
+            mostrarList[3] = { ...rows[miIdx], posReal: miIdx + 1, esMio: true };
+        }
+
+        let html = '';
+        mostrarList.forEach((item, idx) => {
+            const pos = item.posReal || (idx + 1);
+            const posCls = pos === 1 ? 'g1' : pos === 2 ? 'g2' : pos === 3 ? 'g3' : '';
+            const esPropio = item.esMio || (miNick && item.nombre.toLowerCase() === miNick);
+            const avUrl = sg2AvatarUrl(item.nombre, esPropio);
+            const avHTML = `<div class="sg2-rank-av"><img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'"></div>`;
+            const valFmt = item.sufijo ? `${item.valor}${item.sufijo}` : item.valor.toLocaleString('es-AR');
+            const safeN = item.nombre.replace(/'/g, "\\'");
+            html += `
+            <div class="sg2-rank-row ${esPropio ? 'me' : ''}" onclick="if(typeof inspeccionarPerfilRival==='function') inspeccionarPerfilRival('${safeN}')">
+                <span class="sg2-rank-pos ${posCls}">#${pos}</span>
+                ${avHTML}
+                <div class="sg2-rank-name">
+                    <strong>${sanitizarHTML(item.nombre)}${esPropio ? ' (Vos)' : ''}</strong>
+                    <span>${tab === 'v_historico' ? 'Victorias 1v1' : tab === 'diario' ? 'Reto de hoy' : 'Modo Leyenda'}</span>
+                </div>
+                <span class="sg2-rank-pts">${valFmt}</span>
+            </div>`;
+        });
+        listEl.innerHTML = html;
+    } catch(e) {
+        listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:#94a3b8; font-size:0.76rem;">No se pudo cargar el podio ahora.</div>`;
+    }
+}
+
+function ocultarRevealRondaV2() {
+    const deck = document.getElementById('sg2-round-reveal-deck');
+    if (deck) {
+        deck.classList.remove('active');
+        deck.innerHTML = '';
+    }
+}
+
+function renderizarRevealRondaV2(cfg) {
+    const deck = document.getElementById('sg2-round-reveal-deck');
+    if (!deck || !cfg || !cfg.estadioObj) return;
+
+    const estNombre = bscarPropiedad(cfg.estadioObj, 'Estadio') || 'Estadio';
+    const club = bscarPropiedad(cfg.estadioObj, 'Club') || '';
+    const pais = bscarPropiedad(cfg.estadioObj, 'País') || '';
+    const liga = bscarPropiedad(cfg.estadioObj, 'Liga') || pais || 'ESTADIO REVELADO';
+    const capRaw = String(bscarPropiedad(cfg.estadioObj, 'Capacidad') || '').replace(/[^0-9]/g, '');
+    const capTxt = capRaw ? ` · 👥 ${parseInt(capRaw, 10).toLocaleString('es-AR')} esp.` : '';
+    const fotoDb = bscarPropiedad(cfg.estadioObj, 'Foto') || '';
+    const crestUrl = typeof resolverUrlFotoClub === 'function' ? resolverUrlFotoClub(club, pais, fotoDb, '') : '';
+
+    const dist = cfg.dist;
+    const pts = cfg.pts || 0;
+    const distTxt = isNaN(dist) ? '?' : (dist < 1 ? `${Math.round(dist * 1000)} metros` : `${dist.toFixed(1)} km`);
+    const esUltima = guessrRondaActual >= 5;
+    const nextLbl = esUltima ? 'VER RESULTADOS FINALES' : `SIGUIENTE RONDA (${guessrRondaActual + 1}/5)`;
+
+    let middleHTML = '';
+    let actionHTML = '';
+
+    if (cfg.es1v1) {
+        const rvPts = cfg.rivalPts || 0;
+        const rvDist = cfg.rivalDist;
+        const rvDistTxt = (isNaN(rvDist) || rvDist >= 9999) ? 'Sin pin' : (rvDist < 1 ? `${Math.round(rvDist * 1000)} m` : `${rvDist.toFixed(1)} km`);
+        const diffPts = pts - rvPts;
+        const totalR = (pts + rvPts) || 1;
+        const pctMe = Math.min(Math.max(Math.round((pts / totalR) * 100), 12), 88);
+        const pillCls = diffPts >= 0 ? '' : 'far';
+        const pillTxt = diffPts > 0
+            ? `🏆 GANASTE LA RONDA · ${distTxt} vs ${rvDistTxt}`
+            : diffPts < 0
+            ? `⚡ RIVAL MÁS CERCA · ${distTxt} vs ${rvDistTxt}`
+            : `🤝 EMPATE EN LA RONDA · ${distTxt}`;
+        const diffBadge = diffPts >= 0
+            ? `<span class="diff">+${diffPts.toLocaleString('es-AR')} A FAVOR</span>`
+            : `<span class="diff neg">${diffPts.toLocaleString('es-AR')} PTS</span>`;
+
+        middleHTML = `
+        <div class="sg2-reveal-score-col">
+            <div class="sg2-reveal-badges"><span class="sg2-hit-pill ${pillCls}">${pillTxt}</span></div>
+            <div class="sg2-bar-track">
+                <div class="sg2-bar-fill" style="width:${pctMe}%;"></div>
+                <div class="sg2-bar-fill rival" style="width:${100 - pctMe}%;"></div>
+            </div>
+            <div class="sg2-reveal-compare">
+                <span class="me">VOS: +${pts.toLocaleString('es-AR')}</span>
+                ${diffBadge}
+                <span class="rv">${sanitizarHTML((cfg.rivalNombre || 'Rival').toUpperCase())}: +${rvPts.toLocaleString('es-AR')}</span>
+            </div>
+        </div>`;
+
+        actionHTML = `
+        <div class="sg2-reveal-next-col">
+            <button type="button" class="sg2-btn-tac emerald" disabled style="width:100%; opacity:0.95;">
+                <span class="sg2-ic"><i class="ph-bold ph-timer"></i></span> ${nextLbl}
+            </button>
+            <div class="sg2-auto-lbl">Total 1v1: <b style="color:#6ee7b7;">${guessrPuntosTotales.toLocaleString('es-AR')}</b> vs <b style="color:#fda4af;">${rivalPuntosTotales.toLocaleString('es-AR')}</b> · Auto en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
+        </div>`;
+    } else {
+        const hitCls = dist < 100 ? '' : dist < 500 ? 'mid' : 'far';
+        const hitLbl = dist < 15 ? `🎯 ¡TIRO AL ÁNGULO! · A ${distTxt}`
+            : dist < 150 ? `⚽ ¡AL TRAVESAÑO! · A ${distTxt}`
+            : dist < 600 ? `💨 CERCA DEL PALO · A ${distTxt}`
+            : `📍 UBICADO A ${distTxt}`;
+        const spBonusHtml = (!isNaN(dist) && dist < 15) ? `<span class="sg2-sp-pill">⚡ +1 SP BONUS</span>` : '';
+        const pctBar = Math.min(100, Math.max(4, Math.round((pts / 5000) * 100)));
+        const maxPosible = guessrRondaActual * 5000;
+
+        middleHTML = `
+        <div class="sg2-reveal-score-col">
+            <div class="sg2-reveal-badges">
+                <span class="sg2-hit-pill ${hitCls}">${hitLbl}</span>
+                ${spBonusHtml}
+            </div>
+            <div class="sg2-bar-track"><div class="sg2-bar-fill" style="width:${pctBar}%;"></div></div>
+            <div class="sg2-reveal-compare">
+                <span>Ronda: <span class="me">+${pts.toLocaleString('es-AR')} PTS</span></span>
+                <span>Acumulado: <b style="color:#f8fafc;">${guessrPuntosTotales.toLocaleString('es-AR')}</b> / ${maxPosible.toLocaleString('es-AR')}</span>
+            </div>
+        </div>`;
+
+        actionHTML = `
+        <div class="sg2-reveal-next-col">
+            <button type="button" class="sg2-btn-tac emerald" onclick="avanzarDeRondaGuessr()" style="width:100%;">
+                <span class="sg2-ic"><i class="ph-bold ph-arrow-right"></i></span> ${nextLbl}
+            </button>
+            <div class="sg2-auto-lbl"><i class="ph-bold ph-timer"></i> Avance automático en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
+        </div>`;
+    }
+
+    deck.innerHTML = `
+    <div class="sg2-reveal-grid">
+        <div class="sg2-reveal-stadium">
+            <div class="sg2-reveal-crest-box">
+                <img src="${crestUrl || 'mundo.webp'}" alt="${sanitizarHTML(club || estNombre)}" onerror="this.onerror=null;this.src='mundo.webp'">
+            </div>
+            <div class="sg2-reveal-meta">
+                <span class="sg2-reveal-eyebrow">ESTADIO REVELADO · ${sanitizarHTML(String(liga).toUpperCase())}</span>
+                <h3>${sanitizarHTML(estNombre)}</h3>
+                <p>📍 ${sanitizarHTML([club, pais].filter(Boolean).join(' · ') || 'Mundo')}${capTxt}</p>
+            </div>
+        </div>
+        ${middleHTML}
+        ${actionHTML}
+    </div>`;
+    deck.classList.add('active');
+}
+
+function inicializarMapaResumenFinalV2(rondas) {
+    const el = document.getElementById('sg2-endgame-map');
+    if (!el || typeof L === 'undefined') return;
+    if (window._sg2EndgameMap) {
+        try { window._sg2EndgameMap.remove(); } catch(e) {}
+        window._sg2EndgameMap = null;
+    }
+    const valid = (rondas || []).filter(r => typeof r.lat === 'number' && !isNaN(r.lat) && typeof r.lng === 'number' && !isNaN(r.lng));
+    const map = L.map(el, { zoomControl: false, attributionControl: false }).setView([12, -20], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+    window._sg2EndgameMap = map;
+
+    if (valid.length > 0) {
+        const coords = valid.map(r => [r.lat, r.lng]);
+        if (coords.length > 1) {
+            L.polyline(coords, { color: '#34d399', weight: 1.8, dashArray: '4,6', opacity: 0.65 }).addTo(map);
+        }
+        valid.forEach(r => {
+            const cls = (r.puntos || 0) >= 4000 ? '' : 'amber';
+            L.marker([r.lat, r.lng], {
+                icon: L.divIcon({ className: '', html: `<div class="sg2-pin-num ${cls}">${r.ronda}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] })
+            }).addTo(map).bindTooltip(`${r.estadio} (+${r.puntos})`, { direction: 'top' });
+        });
+        try { map.fitBounds(coords, { padding: [26, 26], maxZoom: 6 }); } catch(e) {}
+    }
+    setTimeout(() => { try { map.invalidateSize(); } catch(e) {} }, 250);
+}
+
+function compartirRetoDiarioRed(red) {
+    const hoy = new Date();
+    const fechaText = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
+    let emojis = '';
+    (guessrHistorialRondas || []).forEach(r => {
+        if (r.puntos >= 4500) emojis += '🟩 ';
+        else if (r.puntos >= 3000) emojis += '🟨 ';
+        else if (r.puntos >= 1500) emojis += '🟧 ';
+        else emojis += '🟥 ';
+    });
+    const texto = `🏟️ StadiumGuessr · Reto Diario ${fechaText}\n🏆 ${guessrPuntosTotales.toLocaleString('es-AR')} / 25.000 PTS\n${emojis.trim()}\n⚽ ¿Me superás hoy? https://www.estadiosvirtuales.com`;
+    const enc = encodeURIComponent(texto);
+    if (red === 'wa') {
+        window.open(`https://wa.me/?text=${enc}`, '_blank', 'noopener');
+    } else if (red === 'x') {
+        window.open(`https://twitter.com/intent/tweet?text=${enc}`, '_blank', 'noopener');
+    } else {
+        compartirRetoDiarioWordle();
+    }
+}
+
+window.seleccionarDiffInlineHub = seleccionarDiffInlineHub;
+window.lanzarDesdeHubV2 = lanzarDesdeHubV2;
+window.actualizarHubGuessrV2 = actualizarHubGuessrV2;
+window.cargarMiniRankingHubV2 = cargarMiniRankingHubV2;
+window.renderizarRevealRondaV2 = renderizarRevealRondaV2;
+window.ocultarRevealRondaV2 = ocultarRevealRondaV2;
+window.inicializarMapaResumenFinalV2 = inicializarMapaResumenFinalV2;
+window.compartirRetoDiarioRed = compartirRetoDiarioRed;
