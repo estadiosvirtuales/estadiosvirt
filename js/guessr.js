@@ -298,7 +298,7 @@ window.volverAModosGuessr = function() {
     if (vTipoSala) vTipoSala.style.display = 'none';
     if (vDiff) vDiff.style.display = 'none';
     if (title) title.innerHTML = 'STADIUM<span>GUESSR</span>';
-    if (sub) sub.textContent = 'Sobrevuelos aéreos HD · Estadios del mundo';
+    if (sub) sub.textContent = 'Sobrevuelos aéreos · Estadios del mundo';
     destinoDificultadActual = { modo: '', extra: null };
 };
 
