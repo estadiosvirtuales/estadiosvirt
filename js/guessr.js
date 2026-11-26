@@ -2362,10 +2362,10 @@ async function finalizarJuegoGuessr(){
         versusLigaOrigen = null;
 
         const botonFinal = ligaJugada 
-            ? `<button onclick="cerrarModalVideo(); abrirModalLigaAmigosPrivada();" class="sg2-btn-tac emerald" style="width:100%;"><span class="sg2-ic"><i class="ph-fill ph-users-three"></i></span> VOLVER A MI LIGA</button>`
+            ? `<button onclick="cerrarModalVideo(); abrirModalLigaAmigosPrivada();" class="sg2-btn-tac emerald" style="width:100%;">VOLVER A MI LIGA</button>`
             : `<div class="sg2-end-actions">
-                <button onclick="cerrarModalVideo(); buscarPartidaVersus();" class="sg2-btn-tac crimson"><span class="sg2-ic"><i class="ph-bold ph-sword"></i></span> NUEVO 1 VS 1</button>
-                <button onclick="cerrarModalVideo(); abrirModalRanking('v_historico');" class="sg2-btn-tac amber"><span class="sg2-ic"><i class="ph-fill ph-trophy"></i></span> RANKING 1V1</button>
+                <button onclick="cerrarModalVideo(); buscarPartidaVersus();" class="sg2-btn-tac crimson">NUEVO 1 VS 1</button>
+                <button onclick="cerrarModalVideo(); abrirModalRanking('v_historico');" class="sg2-btn-tac amber">RANKING 1V1</button>
                </div>`;
 
         // Lectura de H2H real acumulado
@@ -2582,7 +2582,7 @@ async function finalizarJuegoGuessr(){
             </div>
             <div class="sg2-wordle-squares">${sqHtml}</div>
             <button type="button" onclick="compartirRetoDiarioWordle()" class="sg2-btn-tac emerald" style="width:100%;">
-                <span class="sg2-ic"><i class="ph-bold ph-share-network"></i></span> COMPARTIR RESULTADO
+                COMPARTIR RESULTADO
             </button>
         </div>`;
     }
@@ -2610,8 +2610,8 @@ async function finalizarJuegoGuessr(){
 
     const tituloEnd = eraRetoDiario ? '¡RETO DIARIO COMPLETADO!' : '¡MISIÓN COMPLETADA!';
     const btnSecundarioEnd = eraRetoDiario
-        ? `<button type="button" onclick="cerrarModalVideo(); abrirModalGuessr();" class="sg2-btn-tac slate"><i class="ph-bold ph-sword" style="color:#fb7185;"></i> JUGAR 1 VS 1</button>`
-        : `<button type="button" onclick="iniciarTrivia(window.guessrDificultad || 'medio')" class="sg2-btn-tac emerald"><span class="sg2-ic"><i class="ph-bold ph-arrow-counter-clockwise"></i></span> REJUGAR</button>`;
+        ? `<button type="button" onclick="cerrarModalVideo(); abrirModalGuessr();" class="sg2-btn-tac slate">JUGAR 1 VS 1</button>`
+        : `<button type="button" onclick="iniciarTrivia(window.guessrDificultad || 'medio')" class="sg2-btn-tac emerald">REJUGAR</button>`;
 
     const rondasSnapshot = [...guessrHistorialRondas];
 
@@ -2663,7 +2663,7 @@ async function finalizarJuegoGuessr(){
                 ${wordleBoxHTML}
 
                 <div class="sg2-end-actions">
-                    <button type="button" onclick="abrirModalRanking(${paramRanking})" class="sg2-btn-tac amber"><span class="sg2-ic"><i class="ph-fill ph-trophy"></i></span> ${eraRetoDiario ? 'RANKING HOY' : 'RANKING'}</button>
+                    <button type="button" onclick="abrirModalRanking(${paramRanking})" class="sg2-btn-tac amber">${eraRetoDiario ? 'RANKING HOY' : 'RANKING'}</button>
                     ${btnSecundarioEnd}
                 </div>
             </div>
@@ -5885,10 +5885,8 @@ function actualizarHubGuessrV2() {
 
         if (nickEl) nickEl.textContent = nick;
         if (lvlEl) lvlEl.textContent = nivelTxt;
-        if (spChip) spChip.innerHTML = `<i class="ph-fill ph-lightning" style="color:#34d399;"></i> <span>${sp} SP</span>`;
-        if (winChip) winChip.innerHTML = `<i class="ph-fill ph-sword" style="color:#fbbf24;"></i> <span>${wins}V 1v1</span>`;
-        if (mobSp) mobSp.innerHTML = `<i class="ph-fill ph-lightning" style="color:#34d399;"></i> ${sp} SP`;
-        if (mobWins) mobWins.innerHTML = `<i class="ph-fill ph-sword" style="color:#fbbf24;"></i> ${wins}V 1v1`;
+        if (winChip) winChip.innerHTML = `<span>${wins}V 1v1</span>`;
+        if (mobWins) mobWins.textContent = `${wins}V 1v1`;
         if (vsRec) {
             vsRec.innerHTML = vsTot > 0
                 ? `Tu récord: <strong>${wins}V - ${losses}D</strong> (${wr}% WR)`
@@ -5907,11 +5905,11 @@ function actualizarHubGuessrV2() {
         const btnDiario = document.getElementById('sg2-btn-jugar-diario');
         if (btnDiario) {
             if (yaJugoHoy) {
-                btnDiario.innerHTML = `<span class="sg2-ic"><i class="ph-bold ph-check"></i></span> RETO DE HOY COMPLETADO`;
+                btnDiario.textContent = 'RETO DE HOY COMPLETADO';
                 btnDiario.classList.remove('emerald');
                 btnDiario.classList.add('slate');
             } else {
-                btnDiario.innerHTML = `<span class="sg2-ic"><i class="ph-bold ph-play"></i></span> JUGAR RETO DE HOY`;
+                btnDiario.textContent = 'JUGAR RETO DE HOY';
                 btnDiario.classList.remove('slate');
                 btnDiario.classList.add('emerald');
             }
@@ -5923,10 +5921,10 @@ function actualizarHubGuessrV2() {
         const ligaSubEl = document.getElementById('sg2-hub-liga-sub');
         if (ligaNameEl && ligaSubEl) {
             if (codLiga) {
-                ligaNameEl.innerHTML = `<i class="ph-fill ph-users-three"></i> Liga "${sanitizarHTML(codLiga.replace(/_/g, ' '))}"`;
+                ligaNameEl.innerHTML = `<img src="icono-liga.webp" class="sg2-liga-3d-ic" alt=""> Liga "${sanitizarHTML(codLiga.replace(/_/g, ' '))}"`;
                 ligaSubEl.textContent = 'Entrá a ver tabla y retar a tus amigos H2H';
             } else {
-                ligaNameEl.innerHTML = `<i class="ph-fill ph-users-three"></i> Liga Privada de Amigos`;
+                ligaNameEl.innerHTML = `<img src="icono-liga.webp" class="sg2-liga-3d-ic" alt=""> Liga Privada de Amigos`;
                 ligaSubEl.textContent = 'Creá tu liga o unite por link para competir';
             }
         }
@@ -6090,7 +6088,7 @@ function renderizarRevealRondaV2(cfg) {
         actionHTML = `
         <div class="sg2-reveal-next-col">
             <button type="button" class="sg2-btn-tac emerald" disabled style="width:100%; opacity:0.95;">
-                <span class="sg2-ic"><i class="ph-bold ph-timer"></i></span> ${nextLbl}
+                ${nextLbl}
             </button>
             <div class="sg2-auto-lbl">Total 1v1: <b style="color:#6ee7b7;">${guessrPuntosTotales.toLocaleString('es-AR')}</b> vs <b style="color:#fda4af;">${rivalPuntosTotales.toLocaleString('es-AR')}</b> · Auto en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
         </div>`;
@@ -6120,9 +6118,9 @@ function renderizarRevealRondaV2(cfg) {
         actionHTML = `
         <div class="sg2-reveal-next-col">
             <button type="button" class="sg2-btn-tac emerald" onclick="avanzarDeRondaGuessr()" style="width:100%;">
-                <span class="sg2-ic"><i class="ph-bold ph-arrow-right"></i></span> ${nextLbl}
+                ${nextLbl}
             </button>
-            <div class="sg2-auto-lbl"><i class="ph-bold ph-timer"></i> Avance automático en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
+            <div class="sg2-auto-lbl">Avance automático en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
         </div>`;
     }
 

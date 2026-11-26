@@ -693,8 +693,10 @@ html:not([data-theme="light"]) .liga-tab-btn {
 }
 
 html:not([data-theme="light"]) .liga-tab-btn.active,
-html:not([data-theme="light"]) #liga-amigos-modal .liga-tab-btn.active,
-html:not([data-theme="light"]) #ranking-modal .liga-tab-btn.active {
+html:not([data-theme="light"]) #liga-amigos-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active,
+html:not([data-theme="light"]) #liga-amigos-modal .ranking-left-panel .liga-tab-btn[onclick*="puntaje"].active,
+html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active,
+html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .liga-tab-btn[onclick*="solo"].active {
   background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
   border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
   border-top-color: rgba(110, 231, 183, 0.88) !important;
@@ -703,10 +705,42 @@ html:not([data-theme="light"]) #ranking-modal .liga-tab-btn.active {
   text-shadow: none !important;
 }
 
-html:not([data-theme="light"]) #liga-amigos-modal .liga-tab-btn.active span,
-html:not([data-theme="light"]) #ranking-modal .liga-tab-btn.active span {
+html:not([data-theme="light"]) #liga-amigos-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active span,
+html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active span {
   color: #ecfdf5 !important;
   text-shadow: none !important;
+}
+
+[data-theme="light"] .gc-v2-cta,
+[data-theme="light"] .sc-v2-cta {
+  color: #f8fafc !important;
+}
+
+.sg2-liga-3d-ic {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+#sg2-hub-liga-name {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+#sg2-solo-diff-strip .sg2-diff-chip {
+  justify-content: center !important;
+  padding: 12px 11px !important;
+}
+
+#sg2-friends-mode-strip .sg2-friend-opt {
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  padding: 12px 10px !important;
 }
 
 html:not([data-theme="light"]) .once-quick-btn.once-btn-auto {
