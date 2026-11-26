@@ -770,6 +770,12 @@ function switchTabMapa(event, btn) {
 }
 window.switchTabMapa = switchTabMapa;
 
+function cerrarTriviasCard(event) {
+    if (event) event.stopPropagation();
+    document.querySelectorAll('.trivia-balloon.active').forEach(x => x.classList.remove('active'));
+}
+window.cerrarTriviasCard = cerrarTriviasCard;
+
 function toggleTriviaPopup(event, el) {
     if (event) event.stopPropagation();
 
@@ -779,15 +785,18 @@ function toggleTriviaPopup(event, el) {
         return;
     }
 
-    const g = el.querySelector('.trivia-balloon');
+    const card = el.closest('.card');
+    const g = (card && card.querySelector('.trivia-balloon')) || el.querySelector('.trivia-balloon');
     if (!g) return;
     const open = g.classList.contains('active');
     document.querySelectorAll('.trivia-balloon').forEach(x => x.classList.remove('active'));
     if (!open) {
         g.classList.add('active');
+        const bTrivia = g.querySelector('.b-trivia');
+        if (bTrivia) bTrivia.scrollTop = 0;
         if (typeof userStats !== 'undefined') {
             userStats.triviasVistas = (userStats.triviasVistas || 0) + 1;
-            const cardTitle = el.closest('.card')?.querySelector('.card-title')?.textContent;
+            const cardTitle = card?.querySelector('.card-title')?.textContent;
             if (cardTitle && userStats.triviasDescubiertas) userStats.triviasDescubiertas.add(cardTitle);
             if (typeof guardarStats === 'function') guardarStats();
         }
@@ -803,12 +812,12 @@ function abrirModalTriviaMobile(el) {
 
     const estadio = card.querySelector('.card-title')?.textContent?.trim() || 'Estadio';
     const sub = card.querySelector('.card-subtitle')?.textContent?.trim() || '';
-    const triviaText = el.querySelector('.b-trivia p')?.textContent?.trim() || '¡Este estadio esconde grandes historias!';
-    const btnMapa = el.querySelector('.b-tab[data-estadio]');
+    const triviaText = (card.querySelector('.b-trivia p') || el.querySelector('.b-trivia p'))?.textContent?.trim() || '¡Este estadio esconde grandes historias!';
+    const btnMapa = card.querySelector('.b-tab[data-estadio]') || el.querySelector('.b-tab[data-estadio]');
     const pais = btnMapa?.dataset?.pais || '';
     const lat = btnMapa?.dataset?.lat || '';
     const lng = btnMapa?.dataset?.lng || '';
-    const logoImg = el.querySelector('.card-img-logo');
+    const logoImg = card.querySelector('.card-img-logo') || el.querySelector('.card-img-logo');
 
     const modal = document.getElementById('trivia-mobile-modal');
     if (!modal) return;
@@ -1091,7 +1100,7 @@ function renderizarTarjetas(lista) {
         t.className = 'card animate-fade-up';
         t.style.animationDelay = `${idx * .04}s`;
         t.dataset.linkVideo = linkVideo;
-        t.innerHTML = `<div class="estadio-foto-container" style="background:${fond};" onclick="toggleTriviaPopup(event,this)"><div class="trivia-hint" title="Dato curioso"><i class="ph-fill ph-lightbulb"></i></div>${imgHTML}<div class="trivia-balloon" onclick="event.stopPropagation()"><div class="balloon-tabs"><button class="b-tab active" onclick="switchTab(event,this,'trivia')">Trivia</button><button class="b-tab" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="switchTabMapa(event,this)">Mapa</button></div><div class="b-content b-trivia active"><p>${datoL}</p></div><div class="b-content b-mapa"></div></div></div><div class="card-content"><h2 class="card-title">${estadio}</h2><p class="card-subtitle">${club} · ${pais}</p><button onclick="abrirVideoDesdeCard(event,this)" class="btn-view"><i class="ph-bold ph-play"></i> Ver Estadio</button><div class="fan-checklist-row"><button type="button" class="fan-badge-btn fan-fui ${yaFui ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'yaFui')"><i class="ph-bold ph-map-pin"></i> <span>Ya fui</span></button><button type="button" class="fan-badge-btn fan-quiero ${quieroIr ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'quieroIr')"><i class="ph-bold ph-star"></i> <span>Quiero ir</span></button></div><div class="rating-box"><span class="rating-title">${lRating}</span>${estrellasHTML}</div></div>`;
+        t.innerHTML = `<div class="estadio-foto-container" style="background:${fond};" onclick="toggleTriviaPopup(event,this)"><div class="trivia-hint" title="Dato curioso"><i class="ph-fill ph-lightbulb"></i></div>${imgHTML}</div><div class="trivia-balloon" onclick="event.stopPropagation()"><div class="balloon-tabs"><button type="button" class="b-tab active" onclick="switchTab(event,this,'trivia')">Trivia</button><button type="button" class="b-tab" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="switchTabMapa(event,this)">Mapa</button><button type="button" class="b-close" onclick="cerrarTriviasCard(event)" title="Cerrar"><i class="ph-bold ph-x"></i></button></div><div class="b-content b-trivia active"><div class="b-trivia-header"><strong>${estadio}</strong><span>${club} · ${pais}</span></div><p>${datoL}</p></div><div class="b-content b-mapa"></div></div><div class="card-content"><h2 class="card-title">${estadio}</h2><p class="card-subtitle">${club} · ${pais}</p><button onclick="abrirVideoDesdeCard(event,this)" class="btn-view"><i class="ph-bold ph-play"></i> Ver Estadio</button><div class="fan-checklist-row"><button type="button" class="fan-badge-btn fan-fui ${yaFui ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'yaFui')"><i class="ph-bold ph-map-pin"></i> <span>Ya fui</span></button><button type="button" class="fan-badge-btn fan-quiero ${quieroIr ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'quieroIr')"><i class="ph-bold ph-star"></i> <span>Quiero ir</span></button></div><div class="rating-box"><span class="rating-title">${lRating}</span>${estrellasHTML}</div></div>`;
         gr.appendChild(t);
     });
 }
