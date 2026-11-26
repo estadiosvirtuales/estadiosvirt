@@ -711,6 +711,7 @@ html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .ranking-tabs-
   text-shadow: none !important;
 }
 
+[data-theme="light"] .game-modes .game-card span.gc-v2-cta,
 [data-theme="light"] .gc-v2-cta,
 [data-theme="light"] .sc-v2-cta {
   color: #f8fafc !important;
@@ -726,9 +727,10 @@ html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .ranking-tabs-
 }
 
 #sg2-hub-liga-name {
-  display: inline-flex !important;
+  display: flex !important;
   align-items: center !important;
   gap: 5px !important;
+  margin-bottom: 2px !important;
 }
 
 #sg2-solo-diff-strip .sg2-diff-chip {
