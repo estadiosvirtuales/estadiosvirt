@@ -2045,7 +2045,7 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     max-width: calc(100vw - 24px) !important;
   }
 
-  /* Mobile 1v1 Taunts Dock + Emote Toast right above the compact 175px Map */
+  /* Mobile 1v1 Taunts Dock + Emote Toast ride smoothly above the map (collapsed 175px or expanded 55vh) */
   #game-ui.versus-active #taunts-container.taunts-dock {
     position: absolute !important;
     left: 10px !important;
@@ -2063,6 +2063,10 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     z-index: 2040 !important;
     pointer-events: auto !important;
+    transition: bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #game-ui.versus-active.sg2-map-expanded #taunts-container.taunts-dock {
+    bottom: calc(55vh + 18px) !important;
   }
   #game-ui.versus-active #taunts-container.taunts-dock .taunt-btn {
     width: 30px !important;
@@ -2080,6 +2084,10 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     padding: 6px 10px !important;
     gap: 6px !important;
     z-index: 2045 !important;
+    transition: bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #modal-card.sg2-map-expanded .sg2-emote-toast {
+    bottom: calc(55vh + 18px) !important;
   }
   .sg2-emote-toast .em { font-size: 1.2rem; }
   .sg2-emote-toast strong { font-size: 0.6rem; }

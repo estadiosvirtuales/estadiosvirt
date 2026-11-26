@@ -181,7 +181,7 @@ function cerrarModalVideo(){
     document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
     if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
     const modalCardEl = document.getElementById('modal-card');
-    if (modalCardEl) modalCardEl.classList.remove('sg2-pressure-active', 'sg2-round-resolved', 'sg2-endgame-wide', 'sg2-leyenda-active', 'sg2-versus-active');
+    if (modalCardEl) modalCardEl.classList.remove('sg2-pressure-active', 'sg2-round-resolved', 'sg2-endgame-wide', 'sg2-leyenda-active', 'sg2-versus-active', 'sg2-map-expanded');
     if (window._sg2EndgameMap) { try { window._sg2EndgameMap.remove(); } catch(e) {} window._sg2EndgameMap = null; }
     if (Array.isArray(window._sg2ExtraMapLayers)) { window._sg2ExtraMapLayers.forEach(l => { try { if (l && l.remove) l.remove(); } catch(e) {} }); window._sg2ExtraMapLayers = []; }
     const sb = document.getElementById('versus-live-scoreboard');
@@ -199,7 +199,7 @@ function cerrarModalVideo(){
     const hud = document.querySelector('.guessr-top-hud');
     if (hud) hud.classList.remove('hud-versus-active');
     const gameUi = document.getElementById('game-ui');
-    if (gameUi) gameUi.classList.remove('versus-active');
+    if (gameUi) gameUi.classList.remove('versus-active', 'sg2-map-expanded');
     document.getElementById('video-modal').style.display='none';document.getElementById('modal-video-container').innerHTML='';document.getElementById('game-ui').style.display='none';document.getElementById('modal-card').classList.remove('stadium-guessr-layout');document.getElementById('modal-card').classList.remove('resultado-final');
     try{if(guessrMapInstance){guessrMapInstance.remove();guessrMapInstance=null;}}catch(e){guessrMapInstance=null;}
     try{if(guessrUserMarker)guessrUserMarker.remove();}catch(e){}try{if(guessrTargetMarker)guessrTargetMarker.remove();}catch(e){}try{if(guessrPolyline)guessrPolyline.remove();}catch(e){}
@@ -1802,6 +1802,11 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
             quedoExpandido = true;
         }
     }
+
+    const gameUiMap = document.getElementById('game-ui');
+    const modalCardMap = document.getElementById('modal-card');
+    if (gameUiMap) gameUiMap.classList.toggle('sg2-map-expanded', quedoExpandido);
+    if (modalCardMap) modalCardMap.classList.toggle('sg2-map-expanded', quedoExpandido);
 
     if (icon) icon.className = quedoExpandido ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
     if (txt) txt.textContent = quedoExpandido ? 'Contraer' : 'Expandir';
