@@ -2820,11 +2820,11 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
     const miNombre = getPref('ev_custom_nick', '') || (u ? u.name.split(' ')[0] : 'Vos');
 
     const estiloDiarioBtn = activeDiario
-        ? 'background: linear-gradient(135deg, #ff9100 0%, #ff5722 100%) !important; border: 1.5px solid #ffa726 !important; box-shadow: 0 0 20px rgba(255, 145, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;'
-        : 'border: 1.5px solid rgba(255, 145, 0, 0.45) !important; background: rgba(255, 145, 0, 0.06) !important;';
+        ? 'background: linear-gradient(180deg, rgba(64, 34, 10, 0.96) 0%, rgba(30, 16, 5, 0.99) 100%) !important; border: 1.5px solid rgba(251, 146, 60, 0.82) !important; border-top-color: rgba(254, 215, 170, 0.85) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(249, 115, 22, 0.25) !important;'
+        : 'border: 1px solid rgba(251, 146, 60, 0.34) !important; background: rgba(249, 115, 22, 0.06) !important;';
     const estiloDiarioTxt = activeDiario
-        ? 'color: #120600 !important; font-weight: 900 !important; text-shadow: none !important;'
-        : 'color: #ff9100 !important; font-weight: 800 !important; text-shadow: 0 0 8px rgba(255, 145, 0, 0.35);';
+        ? 'color: #ffedd5 !important; font-weight: 800 !important; text-shadow: none !important;'
+        : 'color: #fdba74 !important; font-weight: 800 !important;';
 
     let subMenuHTML = `
     <div class="liga-tabs-row ranking-tabs-row">

@@ -1095,16 +1095,38 @@ function renderizarTarjetas(lista) {
             
         const yaFui = estadiosVisitados.includes(estadio);
         const quieroIr = estadiosDeseados.includes(estadio);
+        const capRaw = bscarPropiedad(fila, 'Capacidad') || '';
+        const capNum = parseInt(String(capRaw).replace(/[^0-9]/g, ''), 10) || 0;
+        const capTxt = capNum > 0 ? capNum.toLocaleString('es-AR') : '—';
+        const notaTxt = prom5 > 0 ? `★ ${prom5.toFixed(1)}` : (yaVoto ? `★ ${vL}.0` : '★ —');
 
         const t = document.createElement('article');
         t.className = 'card animate-fade-up';
         t.style.animationDelay = `${idx * .04}s`;
         t.dataset.linkVideo = linkVideo;
-        t.innerHTML = `<div class="estadio-foto-container" style="background:${fond};" onclick="toggleTriviaPopup(event,this)"><div class="trivia-hint" title="Dato curioso"><i class="ph-fill ph-lightbulb"></i></div>${imgHTML}</div><div class="trivia-balloon" onclick="event.stopPropagation()"><div class="balloon-tabs"><button type="button" class="b-tab active" onclick="switchTab(event,this,'trivia')">Trivia</button><button type="button" class="b-tab" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="switchTabMapa(event,this)">Mapa</button><button type="button" class="b-close" onclick="cerrarTriviasCard(event)" title="Cerrar"><i class="ph-bold ph-x"></i></button></div><div class="b-content b-trivia active"><div class="b-trivia-header"><strong>${estadio}</strong><span>${club} · ${pais}</span></div><p>${datoL}</p></div><div class="b-content b-mapa"></div></div><div class="card-content"><h2 class="card-title">${estadio}</h2><p class="card-subtitle">${club} · ${pais}</p><button onclick="abrirVideoDesdeCard(event,this)" class="btn-view"><i class="ph-bold ph-play"></i> Ver Estadio</button><div class="fan-checklist-row"><button type="button" class="fan-badge-btn fan-fui ${yaFui ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'yaFui')"><i class="ph-bold ph-map-pin"></i> <span>Ya fui</span></button><button type="button" class="fan-badge-btn fan-quiero ${quieroIr ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'quieroIr')"><i class="ph-bold ph-star"></i> <span>Quiero ir</span></button></div><div class="rating-box"><span class="rating-title">${lRating}</span>${estrellasHTML}</div></div>`;
+        t.innerHTML = `<div class="estadio-foto-container" style="background:${fond};" onclick="toggleTriviaPopup(event,this)"><div class="trivia-hint" title="Dato curioso"><i class="ph-fill ph-lightbulb"></i></div>${imgHTML}</div><div class="trivia-balloon" onclick="event.stopPropagation()"><div class="balloon-tabs"><button type="button" class="b-tab active" onclick="switchTab(event,this,'trivia')">Trivia</button><button type="button" class="b-tab" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="switchTabMapa(event,this)">Mapa</button><button type="button" class="b-close" onclick="cerrarTriviasCard(event)" title="Cerrar"><i class="ph-bold ph-x"></i></button></div><div class="b-content b-trivia active"><div class="b-trivia-header"><strong>${estadio}</strong><span>${club} · ${pais}</span></div><p>${datoL}</p></div><div class="b-content b-mapa"></div></div><div class="card-content"><h2 class="card-title">${estadio}</h2><p class="card-subtitle">${club} · ${pais}</p><div class="card-kpi-strip"><div class="card-kpi-item"><strong>${capTxt}</strong><small>Capacidad</small></div><div class="card-kpi-item is-rating"><strong>${notaTxt}</strong><small>Comunidad</small></div></div><div class="card-actions-bar"><button onclick="abrirVideoDesdeCard(event,this)" class="btn-view"><i class="ph-bold ph-play"></i> Ver Estadio</button><button type="button" class="btn-card-ic ic-map" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="abrirMapaDesdeCard(event,this)" title="Ver en mapa"><i class="ph-bold ph-map-trifold"></i></button><button type="button" class="btn-card-ic ic-trivia" onclick="abrirTriviaDesdeCard(event,this)" title="Dato curioso"><i class="ph-fill ph-lightbulb"></i></button></div><div class="fan-checklist-row"><button type="button" class="fan-badge-btn fan-fui ${yaFui ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'yaFui')"><i class="ph-bold ph-map-pin"></i> <span>Ya fui</span></button><button type="button" class="fan-badge-btn fan-quiero ${quieroIr ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'quieroIr')"><i class="ph-bold ph-star"></i> <span>Quiero ir</span></button></div><div class="rating-box"><span class="rating-title">${lRating}</span>${estrellasHTML}</div></div>`;
         gr.appendChild(t);
     });
 }
 window.renderizarTarjetas = renderizarTarjetas;
+
+function abrirMapaDesdeCard(event, btn) {
+    if (event) event.stopPropagation();
+    if (typeof reproducirSonido === 'function') reproducirSonido('click');
+    if (typeof abrirModalMapa === 'function') {
+        abrirModalMapa(btn.dataset.estadio || '', btn.dataset.pais || '', btn.dataset.lat || '', btn.dataset.lng || '');
+    }
+}
+window.abrirMapaDesdeCard = abrirMapaDesdeCard;
+
+function abrirTriviaDesdeCard(event, btn) {
+    if (event) event.stopPropagation();
+    const foto = btn.closest('.card')?.querySelector('.estadio-foto-container');
+    if (foto && typeof toggleTriviaPopup === 'function') {
+        toggleTriviaPopup(event, foto);
+    }
+}
+window.abrirTriviaDesdeCard = abrirTriviaDesdeCard;
 
 function toggleFanChecklist(event, estadio, tipo) {
     if (event) event.stopPropagation();
@@ -1351,6 +1373,7 @@ async function indexarCatalogoMasivo() {
         estadiosCargados = [...catalogoGlobal];
         window.catalogoGlobal = catalogoGlobal;
         window.estadiosCargados = estadiosCargados;
+        if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
 
         // Sincroniza en memoria el escudo guardado del usuario apenas baja el catálogo
         if (typeof getPref === 'function' && typeof obtenerUrlEscudo === 'function') {

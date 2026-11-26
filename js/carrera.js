@@ -5414,8 +5414,22 @@ window.abrirModalModoCarrera = function() {
 
     const sub = document.getElementById('carrera-hub-sub');
     if (sub) {
-        sub.innerHTML = `GRL Equipo: <b style="color:#38bdf8;">${ovr > 0 ? ovr : '--'}</b> · Habilidad: <b style="color:#00ff77;">${sp} SP</b> · Títulos: <b style="color:#fbbf24;">${copas}</b>`;
+        const escudoClub = typeof obtenerUrlEscudo === 'function'
+            ? obtenerUrlEscudo(typeof getPref === 'function' ? getPref('ev_avatar_logo', 'ev') : 'ev')
+            : 'https://estadiosvirtuales.github.io/estadiosvirt/escudos/Logo.webp';
+        const nombreClub = (typeof getPref === 'function' && getPref('ev_once_team_name', '')) || 'Tu Club';
+        sub.innerHTML = `
+            <div class="ev2-carrera-club-pill">
+                <img src="${escudoClub}" alt="Club" class="ev2-carrera-club-img" onerror="this.style.display='none';">
+                <span>${sanitizarHTML(nombreClub)}</span>
+            </div>
+            <div class="ev2-carrera-kpi-row">
+                <span class="ev2-ckpi cy"><small>GRL</small><b>${ovr > 0 ? ovr : '--'}</b></span>
+                <span class="ev2-ckpi em"><small>SP</small><b>${sp}</b></span>
+                <span class="ev2-ckpi au"><small>TÍTULOS</small><b>${copas}</b></span>
+            </div>`;
     }
+    if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
 
     const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
     const descLiga = document.getElementById('carrera-hub-liga-desc');

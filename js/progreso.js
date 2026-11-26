@@ -179,6 +179,7 @@ function guardarStats(){
             sincronizarPerfilSupabase(idSincro, userStats.xpTotal, userStats);
         }
     }
+    if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
 }
 
 function calcularNivelIdx(xp){for(let i=NIVELES.length-1;i>=0;i--){if(xp>=NIVELES[i].min)return i;}return 0;}
@@ -199,6 +200,33 @@ if(nivelDespues>nivelAntes){
 }
 }
 
+function actualizarChipsV2HeaderYHome() {
+    try {
+        const racha = (typeof userStats !== 'undefined' && userStats.rachaActual) ? userStats.rachaActual : 1;
+        const sp = (typeof userStats !== 'undefined' && userStats.puntosHabilidad) ? userStats.puntosHabilidad : 0;
+        const elRacha = document.getElementById('hdr-chip-racha-val');
+        const elSp = document.getElementById('hdr-chip-sp-val');
+        if (elRacha) elRacha.textContent = `Racha ${racha}d`;
+        if (elSp) elSp.textContent = `${sp} SP`;
+
+        const grlPill = document.getElementById('home-carrera-grl-pill');
+        if (grlPill) {
+            const ovr = typeof calcularOvrEquipoOnce === 'function' ? calcularOvrEquipoOnce() : 0;
+            grlPill.textContent = ovr > 0 ? `GRL ${ovr}` : 'CLUB & DT';
+        }
+
+        const catBadge = document.getElementById('home-stadium-count-badge');
+        if (catBadge && typeof catalogoGlobal !== 'undefined' && Array.isArray(catalogoGlobal) && catalogoGlobal.length > 0) {
+            catBadge.textContent = `${catalogoGlobal.length} canchas`;
+        }
+    } catch (e) {}
+}
+window.actualizarChipsV2HeaderYHome = actualizarChipsV2HeaderYHome;
+document.addEventListener('DOMContentLoaded', () => {
+    actualizarChipsV2HeaderYHome();
+    setTimeout(actualizarChipsV2HeaderYHome, 1200);
+});
+
 function ancestralHeaderNivel(){
 const badge=document.getElementById('header-level-badge');
 const dot=document.getElementById('header-level-dot');
@@ -206,6 +234,7 @@ const label=document.getElementById('header-level-label');
 const nivel=NIVELES[calcularNivelIdx(userStats.xpTotal)];
 const userPos=getPref('ev_user_pos','DT');
 if(badge&&dot&&label){badge.style.display='flex';dot.style.background=nivel.color;dot.style.boxShadow=`0 0 6px ${nivel.color}`;label.innerHTML=nivel.emoji+' '+userPos;}
+actualizarChipsV2HeaderYHome();
 }
 
 function dispararEfectoLucesGaming() {
