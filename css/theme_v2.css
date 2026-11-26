@@ -692,11 +692,32 @@ html:not([data-theme="light"]) .liga-tab-btn {
   border-radius: 11px !important;
 }
 
-html:not([data-theme="light"]) .liga-tab-btn.active {
-  background: linear-gradient(180deg, rgba(16, 52, 40, 0.95), rgba(8, 28, 22, 0.98)) !important;
-  border-color: rgba(52, 211, 153, 0.72) !important;
+html:not([data-theme="light"]) .liga-tab-btn.active,
+html:not([data-theme="light"]) #liga-amigos-modal .liga-tab-btn.active,
+html:not([data-theme="light"]) #ranking-modal .liga-tab-btn.active {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
+  border-top-color: rgba(110, 231, 183, 0.88) !important;
   color: #ecfdf5 !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 12px rgba(16, 185, 129, 0.18) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.22) !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="light"]) #liga-amigos-modal .liga-tab-btn.active span,
+html:not([data-theme="light"]) #ranking-modal .liga-tab-btn.active span {
+  color: #ecfdf5 !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="light"]) .once-quick-btn.once-btn-auto {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
+  border-top-color: rgba(110, 231, 183, 0.88) !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.22) !important;
+}
+html:not([data-theme="light"]) .once-quick-btn.once-btn-auto i {
+  color: #34d399 !important;
 }
 
 html:not([data-theme="light"]) .liga-table-card {
