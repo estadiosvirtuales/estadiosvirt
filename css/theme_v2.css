@@ -912,7 +912,15 @@ html:not([data-theme="light"]) .palmares-counter-badge {
 }
 
 .search-container .search-bar {
-  padding-right: 112px !important;
+  padding-right: 18px !important;
+}
+
+.qtag-3d-ic {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
 }
 
 .ev2-pill {
@@ -991,14 +999,14 @@ html:not([data-theme="light"]) .palmares-counter-badge {
   }
 
   .game-modes.ev2-bento-modes .game-3d-icon {
-    width: 52px !important;
-    height: 52px !important;
-    min-width: 52px !important;
+    width: 62px !important;
+    height: 62px !important;
+    min-width: 62px !important;
     margin: 0 !important;
     position: static !important;
     transform: none !important;
     object-fit: contain !important;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52)) !important;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.56)) !important;
   }
 
   .game-modes.ev2-bento-modes .game-card-text {
@@ -1036,28 +1044,48 @@ html:not([data-theme="light"]) .palmares-counter-badge {
     width: 100% !important;
     max-width: none !important;
     height: auto !important;
-    min-height: 106px !important;
+    min-height: 112px !important;
     max-height: none !important;
-    padding: 15px 18px !important;
+    padding: 15px 18px 15px 20px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 15px !important;
+    gap: 18px !important;
     text-align: left !important;
     overflow: hidden !important;
   }
 
-  .hero-shortcuts-row .reto-baul-img,
   .hero-shortcuts-row .liga-banner-img {
     position: static !important;
     inset: auto !important;
     transform: none !important;
-    width: 56px !important;
-    height: 56px !important;
-    min-width: 56px !important;
+    width: 74px !important;
+    height: 74px !important;
+    min-width: 74px !important;
     margin: 0 !important;
     flex-shrink: 0 !important;
     object-fit: contain !important;
+  }
+
+  .hero-shortcuts-row .btn-liga-banner:hover .liga-banner-img {
+    transform: scale(1.08) rotate(3deg) !important;
+  }
+
+  .hero-shortcuts-row .reto-baul-img {
+    position: static !important;
+    inset: auto !important;
+    width: 74px !important;
+    height: 74px !important;
+    min-width: 74px !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    object-fit: contain !important;
+    transform: scale(1.68) !important;
+    transform-origin: center center !important;
+  }
+
+  .hero-shortcuts-row .btn-reto-banner:hover .reto-baul-img {
+    transform: scale(1.78) rotate(-3deg) !important;
   }
 
   .hero-shortcuts-row .reto-banner-text {

@@ -235,7 +235,7 @@
 <link rel="stylesheet" href="css/guessr_v2.css?v=20261125_11">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261120_1">
-<link rel="stylesheet" href="css/theme_v2.css?v=20261126_2">
+<link rel="stylesheet" href="css/theme_v2.css?v=20261126_3">
 <link rel="stylesheet" href="css/sponsors.css">
 
 <!-- 🚀 PRECARGA DE ALTA PRIORIDAD (CERO ESPERA / CERO PARPADEO) -->
@@ -387,17 +387,6 @@
 </a>
 <div class="header-left-line"></div>
 <div class="header-actions">
-<div class="ev2-hdr-chips" id="ev2-hdr-chips">
-<button type="button" class="ev2-hdr-chip chip-racha" id="hdr-chip-racha" onclick="abrirModalPerfil()" title="Tu racha diaria">
-<i class="ph-fill ph-fire"></i> <span id="hdr-chip-racha-val">Racha 1d</span>
-</button>
-<button type="button" class="ev2-hdr-chip chip-sp" id="hdr-chip-sp" onclick="abrirModalModoCarrera()" title="Tus Puntos de Habilidad (SP) en Modo Carrera">
-<i class="ph-fill ph-lightning"></i> <span id="hdr-chip-sp-val">0 SP</span>
-</button>
-<button type="button" class="ev2-hdr-chip chip-rank" id="hdr-chip-rank" onclick="abrirModalRanking()" title="Salón de la Fama">
-<i class="ph-fill ph-trophy"></i> <span>Top 50</span>
-</button>
-</div>
 <button class="sound-toggle-btn" id="sound-toggle-btn" onclick="toggleSonidoEfectos()" title="Sonido: Silenciado (Clic para activar)" aria-label="Efectos de sonido">
 <i class="ph-duotone ph-speaker-slash" id="sound-icon"></i>
 </button>
@@ -643,70 +632,65 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <div class="search-container">
 <i class="ph-bold ph-magnifying-glass search-icon"></i>
 <input type="text" class="search-bar" id="global-search" placeholder="Buscá estadios, clubes o países...">
-<span class="ev2-search-count" id="home-stadium-count-badge">+250 canchas</span>
 </div>
 <!-- 🏷️ PASTILLAS DE FILTRO RÁPIDO -->
 <div class="search-quick-tags" id="search-quick-tags">
     <button type="button" class="quick-tag-pill" onclick="aplicarFiltroRapido('populares')">
-        <i class="ph-bold ph-fire" style="color:#ff6b4a;"></i> <span>Más Populares</span>
+        <img src="fuego.webp" alt="" class="qtag-3d-ic"> <span>Más Populares</span>
     </button>
     <button type="button" class="quick-tag-pill" onclick="aplicarFiltroRapido('70k')">
-        <i class="ph-bold ph-users-three" style="color:var(--accent-color);"></i> <span>Capacidad +70k</span>
+        <img src="capacidad.webp" alt="" class="qtag-3d-ic"> <span>Capacidad +70k</span>
     </button>
     <button type="button" class="quick-tag-pill tag-random" onclick="aplicarFiltroRapido('aleatorio')">
-        <i class="ph-bold ph-shuffle" style="color:#38bdf8;"></i> <span>Vuelo Aleatorio</span>
+        <img src="avion.webp" alt="" class="qtag-3d-ic"> <span>Vuelo Aleatorio</span>
     </button>
     <button type="button" class="quick-tag-pill tag-ranking" onclick="abrirModalRanking()">
-        <i class="ph-fill ph-trophy" style="color:#fbbf24;"></i> <span>Salón de la Fama</span>
+        <img src="medalla-oro.webp" alt="" class="qtag-3d-ic"> <span>Salón de la Fama</span>
     </button>
 </div>
 <div class="game-modes ev2-bento-modes">
 <button class="game-card btn-guessr" onclick="abrirModalGuessr()">
     <div class="gc-v2-top">
         <img src="mundo.webp" alt="StadiumGuessr" class="game-3d-icon">
-        <span class="ev2-pill em"><span class="ev2-dot"></span> 1v1 &amp; SOLO</span>
     </div>
     <div class="game-card-text">
         <strong>StadiumGuessr</strong>
-        <span>Adiviná la ubicación en el mapa desde el aire. Individual, Diario y 1v1.</span>
+        <span>Adiviná la ubicación</span>
     </div>
-    <span class="gc-v2-cta em"><span class="gc-ic"><i class="ph-bold ph-play"></i></span> JUGAR</span>
+    <span class="gc-v2-cta em">JUGAR</span>
 </button>
 
 <button class="game-card btn-carrera" onclick="abrirModalModoCarrera()">
     <div class="gc-v2-top">
         <img src="posicion.webp" alt="Modo Carrera" class="game-3d-icon">
-        <span class="ev2-pill cy" id="home-carrera-grl-pill">CLUB &amp; DT</span>
     </div>
     <div class="game-card-text">
         <strong>Modo Carrera</strong>
-        <span>Armá tu Once Inicial, elegí DT con sinergia y ganá Ligas y Copas.</span>
+        <span>Armá tu Once ideal, jugá Ligas y Copas</span>
     </div>
-    <span class="gc-v2-cta cy"><span class="gc-ic"><i class="ph-bold ph-strategy"></i></span> ENTRAR</span>
+    <span class="gc-v2-cta cy">JUGAR</span>
 </button>
 
 <button class="game-card btn-order" onclick="abrirModalOrden()">
     <div class="gc-v2-top">
         <img src="podio.webp" alt="Ordenar Estadios" class="game-3d-icon">
-        <span class="ev2-pill au">CAPACIDAD</span>
     </div>
     <div class="game-card-text">
         <strong>Ordenar Estadios</strong>
         <span>Ordená 5 canchas del mundo de mayor a menor aforo de espectadores.</span>
     </div>
-    <span class="gc-v2-cta au"><span class="gc-ic"><i class="ph-bold ph-list-numbers"></i></span> DESAFÍO</span>
+    <span class="gc-v2-cta au">JUGAR</span>
 </button>
 
 <button class="game-card btn-catalog" onclick="abrirCatalogo()">
     <div class="gc-v2-top">
         <img src="catalogo.webp" alt="Catálogo Mundial" class="game-3d-icon">
-        <span class="ev2-pill vi">13 PAÍSES</span>
     </div>
     <div class="game-card-text">
         <strong>Catálogo Mundial</strong>
         <span>Explorá ligas y clubes con tomas aéreas, datos curiosos y mapa.</span>
     </div>
-    <span class="gc-v2-cta vi"><span class="gc-ic"><i class="ph-bold ph-compass"></i></span> EXPLORAR</span>
+    <span class="gc-v2-cta vi">EXPLORAR</span>
 </button>
 </div>
 
@@ -725,7 +709,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                 <span id="reto-timer-texto">--:--:--</span>
             </div>
         </div>
-        <span class="sc-v2-cta em"><span class="gc-ic"><i class="ph-bold ph-play"></i></span> JUGAR</span>
+        <span class="sc-v2-cta em">JUGAR</span>
     </button>
 
     <button class="btn-liga-banner" onclick="abrirModalLigaAmigosPrivada()">
@@ -737,7 +721,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
             <span class="reto-sub-desc">Creá o unite a un torneo con amigos</span>
             <span class="reto-sub-pill pill-liga">Duelos 1v1 <img src="liga-icon-historial.webp" class="sub-pill-img" alt="Duelo"></span>
         </div>
-        <span class="sc-v2-cta au"><span class="gc-ic"><i class="ph-fill ph-users-three"></i></span> MI LIGA</span>
+        <span class="sc-v2-cta au">MI LIGA</span>
     </button>
 </div>
 </section>
