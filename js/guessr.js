@@ -1665,7 +1665,7 @@ async function iniciarRetoDiario() {
         try {
             let consulta = supabaseClient
                 .from('ranking')
-                .select('id')
+                .select('id, puntaje')
                 .eq('juego', 'diario_' + fechaHoy);
 
             if (miEmail) {
@@ -1679,6 +1679,20 @@ async function iniciarRetoDiario() {
             if (!error && yaJugoNube && yaJugoNube.length > 0) {
                 // Guarda la marca local para que la próxima ni siquiera tenga que consultar a internet
                 localStorage.setItem(storageKey, fechaHoy);
+                const resKey = 'ev_reto_diario_res_' + idUsuario;
+                try {
+                    const prevRes = JSON.parse(localStorage.getItem(resKey) || 'null');
+                    if (!prevRes || prevRes.fecha !== fechaHoy) {
+                        localStorage.setItem(resKey, JSON.stringify({
+                            fecha: fechaHoy,
+                            total: Number(yaJugoNube[0].puntaje) || 0,
+                            rondas: []
+                        }));
+                    }
+                } catch (_) {}
+                if (typeof renderizarCajasRetoDiarioHubV2 === 'function') {
+                    renderizarCajasRetoDiarioHubV2(idUsuario, fechaHoy, true);
+                }
                 showToast("¡Ya completaste el reto de hoy desde otro dispositivo! Volvé mañana. ⏳", "ph-calendar-check", "warning");
                 return;
             }
@@ -2491,6 +2505,21 @@ async function finalizarJuegoGuessr(){
     if (eraRetoDiario) {
         const idUsuario = getUserId();
         localStorage.setItem('ev_reto_diario_fecha_' + idUsuario, fechaHoyStr);
+        try {
+            const resumenDiario = {
+                fecha: fechaHoyStr,
+                total: Number(guessrPuntosTotales) || 0,
+                rondas: (guessrHistorialRondas || []).slice(0, 5).map((r, idx) => ({
+                    ronda: r.ronda || (idx + 1),
+                    puntos: Number(r.puntos) || 0,
+                    distancia: isNaN(r.distancia) ? null : Number(r.distancia.toFixed(1)),
+                    estadio: r.estadio || ''
+                }))
+            };
+            localStorage.setItem('ev_reto_diario_res_' + idUsuario, JSON.stringify(resumenDiario));
+        } catch (errSaveDaily) {
+            console.warn('[SG2 Daily] No se pudo guardar el desglose diario:', errSaveDaily);
+        }
     }
 
     const diffActualPartida = guessrDificultad || 'medio';
@@ -5856,6 +5885,83 @@ function actualizarRelojDiarioHubV2() {
     }
 }
 
+function renderizarCajasRetoDiarioHubV2(idUsuario, fechaHoy, yaJugoHoy) {
+    const uid = idUsuario || (typeof getUserId === 'function' ? getUserId() : 'guest');
+    let fHoy = fechaHoy;
+    if (!fHoy) {
+        const d = new Date();
+        fHoy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    const jugado = typeof yaJugoHoy === 'boolean'
+        ? yaJugoHoy
+        : (localStorage.getItem('ev_reto_diario_fecha_' + uid) === fHoy);
+
+    const btnDiario = document.getElementById('sg2-btn-jugar-diario');
+    if (btnDiario) {
+        if (jugado) {
+            btnDiario.textContent = 'RETO DE HOY COMPLETADO';
+            btnDiario.classList.remove('emerald');
+            btnDiario.classList.add('slate');
+        } else {
+            btnDiario.textContent = 'JUGAR RETO DE HOY';
+            btnDiario.classList.remove('slate');
+            btnDiario.classList.add('emerald');
+        }
+    }
+
+    const wrap = document.getElementById('sg2-daily-boxes');
+    if (!wrap) return;
+
+    let resObj = null;
+    try {
+        const raw = localStorage.getItem('ev_reto_diario_res_' + uid);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.fecha === fHoy) resObj = parsed;
+        }
+    } catch (_) {}
+
+    const rondas = (resObj && Array.isArray(resObj.rondas) && resObj.rondas.length > 0) ? resObj.rondas : null;
+
+    if (jugado && rondas) {
+        let html = '';
+        for (let i = 0; i < 5; i++) {
+            const r = rondas[i];
+            if (r) {
+                const p = Number(r.puntos) || 0;
+                const cls = p >= 4000 ? 'done-high' : p >= 2500 ? 'done-mid' : 'done-low';
+                const lbl = p >= 1000 ? (Math.round(p / 100) / 10).toFixed(1) + 'k' : String(p);
+                const distTxt = (r.distancia !== null && r.distancia !== undefined && !isNaN(r.distancia))
+                    ? (r.distancia < 1 ? ` · ${Math.round(r.distancia * 1000)} m` : ` · ${Number(r.distancia).toFixed(1)} km`)
+                    : '';
+                const estTxt = r.estadio ? ` · ${r.estadio}` : '';
+                const tip = sanitizarHTML(`R${i + 1}${estTxt}: ${p.toLocaleString('es-AR')} pts${distTxt}`);
+                html += `<div class="sg2-daily-box ${cls}" title="${tip}">${lbl}</div>`;
+            } else {
+                html += `<div class="sg2-daily-box" title="Ronda ${i + 1} pendiente">R${i + 1}</div>`;
+            }
+        }
+        const totalPts = Number(resObj.total) || rondas.reduce((acc, r) => acc + (Number(r.puntos) || 0), 0);
+        html += `<span class="sg2-daily-total-pill" title="Puntaje total de hoy">${totalPts.toLocaleString('es-AR')} pts</span>`;
+        wrap.innerHTML = html;
+    } else if (jugado) {
+        let html = '';
+        for (let i = 0; i < 5; i++) {
+            html += `<div class="sg2-daily-box done-synced" title="Reto diario completado hoy">R${i + 1}</div>`;
+        }
+        if (resObj && Number(resObj.total) > 0) {
+            html += `<span class="sg2-daily-total-pill" title="Puntaje total de hoy">${Number(resObj.total).toLocaleString('es-AR')} pts</span>`;
+        }
+        wrap.innerHTML = html;
+    } else {
+        let html = '';
+        for (let i = 0; i < 5; i++) {
+            html += `<div class="sg2-daily-box" title="Ronda ${i + 1} pendiente">R${i + 1}</div>`;
+        }
+        wrap.innerHTML = html;
+    }
+}
+
 function actualizarHubGuessrV2() {
     try {
         const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
@@ -5897,21 +6003,45 @@ function actualizarHubGuessrV2() {
             avBox.innerHTML = `<img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'">`;
         }
 
-        // Estado Reto Diario hoy
+        // Estado Reto Diario hoy + cajitas R1..R5 conectadas al resultado real del día
         const idUsuario = typeof getUserId === 'function' ? getUserId() : 'guest';
         const hoy = new Date();
         const fechaHoy = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
         const yaJugoHoy = localStorage.getItem('ev_reto_diario_fecha_' + idUsuario) === fechaHoy;
-        const btnDiario = document.getElementById('sg2-btn-jugar-diario');
-        if (btnDiario) {
-            if (yaJugoHoy) {
-                btnDiario.textContent = 'RETO DE HOY COMPLETADO';
-                btnDiario.classList.remove('emerald');
-                btnDiario.classList.add('slate');
-            } else {
-                btnDiario.textContent = 'JUGAR RETO DE HOY';
-                btnDiario.classList.remove('slate');
-                btnDiario.classList.add('emerald');
+        renderizarCajasRetoDiarioHubV2(idUsuario, fechaHoy, yaJugoHoy);
+
+        // Si en este dispositivo aún figura pendiente, verificar una vez en Supabase por si ya lo jugó hoy en otro equipo
+        if (!yaJugoHoy && typeof supabaseClient !== 'undefined' && supabaseClient) {
+            const checkKey = fechaHoy + '_' + idUsuario;
+            if (window._sg2DailyCloudChecked !== checkKey) {
+                const uDaily = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
+                const emailDaily = (uDaily && uDaily.email) ? uDaily.email.trim() : '';
+                const nickDaily = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (uDaily && uDaily.name ? uDaily.name.split(' ')[0] : '');
+                if (emailDaily || (nickDaily && nickDaily !== 'Invitado' && nickDaily !== 'Jugador')) {
+                    window._sg2DailyCloudChecked = checkKey;
+                    let qDaily = supabaseClient
+                        .from('ranking')
+                        .select('id, puntaje')
+                        .eq('juego', 'diario_' + fechaHoy);
+                    qDaily = emailDaily ? qDaily.eq('email', emailDaily) : qDaily.ilike('nombre', nickDaily.trim());
+                    qDaily.limit(1).then(({ data, error }) => {
+                        if (!error && data && data.length > 0) {
+                            localStorage.setItem('ev_reto_diario_fecha_' + idUsuario, fechaHoy);
+                            const resKey = 'ev_reto_diario_res_' + idUsuario;
+                            try {
+                                const prev = JSON.parse(localStorage.getItem(resKey) || 'null');
+                                if (!prev || prev.fecha !== fechaHoy) {
+                                    localStorage.setItem(resKey, JSON.stringify({
+                                        fecha: fechaHoy,
+                                        total: Number(data[0].puntaje) || 0,
+                                        rondas: []
+                                    }));
+                                }
+                            } catch (_) {}
+                            renderizarCajasRetoDiarioHubV2(idUsuario, fechaHoy, true);
+                        }
+                    }).catch(() => {});
+                }
             }
         }
 
@@ -6175,6 +6305,7 @@ window.seleccionarDiffInlineHub = seleccionarDiffInlineHub;
 window.seleccionarModoAmigosHubV2 = seleccionarModoAmigosHubV2;
 window.lanzarDesdeHubV2 = lanzarDesdeHubV2;
 window.actualizarHubGuessrV2 = actualizarHubGuessrV2;
+window.renderizarCajasRetoDiarioHubV2 = renderizarCajasRetoDiarioHubV2;
 window.cargarMiniRankingHubV2 = cargarMiniRankingHubV2;
 window.renderizarRevealRondaV2 = renderizarRevealRondaV2;
 window.ocultarRevealRondaV2 = ocultarRevealRondaV2;
