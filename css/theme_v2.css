@@ -1434,6 +1434,145 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
   color: #6ee7b7 !important;
 }
 
+/* --- 9F. HOLGURA DE CIERRE (X) EN RANKINGS / LIGA + BADGES PERFIL --- */
+#ranking-modal .ranking-table-top-bar,
+#liga-amigos-modal .ranking-table-top-bar,
+#ranking-carrera-modal .ranking-table-top-bar {
+  padding-right: 48px !important;
+  box-sizing: border-box !important;
+}
+
+.avatar-card-lock-badge {
+  font-size: 0.56rem !important;
+  padding: 3px 7px !important;
+  gap: 3px !important;
+  letter-spacing: 0.4px !important;
+  max-width: 92% !important;
+  box-sizing: border-box !important;
+}
+
+.ev2-streak-flame-ic {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  transform: scale(1.45);
+  vertical-align: middle;
+  margin: -3px 5px -3px -1px;
+  flex-shrink: 0;
+}
+
+/* --- 9G. MODO CLARO ([data-theme="light"]) — CONTRASTE TOTAL EN TODOS LOS MODALES --- */
+[data-theme="light"] .cat-main-title {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .cat-main-title .text-accent {
+  color: #059669 !important;
+}
+[data-theme="light"] .ligas-dropdown-panel .ligas-panel-inner,
+[data-theme="light"] .section-ligas .ligas-panel-inner {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+}
+[data-theme="light"] .ligas-panel-label {
+  color: #475569 !important;
+}
+[data-theme="light"] .liga-country-btn .country-name,
+[data-theme="light"] .liga-country-btn .chevron {
+  color: #f8fafc !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+[data-theme="light"] .card h2.card-title,
+[data-theme="light"] .card .card-title,
+[data-theme="light"] .card h3 {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .card .btn-view {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #047857 !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24) !important;
+}
+[data-theme="light"] .card .fan-badge-btn {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Pizarra Táctica en Modo Claro: el césped sigue verde oscuro -> nombres blancos legibles */
+[data-theme="light"] .once-player-label {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.78) !important;
+}
+[data-theme="light"] .avatar-grid-lock-mask {
+  background: rgba(15, 23, 42, 0.68) !important;
+}
+[data-theme="light"] .avatar-grid-lock-mask span {
+  color: #fef08a !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+}
+
+/* Desafío de Orden en Modo Claro */
+[data-theme="light"] #order-modal .order-desktop-top-bar,
+[data-theme="light"] #order-modal .order-desktop-card-top {
+  background: #f1f5f9 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] #order-modal .order-desktop-card-footer {
+  background: #f8fafc !important;
+  border-top-color: #e2e8f0 !important;
+}
+[data-theme="light"] #order-modal .order-swap-label {
+  color: #475569 !important;
+}
+[data-theme="light"] #order-modal .order-arrow-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+[data-theme="light"] #order-modal .order-desktop-confirm-bar {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+}
+[data-theme="light"] #order-modal .order-tip-box {
+  color: #334155 !important;
+}
+[data-theme="light"] #order-modal .order-tip-box strong {
+  color: #0f172a !important;
+}
+[data-theme="light"] #order-modal .btn-confirm-order-desktop {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #047857 !important;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28) !important;
+}
+
+/* Liga Privada en Modo Claro */
+[data-theme="light"] .guessr-subtab-switch {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+[data-theme="light"] .guessr-subtab-btn {
+  color: #475569 !important;
+}
+[data-theme="light"] .guessr-subtab-btn.active {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #047857 !important;
+}
+[data-theme="light"] #liga-amigos-modal .ranking-left-panel .liga-tab-btn[onclick*="puntaje"].active {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  border: 1.5px solid #047857 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25) !important;
+}
+[data-theme="light"] #liga-amigos-modal .ranking-left-panel .liga-tab-btn[onclick*="puntaje"].active span {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
 /* =============================================================================
    10. ADAPTACIONES MÓVILES AISLADAS (REGLA INMUTABLE: SOLO <= 768px)
    ============================================================================= */
@@ -1555,12 +1694,43 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
     border-radius: 15px !important;
   }
 
-  /* Catálogo móvil aireado: cero elementos redundantes ni íconos apretados */
+  /* Catálogo móvil aireado: TRIVIA · MAPA arriba sin tapar escudos anchos */
+  .card .estadio-foto-container {
+    padding-top: 22px !important;
+    box-sizing: border-box !important;
+  }
   .estadio-foto-container .trivia-hint {
-    padding: 3px 7px !important;
-    font-size: 0.54rem !important;
-    top: 7px !important;
-    right: 7px !important;
+    padding: 2px 6px !important;
+    font-size: 0.48rem !important;
+    letter-spacing: 0.35px !important;
+    top: 5px !important;
+    right: 5px !important;
+  }
+
+  /* Despeje limpio del botón X en cabeceras móviles (Pizarra, Orden, Rankings, Liga) */
+  #once-inicial-modal .once-modal-header {
+    padding-right: 44px !important;
+    box-sizing: border-box !important;
+  }
+  #once-inicial-modal .once-title-group h2 {
+    font-size: 1.1rem !important;
+  }
+  #order-modal .order-game-header {
+    padding: 0 42px !important;
+    box-sizing: border-box !important;
+  }
+  #order-modal .order-game-title {
+    font-size: 1.06rem !important;
+  }
+  #ranking-modal .ranking-left-panel,
+  #liga-amigos-modal .ranking-left-panel,
+  #ranking-carrera-modal .ranking-left-panel {
+    padding-top: 44px !important;
+  }
+  #ranking-modal .ranking-table-top-bar,
+  #liga-amigos-modal .ranking-table-top-bar,
+  #ranking-carrera-modal .ranking-table-top-bar {
+    padding-right: 0 !important;
   }
   .card-cap-meta {
     padding: 3px 6px !important;

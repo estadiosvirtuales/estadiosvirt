@@ -2655,7 +2655,7 @@ async function finalizarJuegoGuessr(){
                         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                             <i class="ph-fill ph-check-circle" style="color:#34d399;"></i> Récord anotado: <strong id="lbl-apodo-guardado" style="color:#6ee7b7;">${sanitizarHTML(nombreParaGuardar)}</strong> · +${xpGanada.toLocaleString('es-AR')} XP
                         </span>
-                        <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="sg2-btn-mini-edit"><i class="ph-bold ph-pencil-simple"></i> Cambiar</button>
+                        <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="sg2-btn-mini-edit">Cambiar</button>
                     </div>
                 </div>
 
@@ -3712,8 +3712,8 @@ function mostrarPopupInvitacionLiga(inv) {
             ¡<b>${sanitizarHTML(inv.de_nombre)}</b> te invitó a sumarte a su liga <b>${sanitizarHTML(nombreVisual)}</b>!
         </div>
         <div style="display:flex; gap:10px; width:100%;">
-            <button onclick="responderInvitacionLiga(${inv.id}, '${inv.liga}', true)" class="btn-3d primary" style="flex:1; padding:12px;"><i class="ph-bold ph-check"></i> Unirme</button>
-            <button onclick="responderInvitacionLiga(${inv.id}, '${inv.liga}', false)" class="btn-3d secondary" style="flex:1; padding:12px;"><i class="ph-bold ph-x"></i> Rechazar</button>
+            <button onclick="responderInvitacionLiga(${inv.id}, '${inv.liga}', true)" class="btn-3d primary" style="flex:1; padding:12px;">Unirme</button>
+            <button onclick="responderInvitacionLiga(${inv.id}, '${inv.liga}', false)" class="btn-3d secondary" style="flex:1; padding:12px;">Rechazar</button>
         </div>
     `;
     document.body.appendChild(popup);
@@ -4906,8 +4906,8 @@ async function abrirModalLigaAmigosPrivada() {
                 <input id="input-codigo-liga" maxlength="20" placeholder="NOMBRE_DE_LA_LIGA"
                        style="width:100%; padding:14px; border-radius:14px; border:2px solid var(--border-strong); background:var(--bg-color); color:var(--text-main); font-size:1rem; font-weight:800; text-align:center; text-transform:uppercase; margin-bottom:14px; outline:none; box-sizing:border-box;">
                 <div style="display:flex; gap:10px;">
-                    <button onclick="crearOCargarLigaAmigos(true)" class="btn-3d primary" style="flex:1; padding:14px; font-size:0.92rem;"><i class="ph-bold ph-plus-circle"></i> Crear liga</button>
-                    <button onclick="crearOCargarLigaAmigos(false)" class="btn-3d secondary" style="flex:1; padding:14px; font-size:0.92rem;"><i class="ph-bold ph-sign-in"></i> Unirme</button>
+                    <button onclick="crearOCargarLigaAmigos(true)" class="btn-3d primary" style="flex:1; padding:14px; font-size:0.92rem;">Crear liga</button>
+                    <button onclick="crearOCargarLigaAmigos(false)" class="btn-3d secondary" style="flex:1; padding:14px; font-size:0.92rem;">Unirme</button>
                 </div>
             </div>`;
         }
@@ -5029,8 +5029,8 @@ function mostrarNotificacionDesafio(deNombre, salaId) {
     popup.innerHTML = `
         <div style="font-weight:900; font-size:1rem;"><i class="ph-duotone ph-sword" style="color:var(--accent-color);"></i> ¡${sanitizarHTML(deNombre)} te desafió a un duelo!</div>
         <div style="display:flex; gap:10px; width:100%;">
-            <button onclick="responderDesafio(true,'${salaId}')" class="btn-3d primary" style="flex:1; padding:12px;"><i class="ph-bold ph-check"></i> Aceptar</button>
-            <button onclick="responderDesafio(false,'${salaId}')" class="btn-3d secondary" style="flex:1; padding:12px;"><i class="ph-bold ph-x"></i> Rechazar</button>
+            <button onclick="responderDesafio(true,'${salaId}')" class="btn-3d primary" style="flex:1; padding:12px;">Aceptar</button>
+            <button onclick="responderDesafio(false,'${salaId}')" class="btn-3d secondary" style="flex:1; padding:12px;">Rechazar</button>
         </div>
     `;
     document.body.appendChild(popup);
@@ -5189,10 +5189,10 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
 
             <div class="desafio-actions-box">
                 <button type="button" onclick="compartirDesafio('${desafioAsincronicoActivo.id}', ${guessrPuntosTotales})" class="btn-3d btn-desafio-share">
-                    <i class="ph-bold ph-share-network"></i> Compartir Desafío
+                    Compartir Desafío
                 </button>
                 <button type="button" id="btn-copy-desafio" onclick="copiarLinkDesafio('${desafioAsincronicoActivo.id}')" class="btn-3d secondary btn-desafio-copy">
-                    <i class="ph-bold ph-copy"></i> Copiar enlace del reto
+                    Copiar enlace del reto
                 </button>
             </div>
 
@@ -5329,14 +5329,14 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
 
         <div class="desafio-actions-box" style="margin-top:10px;">
             <button type="button" onclick="compartirResultadoDesafio('${desafioAsincronicoActivo.id}')" class="btn-3d btn-desafio-share">
-                <i class="ph-bold ph-share-network"></i> Compartir Resultado
+                Compartir Resultado
             </button>
             <div style="display:flex; gap:8px; width:100%;">
                 <button type="button" class="btn-3d primary" onclick="cerrarModalVideo(); abrirModalGuessr();" style="flex:1; padding:11px; font-size:.85rem;">
-                    <i class="ph-bold ph-sword"></i> Crear mi Desafío
+                    Crear mi Desafío
                 </button>
                 <button type="button" class="btn-3d secondary" onclick="cerrarModalVideo()" style="flex:1; padding:11px; font-size:.85rem;">
-                    <i class="ph-bold ph-house"></i> Inicio
+                    Inicio
                 </button>
             </div>
         </div>
@@ -5492,7 +5492,7 @@ async function cargarYPresentarDesafioAsincronico(codigoDesafio) {
                     </p>
                     <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:14px;">
                         <button type="button" class="btn-3d btn-desafio-share" onclick="compartirDesafio('${desafio.id}', ${desafio.creador_puntos})">
-                            <i class="ph-bold ph-share-network"></i> Compartir Desafío
+                            Compartir Desafío
                         </button>
                         <button type="button" class="btn-3d secondary" onclick="document.getElementById('desafio-creator-status-modal').remove()">
                             Cerrar
@@ -5528,7 +5528,7 @@ async function cargarYPresentarDesafioAsincronico(codigoDesafio) {
 
                 <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:16px;">
                     <button type="button" class="btn-3d primary btn-accept-desafio" onclick="comenzarPartidaDesafioRival()">
-                        <i class="ph-bold ph-play"></i> ¡Aceptar Desafío y Jugar!
+                        ¡Aceptar Desafío y Jugar!
                     </button>
                     <button type="button" class="btn-3d secondary" onclick="document.getElementById('desafio-welcome-modal').remove()">
                         Ahora no
@@ -5674,7 +5674,7 @@ function mostrarPantallaComparativaH2HModal(desafio) {
 
             <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:14px;">
                 <button type="button" class="btn-3d btn-desafio-share" onclick="compartirResultadoDesafio('${desafio.id}')">
-                    <i class="ph-bold ph-share-network"></i> Compartir Resultado
+                    Compartir Resultado
                 </button>
                 <button type="button" class="btn-3d secondary" onclick="document.getElementById('desafio-h2h-inspect-modal').remove()">
                     Cerrar

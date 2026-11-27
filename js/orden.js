@@ -801,7 +801,7 @@ function renderJuegoOrden(revelar = false) {
                 <i class="ph-fill ph-check-circle" style="color:#00ff77; font-size:1.1rem; flex-shrink:0;"></i> Récord anotado: <b id="lbl-apodo-guardado" style="color:#00ff77;">${sanitizarHTML(nombreGuardadoOrden)}</b>
             </span>
             <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="btn-3d secondary order-btn-change-nick">
-                <i class="ph-bold ph-pencil-simple"></i> Cambiar
+                Cambiar
             </button>
         </div>`;
 

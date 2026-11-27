@@ -482,7 +482,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar (${faseTxt})</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar (${faseTxt})</span>`;
             }
         } else {
             if (ganoNac && st) {
@@ -495,7 +495,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         }
     }
@@ -517,7 +517,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar</span>`;
             }
         } else if (okCont) {
             if (st) {
@@ -527,7 +527,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         } else {
             if (st) {
@@ -537,7 +537,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d secondary tier-action-btn';
                 btn.disabled = true;
-                btn.innerHTML = `<i class="ph-bold ph-lock-key"></i> Bloqueado`;
+                btn.innerHTML = `Bloqueado`;
             }
         }
     }
@@ -559,7 +559,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar (${faseTxt})</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar (${faseTxt})</span>`;
             }
         } else if (okClubes) {
             if (st) {
@@ -569,7 +569,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         } else {
             if (st) {
@@ -579,7 +579,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d secondary tier-action-btn';
                 btn.disabled = true;
-                btn.innerHTML = `<i class="ph-bold ph-lock-key"></i> Bloqueado`;
+                btn.innerHTML = `Bloqueado`;
             }
         }
     }
@@ -601,7 +601,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar (${faseTxt})</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar (${faseTxt})</span>`;
             }
         } else if (okMundial) {
             if (st) {
@@ -611,7 +611,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         } else {
             if (st) {
@@ -621,7 +621,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d secondary tier-action-btn';
                 btn.disabled = true;
-                btn.innerHTML = `<i class="ph-bold ph-lock-key"></i> Bloqueado`;
+                btn.innerHTML = `Bloqueado`;
             }
         }
     }
@@ -6982,10 +6982,10 @@ function renderizarHubLigaTemporada(liga) {
 
                     <div class="lt-match-actions-bar">
                         <button type="button" class="lt-btn-play-match" onclick="jugarPartidoFechaLiga()">
-                            <i class="ph-bold ph-play"></i> JUGAR FECHA
+                            JUGAR FECHA
                         </button>
                         <button type="button" class="lt-btn-sim-all ${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'disabled' : ''}" onclick="simularTemporadaCompleta()" title="${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'Ya usaste tu simulación rápida diaria de hoy (1 liga por día)' : 'Simular las fechas restantes automáticamente (1 vez al día · Máx 5 SP)'}" style="${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'opacity:0.5; filter:grayscale(0.6);' : ''}">
-                            <i class="ph-bold ${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'ph-lock-key' : 'ph-lightning'}"></i> Simular Todo
+                            Simular Todo
                         </button>
                     </div>
                 </div>

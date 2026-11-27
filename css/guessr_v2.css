@@ -2292,6 +2292,61 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   border-color: rgba(16, 185, 129, 0.45) !important;
   color: #047857 !important;
 }
+[data-theme="light"] .sg2-md-pill {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+[data-theme="light"] .sg2-md-pill.vs-diff-facil.active {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+[data-theme="light"] .sg2-md-pill.vs-diff-medio.active {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+[data-theme="light"] .sg2-md-pill.vs-diff-dificil.active {
+  background: #ffe4e6 !important;
+  border-color: #f43f5e !important;
+  color: #9f1239 !important;
+}
+[data-theme="light"] .sg2-pill-gold {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+[data-theme="light"] .sg2-pill-red {
+  background: #ffe4e6 !important;
+  border-color: #f43f5e !important;
+  color: #9f1239 !important;
+}
+[data-theme="light"] .sg2-pill-cyan {
+  background: #e0f2fe !important;
+  border-color: #0ea5e9 !important;
+  color: #075985 !important;
+}
+[data-theme="light"] .sg2-pill-purple {
+  background: #f3e8ff !important;
+  border-color: #a855f7 !important;
+  color: #6b21a8 !important;
+}
+[data-theme="light"] .sg2-rank-tab.active {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+[data-theme="light"] .sg2-liga-banner {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;
+  border-color: #f59e0b !important;
+}
+[data-theme="light"] .sg2-liga-banner strong {
+  color: #92400e !important;
+}
+[data-theme="light"] .sg2-liga-banner span {
+  color: #475569 !important;
+}
 [data-theme="light"] .sg2-end-shell {
   background: linear-gradient(160deg, #f8fafc 0%, #edf4f0 100%) !important;
   color: #0f172a !important;
