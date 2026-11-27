@@ -780,20 +780,14 @@ function renderJuegoOrden(revelar = false) {
                 <span><b>Consejo:</b> Arrastrá las tarjetas directamente a su lugar. Hacé clic en las fotos para ver tribunas.</span>
             </div>
             <button type="button" onclick="procesarResultadoOrden()" class="btn-confirm-order-desktop">
-                <i class="ph-bold ph-check" style="font-size:1.15rem;"></i>
                 <span>¡Confirmar orden!</span>
-                <i class="ph-bold ph-arrow-right"></i>
             </button>
         </div>
 
         <!-- BOTÓN CONFIRMAR EN MOBILE -->
         <div class="order-mobile-confirm-bar">
             <button type="button" onclick="procesarResultadoOrden()" class="btn-3d order-btn-confirm-mobile">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                    <i class="ph-bold ph-check" style="font-size: 1.15rem;"></i>
-                    <span>¡Confirmar orden!</span>
-                </span>
-                <i class="ph-bold ph-arrow-right" style="font-size: 1.05rem; opacity: 0.9;"></i>
+                <span>¡Confirmar orden!</span>
             </button>
         </div>`;
     } else {
@@ -828,11 +822,11 @@ function renderJuegoOrden(revelar = false) {
                     <img src="medalla-oro.webp" alt="Ranking" class="order-endgame-btn-icon"> Ranking
                 </button>
                 <button type="button" onclick="iniciarJuegoOrden('capacidad')" class="btn-3d btn-endgame-replay order-endgame-btn-action">
-                    <i class="ph-bold ph-arrow-counter-clockwise"></i> Rejugar
+                    Rejugar
                 </button>
             </div>
             <button type="button" onclick="abrirModalOrden()" class="btn-3d btn-endgame-back order-endgame-btn-back">
-                <i class="ph-bold ph-arrow-left"></i> Volver al menú de desafíos
+                Volver al menú de desafíos
             </button>
         </div>`;
     }

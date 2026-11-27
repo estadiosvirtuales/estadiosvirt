@@ -1918,8 +1918,8 @@ document.getElementById('profile-modal-body').innerHTML=`
                 <!-- 2. RETO DIARIO (RACHA SEMANAL) -->
                 <div class="geoguessr-dash-box profile-streak-box">
                     <div class="dash-header-inline">
-                        <div class="dash-title-premium"><i class="ph-duotone ph-calendar-check" style="font-size:1.25rem;color:var(--accent-color);"></i> Reto Diario</div>
-                        <div class="streak-fire-badge">🔥 ${userStats.rachaActual||1} ${userStats.rachaActual === 1 ? 'día' : 'días'}</div>
+                        <div class="dash-title-premium">Reto Diario</div>
+                        <div class="streak-fire-badge"><img src="fuego.webp" alt="" style="width:15px;height:15px;object-fit:contain;vertical-align:middle;margin-right:3px;">${userStats.rachaActual||1} ${userStats.rachaActual === 1 ? 'día' : 'días'}</div>
                     </div>
                     <div class="streak-week-row">
                         ${semanaHTML}
@@ -1958,9 +1958,9 @@ document.getElementById('profile-modal-body').innerHTML=`
                     </div>
                     <div class="logros-tabs-row">
                         <button class="logro-tab-btn active" data-tipo="todos" onclick="filtrarLogros('todos')">Todos</button>
-                        <button class="logro-tab-btn" data-tipo="desbloqueados" onclick="filtrarLogros('desbloqueados')">✓ Logrados</button>
-                        <button class="logro-tab-btn" data-tipo="progreso" onclick="filtrarLogros('progreso')">⏳ Progreso</button>
-                        <button class="logro-tab-btn" data-tipo="bloqueados" onclick="filtrarLogros('bloqueados')">🔒 Bloq.</button>
+                        <button class="logro-tab-btn" data-tipo="desbloqueados" onclick="filtrarLogros('desbloqueados')">Logrados</button>
+                        <button class="logro-tab-btn" data-tipo="progreso" onclick="filtrarLogros('progreso')">Progreso</button>
+                        <button class="logro-tab-btn" data-tipo="bloqueados" onclick="filtrarLogros('bloqueados')">Bloq.</button>
                     </div>
                     <div class="logros-grid-v2" id="logros-grid-v2" style="flex:1;"></div>
                 </div>

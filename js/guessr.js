@@ -4446,7 +4446,7 @@ function renderizarCuerpoLiga(lista, nombreVisualLiga, miNombreRanking, tipoVist
 
     const botonEditarOnceHTML = esOnce
         ? `<button onclick="cerrarModalLigaAmigosPrivada(); if (typeof abrirModalOnceInicial === 'function') abrirModalOnceInicial(false);" class="btn-invitar-liga" style="background: linear-gradient(135deg, rgba(234, 179, 8, 0.28) 0%, rgba(20, 16, 8, 0.96) 60%, rgba(10, 8, 4, 0.98) 100%) !important; border: 1.5px solid #fbbf24 !important; border-top: 2px solid #fef08a !important; color: #fef08a !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35) !important;">
-            <i class="ph-bold ph-strategy"></i> Editar Mi Once Inicial
+            Editar Mi Once Inicial
            </button>`
         : '';
 
@@ -4505,10 +4505,10 @@ function renderizarCuerpoLiga(lista, nombreVisualLiga, miNombreRanking, tipoVist
                 ${!esOnce ? `
                 <div class="guessr-subtab-switch">
                     <button type="button" class="guessr-subtab-btn ${esPuntaje ? 'active' : ''}" onclick="cambiarVistaLiga('puntaje')">
-                        <i class="ph-bold ph-crosshair"></i> <span>Puntaje Máx.</span>
+                        <span>Puntaje Máx.</span>
                     </button>
                     <button type="button" class="guessr-subtab-btn ${tipoVista === 'triunfos' ? 'active' : ''}" onclick="cambiarVistaLiga('triunfos')">
-                        <i class="ph-bold ph-sword"></i> <span>Historial G/P</span>
+                        <span>Historial G/P</span>
                     </button>
                 </div>
                 ` : ''}
@@ -4523,10 +4523,10 @@ function renderizarCuerpoLiga(lista, nombreVisualLiga, miNombreRanking, tipoVist
             <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; margin-bottom: 6px;">
                 ${botonEditarOnceHTML}
                 <button onclick="compartirLinkLiga('${sanitizarHTML(nombreVisualLiga)}')" class="btn-invitar-liga">
-                    <i class="ph-bold ph-share-network"></i> Invitar a mi liga
+                    Invitar a mi liga
                 </button>
                 <button onclick="salirLigaAmigos()" class="btn-salir-liga">
-                    <i class="ph-bold ph-sign-out"></i> SALIR DE LA LIGA
+                    SALIR DE LA LIGA
                 </button>
             </div>
         </div>
