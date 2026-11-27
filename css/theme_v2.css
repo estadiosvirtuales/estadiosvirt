@@ -1231,7 +1231,7 @@ html:not([data-theme="light"]) .palmares-counter-badge {
   margin-bottom: 3px;
 }
 
-/* --- 9C. CATÁLOGO 2.0: GRILLA 3 COLUMNAS EN PC + KPIs + ACCIONES RÁPIDAS --- */
+/* --- 9C. CATÁLOGO 2.0: GRILLA LIMPIA + CAPACIDAD DISCRETA + PILL TRIVIA --- */
 @media (min-width: 1160px) {
   .catalogo-layout .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -1239,92 +1239,64 @@ html:not([data-theme="light"]) .palmares-counter-badge {
   }
 }
 
-.card-kpi-strip {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 2px 0 4px;
+.estadio-foto-container .trivia-hint {
+  width: auto !important;
+  height: auto !important;
+  padding: 4px 9px !important;
+  border-radius: 999px !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 0.62rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  text-transform: uppercase !important;
+  background: rgba(7, 12, 22, 0.78) !important;
+  border: 1px solid rgba(251, 191, 36, 0.42) !important;
+  color: #fde68a !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
 }
 
-.card-kpi-item {
-  padding: 5px 8px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  text-align: center;
-  line-height: 1.15;
+.estadio-foto-container .trivia-hint:hover {
+  background: rgba(52, 34, 11, 0.95) !important;
+  border-color: rgba(251, 191, 36, 0.85) !important;
+  color: #fef3c7 !important;
+  transform: scale(1.04) !important;
 }
 
-.card-kpi-item strong {
-  display: block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: #f8fafc;
+.card-cap-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 1px 0 3px;
 }
 
-.card-kpi-item.is-rating strong {
-  color: #fbbf24;
-}
-
-.card-kpi-item small {
-  display: block;
-  font-size: 0.56rem;
+.card-cap-meta span {
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.4px;
   text-transform: uppercase;
+  letter-spacing: 0.45px;
   color: #94a3b8;
-  margin-top: 2px;
 }
 
-[data-theme="light"] .card-kpi-item {
+.card-cap-meta strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .card-cap-meta {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
-[data-theme="light"] .card-kpi-item strong { color: #0f172a; }
-[data-theme="light"] .card-kpi-item.is-rating strong { color: #d97706; }
+[data-theme="light"] .card-cap-meta strong { color: #0f172a; }
 
-.card-actions-bar {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 6px;
-  align-items: stretch;
+.card .rating-title {
+  font-family: 'JetBrains Mono', monospace !important;
 }
-
-.card-actions-bar .btn-view {
-  margin-top: 0 !important;
-}
-
-.btn-card-ic {
-  width: 36px;
-  min-width: 36px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: rgba(255, 255, 255, 0.045);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.btn-card-ic.ic-map { color: #38bdf8; }
-.btn-card-ic.ic-trivia { color: #fbbf24; }
-
-.btn-card-ic:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.1);
-}
-.btn-card-ic.ic-map:hover { border-color: rgba(56, 189, 248, 0.6); }
-.btn-card-ic.ic-trivia:hover { border-color: rgba(251, 191, 36, 0.6); }
-
-[data-theme="light"] .btn-card-ic {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-}
-[data-theme="light"] .btn-card-ic.ic-map { color: #0284c7; }
-[data-theme="light"] .btn-card-ic.ic-trivia { color: #d97706; }
 
 /* --- 9D. MODO CARRERA HUB CLUB & KPI STRIP 2.0 --- */
 #carrera-modal .carrera-hub-stats-pill {
@@ -1583,36 +1555,37 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
     border-radius: 15px !important;
   }
 
-  /* Catálogo móvil compacto: KPIs limpios y botón de mapa/trivia compactos */
-  .card-kpi-strip {
-    gap: 4px !important;
-    margin: 1px 0 3px !important;
+  /* Catálogo móvil aireado: cero elementos redundantes ni íconos apretados */
+  .estadio-foto-container .trivia-hint {
+    padding: 3px 7px !important;
+    font-size: 0.54rem !important;
+    top: 7px !important;
+    right: 7px !important;
   }
-  .card-kpi-item {
-    padding: 3px 4px !important;
-    border-radius: 7px !important;
+  .card-cap-meta {
+    padding: 3px 6px !important;
+    margin: 0 0 2px !important;
   }
-  .card-kpi-item strong {
+  .card-cap-meta span {
+    font-size: 0.54rem !important;
+  }
+  .card-cap-meta strong {
     font-size: 0.64rem !important;
   }
-  .card-kpi-item small {
-    font-size: 0.5rem !important;
+  .card .btn-view {
+    padding: 7px 8px !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.4px !important;
   }
-  .card-actions-bar {
-    gap: 4px !important;
+  .card .fan-badge-btn {
+    padding: 5px 4px !important;
+    font-size: 0.64rem !important;
   }
-  .card-actions-bar .btn-view {
-    white-space: nowrap !important;
-    font-size: 0.63rem !important;
-    padding: 6px 5px !important;
-    gap: 4px !important;
-    letter-spacing: 0.2px !important;
+  .card .rating-box {
+    padding-top: 5px !important;
   }
-  .btn-card-ic {
-    width: 26px !important;
-    min-width: 26px !important;
-    border-radius: 8px !important;
-    font-size: 0.8rem !important;
+  .card .rating-title {
+    font-size: 0.58rem !important;
   }
 
   #carrera-modal .carrera-hub-stats-pill {
