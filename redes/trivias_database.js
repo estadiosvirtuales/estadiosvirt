@@ -4686,6 +4686,92 @@ const TRIVIAS_DATABASE = [
       "paisHashtag": "#malvinasargentinas #mendoza #futbolargentino #copadelmundo #mundial78 #godoycruz #stadiumguessr #estadios",
       "extraPista": "El coloso cuyano construido para el Mundial 1978 en el Parque San Martín de Mendoza."
     }
+  },
+  {
+    "id": "uruguay_estadio_centenario",
+    "folderName": "Uruguay\\ESTADIO-CENTENARIO",
+    "nombreMostrar": "ESTADIO CENTENARIO",
+    "clubMostrar": "SELECCIÓN URUGUAYA",
+    "pais": "Uruguay",
+    "videoFileName": "Estadio_Centenario_Uruguay.mp4",
+    "coverFileName": "Portada_Estadio_Centenario_Uruguay.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Uruguay\\Estadio Centenario_Uruguay.mp4",
+    "targetLat": -34.8945,
+    "targetLng": -56.1528,
+    "userLat": -34.8928,
+    "userLng": -56.1512,
+    "distanciaTexto": "240 METROS",
+    "puntosTexto": "4.940 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Parque Batlle, Montevideo · ESTADIO CENTENARIO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para más de 60.000 espectadores",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🌳",
+        "tag": "PISTA 2:",
+        "text": "Rodeado por un gran parque urbano en una capital sudamericana",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Único estadio declarado Monumento Histórico del Fútbol Mundial",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "Más de 60.000 hinchas · Capital sudamericana · Joya histórica mundial",
+    "copys": {
+      "club": "la Selección Uruguaya",
+      "paisHashtag": "#estadiocentenario #uruguay #montevideo #laceleste #futboluruguayo #copadelmundo",
+      "extraPista": "su declaración de la FIFA como Monumento Histórico del Fútbol Mundial, la mística de la Torre de los Homenajes y las gestas en Parque Batlle"
+    }
+  },
+  {
+    "id": "uruguay_campeon_del_siglo",
+    "folderName": "Uruguay\\CAMPEON-DEL-SIGLO-PENAROL",
+    "nombreMostrar": "CAMPEÓN DEL SIGLO",
+    "clubMostrar": "CLUB ATLÉTICO PEÑAROL",
+    "pais": "Uruguay",
+    "videoFileName": "Estadio_Campeon_Del_Siglo_Penarol.mp4",
+    "coverFileName": "Portada_Estadio_Campeon_Del_Siglo_Penarol.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Uruguay\\Estadio Campeón del Siglo_Peñarol.mp4",
+    "targetLat": -34.7968,
+    "targetLng": -56.0671,
+    "userLat": -34.7986,
+    "userLng": -56.0652,
+    "distanciaTexto": "265 METROS",
+    "puntosTexto": "4.900 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Bañados de Carrasco, Montevideo · CAMPEÓN DEL SIGLO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Inaugurado en 2016 con capacidad para 40.700 hinchas",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🗺️",
+        "tag": "PISTA 2:",
+        "text": "Ubicado en las afueras de una capital del Río de la Plata",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "⭐",
+        "tag": "PISTA 3:",
+        "text": "Casa moderna de un tricampeón intercontinental sudamericano",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "Inaugurado en 2016 · 40.700 hinchas · Río de la Plata",
+    "copys": {
+      "club": "Peñarol",
+      "paisHashtag": "#penarol #campeondelsiglo #uruguay #montevideo #futboluruguayo #libertadores",
+      "extraPista": "su inauguración en 2016, las noches coperas en las afueras de Montevideo y la mística de un gigante del continente"
+    }
   }
 ];
 
