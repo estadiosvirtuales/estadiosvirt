@@ -1251,27 +1251,36 @@
 
 /* Comportamiento clásico de expandir / contraer en PC (hover o botón Expandir/Contraer) */
 @media (min-width: 769px) {
-  #modal-card.stadium-guessr-layout #guessr-floating-map-box.collapsed {
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.collapsed {
     width: 340px !important;
     height: 245px !important;
   }
-  #modal-card.stadium-guessr-layout #guessr-floating-map-box:not(.collapsed):hover,
-  #modal-card.stadium-guessr-layout #guessr-floating-map-box.expanded,
-  #modal-card.stadium-guessr-layout #guessr-floating-map-box.pinned {
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box:not(.collapsed):hover,
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.expanded,
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.pinned {
     width: min(580px, 78vw) !important;
     height: min(440px, 64vh) !important;
   }
-  /* Round Resolution expanded map takes full stage above bottom reveal deck! */
-  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box {
+  /* Round Resolution expanded map takes full stage above bottom reveal deck (inmune a :hover/.expanded/.pinned/.collapsed) */
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box:hover,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box:not(.collapsed):hover,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box.expanded,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box.pinned,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box.collapsed {
     left: 0 !important;
     right: 0 !important;
     top: 0 !important;
-    bottom: 124px !important;
+    bottom: var(--sg2-reveal-h, 118px) !important;
     width: 100% !important;
     height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-height: 0 !important;
     border-radius: 0 !important;
     border: none !important;
     z-index: 2015 !important;
+    transition: none !important;
   }
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .map-header-mini-bar,
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .sg2-map-footer {
@@ -1435,12 +1444,12 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   right: 0;
   bottom: 0;
   z-index: 2050;
-  background: linear-gradient(180deg, rgba(11, 20, 38, 0.97) 0%, rgba(6, 10, 18, 0.99) 100%);
+  background: linear-gradient(180deg, #0b1426 0%, #060a12 100%);
   border-top: 1.5px solid rgba(16, 185, 129, 0.5);
   box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.82);
   padding: 16px 26px 18px;
   box-sizing: border-box;
-  animation: fadeSlideUp 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+  animation: fadeSlideUp 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.15);
   pointer-events: auto;
 }
 #sg2-round-reveal-deck.active {
@@ -2151,8 +2160,8 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     border-radius: 16px !important;
     border: 1.5px solid rgba(16, 185, 129, 0.42) !important;
   }
-  #modal-card.stadium-guessr-layout #guessr-floating-map-box.expanded,
-  #modal-card.stadium-guessr-layout #guessr-floating-map-box.pinned {
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.expanded,
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.pinned {
     height: 55vh !important;
     width: calc(100% - 20px) !important;
   }
@@ -2164,17 +2173,23 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     min-height: 33px !important;
     font-size: 0.72rem !important;
   }
-  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box {
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box.expanded,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box.pinned,
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box.collapsed {
     left: 0 !important;
     right: 0 !important;
     top: 0 !important;
-    bottom: 218px !important;
+    bottom: var(--sg2-reveal-h, 218px) !important;
     width: 100% !important;
     height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
     min-height: 0 !important;
     border-radius: 0 !important;
     border: none !important;
     z-index: 2015 !important;
+    transition: none !important;
   }
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .map-header-mini-bar,
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .sg2-sheet-handle,

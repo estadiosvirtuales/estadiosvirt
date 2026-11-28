@@ -1424,18 +1424,20 @@ function mostrarResultadosMutuosVersus() {
     const reencuadrarVersusMapa = () => {
         if (!guessrMapInstance) return;
         try {
-            guessrMapInstance.invalidateSize();
+            guessrMapInstance.invalidateSize({ animate: false });
             const group = L.featureGroup(marcasParaEncuadrar);
             const b = group.getBounds();
             if (b.isValid()) {
-                guessrMapInstance.fitBounds(b, { padding: [70, 70], maxZoom: 14 });
+                const esMob = window.innerWidth <= 768;
+                guessrMapInstance.fitBounds(b, {
+                    paddingTopLeft: esMob ? [36, 92] : [70, 112],
+                    paddingBottomRight: esMob ? [36, 44] : [70, 56],
+                    maxZoom: 14,
+                    animate: false
+                });
             }
         } catch(e) {}
     };
-
-    reencuadrarVersusMapa();
-    setTimeout(reencuadrarVersusMapa, 150);
-    setTimeout(reencuadrarVersusMapa, 360);
 
     renderizarScoreboardVersus();
 
@@ -1452,6 +1454,10 @@ function mostrarResultadosMutuosVersus() {
             segsRestantes: segundosRestantes
         });
     }
+
+    reencuadrarVersusMapa();
+    requestAnimationFrame(reencuadrarVersusMapa);
+    setTimeout(reencuadrarVersusMapa, 180);
 
     btn.setAttribute('data-estado', 'resultado');
     btn.disabled = true;
@@ -2086,7 +2092,6 @@ if (esModoVersus) {
     await confirmarArriesgoLocalVersus();
     return;
 }
-if (typeof toggleExpandirMapaGuessr === 'function') toggleExpandirMapaGuessr(true);
 
 const btn=document.getElementById('game-action-btn');if(btn.getAttribute('data-estado')==='procesando'||btn.getAttribute('data-estado')==='resultado')return;btn.setAttribute('data-estado','procesando');btn.disabled=true;
 if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
@@ -2187,13 +2192,16 @@ if (guessrUserMarker) marcasParaEncuadrar.push(guessrUserMarker);
 const fitSoloMap = () => {
     if (!guessrMapInstance) return;
     try {
-        guessrMapInstance.invalidateSize();
-        guessrMapInstance.fitBounds(L.featureGroup(marcasParaEncuadrar).getBounds(), { padding: [70, 70], maxZoom: 14 });
+        guessrMapInstance.invalidateSize({ animate: false });
+        const esMob = window.innerWidth <= 768;
+        guessrMapInstance.fitBounds(L.featureGroup(marcasParaEncuadrar).getBounds(), {
+            paddingTopLeft: esMob ? [36, 86] : [70, 102],
+            paddingBottomRight: esMob ? [36, 44] : [70, 56],
+            maxZoom: 14,
+            animate: false
+        });
     } catch(e) {}
 };
-fitSoloMap();
-setTimeout(fitSoloMap, 160);
-setTimeout(fitSoloMap, 340);
 
 actualizarHUDSoloGuessr();
 
@@ -2207,6 +2215,10 @@ if (typeof renderizarRevealRondaV2 === 'function') {
         segsRestantes: segsRestantes
     });
 }
+
+fitSoloMap();
+requestAnimationFrame(fitSoloMap);
+setTimeout(fitSoloMap, 180);
 
 dispararJuicinessRonda(dist);
 btn.setAttribute('data-estado', 'resultado');
@@ -6160,6 +6172,8 @@ function ocultarRevealRondaV2() {
         deck.classList.remove('active');
         deck.innerHTML = '';
     }
+    const mc = document.getElementById('modal-card');
+    if (mc) mc.style.removeProperty('--sg2-reveal-h');
 }
 
 function renderizarRevealRondaV2(cfg) {
@@ -6270,6 +6284,11 @@ function renderizarRevealRondaV2(cfg) {
         ${actionHTML}
     </div>`;
     deck.classList.add('active');
+    const mcReveal = document.getElementById('modal-card');
+    if (mcReveal) {
+        const hDeck = Math.max(88, Math.round(deck.getBoundingClientRect().height || deck.offsetHeight || 118));
+        mcReveal.style.setProperty('--sg2-reveal-h', hDeck + 'px');
+    }
 }
 
 function inicializarMapaResumenFinalV2(rondas) {
