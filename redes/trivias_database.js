@@ -4772,6 +4772,49 @@ const TRIVIAS_DATABASE = [
       "paisHashtag": "#penarol #campeondelsiglo #uruguay #montevideo #futboluruguayo #libertadores",
       "extraPista": "su inauguración en 2016, las noches coperas en las afueras de Montevideo y la mística de un gigante del continente"
     }
+  },
+  {
+    "id": "uruguay_gran_parque_central",
+    "folderName": "Uruguay\\GRAN-PARQUE-CENTRAL-NACIONAL",
+    "nombreMostrar": "GRAN PARQUE CENTRAL",
+    "clubMostrar": "CLUB NACIONAL DE FOOTBALL",
+    "pais": "Uruguay",
+    "videoFileName": "Estadio_Gran_Parque_Central_Nacional.mp4",
+    "coverFileName": "Portada_Estadio_Gran_Parque_Central_Nacional.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Uruguay\\Gran Parque Central_Nacional.mp4",
+    "targetLat": -34.8844,
+    "targetLng": -56.1588,
+    "userLat": -34.8861,
+    "userLng": -56.1604,
+    "distanciaTexto": "240 METROS",
+    "puntosTexto": "4.940 PUNTOS 🔥",
+    "ubicacionBadge": "📍 La Blanqueada, Montevideo · GRAN PARQUE CENTRAL",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 34.000 hinchas en pleno barrio residencial",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏛️",
+        "tag": "PISTA 2:",
+        "text": "Inaugurado en 1900, uno de los estadios más antiguos de América",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Albergó uno de los primeros partidos en la historia de los Mundiales",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "34.000 hinchas · Inaugurado en 1900 · Historia mundialista",
+    "copys": {
+      "club": "Nacional",
+      "paisHashtag": "#nacional #granparquecentral #uruguay #montevideo #futboluruguayo #libertadores",
+      "extraPista": "su inauguración en 1900 como el estadio más antiguo de América, los primeros partidos mundialistas y las noches coperas en La Blanqueada"
+    }
   }
 ];
 
