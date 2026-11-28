@@ -139,6 +139,17 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 22px rgba(168, 85, 247, 0.34) !important;
 }
 
+.sg2-btn-tac.cyan {
+  background: linear-gradient(180deg, rgba(14, 46, 70, 0.96) 0%, rgba(7, 23, 38, 0.99) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.72) !important;
+  border-top-color: rgba(186, 230, 253, 0.82) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(224, 242, 254, 0.2) !important;
+}
+.sg2-btn-tac.cyan:hover:not(:disabled) {
+  border-color: #7dd3fc !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 189, 248, 0.34) !important;
+}
+
 .sg2-btn-tac.slate {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;

@@ -1357,94 +1357,75 @@ Aceptar y Continuar
     </div>
 </div>
 
-<!-- 🎮 MODAL HUB MODO CARRERA -->
-<div class="modal-overlay" id="carrera-modal" style="display:none;">
-    <div class="modal-content guessr-modal-arcade carrera-modal-arcade">
-        <div class="close-btn" onclick="cerrarModalModoCarrera()"><i class="ph-bold ph-x"></i></div>
-
-        <!-- Header Arcade -->
-        <div class="guessr-arcade-header">
-            <h2 class="guessr-arcade-title">
-                MODO<span class="text-accent"> CARRERA</span>
-            </h2>
-            <div class="carrera-hub-stats-pill" id="carrera-hub-sub">
-                GRL Equipo: <b style="color:#38bdf8;">--</b> · Habilidad: <b style="color:#00ff77;">0 SP</b> · Títulos: <b style="color:#fbbf24;">0</b>
+<!-- 🎮 MODAL HUB MODO CARRERA 2.0 (DARK-TACTICAL BENTO — MISMA LÍNEA QUE STADIUMGUESSR 2.0) -->
+<div class="modal-overlay" id="carrera-modal" style="display:none;" onclick="if(event.target===this)cerrarModalModoCarrera()">
+    <div class="modal-content cr2-hub-modal-content" onclick="event.stopPropagation()">
+        <div class="cr2-hub-inner">
+            <!-- TOPBAR MODO CARRERA 2.0 -->
+            <div class="cr2-topbar">
+                <div class="sg2-brand">
+                    <button type="button" class="sg2-back-btn" onclick="cerrarModalModoCarrera()" title="Volver al inicio" aria-label="Cerrar Modo Carrera">
+                        <i class="ph-bold ph-arrow-left"></i>
+                    </button>
+                    <img src="posicion.webp" alt="Modo Carrera" class="cr2-brand-logo">
+                    <div class="sg2-brand-text">
+                        <h2>MODO <span>CARRERA</span></h2>
+                        <p>Armá tu Once ideal · Ligas y Copas</p>
+                    </div>
+                </div>
+                <div class="cr2-player-strip" id="carrera-hub-sub"></div>
             </div>
-        </div>
 
-        <!-- VISTA: 4 TARJETAS ARCADE -->
-        <div class="guessr-modes-arcade-grid" id="carrera-view-modos">
-            <!-- Card 1: Pizarra Táctica -->
-            <button type="button" onclick="cerrarModalModoCarrera(); abrirModalOnceInicial();" class="arcade-mode-card card-solo">
-                <div class="arcade-card-icon-box icon-solo">
-                    <img src="posicion.webp" alt="Pizarra Táctica">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Pizarra Táctica</strong>
-                        <span class="arcade-card-badge badge-solo">PLANTEL</span>
+            <!-- GRILLA BENTO 2x2 -->
+            <div class="cr2-bento-grid" id="carrera-view-modos">
+                <!-- Card 1: Pizarra Táctica -->
+                <button type="button" onclick="cerrarModalModoCarrera(); abrirModalOnceInicial();" class="cr2-mode-card cr2-card-pizarra">
+                    <img src="posicion.webp" alt="" class="cr2-bg-art cr2-art-pizarra">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">PIZARRA TÁCTICA</h3>
+                        <p class="cr2-card-desc" id="carrera-hub-once-desc">Alineá titulares, elegí DT y entrená el GRL de tu equipo.</p>
                     </div>
-                    <span class="arcade-card-desc" id="carrera-hub-once-desc">Alineá titulares, elegí DT y entrená el GRL de tu equipo.</span>
-                    <div class="arcade-card-footer footer-solo">
-                        Formación y sinergias
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac emerald cr2-card-cta">ABRIR PIZARRA</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
 
-            <!-- Card 2: Jugar Liga -->
-            <button type="button" onclick="clickJugarLigaDesdeCarrera()" class="arcade-mode-card card-versus">
-                <div class="arcade-card-icon-box icon-versus">
-                    <img src="catalogo.webp" alt="Jugar Liga">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Jugar Liga</strong>
-                        <span class="arcade-card-badge badge-versus">TEMPORADA</span>
+                <!-- Card 2: Jugar Liga -->
+                <button type="button" onclick="clickJugarLigaDesdeCarrera()" class="cr2-mode-card cr2-card-liga" id="carrera-card-liga">
+                    <img src="catalogo.webp" alt="" class="cr2-bg-art cr2-art-liga">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">JUGAR LIGA</h3>
+                        <p class="cr2-card-desc" id="carrera-hub-liga-desc">Disputá el torneo fecha tras fecha y peleá por el campeonato.</p>
                     </div>
-                    <span class="arcade-card-desc" id="carrera-hub-liga-desc">Disputá el torneo fecha tras fecha y peleá por el campeonato.</span>
-                    <div class="arcade-card-footer footer-versus">
-                        Fixture y tabla en vivo
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac cyan cr2-card-cta" id="carrera-hub-liga-cta">JUGAR LIGA</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
 
-            <!-- Card 3: Jugar Copas -->
-            <button type="button" onclick="clickJugarCopaDesdeCarrera()" class="arcade-mode-card card-ranking">
-                <div class="arcade-card-icon-box icon-ranking">
-                    <img src="trofeo.webp" alt="Jugar Copas">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Jugar Copas</strong>
-                        <span class="arcade-card-badge badge-ranking">COPAS</span>
+                <!-- Card 3: Jugar Copas -->
+                <button type="button" onclick="clickJugarCopaDesdeCarrera()" class="cr2-mode-card cr2-card-copas" id="carrera-card-copas">
+                    <img src="trofeo.webp" alt="" class="cr2-bg-art cr2-art-copas">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">JUGAR COPAS</h3>
+                        <p class="cr2-card-desc" id="carrera-hub-copas-desc">Competí en eliminación directa desde Copa Desafío a Mundial.</p>
                     </div>
-                    <span class="arcade-card-desc" id="carrera-hub-copas-desc">Competí en eliminación directa desde Copa Desafío a Mundial.</span>
-                    <div class="arcade-card-footer footer-ranking">
-                        Trofeos y recompensas
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac amber cr2-card-cta" id="carrera-hub-copas-cta">DISPUTAR COPAS</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
 
-            <!-- Card 4: Salón de Campeones -->
-            <button type="button" onclick="cerrarModalModoCarrera(); abrirModalRankingCarrera();" class="arcade-mode-card card-privada">
-                <div class="arcade-card-icon-box icon-privada">
-                    <img src="icono-ranking.webp" alt="Salón de Campeones">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Salón de Campeones</strong>
-                        <span class="arcade-card-badge badge-privada">RANKING</span>
+                <!-- Card 4: Salón de Campeones -->
+                <button type="button" onclick="cerrarModalModoCarrera(); abrirModalRankingCarrera();" class="cr2-mode-card cr2-card-campeones">
+                    <img src="icono-ranking.webp" alt="" class="cr2-bg-art cr2-art-campeones">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">SALÓN DE CAMPEONES</h3>
+                        <p class="cr2-card-desc">Ranking de títulos de la comunidad y desafíos a otros DTs.</p>
                     </div>
-                    <span class="arcade-card-desc">Ranking de títulos de la comunidad y desafíos a otros DTs.</span>
-                    <div class="arcade-card-footer footer-privada">
-                        Desafíos y récord de títulos
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac violet cr2-card-cta">VER CAMPEONES</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
+            </div>
         </div>
     </div>
 </div>

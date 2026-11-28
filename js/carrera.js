@@ -5432,18 +5432,34 @@ window.abrirModalModoCarrera = function() {
     if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
 
     const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
+    const bloqueadoN4 = miNivel < 4;
     const descLiga = document.getElementById('carrera-hub-liga-desc');
     const descCopas = document.getElementById('carrera-hub-copas-desc');
+    const ctaLiga = document.getElementById('carrera-hub-liga-cta');
+    const ctaCopas = document.getElementById('carrera-hub-copas-cta');
+    const cardLiga = document.getElementById('carrera-card-liga');
+    const cardCopas = document.getElementById('carrera-card-copas');
+
     if (descLiga) {
-        descLiga.innerHTML = (miNivel < 4)
-            ? `<span style="color:#fbbf24; font-weight:800;"><i class="ph-bold ph-lock-key"></i> Desbloquea en Nivel 4 (Nivel actual: ${miNivel}/4)</span>`
-            : 'Disputá el torneo fecha tras fecha y peleá por el campeonato';
+        descLiga.innerHTML = bloqueadoN4
+            ? `<span class="cr2-lock-note">Desbloquea en Nivel 4 (Actual: ${miNivel}/4)</span>`
+            : 'Disputá el torneo fecha tras fecha y peleá por el campeonato.';
     }
     if (descCopas) {
-        descCopas.innerHTML = (miNivel < 4)
-            ? `<span style="color:#fbbf24; font-weight:800;"><i class="ph-bold ph-lock-key"></i> Desbloquea en Nivel 4 (Nivel actual: ${miNivel}/4)</span>`
-            : 'Competí en eliminación directa desde Copa Desafío a Mundial';
+        descCopas.innerHTML = bloqueadoN4
+            ? `<span class="cr2-lock-note">Desbloquea en Nivel 4 (Actual: ${miNivel}/4)</span>`
+            : 'Competí en eliminación directa desde Copa Desafío a Mundial.';
     }
+    if (ctaLiga) {
+        ctaLiga.textContent = bloqueadoN4 ? 'NIVEL 4 REQUERIDO' : 'JUGAR LIGA';
+        ctaLiga.className = `sg2-btn-tac ${bloqueadoN4 ? 'slate' : 'cyan'} cr2-card-cta`;
+    }
+    if (ctaCopas) {
+        ctaCopas.textContent = bloqueadoN4 ? 'NIVEL 4 REQUERIDO' : 'DISPUTAR COPAS';
+        ctaCopas.className = `sg2-btn-tac ${bloqueadoN4 ? 'slate' : 'amber'} cr2-card-cta`;
+    }
+    if (cardLiga) cardLiga.classList.toggle('is-locked', bloqueadoN4);
+    if (cardCopas) cardCopas.classList.toggle('is-locked', bloqueadoN4);
 
     modal.style.display = 'flex';
 };

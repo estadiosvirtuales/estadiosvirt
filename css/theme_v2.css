@@ -434,64 +434,307 @@ html:not([data-theme="light"]) .btn-trivia-action.btn-mapa {
 }
 
 /* =============================================================================
-   5. MODO CARRERA, PIZARRA TÁCTICA, COPAS Y SIMULADOR 2.0
+   5. MODO CARRERA 2.0 HUB (MISMO ADN DARK-TACTICAL QUE STADIUMGUESSR 2.0),
+      PIZARRA TÁCTICA, COPAS Y SIMULADOR 2.0
    ============================================================================= */
-html:not([data-theme="light"]) #carrera-modal .carrera-modal-arcade {
-  background:
-    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 40%),
-    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.11), transparent 40%),
-    #070c16 !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
-  border-top: 2px solid rgba(56, 189, 248, 0.65) !important;
+#carrera-modal .cr2-hub-modal-content {
+  width: 95vw !important;
+  max-width: 980px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 92vh !important;
+  padding: 0 !important;
   border-radius: 24px !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.13), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.08), transparent 46%),
+    #060a12 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
   box-shadow: 0 32px 90px rgba(0, 0, 0, 0.88) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative;
+  font-family: 'Outfit', system-ui, sans-serif !important;
 }
 
-#carrera-modal .guessr-arcade-title {
+#carrera-modal .cr2-hub-modal-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at 50% 45%, black 25%, transparent 90%);
+}
+
+.cr2-hub-inner {
+  position: relative;
+  z-index: 2;
+  padding: 22px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  max-height: 92vh;
+  box-sizing: border-box;
+}
+
+.cr2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cr2-brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.45));
+  flex-shrink: 0;
+}
+
+.cr2-player-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(10, 17, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  flex-wrap: wrap;
+}
+
+.cr2-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.cr2-mode-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 22px 22px 20px;
+  min-height: 196px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.11);
+  background: var(--ev2-surface);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
+  text-align: left;
+  cursor: pointer;
+  color: #f8fafc;
+  transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.cr2-mode-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+.cr2-mode-card:hover {
+  transform: translateY(-3px);
+}
+
+.cr2-card-pizarra {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(16, 185, 129, 0.22), transparent 56%),
+    linear-gradient(150deg, rgba(10, 32, 24, 0.94) 0%, rgba(8, 13, 24, 0.98) 70%);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+.cr2-card-pizarra:hover {
+  border-color: rgba(52, 211, 153, 0.78);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(16, 185, 129, 0.18);
+}
+
+.cr2-card-liga {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.20), transparent 56%),
+    linear-gradient(150deg, rgba(12, 26, 46, 0.94) 0%, rgba(8, 13, 24, 0.98) 70%);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+.cr2-card-liga:hover {
+  border-color: rgba(125, 211, 252, 0.75);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(56, 189, 248, 0.16);
+}
+
+.cr2-card-copas {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(245, 158, 11, 0.22), transparent 56%),
+    linear-gradient(150deg, rgba(32, 23, 12, 0.94) 0%, rgba(9, 13, 24, 0.98) 70%);
+  border-color: rgba(245, 158, 11, 0.40);
+}
+.cr2-card-copas:hover {
+  border-color: rgba(251, 191, 36, 0.78);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(245, 158, 11, 0.18);
+}
+
+.cr2-card-campeones {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(168, 85, 247, 0.22), transparent 56%),
+    linear-gradient(150deg, rgba(24, 15, 42, 0.94) 0%, rgba(9, 13, 24, 0.98) 70%);
+  border-color: rgba(168, 85, 247, 0.40);
+}
+.cr2-card-campeones:hover {
+  border-color: rgba(192, 132, 252, 0.78);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(168, 85, 247, 0.18);
+}
+
+.cr2-mode-card.is-locked {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.cr2-bg-art {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.25s ease;
+}
+.cr2-mode-card:hover .cr2-bg-art {
+  transform: translateY(-54%) scale(1.06);
+}
+.cr2-art-pizarra {
+  width: 162px;
+  height: 118px;
+  right: 8px;
+  filter: drop-shadow(0 12px 24px rgba(16, 185, 129, 0.34));
+}
+.cr2-art-liga {
+  width: 152px;
+  height: 116px;
+  right: 8px;
+  filter: drop-shadow(0 12px 24px rgba(56, 189, 248, 0.32));
+}
+.cr2-art-copas {
+  width: 164px;
+  height: 138px;
+  right: 2px;
+  filter: drop-shadow(0 12px 24px rgba(245, 158, 11, 0.36));
+}
+.cr2-art-campeones {
+  width: 116px;
+  height: 118px;
+  right: 18px;
+  filter: drop-shadow(0 12px 24px rgba(168, 85, 247, 0.34));
+}
+.cr2-mode-card.is-locked .cr2-bg-art {
+  opacity: 0.72;
+}
+
+.cr2-card-head {
+  position: relative;
+  z-index: 2;
+  max-width: 63%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cr2-card-title {
   font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
-  letter-spacing: 1px !important;
+  font-size: 1.42rem;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 0;
+  color: #f8fafc;
 }
 
-html:not([data-theme="light"]) #carrera-modal .carrera-hub-stats-pill {
-  font-family: 'JetBrains Mono', monospace !important;
-  background: rgba(12, 20, 36, 0.92) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 12px !important;
+.cr2-card-desc {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  margin: 0;
 }
 
-html:not([data-theme="light"]) #carrera-modal .arcade-mode-card {
-  background: var(--ev2-surface) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.11) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+.cr2-lock-note {
+  color: #fbbf24;
+  font-weight: 800;
 }
 
-html:not([data-theme="light"]) #carrera-modal .arcade-mode-card.card-solo {
-  background: radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.16), transparent 55%), var(--ev2-surface) !important;
-  border-color: rgba(16, 185, 129, 0.36) !important;
-}
-html:not([data-theme="light"]) #carrera-modal .arcade-mode-card.card-versus {
-  background: radial-gradient(circle at 90% 15%, rgba(56, 189, 248, 0.16), transparent 55%), var(--ev2-surface) !important;
-  border-color: rgba(56, 189, 248, 0.36) !important;
-}
-html:not([data-theme="light"]) #carrera-modal .arcade-mode-card.card-ranking {
-  background: radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.16), transparent 55%), var(--ev2-surface) !important;
-  border-color: rgba(245, 158, 11, 0.36) !important;
-}
-html:not([data-theme="light"]) #carrera-modal .arcade-mode-card.card-privada {
-  background: radial-gradient(circle at 90% 15%, rgba(168, 85, 247, 0.16), transparent 55%), var(--ev2-surface) !important;
-  border-color: rgba(168, 85, 247, 0.36) !important;
+.cr2-cta-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-html:not([data-theme="light"]) #carrera-modal .arcade-mode-card:hover {
-  transform: translateY(-3px) !important;
-  filter: brightness(1.06);
+.cr2-card-cta {
+  padding: 10px 18px !important;
+  font-size: 0.78rem !important;
+  pointer-events: none;
 }
 
-#carrera-modal .arcade-card-title {
-  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
-  letter-spacing: 0.4px !important;
-  text-transform: uppercase !important;
+/* Modo Claro Modo Carrera 2.0 */
+[data-theme="light"] #carrera-modal .cr2-hub-modal-content {
+  background: linear-gradient(160deg, #f8fafc 0%, #eef5f1 100%) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18) !important;
+}
+[data-theme="light"] .cr2-player-strip {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .cr2-mode-card {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .cr2-card-pizarra {
+  background: radial-gradient(circle at 88% 24%, rgba(16, 185, 129, 0.14), transparent 56%), #ffffff !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-liga {
+  background: radial-gradient(circle at 88% 24%, rgba(56, 189, 248, 0.15), transparent 56%), #ffffff !important;
+  border-color: rgba(14, 165, 233, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-copas {
+  background: radial-gradient(circle at 88% 24%, rgba(245, 158, 11, 0.15), transparent 56%), #ffffff !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-campeones {
+  background: radial-gradient(circle at 88% 24%, rgba(168, 85, 247, 0.14), transparent 56%), #ffffff !important;
+  border-color: rgba(168, 85, 247, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-title { color: #0f172a !important; }
+[data-theme="light"] .cr2-card-desc { color: #475569 !important; }
+[data-theme="light"] .cr2-lock-note { color: #b45309 !important; }
+[data-theme="light"] .cr2-mode-card .sg2-btn-tac.slate {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+  box-shadow: none !important;
+}
+[data-theme="light"] .sg2-back-btn {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+[data-theme="light"] .sg2-back-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #f43f5e !important;
+  color: #be123c !important;
 }
 
 /* Pizarra Táctica Broadcast Header */
@@ -1758,10 +2001,65 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
     font-size: 0.58rem !important;
   }
 
-  #carrera-modal .carrera-hub-stats-pill {
-    justify-content: center !important;
+  /* Modo Carrera 2.0 Hub móvil (misma ergonomía que StadiumGuessr 2.0) */
+  #carrera-modal .cr2-hub-modal-content {
+    width: 96vw !important;
+    max-height: 92vh !important;
+    border-radius: 20px !important;
+  }
+  .cr2-hub-inner {
+    padding: 14px 14px 18px !important;
+    gap: 12px !important;
+  }
+  .cr2-topbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .cr2-brand-logo {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .cr2-player-strip {
+    justify-content: space-between !important;
+    padding: 7px 10px !important;
     gap: 6px !important;
-    padding: 8px 10px !important;
+  }
+  .cr2-bento-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .cr2-mode-card {
+    padding: 15px 14px 14px !important;
+    min-height: 136px !important;
+    border-radius: 16px !important;
+    gap: 12px !important;
+  }
+  .cr2-card-head {
+    max-width: 68% !important;
+    gap: 4px !important;
+  }
+  .cr2-card-title {
+    font-size: 1.12rem !important;
+  }
+  .cr2-card-desc {
+    font-size: 0.74rem !important;
+    line-height: 1.32 !important;
+  }
+  .cr2-bg-art {
+    top: 44% !important;
+  }
+  .cr2-art-pizarra { width: 96px !important; height: 74px !important; right: 6px !important; }
+  .cr2-art-liga { width: 92px !important; height: 72px !important; right: 6px !important; }
+  .cr2-art-copas { width: 106px !important; height: 90px !important; right: 0 !important; }
+  .cr2-art-campeones { width: 74px !important; height: 76px !important; right: 12px !important; }
+  .cr2-cta-row {
+    width: 100% !important;
+  }
+  .cr2-card-cta {
+    width: 100% !important;
+    padding: 8px 12px !important;
+    font-size: 0.72rem !important;
   }
   .ev2-carrera-club-pill {
     font-size: 0.76rem !important;
