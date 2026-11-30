@@ -2487,7 +2487,7 @@ async function finalizarJuegoGuessr(){
                         </div>
                         <div class="sg2-rew-card">
                             <div class="sg2-rew-ic" style="background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35);"><i class="ph-fill ph-users"></i></div>
-                            <div><strong style="color:#fcd34d;">${h2hTxt}</strong><span>Historial H2H</span></div>
+                            <div><strong style="color:#fcd34d;">${h2hTxt}</strong><span>Historial mutuo</span></div>
                         </div>
                     </div>
 
@@ -6064,7 +6064,7 @@ function actualizarHubGuessrV2() {
         if (ligaNameEl && ligaSubEl) {
             if (codLiga) {
                 ligaNameEl.innerHTML = `<img src="icono-liga.webp" class="sg2-liga-3d-ic" alt=""> Liga "${sanitizarHTML(codLiga.replace(/_/g, ' '))}"`;
-                ligaSubEl.textContent = 'Entrá a ver tabla y retar a tus amigos H2H';
+                ligaSubEl.textContent = 'Entrá a ver tabla y retar a tus amigos';
             } else {
                 ligaNameEl.innerHTML = `<img src="icono-liga.webp" class="sg2-liga-3d-ic" alt=""> Liga Privada de Amigos`;
                 ligaSubEl.textContent = 'Creá tu liga o unite por link para competir';
