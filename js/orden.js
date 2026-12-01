@@ -59,22 +59,10 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         const ranking = todosOrdenados.slice(0, 50);
 
         let recordReal = 0;
-        const miEmail = u && u.email ? u.email : '';
         const miApodo = (miNombre || '').trim().toLowerCase();
+        const esApodoValido = Boolean(miApodo && miApodo !== 'vos' && miApodo !== 'anónimo' && miApodo !== 'anonimo' && miApodo !== 'invitado' && miApodo !== 'jugador');
 
-        if (miEmail) {
-            const { data: filaPorEmail } = await supabaseClient
-                .from('ranking')
-                .select('puntaje')
-                .eq('juego', 'capacidad')
-                .eq('email', miEmail)
-                .order('puntaje', { ascending: false })
-                .limit(1);
-
-            if (filaPorEmail && filaPorEmail.length > 0) recordReal = filaPorEmail[0].puntaje || 0;
-        }
-
-        if (!recordReal && miApodo) {
+        if (esApodoValido) {
             const { data: filaPorNombre } = await supabaseClient
                 .from('ranking')
                 .select('puntaje')
@@ -87,16 +75,17 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         }
 
         const textoRecord = recordReal > 0 ? `${recordReal.toLocaleString('es-AR')} pts` : 'Sin récord';
-        const miPuestoIdx = todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo);
+        const miPuestoIdx = esApodoValido ? todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo) : -1;
         const textoPosicion = miPuestoIdx !== -1 ? `#${miPuestoIdx + 1}` : (recordReal > 0 ? '+50' : 'Sin clasif.');
 
         let cantPartidas = userStats['partidas_capacidad'] || 0;
-        if (supabaseClient) {
+        if (supabaseClient && esApodoValido) {
             try {
-                let qPartidas = supabaseClient.from('ranking').select('*', { count: 'exact', head: true }).eq('juego', 'capacidad');
-                if (miEmail) qPartidas = qPartidas.eq('email', miEmail);
-                else if (miApodo) qPartidas = qPartidas.ilike('nombre', miApodo);
-                const { count: partidasDb } = await qPartidas;
+                const { count: partidasDb } = await supabaseClient
+                    .from('ranking')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('juego', 'capacidad')
+                    .ilike('nombre', miApodo);
                 if (partidasDb !== null && partidasDb > cantPartidas) {
                     cantPartidas = partidasDb;
                     userStats['partidas_capacidad'] = cantPartidas;

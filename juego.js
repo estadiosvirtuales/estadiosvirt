@@ -330,19 +330,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     
     guardarStats();
 
-    // 👇 ESCANEO DE LINK: Revisa si alguien nos mandó link de sala privada, liga o estadio específico
+    // 👇 ESCANEO DE LINK: Revisa si alguien nos mandó link de estadio específico o invitación (?sala=, ?liga=, ?desafio=, ?perfil=)
     const urlParams = new URLSearchParams(window.location.search);
-    const salaPrivadaId = urlParams.get('sala');
-    const ligaParamId = urlParams.get('liga');
     const estadioParam = urlParams.get('estadio');
 
-    if (salaPrivadaId) {
-        versusLigaOrigen = null;
-        unirseSalaPrivada(salaPrivadaId);
-    } else if (ligaParamId) {
-        unirseALigaPorLink(ligaParamId);
-    } else if (estadioParam) {
+    if (estadioParam) {
         abrirEstadioPorParametro(estadioParam);
+    } else if (typeof verificarParametrosURL === 'function') {
+        verificarParametrosURL();
     }
 });
 

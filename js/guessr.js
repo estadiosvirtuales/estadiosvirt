@@ -1680,20 +1680,15 @@ async function iniciarRetoDiario() {
     }
 
     // 2. 🛡️ Verificación en la nube: bloquea si ya jugó hoy desde otro dispositivo (PC o celular)
-    if (supabaseClient && (miEmail || (miNick && miNick !== 'Invitado' && miNick !== 'Jugador'))) {
+    // Se filtra por apodo (columna pública de `ranking`; `email` está protegido por permisos de columna en Supabase)
+    if (supabaseClient && miNick && miNick !== 'Invitado' && miNick !== 'Jugador') {
         try {
-            let consulta = supabaseClient
+            const { data: yaJugoNube, error } = await supabaseClient
                 .from('ranking')
                 .select('id, puntaje')
-                .eq('juego', 'diario_' + fechaHoy);
-
-            if (miEmail) {
-                consulta = consulta.eq('email', miEmail);
-            } else {
-                consulta = consulta.ilike('nombre', miNick);
-            }
-
-            const { data: yaJugoNube, error } = await consulta.limit(1);
+                .eq('juego', 'diario_' + fechaHoy)
+                .ilike('nombre', miNick)
+                .limit(1);
 
             if (!error && yaJugoNube && yaJugoNube.length > 0) {
                 // Guarda la marca local para que la próxima ni siquiera tenga que consultar a internet
@@ -5464,25 +5459,37 @@ async function cargarYPresentarDesafioAsincronico(codigoDesafio) {
         intentos++;
     }
 
-    let intentosCat = 0;
-    while ((!catalogoGlobal || catalogoGlobal.length === 0) && (!estadiosCargados || estadiosCargados.length === 0) && intentosCat < 30) {
-        await new Promise(r => setTimeout(r, 150));
-        intentosCat++;
-    }
-
     if (!supabaseClient) {
         showToast("Error de conexión al cargar el desafío.", "ph-warning-circle", "danger");
         return;
     }
 
     try {
-        const { data, error } = await supabaseClient
+        const { data: filasDesafio, error } = await supabaseClient
             .from('perfiles')
             .select('datos_juego')
             .eq('id_usuario', 'desafio_' + codigoDesafio)
-            .single();
+            .limit(1);
+
+        const data = (filasDesafio && filasDesafio.length > 0) ? filasDesafio[0] : null;
 
         if (error || !data || !data.datos_juego) {
+            // Compatibilidad retroactiva: si un QR antiguo de Carta FUT abrió ?desafio=<apodo>, mostrar su perfil
+            if (typeof inspeccionarPerfilRival === 'function') {
+                try {
+                    const nickBuscado = String(codigoDesafio || '').trim();
+                    const { data: perfMatch } = await supabaseClient
+                        .from('perfiles')
+                        .select('id_usuario')
+                        .filter('datos_juego->preferencias->>custom_nick', 'ilike', nickBuscado)
+                        .limit(1);
+                    if (perfMatch && perfMatch.length > 0) {
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                        inspeccionarPerfilRival(nickBuscado);
+                        return;
+                    }
+                } catch (_) {}
+            }
             showToast("El desafío no existe o ya no está disponible ❌", "ph-warning-circle", "danger");
             window.history.replaceState({}, document.title, window.location.pathname);
             return;
@@ -5587,6 +5594,12 @@ window.comenzarPartidaDesafioRival = async function() {
         nuevoNick = nuevoNick.trim() || ("Rival_" + Math.random().toString(36).substring(2, 6).toUpperCase());
         if (nuevoNick.length > 16) nuevoNick = nuevoNick.substring(0, 16);
         setPref('ev_custom_nick', nuevoNick);
+    }
+
+    let intentosCat = 0;
+    while ((!catalogoGlobal || catalogoGlobal.length === 0) && (!estadiosCargados || estadiosCargados.length === 0) && intentosCat < 30) {
+        await new Promise(r => setTimeout(r, 150));
+        intentosCat++;
     }
 
     const pool = (catalogoGlobal.length > 0 ? catalogoGlobal : estadiosCargados);
@@ -5716,25 +5729,43 @@ function mostrarPantallaComparativaH2HModal(desafio) {
     document.body.appendChild(popup);
 }
 
-// 🔍 VERIFICADOR UNIFICADO DE PARÁMETROS URL (?desafio=, ?sala=, ?liga=)
+// 🔍 VERIFICADOR UNIFICADO DE PARÁMETROS URL (?perfil=, ?desafio=, ?sala=, ?liga=)
 async function verificarParametrosURL() {
+    if (window._evUrlParamProcesado) return;
     const params = new URLSearchParams(window.location.search);
+    const perfilNick = params.get('perfil');
     const salaId = params.get('sala');
     const desafioId = params.get('desafio');
     const ligaNombre = params.get('liga');
 
-    if (desafioId) {
+    if (perfilNick) {
+        window._evUrlParamProcesado = true;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        let intentos = 0;
+        while (!supabaseClient && intentos < 25) {
+            await new Promise(r => setTimeout(r, 150));
+            intentos++;
+        }
+        if (typeof inspeccionarPerfilRival === 'function') {
+            inspeccionarPerfilRival(perfilNick);
+        }
+    } else if (desafioId) {
+        window._evUrlParamProcesado = true;
         await cargarYPresentarDesafioAsincronico(desafioId);
     } else if (salaId) {
+        window._evUrlParamProcesado = true;
+        versusLigaOrigen = null;
         if (typeof unirseSalaPrivada === 'function') {
             await unirseSalaPrivada(salaId);
         }
     } else if (ligaNombre) {
+        window._evUrlParamProcesado = true;
         if (typeof unirseALigaPorLink === 'function') {
             await unirseALigaPorLink(ligaNombre);
         }
     }
 }
+window.verificarParametrosURL = verificarParametrosURL;
 
 window.addEventListener('DOMContentLoaded', () => {
     setTimeout(verificarParametrosURL, 700);
@@ -6046,16 +6077,15 @@ function actualizarHubGuessrV2() {
             const checkKey = fechaHoy + '_' + idUsuario;
             if (window._sg2DailyCloudChecked !== checkKey) {
                 const uDaily = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
-                const emailDaily = (uDaily && uDaily.email) ? uDaily.email.trim() : '';
-                const nickDaily = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (uDaily && uDaily.name ? uDaily.name.split(' ')[0] : '');
-                if (emailDaily || (nickDaily && nickDaily !== 'Invitado' && nickDaily !== 'Jugador')) {
+                const nickDaily = ((typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (uDaily && uDaily.name ? uDaily.name.split(' ')[0] : '')).trim();
+                if (nickDaily && nickDaily !== 'Invitado' && nickDaily !== 'Jugador') {
                     window._sg2DailyCloudChecked = checkKey;
-                    let qDaily = supabaseClient
+                    supabaseClient
                         .from('ranking')
                         .select('id, puntaje')
-                        .eq('juego', 'diario_' + fechaHoy);
-                    qDaily = emailDaily ? qDaily.eq('email', emailDaily) : qDaily.ilike('nombre', nickDaily.trim());
-                    qDaily.limit(1).then(({ data, error }) => {
+                        .eq('juego', 'diario_' + fechaHoy)
+                        .ilike('nombre', nickDaily)
+                        .limit(1).then(({ data, error }) => {
                         if (!error && data && data.length > 0) {
                             localStorage.setItem('ev_reto_diario_fecha_' + idUsuario, fechaHoy);
                             const resKey = 'ev_reto_diario_res_' + idUsuario;

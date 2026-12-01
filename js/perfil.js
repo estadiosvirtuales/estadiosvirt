@@ -20,8 +20,9 @@ var cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
 // --- Generador de Avatares HTML ---
 
 function generarAvatarHTML(avatarImg, forzarDesbloqueado = false) {
-    // Blindaje: si el usuario o la base tenían guardado .png, lo migra a .webp en el acto
-    let imgNombre = (avatarImg || '1.webp').replace(/\.png$/i, '.webp');
+    // Blindaje: si el usuario o la base tenían guardado .png o el viejo default 'short', lo migra a .webp válido
+    let imgNombre = String(avatarImg || '1.webp').trim().replace(/\.png$/i, '.webp');
+    if (!imgNombre || imgNombre === 'short' || imgNombre === 'short.webp') imgNombre = '1.webp';
     if (!imgNombre.includes('.')) imgNombre += '.webp';
     
     const nivelReq = obtenerNivelAvatar(imgNombre);
@@ -58,7 +59,8 @@ function obtenerAvatarParaUsuario(nombre) {
     const u = obtenerUsuarioLogueado();
     const miNombre = (getPref('ev_custom_nick', '') || (u ? u.name.split(' ')[0] : '')).trim().toLowerCase();
     if (nLower === miNombre || nLower === 'vos' || nLower === 'invitado') {
-        let miAv = (getPref('ev_avatar_hair', '1.webp') || '1.webp').replace(/\.png$/i, '.webp');
+        let miAv = String(getPref('ev_avatar_hair', '1.webp') || '1.webp').trim().replace(/\.png$/i, '.webp');
+        if (!miAv || miAv === 'short' || miAv === 'short.webp') miAv = '1.webp';
         if (!miAv.includes('.')) miAv += '.webp';
         return miAv;
     }
@@ -2089,11 +2091,11 @@ function abrirModalOpcionesCompartir() {
                     </div>
                     <i class="ph-bold ph-caret-right" style="color:var(--text-muted); margin-left:auto;"></i>
                 </button>
-                <button type="button" class="share-opt-btn btn-opt-copy" onclick="copiarLinkDesafio(); cerrarModalOpcionesCompartir();">
+                <button type="button" class="share-opt-btn btn-opt-copy" onclick="copiarLinkCartaPerfil(); cerrarModalOpcionesCompartir();">
                     <i class="ph-duotone ph-copy" style="color:#fbbf24; font-size:1.4rem;"></i>
                     <div class="share-opt-text">
                         <strong>Copiar Enlace</strong>
-                        <span>Copiá tu link de desafío para pegarlo donde quieras</span>
+                        <span>Copiá tu link de carta para pegarlo donde quieras</span>
                     </div>
                     <i class="ph-bold ph-caret-right" style="color:var(--text-muted); margin-left:auto;"></i>
                 </button>
@@ -2110,13 +2112,14 @@ function cerrarModalOpcionesCompartir() {
 }
 window.cerrarModalOpcionesCompartir = cerrarModalOpcionesCompartir;
 
-function copiarLinkDesafio() {
+function copiarLinkCartaPerfil() {
     if (typeof reproducirSonido === 'function') reproducirSonido('click');
     const customNick = getPref('ev_custom_nick', '') || (obtenerUsuarioLogueado() ? obtenerUsuarioLogueado().name.split(' ')[0] : 'Jugador');
-    const link = `${location.origin}?desafio=${encodeURIComponent(customNick)}`;
+    const urlBase = window.location.origin + window.location.pathname;
+    const link = `${urlBase}?perfil=${encodeURIComponent(customNick)}`;
     if (navigator.clipboard) {
         navigator.clipboard.writeText(link).then(() => {
-            if (typeof showToast === 'function') showToast("¡Enlace copiado al portapapeles! 📋", "ph-copy", "success");
+            if (typeof showToast === 'function') showToast("¡Enlace de tu carta copiado al portapapeles! 📋", "ph-copy", "success");
         }).catch(() => {
             if (typeof showToast === 'function') showToast("Enlace: " + link, "ph-copy", "info");
         });
@@ -2124,7 +2127,7 @@ function copiarLinkDesafio() {
         if (typeof showToast === 'function') showToast("Enlace: " + link, "ph-copy", "info");
     }
 }
-window.copiarLinkDesafio = copiarLinkDesafio;
+window.copiarLinkCartaPerfil = copiarLinkCartaPerfil;
 
 function cerrarSesion() {
     window.navOrigenCarrera = false;
@@ -2406,7 +2409,7 @@ async function generarYDescargarPosterFUT() {
     const victorias = userStats.partidasGanadas || 0;
     const customNick = getPref('ev_custom_nick', '') || (obtenerUsuarioLogueado() ? obtenerUsuarioLogueado().name.split(' ')[0] : 'Jugador');
 
-    const urlReto = `https://www.estadiosvirtuales.com?desafio=${encodeURIComponent(customNick)}`;
+    const urlReto = `https://www.estadiosvirtuales.com/?perfil=${encodeURIComponent(customNick)}`;
     const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(urlReto)}&color=00e676&bgcolor=142030`;
 
     // 1. Contenedor anclado a (0,0) detrás de la interfaz para captura exacta sin desfasajes
