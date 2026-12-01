@@ -1596,6 +1596,48 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
 .sg2-reveal-next-col { display: flex; flex-direction: column; gap: 6px; }
 .sg2-auto-lbl { font-size: 0.7rem; color: var(--sg2-text-muted); text-align: center; font-weight: 600; }
 
+/* Aviso 1v1: "Tu rival te está esperando" centrado y limpio sobre el borde superior del deck */
+.sg2-rival-waiting-badge {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.98), rgba(217, 119, 6, 0.98));
+  border: 1px solid rgba(254, 243, 199, 0.72);
+  color: #0b1120;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px rgba(245, 158, 11, 0.45), 0 0 0 2px rgba(11, 17, 32, 0.78);
+  pointer-events: none;
+  z-index: 25;
+  animation: sg2WaitingPopCenter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both, sg2WaitingPulse 1.5s ease-in-out 0.28s infinite;
+}
+.sg2-rival-waiting-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0b1120;
+  flex-shrink: 0;
+}
+.sg2-btn-tac.sg2-btn-urgent {
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.72), 0 8px 22px rgba(245, 158, 11, 0.38) !important;
+}
+@keyframes sg2WaitingPopCenter {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+@keyframes sg2WaitingPulse {
+  0%, 100% { box-shadow: 0 8px 26px rgba(245, 158, 11, 0.45), 0 0 0 2px rgba(11, 17, 32, 0.78); }
+  50% { box-shadow: 0 10px 30px rgba(251, 191, 36, 0.75), 0 0 0 3px rgba(254, 243, 199, 0.55); }
+}
+
 /* =============================================================================
    6. CIERRE DE PARTIDA 2.0 (RETO DIARIO WORDLE, INDIVIDUAL & 1v1)
    ============================================================================= */
@@ -2223,6 +2265,11 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   .sg2-reveal-meta h3 { font-size: 1.06rem; }
   .sg2-reveal-meta p { font-size: 0.7rem; }
   .sg2-reveal-compare { font-size: 0.7rem; padding: 6px 9px; white-space: nowrap; }
+  .sg2-rival-waiting-badge {
+    bottom: calc(100% + 9px);
+    font-size: 0.7rem;
+    padding: 5px 12px;
+  }
 
   /* Mobile Endgame 2.0 */
   .sg2-end-shell { padding: 14px 12px 18px; width: 100%; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }

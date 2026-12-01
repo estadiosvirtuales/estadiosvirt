@@ -69,7 +69,9 @@ var esModoBot = false;
 var versusTimeoutBusqueda = null;
 var matchmakingInterval = null;
 var botAntesTimer = null;
+var botSiguienteTimer = null;
 var versusRivalNombre = 'RIVAL';
+const SG2_REVEAL_SEGUNDOS = 10;
 
 var nombreLigaActivaCache = '';
 var miNombreRankingLiga = '';
@@ -167,9 +169,11 @@ function cerrarModalVideo(){
         if (handshakeInterval) clearInterval(handshakeInterval);
         if (versusTimerInterval) clearInterval(versusTimerInterval);
         if (botAntesTimer) clearTimeout(botAntesTimer);
-        handshakeInterval = versusTimerInterval = botAntesTimer = null;
+        if (botSiguienteTimer) clearTimeout(botSiguienteTimer);
+        handshakeInterval = versusTimerInterval = botAntesTimer = botSiguienteTimer = null;
         
         esModoVersus = false;
+        esModoBot = false;
         esModoDesafioAsincronico = false;
         desafioEsRival = false;
         versusPartidaEnCurso = false;
@@ -178,6 +182,12 @@ function cerrarModalVideo(){
     // Código clásico de limpieza visual (Sigue haciendo lo mismo de siempre abajo)
     if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
+    if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
+    if (window.guessrSoloAdvanceTimeout) { clearTimeout(window.guessrSoloAdvanceTimeout); window.guessrSoloAdvanceTimeout = null; }
+    if (window.guessrSoloCountdownInterval) { clearInterval(window.guessrSoloCountdownInterval); window.guessrSoloCountdownInterval = null; }
+    window._sg2SoloAdvancing = false;
+    if (esModoBot) { esModoBot = false; esModoVersus = false; versusPartidaEnCurso = false; }
     document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
     if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
     const modalCardEl = document.getElementById('modal-card');
@@ -549,23 +559,98 @@ function activarBotDeRescate() {
     arrancarPartidoVersus();
 }
 
+// 🧭 Genera una coordenada realista del bot SIEMPRE en tierra firme (anclada en estadios reales del catálogo)
+function generarCoordenadaBotEnTierra(tLat, tLng, dificultad) {
+    const pool = (typeof catalogoGlobal !== 'undefined' && catalogoGlobal.length > 0)
+        ? catalogoGlobal
+        : (typeof estadiosCargados !== 'undefined' ? estadiosCargados : []);
+
+    const vecinos = [];
+    for (let i = 0; i < pool.length; i++) {
+        const s = pool[i];
+        const sLat = parseFloat(String(bscarPropiedad(s, 'Latitud') || '').trim().replace(',', '.'));
+        const sLng = parseFloat(String(bscarPropiedad(s, 'Longitud') || '').trim().replace(',', '.'));
+        if (isNaN(sLat) || isNaN(sLng)) continue;
+        const d = calcularDistanciaHaversine(tLat, tLng, sLat, sLng);
+        if (d > 0.25) vecinos.push({ sLat, sLng, d });
+    }
+    vecinos.sort((a, b) => a.d - b.d);
+
+    // Distribución calibrada por dificultad (0% pines en el agua):
+    // - Promesa (fácil): ~92% eficacia (~23.000 / 25.000)
+    // - Crack (medio):   ~80% eficacia (~20.000 / 25.000)
+    // - Leyenda (difícil): ~71% eficacia (~17.800 / 25.000)
+    const r = Math.random();
+    let banda = null; // null = acierto exacto/barrio sobre la cancha objetivo
+    if (dificultad === 'facil') {
+        if (r < 0.45) banda = null;
+        else if (r < 0.85) banda = [1, 180];
+        else banda = [180, 550];
+    } else if (dificultad === 'dificil') {
+        if (r < 0.20) banda = null;
+        else if (r < 0.60) banda = [10, 400];
+        else if (r < 0.90) banda = [400, 1100];
+        else banda = [1100, 2400];
+    } else {
+        if (r < 0.25) banda = null;
+        else if (r < 0.70) banda = [5, 320];
+        else if (r < 0.95) banda = [320, 950];
+        else banda = [950, 2000];
+    }
+
+    let baseLat = tLat;
+    let baseLng = tLng;
+    let refLat = vecinos.length > 0 ? vecinos[0].sLat : tLat;
+    let refLng = vecinos.length > 0 ? vecinos[0].sLng : tLng;
+
+    if (banda && vecinos.length > 0) {
+        let cands = vecinos.filter(v => v.d >= banda[0] && v.d <= banda[1]);
+        if (cands.length === 0) {
+            const medioBanda = (banda[0] + banda[1]) / 2;
+            cands = vecinos.slice().sort((a, b) => Math.abs(a.d - medioBanda) - Math.abs(b.d - medioBanda)).slice(0, 5);
+        }
+        const elegido = cands[Math.floor(Math.random() * cands.length)];
+        baseLat = elegido.sLat;
+        baseLng = elegido.sLng;
+        refLat = tLat;
+        refLng = tLng;
+    }
+
+    // Micro-desvío urbano (130m a 680m) orientado hacia el estadio vecino en tierra para jamás caer en costas/ríos
+    const dLat = refLat - baseLat;
+    const dLng = refLng - baseLng;
+    const norm = Math.hypot(dLat, dLng);
+    if (norm < 0.0001) {
+        return { lat: baseLat, lng: baseLng };
+    }
+    const pasoDeg = 0.0012 + Math.random() * 0.005;
+    const ruidoAng = (Math.random() - 0.5) * 0.7;
+    const cosA = Math.cos(ruidoAng);
+    const sinA = Math.sin(ruidoAng);
+    const uLat = (dLat / norm) * cosA - (dLng / norm) * sinA;
+    const uLng = (dLat / norm) * sinA + (dLng / norm) * cosA;
+
+    return {
+        lat: baseLat + uLat * pasoDeg,
+        lng: baseLng + uLng * pasoDeg
+    };
+}
+
 function ejecutarVotoBotDinamico() {
     if (!esModoBot || rivalGuessConfirmado || !guessrEstadioCorrecto) return;
     const tLat = parseFloat(String(bscarPropiedad(guessrEstadioCorrecto, 'Latitud')).trim().replace(',', '.'));
     const tLng = parseFloat(String(bscarPropiedad(guessrEstadioCorrecto, 'Longitud')).trim().replace(',', '.'));
-    
-    const offsetMax = guessrDificultad === 'facil' ? 1.5 : guessrDificultad === 'dificil' ? 8 : 4;
-    const latOffset = (Math.random() - 0.5) * offsetMax;
-    const lngOffset = (Math.random() - 0.5) * offsetMax;
-    const botLat = tLat + latOffset;
-    const botLng = tLng + lngOffset;
-    
+
+    const coordBot = generarCoordenadaBotEnTierra(tLat, tLng, guessrDificultad);
+    const botLat = coordBot.lat;
+    const botLng = coordBot.lng;
+
     const dist = calcularDistanciaHaversine(botLat, botLng, tLat, tLng);
     const pts = isNaN(dist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
-    
+
     rivalGuessConfirmado = true;
     rivalDataRonda = { lat: botLat, lng: botLng, puntos: pts, distancia: dist };
-    
+
     if (!miGuessConfirmado) {
         showToast("⚠️ ¡Tu rival ya arriesgó! Tenés 15 segundos para confirmar tu pin.", "ph-timer", "danger");
         iniciarCuentaRegresivaVersus();
@@ -945,6 +1030,8 @@ function conectarRealtimeVersus() {
             rivalListoSiguiente = true;
             if (miListoSiguiente) {
                 ejecutarPasoDeRondaVersus();
+            } else {
+                mostrarAvisoRivalEsperando();
             }
         })
         .on('broadcast', { event: 'forzar_siguiente_ronda' }, () => {
@@ -1454,7 +1541,7 @@ function mostrarResultadosMutuosVersus() {
 
     renderizarScoreboardVersus();
 
-    let segundosRestantes = 3;
+    let segundosRestantes = SG2_REVEAL_SEGUNDOS;
     if (typeof renderizarRevealRondaV2 === 'function') {
         renderizarRevealRondaV2({
             es1v1: true,
@@ -1477,7 +1564,29 @@ function mostrarResultadosMutuosVersus() {
 
     dispararJuicinessRonda(miDist);
 
-    // ⏱️ Motor de cuenta regresiva sincronizado de 3 a 0
+    // Si el rival ya tocó "Siguiente ronda" justo antes de renderizar la placa, mostrar el aviso de inmediato
+    if (rivalListoSiguiente && !miListoSiguiente) {
+        mostrarAvisoRivalEsperando();
+    }
+
+    // 🤖 En modo bot, simula un humano que revisa el mapa 3.2-6.5s y toca "Siguiente ronda"
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
+    if (esModoBot) {
+        const demoraBotListo = Math.round(3200 + Math.random() * 3300);
+        botSiguienteTimer = setTimeout(() => {
+            botSiguienteTimer = null;
+            if (!resultadosRondaMostrados || !esModoBot) return;
+            rivalListoSiguiente = true;
+            if (miListoSiguiente) {
+                ejecutarPasoDeRondaVersus();
+            } else {
+                mostrarAvisoRivalEsperando();
+            }
+        }, demoraBotListo);
+    }
+
+    // ⏱️ Motor de cuenta regresiva sincronizado de 10 a 0 (con botón anticipado activo)
+    if (versusCountdownInterval) clearInterval(versusCountdownInterval);
     versusCountdownInterval = setInterval(() => {
         segundosRestantes--;
         const revCount = document.getElementById('sg2-reveal-countdown');
@@ -1491,31 +1600,80 @@ function mostrarResultadosMutuosVersus() {
     }, 1000);
 }
 
+// Muestra el aviso no intrusivo cuando el rival ya pidió pasar de ronda en 1v1
+function mostrarAvisoRivalEsperando() {
+    if (!resultadosRondaMostrados || miListoSiguiente) return;
+    const badge = document.getElementById('sg2-rival-waiting-badge');
+    if (badge) {
+        badge.style.display = 'inline-flex';
+    }
+    const revBtn = document.getElementById('sg2-reveal-next-btn');
+    if (revBtn && !revBtn.disabled) {
+        revBtn.classList.add('sg2-btn-urgent');
+    }
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch(e) {}
+    }
+}
+
 // Avisa por canal rápido que estás listo para cambiar de ronda
 function solicitarSiguienteRondaVersus() {
-    const btn = document.getElementById('game-action-btn');
+    if (!resultadosRondaMostrados || miListoSiguiente) return;
     miListoSiguiente = true;
-    btn.disabled = true;
-    btn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Esperando oponente...`;
+
+    const badge = document.getElementById('sg2-rival-waiting-badge');
+    if (badge) badge.style.display = 'none';
+
+    const revBtn = document.getElementById('sg2-reveal-next-btn');
+    if (revBtn) {
+        revBtn.disabled = true;
+        revBtn.classList.remove('sg2-btn-urgent');
+        revBtn.innerHTML = `Esperando a ${sanitizarHTML(versusRivalNombre || 'tu rival')}...`;
+    }
+    const btn = document.getElementById('game-action-btn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Esperando oponente...`;
+    }
+
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch(e) {}
+    }
 
     if (esModoBot) {
-        ejecutarPasoDeRondaVersus();
+        if (rivalListoSiguiente) {
+            ejecutarPasoDeRondaVersus();
+        } else {
+            // Reacción natural humana del bot al ver que lo estás esperando (0.7s - 1.35s)
+            if (botSiguienteTimer) clearTimeout(botSiguienteTimer);
+            const reaccionHumana = Math.round(700 + Math.random() * 650);
+            botSiguienteTimer = setTimeout(() => {
+                botSiguienteTimer = null;
+                if (!resultadosRondaMostrados || !esModoBot) return;
+                rivalListoSiguiente = true;
+                ejecutarPasoDeRondaVersus();
+            }, reaccionHumana);
+        }
         return;
     }
 
     if (rivalForcedTimeout) {
-        versusChannel.send({
-            type: 'broadcast',
-            event: 'forzar_siguiente_ronda',
-            payload: {}
-        });
+        if (versusChannel) {
+            versusChannel.send({
+                type: 'broadcast',
+                event: 'forzar_siguiente_ronda',
+                payload: {}
+            });
+        }
         ejecutarPasoDeRondaVersus();
     } else {
-        versusChannel.send({
-            type: 'broadcast',
-            event: 'rival_listo_siguiente',
-            payload: { listo: true }
-        });
+        if (versusChannel) {
+            versusChannel.send({
+                type: 'broadcast',
+                event: 'rival_listo_siguiente',
+                payload: { listo: true }
+            });
+        }
 
         if (rivalListoSiguiente) {
             ejecutarPasoDeRondaVersus();
@@ -1525,7 +1683,10 @@ function solicitarSiguienteRondaVersus() {
 
 // Vacía el mapa e inicia formalmente la ronda que sigue
 function ejecutarPasoDeRondaVersus() {
-    if (botAntesTimer) clearTimeout(botAntesTimer);
+    if (!resultadosRondaMostrados) return;
+    resultadosRondaMostrados = false;
+    if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
     document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch(e) {} });
     if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
@@ -1544,7 +1705,6 @@ function ejecutarPasoDeRondaVersus() {
     miListoSiguiente = false;
     rivalListoSiguiente = false;
     rivalForcedTimeout = false;
-    resultadosRondaMostrados = false;
     guessrRondaActual++;
     
     if (guessrRondaActual <= 5) {
@@ -1556,7 +1716,8 @@ function ejecutarPasoDeRondaVersus() {
 
 // Resetea a cero los contadores generales del 1v1
 async function arrancarPartidoVersus() {
-    if (botAntesTimer) clearTimeout(botAntesTimer);
+    if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
     if (versusTimeoutBusqueda) clearTimeout(versusTimeoutBusqueda);
     if (timeoutRetoDirecto) { clearTimeout(timeoutRetoDirecto); timeoutRetoDirecto = null; }
     
@@ -1848,6 +2009,7 @@ window.seleccionarDificultadGuessr = function(diff, btn) {
 };
 // MOTOR DEL GUESSR ADAPTADO (Y CON EL TYPO TOTALMENTE REPARADO)
 function lanzarRondaGuessr(){
+window._sg2SoloAdvancing = false;
 const idPartida = getUserId();
 localStorage.setItem('ev_primera_partida_iniciada_' + idPartida, 'true');
 localStorage.setItem('ev_primera_partida_iniciada_global', 'true');
@@ -2213,7 +2375,7 @@ const fitSoloMap = () => {
 
 actualizarHUDSoloGuessr();
 
-let segsRestantes = 3;
+let segsRestantes = SG2_REVEAL_SEGUNDOS;
 if (typeof renderizarRevealRondaV2 === 'function') {
     renderizarRevealRondaV2({
         es1v1: false,
@@ -2232,27 +2394,33 @@ dispararJuicinessRonda(dist);
 btn.setAttribute('data-estado', 'resultado');
 btn.disabled = false;
 
-// ⏱️ AUTO-AVANCE A LOS 3 SEGUNDOS (Pasando sola o tocando el botón de la placa)
+// ⏱️ AUTO-AVANCE A LOS 10 SEGUNDOS (Pasando sola o tocando el botón de la placa en cualquier momento)
 if (window.guessrSoloAdvanceTimeout) clearTimeout(window.guessrSoloAdvanceTimeout);
 if (window.guessrSoloCountdownInterval) clearInterval(window.guessrSoloCountdownInterval);
 
 window.guessrSoloCountdownInterval = setInterval(() => {
     segsRestantes--;
     const revCount = document.getElementById('sg2-reveal-countdown');
-    if (revCount && segsRestantes > 0) revCount.textContent = segsRestantes + 's';
+    if (revCount && segsRestantes >= 0) revCount.textContent = Math.max(0, segsRestantes) + 's';
     if (segsRestantes <= 0) {
         clearInterval(window.guessrSoloCountdownInterval);
+        window.guessrSoloCountdownInterval = null;
     }
 }, 1000);
 
 window.guessrSoloAdvanceTimeout = setTimeout(() => {
-    clearInterval(window.guessrSoloCountdownInterval);
+    if (window.guessrSoloCountdownInterval) {
+        clearInterval(window.guessrSoloCountdownInterval);
+        window.guessrSoloCountdownInterval = null;
+    }
     window.guessrSoloAdvanceTimeout = null;
     avanzarDeRondaGuessr();
-}, 3200);
+}, (SG2_REVEAL_SEGUNDOS * 1000) + 200);
 }
 
 function avanzarDeRondaGuessr(){
+    if (window._sg2SoloAdvancing) return;
+    window._sg2SoloAdvancing = true;
     if (window.guessrSoloAdvanceTimeout) clearTimeout(window.guessrSoloAdvanceTimeout);
     if (window.guessrSoloCountdownInterval) clearInterval(window.guessrSoloCountdownInterval);
     window.guessrSoloAdvanceTimeout = null;
@@ -2271,6 +2439,9 @@ function avanzarDeRondaGuessr(){
 
 // CIERRE DEL JUEGO ADAPTADO PARA MULTIJUGADOR (HUMANO/BOT) Y SOLITARIO
 async function finalizarJuegoGuessr(){
+    if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
+    if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
     // 🧹 Limpieza instantánea en el milisegundo cero de cualquier cartel emergente (sello de folklore/distancia, banners, etc.)
     document.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst').forEach(el => { try { el.remove(); } catch(e) {} });
 
@@ -6280,10 +6451,10 @@ function renderizarRevealRondaV2(cfg) {
 
         actionHTML = `
         <div class="sg2-reveal-next-col">
-            <button type="button" class="sg2-btn-tac emerald" disabled style="width:100%; opacity:0.95;">
+            <button type="button" id="sg2-reveal-next-btn" class="sg2-btn-tac emerald" onclick="solicitarSiguienteRondaVersus()" style="width:100%;">
                 ${nextLbl}
             </button>
-            <div class="sg2-auto-lbl">Total 1v1: <b style="color:#6ee7b7;">${guessrPuntosTotales.toLocaleString('es-AR')}</b> vs <b style="color:#fda4af;">${rivalPuntosTotales.toLocaleString('es-AR')}</b> · Auto en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
+            <div class="sg2-auto-lbl">Total 1v1: <b style="color:#6ee7b7;">${guessrPuntosTotales.toLocaleString('es-AR')}</b> vs <b style="color:#fda4af;">${rivalPuntosTotales.toLocaleString('es-AR')}</b> · Auto en <b id="sg2-reveal-countdown">${cfg.segsRestantes || SG2_REVEAL_SEGUNDOS}s</b></div>
         </div>`;
     } else {
         const hitCls = dist < 100 ? '' : dist < 500 ? 'mid' : 'far';
@@ -6310,14 +6481,19 @@ function renderizarRevealRondaV2(cfg) {
 
         actionHTML = `
         <div class="sg2-reveal-next-col">
-            <button type="button" class="sg2-btn-tac emerald" onclick="avanzarDeRondaGuessr()" style="width:100%;">
+            <button type="button" id="sg2-reveal-next-btn" class="sg2-btn-tac emerald" onclick="avanzarDeRondaGuessr()" style="width:100%;">
                 ${nextLbl}
             </button>
-            <div class="sg2-auto-lbl">Avance automático en <b id="sg2-reveal-countdown">${cfg.segsRestantes || 3}s</b></div>
+            <div class="sg2-auto-lbl">Avance automático en <b id="sg2-reveal-countdown">${cfg.segsRestantes || SG2_REVEAL_SEGUNDOS}s</b></div>
         </div>`;
     }
 
+    const waitingBadgeHTML = cfg.es1v1
+        ? `<div id="sg2-rival-waiting-badge" class="sg2-rival-waiting-badge" style="display:none;"><span class="sg2-rival-waiting-dot"></span><span>Tu rival te está esperando</span></div>`
+        : '';
+
     deck.innerHTML = `
+    ${waitingBadgeHTML}
     <div class="sg2-reveal-grid">
         <div class="sg2-reveal-stadium">
             <div class="sg2-reveal-crest-box">
