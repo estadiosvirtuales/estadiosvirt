@@ -177,36 +177,109 @@ window.iniciarDesafioOnceRivalDirecto = function() {
 
     cerrarModalInspeccionarRival();
 
-    // 2. Determinar titulares y OVR del rival
-    let titularesRival = [];
-    let ovrRival = rival.ovr || 60;
+    // 2. Determinar titulares, formación, DT, capitán y OVR reales del Once FUT del rival
+    const rivalFormKey = (rival.onceFormacion && typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[rival.onceFormacion])
+        ? rival.onceFormacion
+        : '4-3-3';
+    const fRival = (typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[rivalFormKey])
+        ? FORMACIONES_TACTICAS[rivalFormKey]
+        : { nombre: '4-3-3', posiciones: [
+            { pos: 'DC' }, { pos: 'EI' }, { pos: 'ED' },
+            { pos: 'MC' }, { pos: 'MCD' }, { pos: 'MC' },
+            { pos: 'LI' }, { pos: 'DFC' }, { pos: 'DFC' }, { pos: 'LD' },
+            { pos: 'POR' }
+        ] };
 
-    if (rival.onceInicial && Object.keys(rival.onceInicial).length > 0) {
-        const onceR = rival.onceInicial;
-        const idsTitulares = Object.keys(onceR).filter(k => k !== 'DT' && onceR[k]).map(k => onceR[k]);
-        if (idsTitulares.length > 0) {
-            titularesRival = idsTitulares.map(id => obtenerNombreAvatar(id));
-            let sumaOvr = 0;
-            idsTitulares.forEach(id => {
-                const extra = (rival.mejorasJugadores && rival.mejorasJugadores[id]) || 0;
-                const item = AVATARES_LISTA.find(a => a.id === id);
-                const nivelReq = item ? item.nivel : 0;
-                const baseOvr = NIVELES[nivelReq]?.ovr || 50;
-                sumaOvr += Math.min(99, baseOvr + extra);
-            });
-            ovrRival = Math.round(sumaOvr / idsTitulares.length);
-                if (rival.onceCapitan) ovrRival += 2;
-                if (onceR['DT']) ovrRival += 1;
-                ovrRival = Math.min(99, ovrRival);
-            }
+    const onceR = (rival.onceInicial && typeof rival.onceInicial === 'object') ? rival.onceInicial : {};
+    const dtRivalId = onceR['DT'] ? String(onceR['DT']).replace(/\.png$/i, '.webp') : null;
+    const mejorasRival = (rival.mejorasJugadores && typeof rival.mejorasJugadores === 'object') ? rival.mejorasJugadores : {};
+    const calcOvrAvatarRival = (avatarId) => {
+        const cleanId = String(avatarId || '').replace(/\.png$/i, '.webp');
+        const extra = mejorasRival[cleanId] || mejorasRival[avatarId] || 0;
+        const item = (typeof AVATARES_LISTA !== 'undefined') ? AVATARES_LISTA.find(a => a.id === cleanId) : null;
+        const nivelReq = item ? item.nivel : 0;
+        const baseOvr = (typeof NIVELES !== 'undefined' && NIVELES[nivelReq]) ? NIVELES[nivelReq].ovr : 50;
+        return Math.min(99, baseOvr + extra);
+    };
+
+    const titularesEstructurados = [];
+    const usadosRival = new Set();
+    if (dtRivalId) usadosRival.add(dtRivalId);
+
+    const poolDesbloqueadosCampo = (typeof AVATARES_LISTA !== 'undefined')
+        ? AVATARES_LISTA.filter(a => (rival.nivelActual || 0) >= a.nivel && (typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)))
+            .sort((a, b) => b.nivel - a.nivel)
+        : [];
+    const poolFallbackCampo = poolDesbloqueadosCampo.length >= 11
+        ? poolDesbloqueadosCampo
+        : ((typeof AVATARES_LISTA !== 'undefined') ? AVATARES_LISTA.filter(a => typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)) : []);
+
+    let sumaOvr = 0;
+    let mejorOvrTitular = -1;
+    let mejorNombreTitular = '';
+    const capitanClean = rival.onceCapitan ? String(rival.onceCapitan).replace(/\.png$/i, '.webp') : '';
+    let capitanEncontrado = '';
+
+    fRival.posiciones.forEach((slotDef, idx) => {
+        let rawId = onceR[idx] || onceR[String(idx)] || null;
+        let cleanId = rawId ? String(rawId).replace(/\.png$/i, '.webp') : null;
+        if (cleanId && (cleanId === dtRivalId || (typeof esAvatarDT === 'function' && esAvatarDT(cleanId)))) {
+            cleanId = null;
         }
+        if (!cleanId) {
+            const libre = poolFallbackCampo.find(a => !usadosRival.has(a.id));
+            if (libre) cleanId = libre.id;
+        }
+        if (cleanId) {
+            usadosRival.add(cleanId);
+            const nombreJug = (typeof obtenerNombreAvatar === 'function') ? obtenerNombreAvatar(cleanId) : cleanId;
+            const ovrJug = calcOvrAvatarRival(cleanId);
+            sumaOvr += ovrJug;
+            if (ovrJug > mejorOvrTitular) {
+                mejorOvrTitular = ovrJug;
+                mejorNombreTitular = nombreJug;
+            }
+            if (capitanClean && cleanId === capitanClean) {
+                capitanEncontrado = nombreJug;
+            }
+            titularesEstructurados.push({ pos: slotDef.pos, nombre: nombreJug, id: cleanId });
+        }
+    });
 
-    // Si el rival aún no armó su once, le asignamos titulares acordes a su nivel
-    if (!titularesRival.length) {
-        const poolDesbloqueados = AVATARES_LISTA.filter(a => (rival.nivelActual || 0) >= a.nivel);
-        const poolFinal = poolDesbloqueados.length >= 11 ? poolDesbloqueados : AVATARES_LISTA.slice(0, 11);
-        titularesRival = poolFinal.slice(0, 11).map(a => a.label);
+    let ovrRival = rival.ovr || 60;
+    if (titularesEstructurados.length > 0) {
+        ovrRival = Math.round(sumaOvr / titularesEstructurados.length);
+        if (rival.onceCapitan) ovrRival += 2;
+        if (dtRivalId) ovrRival += 1;
+        ovrRival = Math.min(99, ovrRival);
     }
+
+    const MAPA_DTS_DESAFIO = {
+        '45.webp': 'Lionel Scaloni',
+        '48.webp': 'Marcelo Gallardo',
+        '46.webp': 'Pep Guardiola',
+        'Diego Simeone.webp': 'Diego Simeone',
+        'Jurgen Klopp.webp': 'Jürgen Klopp',
+        '49.webp': 'José Mourinho',
+        '47.webp': 'Carlo Ancelotti',
+        'Alex Ferguson.webp': 'Sir Alex Ferguson'
+    };
+    let nombreDTRival = dtRivalId
+        ? (MAPA_DTS_DESAFIO[dtRivalId] || (typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtRivalId) : null))
+        : null;
+    if (!nombreDTRival) {
+        nombreDTRival = rival.custom_nick ? `DT ${rival.custom_nick}` : 'DT Rival';
+    }
+
+    const porRivalObj = titularesEstructurados.find(t => t.pos === 'POR');
+    const titularesRival = titularesEstructurados.map(t => t.nombre);
+    const plantelPersonalizado = {
+        tactica: fRival.nombre || rivalFormKey,
+        dt: nombreDTRival,
+        figura: capitanEncontrado || mejorNombreTitular || rival.custom_nick,
+        arquero: porRivalObj ? porRivalObj.nombre : 'Arquero Rival',
+        titulares: titularesEstructurados
+    };
 
     // 3. Estructuración del partido único con control diario de SP
     const estadoSP = obtenerEstadoDuelosDiariosSP();
@@ -224,7 +297,8 @@ window.iniciarDesafioOnceRivalDirecto = function() {
             id: rival.onceEscudo || rival.avatar_logo || 'ev',
             nombre: rival.custom_nick,
             ovr: ovrRival,
-            titulares: titularesRival
+            titulares: titularesRival,
+            plantelPersonalizado: plantelPersonalizado
         }],
         partidoEnCurso: false,
         recorridoPartidos: [],
@@ -1126,8 +1200,10 @@ function prepararVistaPartidoCopa() {
     if (bUser) bUser.textContent = nombreUsuario;
     if (bRival) bRival.textContent = rival.nombre;
 
-    // 📋 Pizarra Táctica de Formaciones en Previa (Tu Once vs Rival con datos reales)
-    const rivalData = (typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null;
+    // 📋 Pizarra Táctica de Formaciones en Previa (en Desafío de Comunidad usa el Once FUT real del rival, NO el club de su escudo)
+    const rivalData = (torneoEstado.esDesafioAsincronico && rival.plantelPersonalizado)
+        ? rival.plantelPersonalizado
+        : ((typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null);
     const once = (typeof obtenerOnceInicial === 'function') ? obtenerOnceInicial() : {};
     const fActual = (typeof FORMACIONES_TACTICAS !== 'undefined')
         ? (FORMACIONES_TACTICAS[formacionOnceActual] || FORMACIONES_TACTICAS['4-3-3'])
@@ -1875,8 +1951,10 @@ window.cerrarModalSimuladorPartido = function(volverACarrera = true) {
     const fU = (typeof formacionOnceActual !== 'undefined') ? formacionOnceActual : '4-3-3';
     let fR = '4-3-3';
     if (torneoEstado && torneoEstado.rivales && torneoEstado.rivales[torneoEstado.rondaIdx]) {
-        const rId = torneoEstado.rivales[torneoEstado.rondaIdx].id;
-        const rDat = (typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rId) : null;
+        const rObj = torneoEstado.rivales[torneoEstado.rondaIdx];
+        const rDat = (torneoEstado.esDesafioAsincronico && rObj.plantelPersonalizado)
+            ? rObj.plantelPersonalizado
+            : ((typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rObj.id) : null);
         if (rDat && rDat.tactica) fR = rDat.tactica;
     }
     if (typeof aplicarFormacionesCancha2D === 'function') {
@@ -2092,7 +2170,9 @@ window.iniciarSimulacionEnVivo = function() {
     if (!userDelanteros.length) userDelanteros.push('Tu Delantero');
 
     const nombreCapitan = capitanId ? obtenerNombreAvatar(capitanId) : userDelanteros[0];
-    const rivalData = (typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null;
+    const rivalData = (torneoEstado.esDesafioAsincronico && rival.plantelPersonalizado)
+        ? rival.plantelPersonalizado
+        : ((typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null);
 
     let rivalDelanteros = [];
     let rivalVolantes = [];
@@ -3891,8 +3971,10 @@ function finalizarPartidoCopa(golesUser, golesRival) {
         // Tiradores ordenados del Once
         const listaTiradoresUser = [...userDel, ...userMed, ...userDef, userPortero];
 
-        // Tiradores y arquero rival con formación real verificada
-        const rivalData = (typeof obtenerDatosPlantelRival === 'function' && rivalActual) ? obtenerDatosPlantelRival(rivalActual.id) : null;
+        // Tiradores y arquero rival (en Desafío de Comunidad usa el Once FUT real del rival)
+        const rivalData = (torneoEstado && torneoEstado.esDesafioAsincronico && rivalActual && rivalActual.plantelPersonalizado)
+            ? rivalActual.plantelPersonalizado
+            : ((typeof obtenerDatosPlantelRival === 'function' && rivalActual) ? obtenerDatosPlantelRival(rivalActual.id) : null);
         let rivalPortero = (rivalData && rivalData.arquero) ? rivalData.arquero : 'Arquero Rival';
         let listaTiradoresRival = [];
         if (rivalData && rivalData.titulares && rivalData.titulares.length) {
@@ -4303,6 +4385,10 @@ window.cambiarFormacionOnce = function(fKey) {
     if (!FORMACIONES_TACTICAS[fKey]) return;
     formacionOnceActual = fKey;
     setPref('ev_once_formacion', fKey);
+    if (typeof userStats !== 'undefined') {
+        userStats.onceFormacion = fKey;
+        if (typeof guardarStats === 'function') guardarStats();
+    }
     slotActivoOnce = null;
     renderizarOnceInicial();
 };
@@ -6516,6 +6602,7 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
         onceInicial: null,
         onceCapitan: null,
         onceEscudo: 'ev',
+        onceFormacion: '4-3-3',
         mejorasJugadores: {}
     };
 
@@ -6545,6 +6632,7 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
                     datosRival.onceInicial = dj.onceInicial || null;
                     datosRival.onceCapitan = dj.onceCapitan || null;
                     datosRival.onceEscudo = dj.onceEscudo || pref.avatar_logo || 'ev';
+                    datosRival.onceFormacion = dj.onceFormacion || pref.once_formacion || dj.formacionOnceActual || '4-3-3';
                     datosRival.mejorasJugadores = dj.mejorasJugadores || {};
                 }
             }

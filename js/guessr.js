@@ -208,8 +208,21 @@ function cerrarModalVideo(){
     verificarSobreBienvenidaPostPartida();
 }
 
+function abrirRankingDesdeGuessr(modoEspecifico = 'solo', subDificultad = null) {
+    window._evRankingOrigenGuessr = true;
+    window._evAbriendoRankingDesdeGuessr = true;
+    cerrarModalGuessr();
+    abrirModalRanking(modoEspecifico, subDificultad);
+}
+window.abrirRankingDesdeGuessr = abrirRankingDesdeGuessr;
+
 function cerrarModalRanking(){
     document.getElementById('ranking-modal').style.display='none';
+    if (window._evRankingOrigenGuessr) {
+        window._evRankingOrigenGuessr = false;
+        abrirModalGuessr();
+        return;
+    }
     verificarSobreBienvenidaPostPartida();
 }
 
@@ -2837,9 +2850,15 @@ function esRegistroBot(nombre, puntaje) {
 window.esRegistroBot = esRegistroBot;
 
 async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) {
+    const modalRankingEl = document.getElementById('ranking-modal');
+    const yaEstabaAbierto = modalRankingEl && modalRankingEl.style.display === 'flex';
+    if (!yaEstabaAbierto && !window._evAbriendoRankingDesdeGuessr) {
+        window._evRankingOrigenGuessr = false;
+    }
+    window._evAbriendoRankingDesdeGuessr = false;
     const body = document.getElementById('ranking-modal-body');
     body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted);"><i class="ph-duotone ph-circle-notch" style="font-size:2.5rem;color:var(--accent-color);animation:spinSlow 1s linear infinite;"></i><br><br>Conectando...</div>';
-    document.getElementById('ranking-modal').style.display = 'flex';
+    modalRankingEl.style.display = 'flex';
     await precargarAvataresComunidad();
 
     let modo = modoEspecifico || 'solo';
