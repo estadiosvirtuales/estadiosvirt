@@ -83,7 +83,7 @@ const CONFIG_DUELOS = {
             capacidadTexto: '57.200 esp.',
             escudoFile: 'Boca.webp',
             borderColor: '#0044cc',
-            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Bombonera(listo)\\Boca 2.mp4",
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Bombonera(listo)\\Bombonera(listo)\\bombonera.mp4",
             esGanador: false
         },
         copy: `=== VARIANTE 1 (Clásica / Retención) ===
