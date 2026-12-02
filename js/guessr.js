@@ -6442,7 +6442,7 @@ function renderizarRevealRondaV2(cfg) {
                 <div class="sg2-bar-fill" style="width:${pctMe}%;"></div>
                 <div class="sg2-bar-fill rival" style="width:${100 - pctMe}%;"></div>
             </div>
-            <div class="sg2-reveal-compare">
+            <div class="sg2-reveal-compare is-1v1">
                 <span class="me">VOS: +${pts.toLocaleString('es-AR')}</span>
                 ${diffBadge}
                 <span class="rv">${sanitizarHTML((cfg.rivalNombre || 'Rival').toUpperCase())}: +${rvPts.toLocaleString('es-AR')}</span>

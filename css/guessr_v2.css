@@ -1470,9 +1470,9 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   max-width: 1240px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.25fr 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 1.08fr) minmax(0, 1fr);
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 .sg2-reveal-stadium {
   display: flex;
@@ -1527,8 +1527,8 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   text-overflow: ellipsis;
 }
 
-.sg2-reveal-score-col { display: flex; flex-direction: column; gap: 8px; }
-.sg2-reveal-badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sg2-reveal-score-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sg2-reveal-badges { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .sg2-hit-pill {
   display: inline-flex;
   align-items: center;
@@ -1593,7 +1593,16 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   color: #fda4af;
 }
 
-.sg2-reveal-next-col { display: flex; flex-direction: column; gap: 6px; }
+.sg2-reveal-compare.is-1v1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.sg2-reveal-compare.is-1v1 .me { text-align: left; }
+.sg2-reveal-compare.is-1v1 .diff { justify-self: center; }
+.sg2-reveal-compare.is-1v1 .rv { text-align: right; }
+
+.sg2-reveal-next-col { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 310px; justify-self: end; }
 .sg2-auto-lbl { font-size: 0.7rem; color: var(--sg2-text-muted); text-align: center; font-weight: 600; }
 
 /* Aviso 1v1: "Tu rival te está esperando" centrado y limpio sobre el borde superior del deck */
@@ -2265,6 +2274,7 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   .sg2-reveal-meta h3 { font-size: 1.06rem; }
   .sg2-reveal-meta p { font-size: 0.7rem; }
   .sg2-reveal-compare { font-size: 0.7rem; padding: 6px 9px; white-space: nowrap; }
+  .sg2-reveal-next-col { max-width: none; justify-self: stretch; }
   .sg2-rival-waiting-badge {
     bottom: calc(100% + 9px);
     font-size: 0.7rem;
