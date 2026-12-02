@@ -1333,7 +1333,8 @@ html:not([data-theme="light"]) .palmares-counter-badge {
 
   .hero-shortcuts-row {
     display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: stretch !important;
     gap: 14px !important;
     width: 100% !important;
     max-width: 1080px !important;
@@ -1344,7 +1345,7 @@ html:not([data-theme="light"]) .palmares-counter-badge {
   .hero-shortcuts-row .btn-liga-banner {
     width: 100% !important;
     max-width: none !important;
-    height: auto !important;
+    height: 100% !important;
     min-height: 112px !important;
     max-height: none !important;
     padding: 15px 18px 15px 20px !important;
