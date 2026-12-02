@@ -812,25 +812,139 @@ function esAvatarDT(id) {
 window.esAvatarDT = esAvatarDT;
 
 /* ==========================================================================
-   🎁 LÓGICA DE SOBRE DE BIENVENIDA Y DESBLOQUEOS POR NIVEL
+   🎁 LÓGICA DE SOBRE DE BIENVENIDA Y DESBLOQUEOS EVOLUTIVOS POR NIVEL 2.0
    ========================================================================== */
 
-// 🔊 Efecto sonoro de apertura nativo (sin archivos externos para máxima rapidez)
-function reproducirSonidoApertura() {
-    try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.35);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.35);
-    } catch(e) {}
+// 🎨 Clasificador Oficial de 6 Tiers Evolutivos de Sobres (Nivel 1 a 85+)
+function obtenerTierSobrePorNivel(nivel) {
+    const n = Number(nivel) || 0;
+    if (n >= 70) {
+        return {
+            key: 'icono',
+            tierNum: 6,
+            tierClass: 'ev2-tier-icono',
+            btnClass: 'gold',
+            kicker: 'LEYENDA',
+            titleHtml: 'SOBRE<br>ÍCONO',
+            packName: 'SOBRE ÍCONO',
+            tierShort: 'ÍCONO',
+            btnOpenText: 'ABRIR SOBRE ÍCONO',
+            subRevealed: 'LEYENDA DESBLOQUEADA',
+            accentHex: '#fde047',
+            glowRgba: 'rgba(253, 224, 71, 0.24)',
+            borderRgba: 'rgba(253, 224, 71, 0.58)',
+            shadowRgba: 'rgba(251, 191, 36, 0.22)'
+        };
+    }
+    if (n >= 50) {
+        return {
+            key: 'zafiro',
+            tierNum: 5,
+            tierClass: 'ev2-tier-zafiro',
+            btnClass: 'sapphire',
+            kicker: 'ÍDOLO',
+            titleHtml: 'SOBRE<br>ZAFIRO',
+            packName: 'SOBRE ZAFIRO',
+            tierShort: 'ZAFIRO',
+            btnOpenText: 'ABRIR SOBRE ZAFIRO',
+            subRevealed: 'ÍDOLO DESBLOQUEADO',
+            accentHex: '#a78bfa',
+            glowRgba: 'rgba(139, 92, 246, 0.24)',
+            borderRgba: 'rgba(167, 139, 250, 0.55)',
+            shadowRgba: 'rgba(139, 92, 246, 0.22)'
+        };
+    }
+    if (n >= 30) {
+        return {
+            key: 'esmeralda',
+            tierNum: 4,
+            tierClass: 'ev2-tier-esmeralda',
+            btnClass: 'emerald',
+            kicker: 'ESTRELLA',
+            titleHtml: 'SOBRE<br>ESMERALDA',
+            packName: 'SOBRE ESMERALDA',
+            tierShort: 'ESMERALDA',
+            btnOpenText: 'ABRIR SOBRE',
+            subRevealed: 'ESTRELLA DESBLOQUEADA',
+            accentHex: '#34d399',
+            glowRgba: 'rgba(16, 185, 129, 0.22)',
+            borderRgba: 'rgba(52, 211, 153, 0.52)',
+            shadowRgba: 'rgba(16, 185, 129, 0.20)'
+        };
+    }
+    if (n >= 15) {
+        return {
+            key: 'oro',
+            tierNum: 3,
+            tierClass: 'ev2-tier-oro',
+            btnClass: 'gold',
+            kicker: 'CRACK',
+            titleHtml: 'SOBRE<br>ORO 24K',
+            packName: 'SOBRE ORO 24K',
+            tierShort: 'ORO 24K',
+            btnOpenText: 'ABRIR SOBRE',
+            subRevealed: 'CRACK DESBLOQUEADO',
+            accentHex: '#fbbf24',
+            glowRgba: 'rgba(245, 158, 11, 0.22)',
+            borderRgba: 'rgba(251, 191, 36, 0.54)',
+            shadowRgba: 'rgba(245, 158, 11, 0.20)'
+        };
+    }
+    if (n >= 5) {
+        return {
+            key: 'plata',
+            tierNum: 2,
+            tierClass: 'ev2-tier-plata',
+            btnClass: 'silver',
+            kicker: 'TITULAR',
+            titleHtml: 'SOBRE<br>PLATA',
+            packName: 'SOBRE PLATA',
+            tierShort: 'PLATA',
+            btnOpenText: 'ABRIR SOBRE',
+            subRevealed: 'NUEVO FICHAJE DESBLOQUEADO',
+            accentHex: '#cbd5e1',
+            glowRgba: 'rgba(148, 163, 184, 0.20)',
+            borderRgba: 'rgba(203, 213, 225, 0.46)',
+            shadowRgba: 'rgba(148, 163, 184, 0.16)'
+        };
+    }
+    return {
+        key: 'bronce',
+        tierNum: 1,
+        tierClass: 'ev2-tier-bronce',
+        btnClass: 'bronze',
+        kicker: 'PROMESA',
+        titleHtml: 'SOBRE<br>BRONCE',
+        packName: 'SOBRE BRONCE',
+        tierShort: 'BRONCE',
+        btnOpenText: 'ABRIR SOBRE',
+        subRevealed: 'NUEVO FICHAJE DESBLOQUEADO',
+        accentHex: '#d99a66',
+        glowRgba: 'rgba(205, 127, 50, 0.20)',
+        borderRgba: 'rgba(217, 154, 102, 0.48)',
+        shadowRgba: 'rgba(205, 127, 50, 0.16)'
+    };
+}
+window.obtenerTierSobrePorNivel = obtenerTierSobrePorNivel;
+
+const EV2_TIER_CLASSES_ALL = [
+    'ev2-tier-bronce',
+    'ev2-tier-plata',
+    'ev2-tier-oro',
+    'ev2-tier-esmeralda',
+    'ev2-tier-zafiro',
+    'ev2-tier-icono'
+];
+
+// 🔊 Efecto sonoro de apertura nativo (Web Audio API unificado en js/audio.js)
+function reproducirSonidoApertura(tierNum = 2) {
+    if (typeof window.reproducirSonidoSobre === 'function') {
+        window.reproducirSonidoSobre(tierNum);
+        return;
+    }
+    if (typeof window.reproducirSonido === 'function') {
+        window.reproducirSonido('acierto');
+    }
 }
 
 // 📦 1. Verificación tras completar o abandonar la primera partida al volver a la pantalla principal
@@ -864,6 +978,15 @@ function verificarSobreBienvenidaPostPartida() {
             if (!algunModalAbierto) {
                 const modal = document.getElementById('modal-pack-bienvenida');
                 if (modal) {
+                    const cerrado = document.getElementById('ev-pack-cerrado');
+                    const revelado = document.getElementById('ev-pack-revelado');
+                    const foil = document.getElementById('ev-welcome-foil-stage');
+                    if (foil) foil.classList.remove('is-tearing');
+                    if (cerrado) {
+                        cerrado.classList.remove('ev-pack-abriendo');
+                        cerrado.style.display = 'flex';
+                    }
+                    if (revelado) revelado.style.display = 'none';
                     modal.style.display = 'flex';
                     modal.scrollTop = 0;
                 }
@@ -874,7 +997,7 @@ function verificarSobreBienvenidaPostPartida() {
 
 window.voltearCartaPick = function(elemento, avatarId) {
     if (!elemento.classList.contains('is-flipped')) {
-        reproducirSonidoApertura();
+        reproducirSonidoApertura(2);
         elemento.classList.add('is-flipped');
     } else {
         seleccionarCapitanInicial(avatarId);
@@ -886,15 +1009,24 @@ window.cerrarSobreBienvenida = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// 💥 2. Animación al tocar "Abrir Sobre"
+// 💥 2. Animación física de rasgado al tocar "Abrir Sobre" (Bienvenida 2.0)
 function animarAperturaSobre() {
-    reproducirSonidoApertura();
     const sobre = document.getElementById('ev-pack-cerrado');
-    sobre.classList.add('ev-pack-abriendo');
+    const foil = document.getElementById('ev-welcome-foil-stage');
+    if (foil && foil.classList.contains('is-tearing')) return;
+
+    reproducirSonidoApertura(4);
+    if (foil) {
+        foil.classList.add('is-tearing');
+    } else if (sobre) {
+        sobre.classList.add('ev-pack-abriendo');
+    }
 
     setTimeout(() => {
-        sobre.style.display = 'none';
-        dispararEfectoPackOpening();
+        if (sobre) sobre.style.display = 'none';
+        if (foil) foil.classList.remove('is-tearing');
+        if (typeof dispararEfectoPackOpening === 'function') dispararEfectoPackOpening('#34d399');
+
         const contenedorGrilla = document.getElementById('ev-pack-grilla-iniciales');
         contenedorGrilla.innerHTML = '';
 
@@ -906,11 +1038,13 @@ function animarAperturaSobre() {
             item.setAttribute('onclick', `voltearCartaPick(this, '${jugador.id}')`);
             item.innerHTML = `
                 <div class="ev-card-pick-inner">
-                    <!-- DORSO (TOCAR PARA REVELAR) -->
+                    <!-- DORSO 2.0 (LOGO ÓPTICAMENTE CENTRADO) -->
                     <div class="ev-card-pick-back">
                         <div class="ev-card-back-pattern"></div>
-                        <img src="logo-cartas.webp" class="ev-card-back-logo" alt="EV">
-                        <span class="ev-card-back-text">TOCÁ</span>
+                        <div class="ev2-pick-back-medallion">
+                            <img src="logo-cartas.webp" alt="EV">
+                        </div>
+                        <span class="ev-card-back-text">TOCÁ PARA REVELAR</span>
                     </div>
                     <!-- FRENTE (JUGADOR REVELADO) -->
                     <div class="ev-card-pick-front">
@@ -918,17 +1052,17 @@ function animarAperturaSobre() {
                             <img src="${jugador.id}" alt="${jugador.label}">
                         </div>
                         <span class="ev-card-pick-name">${jugador.label}</span>
-                        <div class="ev-card-pick-btn">ELEGIR</div>
+                        <div class="ev-card-pick-btn">ELEGIR CAPITÁN</div>
                     </div>
                 </div>
             `;
             contenedorGrilla.appendChild(item);
         });
 
-        document.getElementById('ev-pack-revelado').style.display = 'block';
+        document.getElementById('ev-pack-revelado').style.display = 'flex';
         const modalPack = document.getElementById('modal-pack-bienvenida');
         if (modalPack) modalPack.scrollTop = 0;
-    }, 1100);
+    }, 760);
 }
 
 // 👑 3. Selección del Capitán Inicial
@@ -973,14 +1107,48 @@ function seleccionarCapitanInicial(avatarId) {
     showToast(`¡Elegiste a ${obtenerNombreAvatar(avatarId)} como tu capitán! `, 'ph-check-circle', 'success');
 }
 
-window.voltearCartaPremio = function(el) {
-    if (!el.classList.contains('is-flipped')) {
-        reproducirSonidoApertura();
-        el.classList.add('is-flipped');
-        if (typeof lanzarConfetti === 'function') setTimeout(() => lanzarConfetti('oro'), 240);
-        const actions = document.getElementById('ev-reward-actions-box');
-        if (actions) actions.style.display = 'flex';
-    }
+// 💥 Fase 1 -> Fase 2: Rasgar el sobre metálico evolutivo y revelar la carta del jugador
+window.abrirSobreRecompensa = function() {
+    const foil = document.getElementById('ev-reward-foil-stage');
+    const packStage = document.getElementById('ev-reward-pack-stage');
+    const cardStage = document.getElementById('ev-reward-card-stage');
+    if (!packStage || !cardStage) return;
+    if (foil && foil.classList.contains('is-tearing')) return;
+
+    const ctx = window._evSobreRecompensaActual || {
+        tier: obtenerTierSobrePorNivel(1),
+        esDt: false
+    };
+
+    reproducirSonidoApertura(ctx.tier.tierNum);
+    if (foil) foil.classList.add('is-tearing');
+
+    setTimeout(() => {
+        packStage.style.display = 'none';
+        if (foil) foil.classList.remove('is-tearing');
+
+        const headline = document.getElementById('ev-reward-headline');
+        if (headline) {
+            if (ctx.tier.tierNum >= 6) {
+                headline.textContent = ctx.esDt ? '¡DT LEYENDA REVELADO!' : '¡WALKOUT ÍCONO!';
+            } else {
+                headline.textContent = ctx.esDt ? '¡DIRECTOR TÉCNICO REVELADO!' : '¡FICHAJE REVELADO!';
+            }
+        }
+
+        cardStage.style.display = 'flex';
+        if (typeof dispararEfectoPackOpening === 'function') {
+            dispararEfectoPackOpening(ctx.tier.accentHex);
+        }
+        if (typeof lanzarConfetti === 'function') {
+            setTimeout(() => lanzarConfetti(ctx.tier.tierNum >= 3 ? 'oro' : 'estadio'), 140);
+        }
+    }, 760);
+};
+
+// Compatibilidad con llamadas previas
+window.voltearCartaPremio = function() {
+    window.abrirSobreRecompensa();
 };
 
 // 🏆 4. Verificador de Recompensa al Subir de Nivel (solo niveles recién desbloqueados + sincronizado en nube)
@@ -1054,28 +1222,86 @@ function comprobarRecompensaNivel(nivelActual, nivelAnterior = null) {
         if (typeof guardarStats === 'function') guardarStats();
     }
 
-    const cardBox = document.getElementById('ev-reward-card-box');
-    if (cardBox) cardBox.classList.remove('is-flipped');
+    // Configurar el Sobre Evolutivo 2.0 según el nivel del fichaje
+    const tier = obtenerTierSobrePorNivel(nuevoFichaje.nivel);
+    const esDt = typeof esAvatarDT === 'function' && esAvatarDT(nuevoFichaje.id);
+    const grlVal = (typeof obtenerOvrJugador === 'function')
+        ? obtenerOvrJugador(nuevoFichaje.id)
+        : ((typeof NIVELES !== 'undefined' && NIVELES[nuevoFichaje.nivel]) ? NIVELES[nuevoFichaje.nivel].ovr : 60);
 
-    const actionsBox = document.getElementById('ev-reward-actions-box');
-    if (actionsBox) actionsBox.style.display = 'none';
+    window._evSobreRecompensaActual = { fichaje: nuevoFichaje, tier, grl: grlVal, esDt };
 
-    document.getElementById('ev-reward-level-tag').textContent = `¡NIVEL ${nuevoFichaje.nivel} ALCANZADO!`;
-    document.getElementById('ev-reward-img').src = nuevoFichaje.id;
-    document.getElementById('ev-reward-name').textContent = nuevoFichaje.label;
+    const containerBox = document.getElementById('ev-reward-container-box');
+    const foilStage = document.getElementById('ev-reward-foil-stage');
+    if (containerBox) {
+        containerBox.classList.remove(...EV2_TIER_CLASSES_ALL);
+        containerBox.classList.add(tier.tierClass);
+    }
+    if (foilStage) {
+        foilStage.classList.remove(...EV2_TIER_CLASSES_ALL, 'is-tearing');
+        foilStage.classList.add(tier.tierClass);
+    }
+
+    // Reset a Fase 1 (Sobre Cerrado)
+    const packStage = document.getElementById('ev-reward-pack-stage');
+    const cardStage = document.getElementById('ev-reward-card-stage');
+    if (packStage) packStage.style.display = 'flex';
+    if (cardStage) cardStage.style.display = 'none';
+
+    const lvlTag = document.getElementById('ev-reward-level-tag');
+    if (lvlTag) lvlTag.textContent = `NIVEL ${nuevoFichaje.nivel} ALCANZADO`;
+
+    const headline = document.getElementById('ev-reward-headline');
+    if (headline) headline.textContent = esDt ? '¡NUEVO DT DESBLOQUEADO!' : '¡NUEVO SOBRE DESBLOQUEADO!';
+
+    const kickerEl = document.getElementById('ev-reward-foil-kicker');
+    if (kickerEl) kickerEl.textContent = `${tier.kicker} · NV. ${nuevoFichaje.nivel}`;
+
+    const titleEl = document.getElementById('ev-reward-foil-title');
+    if (titleEl) titleEl.innerHTML = tier.titleHtml;
+
+    const footEl = document.getElementById('ev-reward-foil-foot');
+    if (footEl) footEl.textContent = 'TOCÁ PARA ABRIR';
+
+    const btnAbrir = document.getElementById('ev-btn-abrir-recompensa');
+    if (btnAbrir) {
+        btnAbrir.className = `ev2-cta-btn ${tier.btnClass}`;
+        btnAbrir.textContent = tier.btnOpenText;
+    }
+
+    // Precargar Fase 2 (Carta Revelada con GRL y Tier)
+    const ovrEl = document.getElementById('ev-reward-ovr');
+    if (ovrEl) ovrEl.textContent = grlVal;
+
+    const tierPillEl = document.getElementById('ev-reward-tier-pill');
+    if (tierPillEl) tierPillEl.textContent = `${esDt ? 'DT' : tier.tierShort} · NV. ${nuevoFichaje.nivel}`;
+
+    const imgEl = document.getElementById('ev-reward-img');
+    if (imgEl) imgEl.src = nuevoFichaje.id;
+
+    const nameEl = document.getElementById('ev-reward-name');
+    if (nameEl) nameEl.textContent = nuevoFichaje.label;
+
+    const subEl = document.getElementById('ev-reward-sub');
+    if (subEl) subEl.textContent = esDt ? 'DIRECTOR TÉCNICO DESBLOQUEADO' : tier.subRevealed;
 
     const btnEquipar = document.getElementById('ev-btn-equipar-premio');
-    btnEquipar.onclick = () => {
-        seleccionarCapitanInicial(nuevoFichaje.id);
-        cerrarModalRecompensa();
-    };
+    if (btnEquipar) {
+        btnEquipar.className = `ev2-cta-btn ${tier.btnClass}`;
+        btnEquipar.onclick = () => {
+            seleccionarCapitanInicial(nuevoFichaje.id);
+            cerrarModalRecompensa();
+        };
+    }
 
     const modalPremio = document.getElementById('modal-recompensa-avatar');
     if (modalPremio) {
         modalPremio.style.display = 'flex';
         modalPremio.scrollTop = 0;
     }
-    dispararEfectoPackOpening();
+    if (typeof dispararEfectoPackOpening === 'function') {
+        dispararEfectoPackOpening(tier.accentHex);
+    }
 }
 
 function cerrarModalRecompensa() {

@@ -266,19 +266,23 @@ function dispararEfectoLucesGaming() {
     }, 3200);
 }
 
-function dispararEfectoPackOpening() {
+function dispararEfectoPackOpening(accentHex) {
     const viejo = document.querySelector('.ev-pack-lights-overlay');
     if (viejo) viejo.remove();
 
     const fxContainer = document.createElement('div');
     fxContainer.className = 'ev-pack-lights-overlay';
 
+    const glowStyle = accentHex
+        ? ` style="background: radial-gradient(circle, ${accentHex}55 0%, transparent 68%);"`
+        : '';
+
     fxContainer.innerHTML = `
         <div class="ev-corner-spot top-left"></div>
         <div class="ev-corner-spot top-right"></div>
         <div class="ev-corner-spot bottom-left"></div>
         <div class="ev-corner-spot bottom-right"></div>
-        <div class="ev-center-ambient-glow"></div>
+        <div class="ev-center-ambient-glow"${glowStyle}></div>
     `;
 
     document.body.appendChild(fxContainer);
@@ -312,14 +316,77 @@ function dispararEfectoLucesDelicadas() {
 }
 window.dispararEfectoLucesDelicadas = dispararEfectoLucesDelicadas;
 
-function mostrarLevelUp(nivel){
-const overlay=document.getElementById('levelup-overlay');
-document.getElementById('levelup-icon').innerHTML=`<img src="${nivel.iconUrl}" style="width:200px; height:200px; object-fit:contain; filter:drop-shadow(0 0 20px ${nivel.color});">`;
-document.getElementById('levelup-title').textContent='¡Subiste de nivel!';
-document.getElementById('levelup-sub').innerHTML=`Ahora sos <b style="color:${nivel.color};">${nivel.nombre}</b>`;
-overlay.classList.add('active');
-dispararEfectoLucesGaming();
-setTimeout(() => { if (typeof lanzarConfetti === 'function') lanzarConfetti('oro'); }, 200);
+function mostrarLevelUp(nivel) {
+    const overlay = document.getElementById('levelup-overlay');
+    if (!overlay || !nivel) return;
+
+    const lvlIdx = NIVELES.indexOf(nivel) >= 0
+        ? NIVELES.indexOf(nivel)
+        : (typeof userStats !== 'undefined' && userStats.nivelActual ? Number(userStats.nivelActual) : 1);
+
+    const tier = (typeof window.obtenerTierSobrePorNivel === 'function')
+        ? window.obtenerTierSobrePorNivel(lvlIdx)
+        : {
+            tierNum: 2, btnClass: 'emerald', kicker: 'TITULAR', packName: 'SOBRE PLATA',
+            tierShort: 'PLATA', accentHex: '#34d399',
+            glowRgba: 'rgba(16, 185, 129, 0.22)',
+            borderRgba: 'rgba(52, 211, 153, 0.48)',
+            shadowRgba: 'rgba(16, 185, 129, 0.18)'
+        };
+
+    const box = document.getElementById('levelup-box');
+    if (box) {
+        box.classList.remove('ev2-tier-bronce', 'ev2-tier-plata', 'ev2-tier-oro', 'ev2-tier-esmeralda', 'ev2-tier-zafiro', 'ev2-tier-icono');
+        if (tier.tierClass) box.classList.add(tier.tierClass);
+        box.style.setProperty('--ev2-lvl-glow', tier.glowRgba);
+        box.style.setProperty('--ev2-lvl-border', tier.borderRgba);
+        box.style.setProperty('--ev2-lvl-shadow', tier.shadowRgba);
+    }
+
+    const topPill = document.getElementById('levelup-top-pill');
+    if (topPill) {
+        topPill.className = 'ev2-modal-top-pill ev2-lvl-pill';
+        topPill.textContent = `NIVEL ${lvlIdx} ALCANZADO · ${tier.tierShort}`;
+    }
+
+    document.getElementById('levelup-icon').innerHTML =
+        `<img src="${nivel.iconUrl}" alt="${nivel.nombre}" style="filter:drop-shadow(0 12px 22px rgba(0,0,0,0.75)) drop-shadow(0 0 22px ${tier.accentHex}70);">`;
+    document.getElementById('levelup-title').textContent = '¡SUBISTE DE NIVEL!';
+    document.getElementById('levelup-sub').innerHTML = `Ahora sos <b class="ev2-lvl-rank-name">${nivel.nombre}</b>`;
+
+    const ovrEl = document.getElementById('levelup-stat-ovr');
+    if (ovrEl) ovrEl.textContent = `GRL ${nivel.ovr || 50}`;
+
+    // Detectar si este salto desbloquea al menos un sobre de jugador pendiente
+    const salto = window._ultimoSaltoNivel;
+    const desde = salto ? Number(salto.desde) : Math.max(0, lvlIdx - 1);
+    const hasta = salto ? Number(salto.hasta) : lvlIdx;
+    const tieneSobreNuevo = (typeof AVATARES_LISTA !== 'undefined' && Array.isArray(AVATARES_LISTA))
+        ? AVATARES_LISTA.some(a => a.nivel > desde && a.nivel <= hasta)
+        : false;
+
+    const packLbl = document.getElementById('levelup-stat-pack-lbl');
+    const packVal = document.getElementById('levelup-stat-pack-val');
+    if (packLbl && packVal) {
+        if (tieneSobreNuevo) {
+            packLbl.textContent = 'RECOMPENSA LISTA';
+            packVal.textContent = tier.packName;
+        } else {
+            packLbl.textContent = 'CATEGORÍA';
+            packVal.textContent = tier.kicker;
+        }
+    }
+
+    const closeBtn = document.getElementById('levelup-close-btn');
+    if (closeBtn) {
+        closeBtn.className = `ev2-cta-btn ${tier.btnClass} levelup-close`;
+        closeBtn.textContent = tieneSobreNuevo ? 'ABRIR MI SOBRE' : 'CONTINUAR';
+    }
+
+    overlay.classList.add('active');
+    if (typeof window.reproducirSonido === 'function') window.reproducirSonido('nivel_up');
+    dispararEfectoLucesGaming();
+    setTimeout(() => { if (typeof lanzarConfetti === 'function') lanzarConfetti('oro'); }, 200);
 }
 function cerrarLevelUp(){
     if (typeof window.detenerConfetti === 'function') window.detenerConfetti();
@@ -341,20 +408,30 @@ window.mostrarModalPremio = function(data) {
 
     xpPremioEnPantalla = Number(data.xp) || 0;
 
+    const topBadge = document.getElementById('reward-top-badge');
+    if (topBadge) {
+        topBadge.textContent = data.badgeSuperior || 'PODIO OFICIAL · PUESTO #1';
+    }
+    const posLbl = document.getElementById('reward-cap-pos-lbl');
+    if (posLbl) {
+        posLbl.textContent = data.capLabel || 'POSICIÓN';
+    }
+
     document.getElementById('reward-icon').innerHTML = data.icono;
     document.getElementById('reward-title').textContent = data.titulo;
     document.getElementById('reward-sub').textContent = data.subtitulo;
-    document.getElementById('reward-pill-label').textContent = data.botinNombre;
+    document.getElementById('reward-pill-label').textContent = data.botinNombre || '#1 OFICIAL';
     document.getElementById('reward-pill-xp').textContent = `+${xpPremioEnPantalla.toLocaleString('es-AR')} XP`;
     
     const btn = document.getElementById('reward-claim-btn');
     if (btn) {
-        btn.innerHTML = `<span>¡Reclamar Premio!</span> <img src="cohete.webp" alt="Cohete" class="reward-btn-cohete">`;
+        btn.textContent = 'RECLAMAR PREMIO';
     }
 
     overlay.style.display = 'flex';
     overlay.classList.add('active');
-    lanzarConfetti();
+    if (typeof window.reproducirSonido === 'function') window.reproducirSonido('victoria');
+    lanzarConfetti('oro');
 };
 
 window.cerrarModalPremio = function() {
@@ -367,7 +444,7 @@ window.cerrarModalPremio = function() {
 
     if (xpPremioEnPantalla > 0) {
         agregarXP(xpPremioEnPantalla);
-        showToast(`¡+${xpPremioEnPantalla.toLocaleString('es-AR')} XP acreditados a tu cuenta! 🚀`, 'ph-sparkle', 'success');
+        showToast(`¡+${xpPremioEnPantalla.toLocaleString('es-AR')} XP acreditados a tu cuenta!`, 'ph-sparkle', 'success');
         xpPremioEnPantalla = 0;
     }
 
@@ -426,10 +503,11 @@ async function verificarPremiosPendientes() {
                     localStorage.setItem(storageDiarioKey, '1');
 
                     colaPremiosPendientes.push({
+                        badgeSuperior: 'PODIO OFICIAL · PUESTO #1',
                         icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla Oro">',
-                        titulo: '¡Rey del Reto Diario!',
+                        titulo: 'REY DEL RETO DIARIO',
                         subtitulo: `Ayer coronaste el puesto #1 con ${tablaAyer[0].puntaje.toLocaleString('es-AR')} puntos. Tu precisión aérea no tuvo rival.`,
-                        botinNombre: 'Premio',
+                        botinNombre: '#1 AYER',
                         xp: xpPremio
                     });
                 }
@@ -481,27 +559,31 @@ async function verificarPremiosPendientes() {
 
                     const configs = [
                         {
+                            badgeSuperior: 'PODIO SEMANAL · PUESTO #1',
                             icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Oro">',
-                            titulo: '¡Campeón de la Semana!',
+                            titulo: 'CAMPEÓN DE LA SEMANA',
                             subtitulo: 'Te consagraste en el puesto #1 del 1 vs 1 semanal. La gloria es tuya.',
-                            botin: 'Premio'
+                            botin: '#1 SEMANAL'
                         },
                         {
+                            badgeSuperior: 'PODIO SEMANAL · PUESTO #2',
                             icono: '<img src="medalla-plata.webp" class="reward-medal-img" alt="Plata">',
-                            titulo: '¡Subcampeón Semanal!',
+                            titulo: 'SUBCAMPEÓN SEMANAL',
                             subtitulo: 'Peleaste hasta el último minuto y conquistaste el puesto #2 del podio.',
-                            botin: 'Premio'
+                            botin: '#2 SEMANAL'
                         },
                         {
+                            badgeSuperior: 'PODIO SEMANAL · PUESTO #3',
                             icono: '<img src="medalla-bronce.webp" class="reward-medal-img" alt="Bronce">',
-                            titulo: '¡Podio de Bronce!',
+                            titulo: 'PODIO DE BRONCE',
                             subtitulo: 'Te metiste en el puesto #3 entre los mejores duelistas de la semana.',
-                            botin: 'Premio'
+                            botin: '#3 SEMANAL'
                         }
                     ];
 
                     const cfg = configs[puesto];
                     colaPremiosPendientes.push({
+                        badgeSuperior: cfg.badgeSuperior,
                         icono: cfg.icono,
                         titulo: cfg.titulo,
                         subtitulo: cfg.subtitulo,

@@ -236,6 +236,7 @@
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261120_1">
 <link rel="stylesheet" href="css/theme_v2.css?v=20261127_2">
+<link rel="stylesheet" href="css/sobres_v2.css?v=20261202_1">
 <link rel="stylesheet" href="css/sponsors.css">
 
 <!-- 🚀 PRECARGA DE ALTA PRIORIDAD (CERO ESPERA / CERO PARPADEO) -->
@@ -354,27 +355,47 @@
 <div class="toast-container" id="toast-container"></div>
 <div id="levelup-overlay">
 <div class="levelup-box" id="levelup-box">
-<span class="levelup-icon" id="levelup-icon">🏆</span>
+<div class="ev2-modal-top-pill emerald" id="levelup-top-pill">ASCENSO DE RANGO</div>
+<div class="ev2-lvl-stage">
+    <span class="levelup-icon" id="levelup-icon">🏆</span>
+</div>
 <div class="levelup-title" id="levelup-title">¡Subiste de nivel!</div>
 <div class="levelup-sub" id="levelup-sub">Ahora sos <b>Volante de Lujo</b></div>
-<button class="btn-3d primary levelup-close" onclick="cerrarLevelUp()">¡Vamos!</button>
+<div class="ev2-stat-capsules" id="levelup-stats-row">
+    <div class="ev2-stat-cap">
+        <small>NUEVA MEDIA</small>
+        <strong id="levelup-stat-ovr" class="em">GRL 50</strong>
+    </div>
+    <div class="ev2-stat-cap">
+        <small id="levelup-stat-pack-lbl">CATEGORÍA</small>
+        <strong id="levelup-stat-pack-val" class="au">PROMESA</strong>
+    </div>
+</div>
+<button type="button" class="ev2-cta-btn emerald levelup-close" id="levelup-close-btn" onclick="cerrarLevelUp()">CONTINUAR</button>
 </div>
 </div>
 
 <!-- 🎁 OVERLAY RECOMPENSAS DE TEMPORADA Y RETO DIARIO -->
 <div id="reward-overlay">
 <div class="reward-box" id="reward-box">
-<div class="reward-icon" id="reward-icon"><img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla"></div>
+<div class="ev2-modal-top-pill" id="reward-top-badge">PODIO OFICIAL · PUESTO #1</div>
+<div class="ev2-ceremony-stage">
+    <div class="reward-icon" id="reward-icon"><img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla"></div>
+</div>
 <div class="reward-title" id="reward-title">¡Rey del Reto Diario!</div>
 <div class="reward-sub" id="reward-sub">Tu precisión aérea no tuvo rival.</div>
-<div class="reward-pill">
-    <span class="reward-pill-label" id="reward-pill-label">Premio</span>
-    <strong class="reward-pill-xp" id="reward-pill-xp">+0 XP</strong>
+<div class="ev2-stat-capsules">
+    <div class="ev2-stat-cap">
+        <small>EXPERIENCIA</small>
+        <strong class="em" id="reward-pill-xp">+0 XP</strong>
+    </div>
+    <div class="ev2-stat-cap">
+        <small id="reward-cap-pos-lbl">POSICIÓN</small>
+        <strong id="reward-pill-label">#1 AYER</strong>
+    </div>
 </div>
-<button id="reward-claim-btn" class="btn-3d reward-claim-btn" onclick="cerrarModalPremio()">
-    <span>¡Reclamar Premio!</span>
-    <img src="cohete.webp" alt="Cohete" class="reward-btn-cohete">
-</button>
+<div class="reward-pill" aria-hidden="true"></div>
+<button type="button" id="reward-claim-btn" class="reward-claim-btn" onclick="cerrarModalPremio()">RECLAMAR PREMIO</button>
 </div>
 </div>
 <header class="app-header">
@@ -1577,15 +1598,15 @@ Aceptar y Continuar
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
 <script src="js/supabase.js?v=20261121_1"></script>
-<script src="js/progreso.js?v=20261126_2"></script>
+<script src="js/progreso.js?v=20261202_1"></script>
 <script src="js/sponsors.js?v=20261121_1"></script>
-<script src="js/audio.js"></script>
+<script src="js/audio.js?v=20261202_1"></script>
 <script src="js/catalogo.js?v=20261127_2"></script>
 <script src="js/escudos.js"></script>
-<script src="js/perfil.js?v=20261127_1"></script>
+<script src="js/perfil.js?v=20261202_1"></script>
 <script src="js/guessr.js?v=20261127_1"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
-<script src="js/carrera.js?v=20261126_2"></script>
+<script src="js/carrera.js?v=20261202_1"></script>
 <script src="juego.js"></script>
 <script src="js/orden.js?v=20261127_1"></script>
 
@@ -2197,13 +2218,24 @@ Aceptar y Continuar
         <div class="ev-pack-container">
             <!-- FASE 1: COFRE CERRADO -->
             <div id="ev-cofre-cerrado" class="ev-pack-card">
-                <div class="ev-pack-glow"></div>
-                <div class="ev-pack-badge" id="cofre-badge-tag">FIN DE TEMPORADA</div>
-                <div class="ev-pack-emblem">
-                    <img src="https://estadiosvirtuales.github.io/estadiosvirt/escudos/baul.webp" alt="Cofre de Temporada" class="ev-pack-vault-img" onerror="this.src='sobre-icono.webp';">
+                <div class="ev-pack-badge" id="cofre-badge-tag">FIN DE TEMPORADA · LIGA</div>
+                <div class="ev2-ceremony-stage emerald">
+                    <div class="ev-pack-emblem">
+                        <img src="https://estadiosvirtuales.github.io/estadiosvirt/escudos/baul.webp" alt="Cofre de Temporada" class="ev-pack-vault-img" onerror="this.src='sobre-icono.webp';">
+                    </div>
                 </div>
                 <h3 class="ev-pack-title" id="cofre-titulo-liga">COFRE DE LIGA</h3>
-                <p class="ev-pack-sub" id="cofre-sub-desc">¡Temporada completada! Abrí el baúl para reclamar el botín de tu club.</p>
+                <p class="ev-pack-sub" id="cofre-sub-desc">Temporada completada. Abrí el cofre oficial para reclamar el botín de tu club.</p>
+                <div class="ev2-stat-capsules">
+                    <div class="ev2-stat-cap">
+                        <small>CAMPAÑA</small>
+                        <strong>COMPLETA</strong>
+                    </div>
+                    <div class="ev2-stat-cap">
+                        <small>BOTÍN</small>
+                        <strong class="au">SP + XP</strong>
+                    </div>
+                </div>
                 <button type="button" class="ev-btn-abrir-pack" onclick="animarAperturaCofreTemporada()">
                     ABRIR COFRE
                 </button>
@@ -2241,75 +2273,127 @@ Aceptar y Continuar
                     <div class="cofre-loot-row" id="cofre-loot-row"></div>
                 </div>
 
-                <!-- Botón de cobro estilo 3D Gamer Dorado -->
+                <!-- Botón de cobro estilo Dark-Tactical 2.0 (sin íconos planos) -->
                 <div class="cofre-actions-wrap">
-                    <button type="button" class="btn-3d primary btn-cofre-claim" id="btn-cofre-claim-btn" onclick="reclamarRecompensaCofreTemporada()">
-                        <span id="btn-cofre-claim-text">RECOGER RECOMPENSA</span> <i class="ph-bold ph-trophy"></i>
+                    <button type="button" class="btn-cofre-claim" id="btn-cofre-claim-btn" onclick="reclamarRecompensaCofreTemporada()">
+                        <span id="btn-cofre-claim-text">RECOGER RECOMPENSA</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 🎁 MODAL 1: SOBRE DE BIENVENIDA (PACK OPENING INICIAL) -->
+    <!-- 🎁 MODAL 1: SOBRE DE BIENVENIDA (PACK OPENING INICIAL 2.0) -->
     <div id="modal-pack-bienvenida" class="ev-pack-overlay" style="display: none;">
         <div class="ev-pack-container">
-            <!-- FASE 1: SOBRE CERRADO -->
+            <!-- FASE 1: SOBRE METÁLICO CERRADO -->
             <div id="ev-pack-cerrado" class="ev-pack-card">
-                <div class="ev-pack-glow"></div>
-                <div class="ev-pack-badge">PACK INICIAL</div>
-                <div class="ev-pack-emblem">
-                    <img src="sobre-icono.webp" alt="Sobre EV" class="ev-pack-vault-img">
+                <div class="ev-pack-badge">PACK INICIAL · EV 2.0</div>
+                <div id="ev-welcome-foil-stage" class="ev2-foil-stage ev2-tier-bienvenida" onclick="animarAperturaSobre()">
+                    <div class="ev2-foil-aura"></div>
+                    <div class="ev2-foil-rays"></div>
+                    <div class="ev2-foil-pack">
+                        <div class="ev2-foil-top-cap">
+                            <div class="ev2-foil-crimp top"></div>
+                            <div class="ev2-foil-tear"></div>
+                        </div>
+                        <div class="ev2-foil-sheen"></div>
+                        <div class="ev2-foil-geo"></div>
+                        <div class="ev2-foil-body">
+                            <span class="ev2-foil-kicker">PACK INICIAL</span>
+                            <div class="ev2-foil-medallion">
+                                <img src="logo-cartas.webp" alt="Estadios Virtuales">
+                            </div>
+                            <div class="ev2-foil-title">BIENVENIDA<br>EV 2.0</div>
+                            <span class="ev2-foil-foot">7 TITULARES + DT INICIAL</span>
+                        </div>
+                        <div class="ev2-foil-crimp bottom"></div>
+                    </div>
                 </div>
-                <h3 class="ev-pack-title">SOBRE DE BIENVENIDA</h3>
-                <p class="ev-pack-sub">Contiene tus 6 primeros futbolistas</p>
-                <button type="button" class="ev-btn-abrir-pack" onclick="animarAperturaSobre()">
+                <button type="button" class="ev2-cta-btn emerald" onclick="animarAperturaSobre()">
                     ABRIR SOBRE
                 </button>
             </div>
 
             <!-- FASE 2: REVELACIÓN DE CARTAS (OCULTO AL INICIO) -->
-                    <div id="ev-pack-revelado" class="ev-pack-reveal-box" style="display: none;">
-                        <h3 class="ev-reveal-title">¡REVELÁ TUS CARTAS!</h3>
+            <div id="ev-pack-revelado" class="ev-pack-reveal-box" style="display: none;">
+                <div class="ev2-welcome-head">
+                    <div>
+                        <h3 class="ev-reveal-title">¡REVELÁ TUS PRIMEROS TITULARES!</h3>
                         <p class="ev-reveal-sub">Tocá cada carta para darla vuelta y elegí a tu capitán inicial:</p>
-                        <div id="ev-pack-grilla-iniciales" class="ev-pack-grid"></div>
-                        <button type="button" class="ev-btn-elegir-luego" onclick="cerrarSobreBienvenida()">
-                            Elegir luego
-                        </button>
                     </div>
+                    <span class="ev2-welcome-phase-pill">FASE 2 · ELEGÍ CAPITÁN</span>
+                </div>
+                <div id="ev-pack-grilla-iniciales" class="ev-pack-grid"></div>
+                <button type="button" class="ev-btn-elegir-luego" onclick="cerrarSobreBienvenida()">
+                    ELEGIR LUEGO
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- 🏆 MODAL 2: ALERTA DE NUEVO FICHAJE (DESBLOQUEO POR NIVEL) -->
+    <!-- 🏆 MODAL 2: SOBRE EVOLUTIVO DE NUEVO FICHAJE (DESBLOQUEO POR NIVEL 2.0) -->
     <div id="modal-recompensa-avatar" class="ev-pack-overlay" style="display: none;">
-        <div class="ev-reward-container">
-            <div class="ev-reward-glow"></div>
-            <div class="ev-reward-level-badge" id="ev-reward-level-tag">¡NIVEL ALCANZADO!</div>
-            <h2 class="ev-reward-headline">¡NUEVO FICHAJE DESBLOQUEADO!</h2>
-            
-            <div class="ev-reward-card" id="ev-reward-card-box" onclick="voltearCartaPremio(this)">
-                <div class="ev-reward-card-inner">
-                    <!-- DORSO (TOCAR PARA REVELAR) -->
-                    <div class="ev-reward-card-back">
-                        <div class="ev-card-back-pattern"></div>
-                        <img src="logo-cartas.webp" class="ev-card-back-logo reward-back-logo" alt="EV">
-                        <span class="ev-card-back-text">TOCÁ PARA REVELAR</span>
-                    </div>
-                    <!-- FRENTE (JUGADOR REVELADO) -->
-                    <div class="ev-reward-card-front">
-                        <img id="ev-reward-img" src="" alt="Avatar Desbloqueado">
-                        <span id="ev-reward-name" class="ev-reward-name">Apodo</span>
+        <div class="ev-reward-container ev2-tier-bronce" id="ev-reward-container-box">
+            <div class="ev-reward-level-badge" id="ev-reward-level-tag">NIVEL ALCANZADO</div>
+            <h2 class="ev-reward-headline" id="ev-reward-headline">¡NUEVO SOBRE DESBLOQUEADO!</h2>
+
+            <!-- FASE 1: SOBRE METÁLICO EVOLUTIVO CERRADO -->
+            <div id="ev-reward-pack-stage" class="ev2-reward-phase">
+                <div id="ev-reward-foil-stage" class="ev2-foil-stage ev2-tier-bronce" onclick="abrirSobreRecompensa()">
+                    <div class="ev2-foil-aura"></div>
+                    <div class="ev2-foil-rays"></div>
+                    <div class="ev2-foil-pack">
+                        <div class="ev2-foil-top-cap">
+                            <div class="ev2-foil-crimp top"></div>
+                            <div class="ev2-foil-tear"></div>
+                        </div>
+                        <div class="ev2-foil-sheen"></div>
+                        <div class="ev2-foil-geo"></div>
+                        <div class="ev2-foil-body">
+                            <img src="coronaoro.webp" alt="Ícono" class="ev2-foil-crown">
+                            <span class="ev2-foil-kicker" id="ev-reward-foil-kicker">PROMESA · NV. 1</span>
+                            <div class="ev2-foil-medallion">
+                                <img src="logo-cartas.webp" alt="Estadios Virtuales">
+                            </div>
+                            <div class="ev2-foil-title" id="ev-reward-foil-title">SOBRE<br>BRONCE</div>
+                            <span class="ev2-foil-foot" id="ev-reward-foil-foot">TOCÁ PARA ABRIR</span>
+                        </div>
+                        <div class="ev2-foil-crimp bottom"></div>
                     </div>
                 </div>
+                <button type="button" id="ev-btn-abrir-recompensa" class="ev2-cta-btn bronze" onclick="abrirSobreRecompensa()">
+                    ABRIR SOBRE
+                </button>
             </div>
 
-            <div class="ev-reward-actions" id="ev-reward-actions-box" style="display: none;">
-                <button type="button" id="ev-btn-equipar-premio" class="ev-btn-equipar">
-                    EQUIPAR EN MI CARTA
-                </button>
-                <button type="button" class="ev-btn-cerrar-premio" onclick="cerrarModalRecompensa()">
-                    SEGUIR JUGANDO
-                </button>
+            <!-- FASE 2: CARTA REVELADA CON GRL Y TIER -->
+            <div id="ev-reward-card-stage" class="ev2-reward-phase" style="display: none;">
+                <div class="ev2-rev-card" id="ev-reward-card-box">
+                    <div class="ev2-rev-top">
+                        <div class="ev2-rev-ovr">
+                            <strong id="ev-reward-ovr">65</strong>
+                            <small>GRL</small>
+                        </div>
+                        <span class="ev2-rev-tier-pill" id="ev-reward-tier-pill">BRONCE · NV. 1</span>
+                    </div>
+                    <div class="ev2-rev-portrait">
+                        <img id="ev-reward-img" src="" alt="Avatar Desbloqueado">
+                    </div>
+                    <div class="ev2-rev-nameplate">
+                        <span id="ev-reward-name" class="ev-reward-name">Apodo</span>
+                        <span id="ev-reward-sub" class="ev2-rev-sub">NUEVO FICHAJE DESBLOQUEADO</span>
+                    </div>
+                </div>
+
+                <div class="ev-reward-actions" id="ev-reward-actions-box">
+                    <button type="button" id="ev-btn-equipar-premio" class="ev2-cta-btn bronze">
+                        EQUIPAR EN MI CARTA
+                    </button>
+                    <button type="button" class="ev2-cta-btn ghost" onclick="cerrarModalRecompensa()">
+                        GUARDAR EN MI PLANTEL
+                    </button>
+                </div>
             </div>
         </div>
     </div>

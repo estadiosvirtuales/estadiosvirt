@@ -7637,7 +7637,7 @@ window.abandonarLigaTemporada = function() {
 function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimuladaRapida = false) {
     const esInvicto = filaUser && filaUser.pp === 0;
     const esCampeon = posicion === 1;
-    const esDescenso = posicion >= (totalEquipos - 1);
+    const esDescenso = !esCampeon && totalEquipos >= 4 && posicion >= (totalEquipos - 1);
 
     const idUserBotin = (typeof getUserId === 'function') ? getUserId() : 'default';
     const hoyStrBotin = new Date().toISOString().slice(0, 10);
@@ -7648,7 +7648,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
 
     let sp = 1;
     let xp = (fueSimuladaRapida || superoTopeDiario) ? 250 : 400;
-    let badge = '🛡️ PERMANENCIA ASEGURADA';
+    let badge = 'PERMANENCIA ASEGURADA';
     let titulo = `#${posicion}º PUESTO`;
     let icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Pelota">';
     let btnText = 'RECOGER RECOMPENSA';
@@ -7667,7 +7667,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (posicion === 2) {
         sp = (fueSimuladaRapida || superoTopeDiario) ? 3 : 10;
         xp = (fueSimuladaRapida || superoTopeDiario) ? 1200 : 2500;
-        badge = '🥈 SUBCAMPEÓN';
+        badge = 'SUBCAMPEÓN DE LIGA';
         titulo = '#2 CLASIFICADO CONTINENTAL';
         icono = '<img src="medalla-plata.webp" class="cofre-medalla-img" alt="Subcampeón">';
         btnText = 'RECOGER RECOMPENSA';
@@ -7675,7 +7675,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (posicion === 3) {
         sp = (fueSimuladaRapida || superoTopeDiario) ? 2 : 7;
         xp = (fueSimuladaRapida || superoTopeDiario) ? 900 : 1800;
-        badge = '🥉 PODIO DE LIGA';
+        badge = 'PODIO DE LIGA · #3';
         titulo = '#3 CLASIFICADO CONTINENTAL';
         icono = '<img src="medalla-bronce.webp" class="cofre-medalla-img" alt="Tercer Puesto">';
         btnText = 'RECOGER RECOMPENSA';
@@ -7683,7 +7683,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (posicion === 4) {
         sp = fueSimuladaRapida ? 2 : 5;
         xp = fueSimuladaRapida ? 600 : 1200;
-        badge = '🌟 ZONA DE COPAS';
+        badge = 'ZONA DE COPAS';
         titulo = '#4 CLASIFICADO A COPA';
         icono = '<img src="estrella.webp" class="cofre-estrella-img" alt="Zona de Copas">';
         btnText = 'RECOGER RECOMPENSA';
@@ -7691,20 +7691,20 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (esDescenso) {
         sp = 1;
         xp = fueSimuladaRapida ? 150 : 350;
-        badge = '🔻 ZONA DE DESCENSO';
+        badge = 'ZONA DE DESCENSO';
         titulo = `#${posicion}º PUESTO`;
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Zona de Descenso">';
         btnText = 'RECOGER RECOMPENSA';
     } else if (posicion <= 10) {
         sp = fueSimuladaRapida ? 1 : 3;
         xp = fueSimuladaRapida ? 400 : 800;
-        badge = '⚽ MITAD DE TABLA';
+        badge = 'MITAD DE TABLA';
         titulo = `#${posicion}º PUESTO`;
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Mitad de Tabla">';
     } else {
         sp = 1;
         xp = fueSimuladaRapida ? 250 : 500;
-        badge = '🛡️ PERMANENCIA ASEGURADA';
+        badge = 'PERMANENCIA ASEGURADA';
         titulo = `#${posicion}º PUESTO`;
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Permanencia">';
     }
@@ -7750,14 +7750,19 @@ window.mostrarCofreTemporada = function(liga) {
     if (badgeEl) {
         badgeEl.innerHTML = botin.badge;
         if (botin.fueSimuladaRapida) {
-            badgeEl.innerHTML += '<div style="font-size:0.68rem; color:#fde047; font-weight:800; margin-top:4px;"><i class="ph-bold ph-lightning"></i> SIMULACIÓN RÁPIDA (MÁX 5 SP)</div>';
+            badgeEl.innerHTML += '<div style="font-size:0.65rem; color:#fde047; font-weight:800; margin-top:4px;">SIMULACIÓN RÁPIDA (MÁX 5 SP)</div>';
         } else if (botin.superoTopeDiario && botin.esCampeon) {
-            badgeEl.innerHTML += '<div style="font-size:0.68rem; color:#fde047; font-weight:800; margin-top:4px;"><i class="ph-bold ph-lock-key"></i> TOPE DIARIO DE CAMPEONATOS (+2 HOY: 5 SP)</div>';
+            badgeEl.innerHTML += '<div style="font-size:0.65rem; color:#fde047; font-weight:800; margin-top:4px;">TOPE DIARIO DE CAMPEONATOS (+2 HOY: 5 SP)</div>';
         }
+        badgeEl.classList.remove('descenso', 'cup', 'mid', 'champ');
         if (botin.esDescenso) {
             badgeEl.classList.add('descenso');
+        } else if (botin.esCampeon) {
+            badgeEl.classList.add('champ');
+        } else if (pos <= 4) {
+            badgeEl.classList.add('cup');
         } else {
-            badgeEl.classList.remove('descenso');
+            badgeEl.classList.add('mid');
         }
     }
     const puestoEl = document.getElementById('cofre-revelado-puesto');
@@ -7946,23 +7951,19 @@ window.mostrarCofreTemporada = function(liga) {
         `;
     }
 
-    // 7. Botón de Reclamo y opción de compartir si es Campeón
+    // 7. Botón de Reclamo y opción de compartir si es Campeón (cero íconos planos en botones)
     const claimTxt = document.getElementById('btn-cofre-claim-text');
     if (claimTxt) claimTxt.textContent = botin.btnText;
-    const claimBtn = document.getElementById('btn-cofre-claim-btn');
-    if (claimBtn) {
-        const ico = claimBtn.querySelector('i');
-        if (ico) ico.className = `ph-bold ${botin.btnIcon}`;
-    }
 
+    const existingShareBtn = document.getElementById('btn-share-champ-story');
     if (botin.esCampeon) {
         const actionsBox = document.querySelector('.cofre-actions-wrap');
-        if (actionsBox && !document.getElementById('btn-share-champ-story')) {
+        if (actionsBox && !existingShareBtn) {
             const btnShareStory = document.createElement('button');
             btnShareStory.id = 'btn-share-champ-story';
             btnShareStory.type = 'button';
             btnShareStory.className = 'btn-share-champ-story';
-            btnShareStory.innerHTML = `<i class="ph-bold ph-share-network"></i> COMPARTIR CAMPAÑA`;
+            btnShareStory.textContent = 'COMPARTIR CAMPAÑA';
             btnShareStory.onclick = () => {
                 compartirPosterCampeon({
                     torneo: liga.nombre,
@@ -7974,6 +7975,8 @@ window.mostrarCofreTemporada = function(liga) {
             };
             actionsBox.appendChild(btnShareStory);
         }
+    } else if (existingShareBtn) {
+        existingShareBtn.remove();
     }
 
     const modal = document.getElementById('modal-cofre-temporada');
@@ -7981,16 +7984,18 @@ window.mostrarCofreTemporada = function(liga) {
 };
 
 window.animarAperturaCofreTemporada = function() {
-    if (typeof reproducirSonidoApertura === 'function') reproducirSonidoApertura();
+    const esChamp = !!(cofreTemporadaPendiente && cofreTemporadaPendiente.esCampeon);
+    if (typeof reproducirSonidoApertura === 'function') reproducirSonidoApertura(esChamp ? 6 : 4);
     const cerrado = document.getElementById('ev-cofre-cerrado');
     if (cerrado) cerrado.classList.add('ev-pack-abriendo');
 
     setTimeout(() => {
         if (cerrado) cerrado.style.display = 'none';
-        if (typeof dispararEfectoPackOpening === 'function') dispararEfectoPackOpening();
+        if (typeof dispararEfectoPackOpening === 'function') dispararEfectoPackOpening(esChamp ? '#fbbf24' : '#34d399');
         const revelado = document.getElementById('ev-cofre-revelado');
         if (revelado) revelado.style.display = 'flex';
-    }, 1100);
+        if (esChamp && typeof lanzarConfetti === 'function') setTimeout(() => lanzarConfetti('oro'), 140);
+    }, 920);
 };
 
 window.reclamarRecompensaCofreTemporada = function() {
