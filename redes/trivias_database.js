@@ -4858,6 +4858,178 @@ const TRIVIAS_DATABASE = [
       "paisHashtag": "#madredeciudades #santiagodelestero #futbolargentino #centralcordoba #seleccionargentina #estadios #stadiumguessr",
       "extraPista": "su arquitectura circular única inaugurada en 2021, el histórico Puente Carretero rojo a su lado y la noche en que Messi superó los 100 goles con la Selección"
     }
+  },
+  {
+    "id": "brasil_beira_rio_internacional",
+    "folderName": "Brasil\\BEIRA-RIO-INTERNACIONAL",
+    "nombreMostrar": "ESTÁDIO BEIRA-RIO",
+    "clubMostrar": "INTERNACIONAL",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Beira_Rio_Internacional.mp4",
+    "coverFileName": "Portada_Estadio_Beira_Rio_Internacional.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Estadio Beira-Rio_ Internacional.mp4",
+    "targetLat": -30.0655,
+    "targetLng": -51.2358,
+    "userLat": -30.0637,
+    "userLng": -51.2338,
+    "distanciaTexto": "280 METROS",
+    "puntosTexto": "4.910 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Porto Alegre, Brasil · ESTÁDIO BEIRA-RIO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 50.842 hinchas, a orillas de un inmenso lago del sur.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Su icónico techo de 65 hojas blancas lo renovó para el Mundial 2014.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Casa de un bicampeón de América y campeón mundial de clubes 2006.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "50.842 hinchas · Mundial 2014 · 65 hojas blancas",
+    "copys": {
+      "club": "Internacional de Porto Alegre",
+      "paisHashtag": "#internacional #beirario #portoalegre #brasileirao #futbolbrasileño #libertadores #estadios #stadiumguessr",
+      "extraPista": "su icónico techo de 65 hojas blancas junto al Lago Guaíba, las noches mundialistas de 2014 y la mística colorada"
+    }
+  },
+  {
+    "id": "brasil_arena_do_gremio",
+    "folderName": "Brasil\\ARENA-DO-GREMIO",
+    "nombreMostrar": "ARENA DO GRÊMIO",
+    "clubMostrar": "GRÊMIO FBPA",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Arena_do_Gremio.mp4",
+    "coverFileName": "Portada_Estadio_Arena_do_Gremio.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Arena do Gremio_ Gremio.mp4",
+    "targetLat": -29.9741,
+    "targetLng": -51.1948,
+    "userLat": -29.9722,
+    "userLng": -51.1929,
+    "distanciaTexto": "280 METROS",
+    "puntosTexto": "4.910 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Porto Alegre, Brasil · ARENA DO GRÊMIO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 55.662 espectadores, inaugurado a fines de 2012.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Famoso por su fachada vidriada azul y su gran explanada elevada.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Casa moderna de un tricampeón de la Copa Libertadores.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "55.662 hinchas · Inaugurado en 2012 · Tricampeón de América",
+    "copys": {
+      "club": "Grêmio",
+      "paisHashtag": "#gremio #arenadogremio #portoalegre #brasileirao #futbolbrasileño #libertadores #estadios #stadiumguessr",
+      "extraPista": "su monumental fachada azul, su explanada elevada en Porto Alegre y las noches coperas del tricolor gaúcho"
+    }
+  },
+  {
+    "id": "brasil_arena_mrv_atletico_mineiro",
+    "folderName": "Brasil\\ARENA-MRV-ATLETICO-MINEIRO",
+    "nombreMostrar": "ARENA MRV",
+    "clubMostrar": "ATLÉTICO MINEIRO",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Arena_MRV_Atletico_Mineiro.mp4",
+    "coverFileName": "Portada_Estadio_Arena_MRV_Atletico_Mineiro.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Arena MRV_ Atletico Mineiro.mp4",
+    "targetLat": -19.9300,
+    "targetLng": -44.0145,
+    "userLat": -19.9282,
+    "userLng": -44.0127,
+    "distanciaTexto": "270 METROS",
+    "puntosTexto": "4.920 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Belo Horizonte, Brasil · ARENA MRV",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 46.000 hinchas, inaugurado oficialmente en 2023.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Inconfundible carcasa curva con franjas metálicas blancas y grises.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "La nueva casa propia de un gigante brasileño campeón de América 2013.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "46.000 hinchas · Inaugurado en 2023 · Franjas albinegras",
+    "copys": {
+      "club": "Atlético Mineiro",
+      "paisHashtag": "#atleticomineiro #galo #arenamrv #belohorizonte #brasileirao #futbolbrasileño #estadios #stadiumguessr",
+      "extraPista": "su arquitectura albinegra inaugurada en 2023 en Belo Horizonte y la fiesta de la hinchada del Galo"
+    }
+  },
+  {
+    "id": "brasil_arena_da_baixada_athletico_paranaense",
+    "folderName": "Brasil\\ARENA-DA-BAIXADA-ATHLETICO-PARANAENSE",
+    "nombreMostrar": "ARENA DA BAIXADA",
+    "clubMostrar": "ATHLETICO PARANAENSE",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Arena_da_Baixada_Athletico_Paranaense.mp4",
+    "coverFileName": "Portada_Estadio_Arena_da_Baixada.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Estadio Arena da Baixada_ Atlético Paranaense.mp4",
+    "targetLat": -25.4481,
+    "targetLng": -49.2770,
+    "userLat": -25.4464,
+    "userLng": -49.2752,
+    "distanciaTexto": "260 METROS",
+    "puntosTexto": "4.930 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Curitiba, Brasil · ARENA DA BAIXADA",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 42.372 hinchas y fue sede del Mundial 2014.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "¡El primer estadio de toda Sudamérica en tener techo retráctil!",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Fortaleza rojinegra de un bicampeón de la Copa Sudamericana.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "42.372 hinchas · Mundial 2014 · Primer techo retráctil",
+    "copys": {
+      "club": "Athletico Paranaense",
+      "paisHashtag": "#athleticoparanaense #arenadabaixada #liggaarena #curitiba #brasileirao #futbolbrasileño #estadios #stadiumguessr",
+      "extraPista": "su histórico techo retráctil pionero en Sudamérica, su fachada renovada en Curitiba y la caldera del Furacão"
+    }
   }
 ];
 
