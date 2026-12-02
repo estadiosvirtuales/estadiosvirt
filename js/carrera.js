@@ -2313,6 +2313,37 @@ window.iniciarSimulacionEnVivo = function() {
         });
     }
 
+    // Extrae solo el apellido para el cartel flotante en cancha de rivales (preserva apellidos compuestos, sufijos y apodos "El/La ...")
+    const obtenerApellidoCancha = (nombreCompleto) => {
+        const limpio = String(nombreCompleto || '').trim();
+        if (!limpio) return '';
+        const partes = limpio.split(/\s+/);
+        if (partes.length <= 1) return limpio;
+
+        const p0 = partes[0].toLowerCase();
+        if (partes.length === 2 && (p0 === 'el' || p0 === 'la' || p0 === 'los' || p0 === 'las')) {
+            return limpio;
+        }
+
+        const sufijosSiempre = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii', 'iv', 'júnior', 'junior']);
+        const sufijos3Plus = new Set(['filho', 'neto']);
+        const particulas3Plus = new Set(['de', 'del', 'da', 'do', 'dos', 'das', 'di', 'du', 'van', 'von', 'mac', 'mc', 'lo', 'la', 'las', 'los', 'el', 'le', 'les', 'san', 'santa', 'st', 'st.', 'al', 'ben', 'bin', 'ibn', 'ter', 'ten', 'der', 'den']);
+        const particulas2 = new Set(['de', 'del', 'da', 'do', 'dos', 'das', 'di', 'du', 'van', 'von', 'mac', 'mc', 'lo', 'le', 'les', 'san', 'santa', 'st', 'st.', 'ter', 'ten', 'der', 'den']);
+
+        let idx = partes.length - 1;
+        const ultLow = partes[idx].toLowerCase();
+        if (idx > 0 && (sufijosSiempre.has(ultLow) || (partes.length >= 3 && sufijos3Plus.has(ultLow)))) {
+            idx--;
+        }
+        while (idx > 1 && particulas3Plus.has(partes[idx - 1].toLowerCase())) {
+            idx--;
+        }
+        if (idx === 1 && particulas2.has(p0)) {
+            idx = 0;
+        }
+        return partes.slice(idx).join(' ');
+    };
+
     const jugadores = [];
     const porId = {};
     const equipos = { user: [], rival: [] };
@@ -2337,6 +2368,7 @@ window.iniciarSimulacionEnVivo = function() {
         const j = {
             id, eq, linea, el,
             nombre: nombreJugador,
+            nombreCancha: eq === 'user' ? nombreJugador : obtenerApellidoCancha(nombreJugador),
             baseY: b[0], baseX: b[1],
             y: b[0], x: b[1], vy: 0, vx: 0,
             tY: b[0], tX: b[1], vmax: CFG.velTrote,
@@ -3380,7 +3412,8 @@ window.iniciarSimulacionEnVivo = function() {
                 const hx = (d.x * factorX).toFixed(1);
                 const hy = (d.y * factorY).toFixed(1);
                 const esUser = d.eq === 'user';
-                if (holderTagEl.textContent !== d.nombre) holderTagEl.textContent = d.nombre;
+                const textoTag = d.nombreCancha || d.nombre;
+                if (holderTagEl.textContent !== textoTag) holderTagEl.textContent = textoTag;
                 const clName = `sim-ball-holder-tag active ${esUser ? 'tag-user' : 'tag-rival'}`;
                 if (holderTagEl.className !== clName) holderTagEl.className = clName;
                 holderTagEl.style.transform = `translate3d(${hx}px, ${hy}px, 0) translate(-50%, -125%)`;
