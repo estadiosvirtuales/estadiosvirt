@@ -4815,6 +4815,49 @@ const TRIVIAS_DATABASE = [
       "paisHashtag": "#nacional #granparquecentral #uruguay #montevideo #futboluruguayo #libertadores",
       "extraPista": "su inauguración en 1900 como el estadio más antiguo de América, los primeros partidos mundialistas y las noches coperas en La Blanqueada"
     }
+  },
+  {
+    "id": "argentina_madre_de_ciudades",
+    "folderName": "Argentina\\Primera División\\MADRE-DE-CIUDADES-SANTIAGO",
+    "nombreMostrar": "ÚNICO MADRE DE CIUDADES",
+    "clubMostrar": "SANTIAGO DEL ESTERO",
+    "pais": "Argentina",
+    "videoFileName": "Estadio_Unico_Madre_de_Ciudades_Santiago.mp4",
+    "coverFileName": "Portada_Estadio_Unico_Madre_de_Ciudades.jpg",
+    "inputVideoPath": "C:\\Users\\Jonathan\\Desktop\\Estadio Unico Madre de Ciudades_Santiago del Estero.mp4",
+    "targetLat": -27.7661,
+    "targetLng": -64.2700,
+    "userLat": -27.7681,
+    "userLng": -64.2683,
+    "distanciaTexto": "270 METROS",
+    "puntosTexto": "4.920 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Santiago del Estero, Arg. · MADRE DE CIUDADES",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 30.000 hinchas, inaugurado en marzo de 2021.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Diseño circular futurista junto a un río y un icónico puente rojo.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Sede de finales argentinas y donde Messi superó los 100 goles con la Selección.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "30.000 hinchas · Inaugurado en 2021 · Diseño futurista",
+    "copys": {
+      "club": "Santiago del Estero",
+      "paisHashtag": "#madredeciudades #santiagodelestero #futbolargentino #centralcordoba #seleccionargentina #estadios #stadiumguessr",
+      "extraPista": "su arquitectura circular única inaugurada en 2021, el histórico Puente Carretero rojo a su lado y la noche en que Messi superó los 100 goles con la Selección"
+    }
   }
 ];
 
