@@ -828,6 +828,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ÍCONO',
             packName: 'SOBRE ÍCONO',
             tierShort: 'ÍCONO',
+            footLabel: 'EV · INMORTAL',
             btnOpenText: 'ABRIR SOBRE ÍCONO',
             subRevealed: 'LEYENDA DESBLOQUEADA',
             accentHex: '#fde047',
@@ -846,6 +847,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ZAFIRO',
             packName: 'SOBRE ZAFIRO',
             tierShort: 'ZAFIRO',
+            footLabel: 'EV · HOLOGRÁFICO',
             btnOpenText: 'ABRIR SOBRE ZAFIRO',
             subRevealed: 'ÍDOLO DESBLOQUEADO',
             accentHex: '#a78bfa',
@@ -864,6 +866,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ESMERALDA',
             packName: 'SOBRE ESMERALDA',
             tierShort: 'ESMERALDA',
+            footLabel: 'EV · NOCHE DE COPA',
             btnOpenText: 'ABRIR SOBRE',
             subRevealed: 'ESTRELLA DESBLOQUEADA',
             accentHex: '#34d399',
@@ -882,6 +885,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ORO 24K',
             packName: 'SOBRE ORO 24K',
             tierShort: 'ORO 24K',
+            footLabel: 'EV · ÉLITE',
             btnOpenText: 'ABRIR SOBRE',
             subRevealed: 'CRACK DESBLOQUEADO',
             accentHex: '#fbbf24',
@@ -900,6 +904,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>PLATA',
             packName: 'SOBRE PLATA',
             tierShort: 'PLATA',
+            footLabel: 'EV · FICHAJE',
             btnOpenText: 'ABRIR SOBRE',
             subRevealed: 'NUEVO FICHAJE DESBLOQUEADO',
             accentHex: '#cbd5e1',
@@ -917,6 +922,7 @@ function obtenerTierSobrePorNivel(nivel) {
         titleHtml: 'SOBRE<br>BRONCE',
         packName: 'SOBRE BRONCE',
         tierShort: 'BRONCE',
+        footLabel: 'EV · FICHAJE',
         btnOpenText: 'ABRIR SOBRE',
         subRevealed: 'NUEVO FICHAJE DESBLOQUEADO',
         accentHex: '#d99a66',
@@ -1261,7 +1267,7 @@ function comprobarRecompensaNivel(nivelActual, nivelAnterior = null) {
     if (titleEl) titleEl.innerHTML = tier.titleHtml;
 
     const footEl = document.getElementById('ev-reward-foil-foot');
-    if (footEl) footEl.textContent = 'TOCÁ PARA ABRIR';
+    if (footEl) footEl.textContent = esDt ? 'EV · DIRECTOR TÉCNICO' : tier.footLabel;
 
     const btnAbrir = document.getElementById('ev-btn-abrir-recompensa');
     if (btnAbrir) {
