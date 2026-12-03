@@ -2858,8 +2858,33 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
 
     if (icon) icon.className = quedoExpandido ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
     if (txt) txt.textContent = quedoExpandido ? 'Contraer' : 'Expandir';
-    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize({ animate: false, pan: false }); }, 240);
+    if (window._sg2MapSyncTimer) clearTimeout(window._sg2MapSyncTimer);
+    window._sg2MapSyncTimer = setTimeout(() => {
+        window._sg2MapSyncTimer = null;
+        if (typeof sincronizarEncuadreMapaGuessr === 'function') sincronizarEncuadreMapaGuessr(quedoExpandido);
+    }, 280);
 };
+
+function sincronizarEncuadreMapaGuessr(estaExpandido = null) {
+    if (!guessrMapInstance || window._sg2FittingReveal) return;
+    const mc = document.getElementById('map-guess-container');
+    const esMovil = window.innerWidth <= 768;
+    const expandido = (estaExpandido !== null) ? estaExpandido : Boolean(mc && mc.offsetHeight >= 260);
+    const prevCenter = guessrMapInstance.getCenter();
+    const prevZoom = guessrMapInstance.getZoom();
+
+    guessrMapInstance.invalidateSize({ animate: false, pan: false });
+
+    if (!window._sg2MapaMovidoPorUsuario && !guessrUserMarker) {
+        // Sin interacción previa: encuadrar siempre los continentes habitados (cero Antártida, cero océano vacío)
+        const centroDefault = esMovil ? [14, -24] : [16, -12];
+        const zoomDefault = expandido ? 1.5 : 1.25;
+        guessrMapInstance.setView(centroDefault, zoomDefault, { animate: false, reset: true });
+    } else {
+        // Si el jugador ya movió o hizo zoom, conservar exactamente su centro geográfico sin deriva
+        guessrMapInstance.setView(prevCenter, prevZoom, { animate: false, reset: true });
+    }
+}
 window.seleccionarDificultadGuessr = function(diff, btn) {
     guessrDificultad = diff;
     document.querySelectorAll('.diff-pill-btn').forEach(b => b.classList.remove('active'));
@@ -3057,17 +3082,32 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         const mapContainer = document.getElementById('map-guess-container');
         if (!mapContainer) return;
 
+        const esMovilInit = window.innerWidth <= 768;
+        window._sg2MapaMovidoPorUsuario = false;
         guessrMapInstance = L.map(mapContainer, {
             attributionControl: false,
             zoomControl: false,
             fadeAnimation: true,
-            zoomAnimation: true
-        }).setView([20, 0], 1);
+            zoomAnimation: true,
+            zoomSnap: 0.25,
+            zoomDelta: 0.75,
+            minZoom: 1.25,
+            worldCopyJump: true,
+            maxBounds: [[-62, -1800], [74, 1800]],
+            maxBoundsViscosity: 0.9
+        }).setView([esMovilInit ? 14 : 16, esMovilInit ? -24 : -12], 1.25);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
             keepBuffer: 4,
             updateWhenZooming: false
         }).addTo(guessrMapInstance);
+
+        guessrMapInstance.on('dragstart', () => { window._sg2MapaMovidoPorUsuario = true; });
+        const marcarZoomUsuario = () => { window._sg2MapaMovidoPorUsuario = true; };
+        mapContainer.addEventListener('wheel', marcarZoomUsuario, { passive: true });
+        mapContainer.addEventListener('touchstart', (ev) => {
+            if (ev.touches && ev.touches.length >= 2) window._sg2MapaMovidoPorUsuario = true;
+        }, { passive: true });
         
         guessrMapInstance.on('click', e => {
             if (btn.getAttribute('data-estado') === 'resultado' || btn.getAttribute('data-estado') === 'procesando') return;
@@ -3090,16 +3130,16 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         });
 
         if (!window._guessrMapResizeObs) {
-            let _sg2ResizeRaf = 0;
+            let _sg2ResizeDeb = null;
             window._guessrMapResizeObs = new ResizeObserver(() => {
                 if (!guessrMapInstance || window._sg2FittingReveal) return;
-                if (_sg2ResizeRaf) cancelAnimationFrame(_sg2ResizeRaf);
-                _sg2ResizeRaf = requestAnimationFrame(() => {
-                    _sg2ResizeRaf = 0;
+                if (_sg2ResizeDeb) clearTimeout(_sg2ResizeDeb);
+                _sg2ResizeDeb = setTimeout(() => {
+                    _sg2ResizeDeb = null;
                     if (guessrMapInstance && !window._sg2FittingReveal) {
-                        guessrMapInstance.invalidateSize({ animate: false, pan: false });
+                        sincronizarEncuadreMapaGuessr();
                     }
-                });
+                }, 140);
             });
             window._guessrMapResizeObs.observe(mapContainer);
         }
