@@ -5457,6 +5457,493 @@ async function salirLigaAmigos() {
 // ⏳ MOTOR DE DESAFÍOS ASINCRÓNICOS 24 HORAS (JUGÁ CUANDO PUEDAS POR LINK)
 // =============================================================================
 
+// =============================================================================
+// ⏳ DESAFÍO 24HS ASINCRÓNICO — IDENTIDAD UNIFICADA, BANDEJA Y NOTIFICACIONES
+// =============================================================================
+function obtenerMisIdsDesafio() {
+    const ids = new Set();
+    try {
+        if (typeof obtenerIdNube === 'function') {
+            const idNube = obtenerIdNube();
+            if (idNube && idNube !== 'guest') ids.add(String(idNube));
+        }
+    } catch (_) {}
+    try {
+        if (typeof getUserId === 'function') {
+            const idLoc = getUserId();
+            if (idLoc && idLoc !== 'guest') ids.add(String(idLoc));
+        }
+    } catch (_) {}
+    try {
+        const anonId = localStorage.getItem('ev_cloud_anon_id');
+        if (anonId && anonId !== 'guest') ids.add(String(anonId));
+    } catch (_) {}
+    try {
+        if (typeof obtenerUsuarioLogueado === 'function') {
+            const u = obtenerUsuarioLogueado();
+            if (u) {
+                if (u.sub && u.sub !== 'guest') ids.add(String(u.sub));
+                if (u.id && u.id !== 'guest') ids.add(String(u.id));
+                if (u.email) ids.add(String(u.email));
+            }
+        }
+    } catch (_) {}
+    return Array.from(ids).filter(Boolean);
+}
+
+function esCreadorDesafio(desafio) {
+    if (!desafio) return false;
+    const misIds = obtenerMisIdsDesafio();
+    if (desafio.creador_id && misIds.includes(String(desafio.creador_id))) return true;
+    if (desafio.creador_local_id && misIds.includes(String(desafio.creador_local_id))) return true;
+    try {
+        if (desafio.id && localStorage.getItem('ev_mi_desafio_' + desafio.id)) return true;
+    } catch (_) {}
+    return false;
+}
+
+function obtenerRivalesDesafio(desafio) {
+    if (!desafio) return [];
+    const crudos = [];
+    if (Array.isArray(desafio.rivales)) crudos.push(...desafio.rivales);
+    if (desafio.rival && typeof desafio.rival === 'object') crudos.push(desafio.rival);
+    const seen = new Map();
+    crudos.forEach(r => {
+        if (!r || typeof r !== 'object') return;
+        const k = `${String(r.id || r.local_id || r.nombre || 'rival').toLowerCase()}|${r.jugado_en || r.puntos || 0}`;
+        seen.set(k, r);
+    });
+    return Array.from(seen.values());
+}
+
+function esRivalMioDesafio(rival) {
+    if (!rival) return false;
+    const misIds = obtenerMisIdsDesafio();
+    if (rival.id && misIds.includes(String(rival.id))) return true;
+    if (rival.local_id && misIds.includes(String(rival.local_id))) return true;
+    return false;
+}
+
+function claveResultadoRivalDesafio(desafioId, rival) {
+    const idR = (rival && (rival.id || rival.local_id || rival.nombre)) || 'rival';
+    const tsR = (rival && (rival.jugado_en || rival.puntos)) || 0;
+    return `${desafioId}__${String(idR)}__${String(tsR)}`;
+}
+
+function obtenerVistosDesafios() {
+    const set = new Set();
+    try {
+        const loc = JSON.parse(localStorage.getItem('ev_desafios_resultados_vistos') || '[]');
+        if (Array.isArray(loc)) loc.forEach(x => { if (x) set.add(String(x)); });
+    } catch (_) {}
+    try {
+        if (typeof userStats !== 'undefined' && Array.isArray(userStats.desafiosVistos)) {
+            userStats.desafiosVistos.forEach(x => { if (x) set.add(String(x)); });
+        }
+    } catch (_) {}
+    return set;
+}
+
+function marcarResultadoDesafioVisto(desafioId, rival) {
+    if (!desafioId || !rival) return;
+    const clave = claveResultadoRivalDesafio(desafioId, rival);
+    const set = obtenerVistosDesafios();
+    if (set.has(clave)) return;
+    set.add(clave);
+    const arr = Array.from(set).slice(-60);
+    try { localStorage.setItem('ev_desafios_resultados_vistos', JSON.stringify(arr)); } catch (_) {}
+    try {
+        if (typeof userStats !== 'undefined') {
+            userStats.desafiosVistos = arr;
+            if (typeof guardarStats === 'function') guardarStats();
+        }
+    } catch (_) {}
+}
+
+function registrarIdDesafioLocal(desafioId) {
+    if (!desafioId) return;
+    const idLimpio = String(desafioId).trim();
+    if (!idLimpio) return;
+    try {
+        const arr = JSON.parse(localStorage.getItem('ev_mis_desafios_ids') || '[]');
+        const next = Array.from(new Set([idLimpio, ...(Array.isArray(arr) ? arr : [])])).slice(0, 20);
+        localStorage.setItem('ev_mis_desafios_ids', JSON.stringify(next));
+    } catch (_) {}
+    try {
+        if (typeof userStats !== 'undefined') {
+            const prev = Array.isArray(userStats.desafiosCreados) ? userStats.desafiosCreados : [];
+            userStats.desafiosCreados = Array.from(new Set([idLimpio, ...prev])).slice(0, 20);
+            if (typeof guardarStats === 'function') guardarStats();
+        }
+    } catch (_) {}
+}
+
+function acreditarVictoriaDesafioCreador(desafio, rival) {
+    if (!desafio || !rival || !esCreadorDesafio(desafio)) return false;
+    const cPts = Number(desafio.creador_puntos || 0);
+    const rPts = Number(rival.puntos || 0);
+    if (cPts <= rPts) return false;
+
+    const clave = claveResultadoRivalDesafio(desafio.id, rival);
+    const regSet = new Set();
+    try {
+        const loc = JSON.parse(localStorage.getItem('ev_desafios_ganados_reg') || '[]');
+        if (Array.isArray(loc)) loc.forEach(x => { if (x) regSet.add(String(x)); });
+    } catch (_) {}
+    try {
+        if (typeof userStats !== 'undefined' && Array.isArray(userStats.desafiosGanadosRegistrados)) {
+            userStats.desafiosGanadosRegistrados.forEach(x => { if (x) regSet.add(String(x)); });
+        }
+    } catch (_) {}
+    if (regSet.has(clave)) return false;
+
+    regSet.add(clave);
+    const arr = Array.from(regSet).slice(-60);
+    try { localStorage.setItem('ev_desafios_ganados_reg', JSON.stringify(arr)); } catch (_) {}
+    try {
+        if (typeof userStats !== 'undefined') {
+            userStats.desafiosGanadosRegistrados = arr;
+            userStats.partidasGanadas = (userStats.partidasGanadas || 0) + 1;
+            if (typeof guardarStats === 'function') guardarStats();
+        }
+    } catch (_) {}
+    return true;
+}
+
+function recolectarIdsDesafiosConocidos() {
+    const ids = new Set();
+    try {
+        const arr = JSON.parse(localStorage.getItem('ev_mis_desafios_ids') || '[]');
+        if (Array.isArray(arr)) arr.forEach(id => { if (id) ids.add(String(id).trim()); });
+    } catch (_) {}
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('ev_mi_desafio_')) {
+                const id = k.replace('ev_mi_desafio_', '').trim();
+                if (id) ids.add(id);
+            }
+        }
+    } catch (_) {}
+    try {
+        if (typeof userStats !== 'undefined' && Array.isArray(userStats.desafiosCreados)) {
+            userStats.desafiosCreados.forEach(id => { if (id) ids.add(String(id).trim()); });
+        }
+    } catch (_) {}
+    return Array.from(ids).filter(Boolean).slice(0, 20);
+}
+
+function actualizarBadgeMisDesafiosHub(lista = null) {
+    const btn = document.getElementById('sg2-btn-mis-desafios');
+    const lbl = document.getElementById('sg2-btn-mis-desafios-lbl');
+    if (!btn || !lbl) return;
+
+    const desafios = Array.isArray(lista) ? lista : (window._evMisDesafiosCache || []);
+    if (!desafios.length) {
+        btn.style.display = 'none';
+        btn.classList.remove('has-unread');
+        return;
+    }
+
+    const vistos = obtenerVistosDesafios();
+    let nuevos = 0;
+    desafios.forEach(d => {
+        if (!esCreadorDesafio(d)) return;
+        obtenerRivalesDesafio(d).forEach(r => {
+            if (!vistos.has(claveResultadoRivalDesafio(d.id, r))) nuevos++;
+        });
+    });
+
+    btn.style.display = 'inline-flex';
+    if (nuevos > 0) {
+        btn.classList.add('has-unread');
+        lbl.innerHTML = `<span class="sg2-unread-dot"></span> ${nuevos === 1 ? '1 resultado nuevo' : nuevos + ' resultados nuevos'} →`;
+    } else {
+        btn.classList.remove('has-unread');
+        lbl.textContent = `Mis 24hs (${desafios.length}) →`;
+    }
+}
+
+async function cargarMisDesafios24h() {
+    if (!supabaseClient) return window._evMisDesafiosCache || [];
+
+    const misIds = obtenerMisIdsDesafio();
+    const idsLocales = recolectarIdsDesafiosConocidos();
+    const mapa = new Map();
+
+    const tareas = [];
+    if (misIds.length > 0) {
+        tareas.push((async () => {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('perfiles')
+                    .select('id_usuario, datos_juego, updated_at')
+                    .like('id_usuario', 'desafio_%')
+                    .in('datos_juego->>creador_id', misIds)
+                    .order('updated_at', { ascending: false })
+                    .limit(15);
+                if (!error && Array.isArray(data)) {
+                    data.forEach(row => {
+                        if (row && row.datos_juego && row.datos_juego.id) {
+                            mapa.set(row.datos_juego.id, { ...row.datos_juego, _updated_at: row.updated_at });
+                        }
+                    });
+                }
+            } catch (_) {}
+        })());
+    }
+
+    if (idsLocales.length > 0) {
+        tareas.push((async () => {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('perfiles')
+                    .select('id_usuario, datos_juego, updated_at')
+                    .in('id_usuario', idsLocales.map(id => 'desafio_' + id))
+                    .limit(20);
+                if (!error && Array.isArray(data)) {
+                    data.forEach(row => {
+                        if (row && row.datos_juego && row.datos_juego.id) {
+                            mapa.set(row.datos_juego.id, { ...row.datos_juego, _updated_at: row.updated_at });
+                        }
+                    });
+                }
+            } catch (_) {}
+        })());
+    }
+
+    await Promise.all(tareas);
+
+    const limiteMs = Date.now() - 14 * 24 * 60 * 60 * 1000;
+    const vistos = obtenerVistosDesafios();
+    const lista = Array.from(mapa.values())
+        .filter(d => {
+            if (!d || !d.id) return false;
+            const soyParte = esCreadorDesafio(d) || obtenerRivalesDesafio(d).some(esRivalMioDesafio);
+            if (!soyParte) return false;
+            const fechaRef = new Date(d._updated_at || d.creado_en || 0).getTime();
+            const tieneNoVisto = esCreadorDesafio(d) && obtenerRivalesDesafio(d).some(r => !vistos.has(claveResultadoRivalDesafio(d.id, r)));
+            return tieneNoVisto || !fechaRef || fechaRef >= limiteMs;
+        })
+        .sort((a, b) => {
+            const ta = new Date(a._updated_at || a.creado_en || 0).getTime();
+            const tb = new Date(b._updated_at || b.creado_en || 0).getTime();
+            return tb - ta;
+        })
+        .slice(0, 15);
+
+    window._evMisDesafiosCache = lista;
+    actualizarBadgeMisDesafiosHub(lista);
+    return lista;
+}
+
+function pantallaOcupadaParaPopupDesafio() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('desafio') || params.get('sala') || params.get('liga') || params.get('perfil')) return true;
+    if (window._evUrlParamProcesado) return true;
+    const idsBloqueantes = [
+        'video-modal', 'reward-overlay', 'levelup-overlay',
+        'desafio-welcome-modal', 'desafio-h2h-inspect-modal',
+        'desafio-creator-status-modal', 'desafio-inbox-modal',
+        'profile-modal', 'carrera-modal'
+    ];
+    return idsBloqueantes.some(id => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        const st = getComputedStyle(el);
+        return st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0;
+    });
+}
+
+async function verificarResultadosDesafios24h(opts = {}) {
+    const { autoMostrar = false } = opts || {};
+    if (!supabaseClient) return [];
+
+    try {
+        const lista = await cargarMisDesafios24h();
+        const vistos = obtenerVistosDesafios();
+        const pendientes = [];
+
+        lista.forEach(d => {
+            if (!esCreadorDesafio(d)) return;
+            const rivales = obtenerRivalesDesafio(d);
+            rivales.forEach((r, rIdx) => {
+                const clave = claveResultadoRivalDesafio(d.id, r);
+                if (!vistos.has(clave)) {
+                    pendientes.push({ desafio: d, rival: r, rivalIdx: rIdx, clave });
+                }
+            });
+        });
+
+        if (pendientes.length > 0 && autoMostrar && !window._evDesafioAutoNotifMostrada) {
+            const primero = pendientes[0];
+            if (!pantallaOcupadaParaPopupDesafio()) {
+                window._evDesafioAutoNotifMostrada = true;
+                mostrarPantallaComparativaH2HModal(primero.desafio, primero.rivalIdx, {
+                    desdeNotificacion: true,
+                    totalNuevos: pendientes.length
+                });
+            } else if (!window._evDesafioToastPendienteMostrado) {
+                window._evDesafioToastPendienteMostrado = true;
+                const nomR = primero.rival.nombre || 'Tu rival';
+                showToast(`¡${nomR} jugó tu Desafío 24hs! Revisalo en StadiumGuessr → Mis 24hs.`, 'ph-trophy', 'success');
+            }
+        }
+        return pendientes;
+    } catch (e) {
+        console.warn('Error verificando resultados Desafío 24hs:', e);
+        return [];
+    }
+}
+
+window.revanchaDesafio24h = function(diff = 'medio') {
+    const h2h = document.getElementById('desafio-h2h-inspect-modal');
+    if (h2h) h2h.remove();
+    const inbox = document.getElementById('desafio-inbox-modal');
+    if (inbox) inbox.remove();
+    iniciarDesafioAsincronico(diff || 'medio');
+};
+
+window.cerrarModalH2HDesafio = function() {
+    const modal = document.getElementById('desafio-h2h-inspect-modal');
+    if (modal) modal.remove();
+    const rivalClave = window._evDesafioH2HClave;
+    if (rivalClave) {
+        const set = obtenerVistosDesafios();
+        if (!set.has(rivalClave)) {
+            set.add(rivalClave);
+            const arr = Array.from(set).slice(-60);
+            try { localStorage.setItem('ev_desafios_resultados_vistos', JSON.stringify(arr)); } catch (_) {}
+            try {
+                if (typeof userStats !== 'undefined') {
+                    userStats.desafiosVistos = arr;
+                    if (typeof guardarStats === 'function') guardarStats();
+                }
+            } catch (_) {}
+        }
+    }
+    actualizarBadgeMisDesafiosHub();
+};
+
+window.abrirResultadoDesafioDesdeInbox = function(desafioId, rivalIdx = 0) {
+    const lista = window._evMisDesafiosCache || [];
+    const d = lista.find(x => x && x.id === desafioId);
+    if (!d) return;
+    const inbox = document.getElementById('desafio-inbox-modal');
+    if (inbox) inbox.remove();
+    mostrarPantallaComparativaH2HModal(d, rivalIdx, { volverAInbox: true });
+};
+
+async function abrirModalMisDesafios24h() {
+    const prev = document.getElementById('desafio-inbox-modal');
+    if (prev) prev.remove();
+
+    const popup = document.createElement('div');
+    popup.id = 'desafio-inbox-modal';
+    popup.className = 'desafio-welcome-overlay';
+    popup.onclick = (e) => { if (e.target === popup) popup.remove(); };
+    popup.innerHTML = `
+        <div class="desafio-welcome-card sg2-inbox-card">
+            <div class="sg2-inbox-head">
+                <div>
+                    <div class="desafio-welcome-badge" style="margin-bottom:4px;">SALAS PRIVADAS · 24 HORAS</div>
+                    <h3 class="desafio-welcome-title" style="margin:0; text-align:left; font-size:1.2rem;">Mis Desafíos 24hs</h3>
+                </div>
+                <button type="button" class="sg2-inbox-close" onclick="document.getElementById('desafio-inbox-modal').remove()" aria-label="Cerrar">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div id="sg2-inbox-list" class="sg2-inbox-list">
+                <div class="sg2-inbox-empty"><i class="ph-bold ph-circle-notch animate-spin"></i> Actualizando resultados...</div>
+            </div>
+            <div class="sg2-inbox-foot">
+                <button type="button" class="sg2-btn-tac violet" style="flex:1;" onclick="revanchaDesafio24h(window.sg2HubDiffVs || 'medio')">
+                    Crear nuevo Desafío 24hs
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(popup);
+
+    const lista = await cargarMisDesafios24h();
+    const listEl = document.getElementById('sg2-inbox-list');
+    if (!listEl) return;
+
+    if (!lista || lista.length === 0) {
+        listEl.innerHTML = `
+            <div class="sg2-inbox-empty">
+                Todavía no tenés desafíos 24hs recientes.<br>
+                Creá uno, jugá tus 5 canchas y mandale el link a tus amigos.
+            </div>`;
+        return;
+    }
+
+    const ahora = Date.now();
+    const vistos = obtenerVistosDesafios();
+    const diffLabel = (d) => d === 'facil' ? 'Promesa' : (d === 'dificil' ? 'Leyenda' : 'Crack');
+
+    listEl.innerHTML = lista.map(d => {
+        const soyCreador = esCreadorDesafio(d);
+        const rivales = obtenerRivalesDesafio(d);
+        const expMs = new Date(d.expira_en || 0).getTime();
+        const expirado = expMs > 0 && ahora > expMs;
+        const hsRest = Math.max(1, Math.round((expMs - ahora) / (1000 * 60 * 60)));
+        const cPts = Number(d.creador_puntos || 0);
+        const cNom = sanitizarHTML(d.creador_nombre || 'Creador');
+
+        if (rivales.length > 0) {
+            const filasRivales = rivales.map((r, rIdx) => {
+                const rPts = Number(r.puntos || 0);
+                const rNom = sanitizarHTML(r.nombre || 'Rival');
+                const miPts = soyCreador ? cPts : rPts;
+                const suPts = soyCreador ? rPts : cPts;
+                const rivalVisible = soyCreador ? rNom : cNom;
+                const esNuevo = soyCreador && !vistos.has(claveResultadoRivalDesafio(d.id, r));
+                let estCls = 'draw';
+                let estTxt = 'EMPATE';
+                if (miPts > suPts) { estCls = 'win'; estTxt = 'GANASTE'; }
+                else if (miPts < suPts) { estCls = 'loss'; estTxt = 'PERDISTE'; }
+
+                return `
+                    <div class="sg2-inbox-item ${esNuevo ? 'is-unread' : ''}" onclick="abrirResultadoDesafioDesdeInbox('${d.id}', ${rIdx})">
+                        <div class="sg2-inbox-item-top">
+                            <span class="sg2-inbox-status ${estCls}">${estTxt}</span>
+                            ${esNuevo ? '<span class="sg2-inbox-new-tag">NUEVO</span>' : ''}
+                            <span class="sg2-inbox-meta">${diffLabel(d.dificultad)} · #${d.id}</span>
+                        </div>
+                        <div class="sg2-inbox-scoreline">
+                            <strong>Vos ${miPts.toLocaleString('es-AR')}</strong>
+                            <span class="sg2-inbox-vs">vs</span>
+                            <span>${rivalVisible} ${suPts.toLocaleString('es-AR')}</span>
+                        </div>
+                        <div class="sg2-inbox-cta-hint">Ver cara a cara cancha por cancha →</div>
+                    </div>
+                `;
+            }).join('');
+            return filasRivales;
+        }
+
+        const estadoCls = expirado ? 'expired' : 'pending';
+        const estadoTxt = expirado ? 'EXPIRADO' : `ESPERANDO RIVAL · ${hsRest}HS`;
+        return `
+            <div class="sg2-inbox-item is-pending">
+                <div class="sg2-inbox-item-top">
+                    <span class="sg2-inbox-status ${estadoCls}">${estadoTxt}</span>
+                    <span class="sg2-inbox-meta">${diffLabel(d.dificultad)} · #${d.id}</span>
+                </div>
+                <div class="sg2-inbox-scoreline">
+                    <strong>Tu marca: ${cPts.toLocaleString('es-AR')} pts</strong>
+                </div>
+                ${!expirado ? `
+                <div class="sg2-inbox-pending-actions">
+                    <button type="button" class="sg2-inbox-mini-btn primary" onclick="compartirDesafio('${d.id}', ${cPts})">Compartir link</button>
+                    <button type="button" class="sg2-inbox-mini-btn" onclick="copiarLinkDesafio('${d.id}')">Copiar enlace</button>
+                </div>` : '<div class="sg2-inbox-meta" style="margin-top:4px;">Ningún rival jugó dentro de las 24 horas.</div>'}
+            </div>
+        `;
+    }).join('');
+}
+
 function iniciarDesafioAsincronico(diff = 'medio') {
     cerrarLobbyEspera();
     cerrarModalGuessr();
@@ -5482,6 +5969,7 @@ function iniciarDesafioAsincronico(diff = 'medio') {
     desafioAsincronicoActivo = {
         id: idDesafio,
         creador_id: (typeof obtenerIdNube === 'function') ? obtenerIdNube() : getUserId(),
+        creador_local_id: (typeof getUserId === 'function') ? getUserId() : '',
         creador_nombre: miNombre,
         creador_avatar: avatarDesafioSeguro,
         dificultad: diff,
@@ -5490,7 +5978,8 @@ function iniciarDesafioAsincronico(diff = 'medio') {
         expira_en: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
         creador_puntos: 0,
         creador_rondas: [],
-        rival: null
+        rival: null,
+        rivales: []
     };
 
     guessrEstadiosPartida = [...misEstadios];
@@ -5517,6 +6006,8 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
 
     // 1. CASO CREADOR: Acaba de jugar sus 5 canchas
     if (!desafioEsRival) {
+        desafioAsincronicoActivo.creador_id = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : getUserId();
+        desafioAsincronicoActivo.creador_local_id = (typeof getUserId === 'function') ? getUserId() : '';
         desafioAsincronicoActivo.creador_nombre = miNombre;
         desafioAsincronicoActivo.creador_avatar = miAvatar;
         desafioAsincronicoActivo.creador_puntos = guessrPuntosTotales;
@@ -5534,7 +6025,8 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
                 console.error("Error guardando desafío en Supabase:", e);
             }
         }
-        localStorage.setItem('ev_mi_desafio_' + desafioAsincronicoActivo.id, JSON.stringify(desafioAsincronicoActivo));
+        try { localStorage.setItem('ev_mi_desafio_' + desafioAsincronicoActivo.id, JSON.stringify(desafioAsincronicoActivo)); } catch (_) {}
+        registrarIdDesafioLocal(desafioAsincronicoActivo.id);
 
         container.innerHTML = `
         <div class="desafio-endgame-container">
@@ -5550,7 +6042,7 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
             </div>
 
             <p class="desafio-desc-text">
-                Compartile este link a tu rival. Podrán jugar a su propio ritmo durante el día y ver quién gana mano a mano.
+                Compartile este link a tu rival. Apenas juegue sus 5 canchas te avisamos al volver a la web y también podés seguir el resultado desde <strong>Mis 24hs</strong>.
             </p>
 
             <div class="desafio-actions-box">
@@ -5577,7 +6069,8 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
 
     // 2. CASO RIVAL: Acaba de terminar de jugar contra el creador
     const rivalData = {
-        id: getUserId(),
+        id: (typeof obtenerIdNube === 'function') ? obtenerIdNube() : getUserId(),
+        local_id: (typeof getUserId === 'function') ? getUserId() : '',
         nombre: miNombre,
         avatar: miAvatar,
         puntos: guessrPuntosTotales,
@@ -5585,9 +6078,32 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
         jugado_en: new Date().toISOString()
     };
 
+    // Re-leer la fila más reciente antes de guardar para no pisar a otro amigo si compartieron el link en un grupo
+    if (supabaseClient) {
+        try {
+            const { data: latestRows } = await supabaseClient
+                .from('perfiles')
+                .select('datos_juego')
+                .eq('id_usuario', 'desafio_' + desafioAsincronicoActivo.id)
+                .limit(1);
+            const latest = (latestRows && latestRows[0] && latestRows[0].datos_juego) ? latestRows[0].datos_juego : null;
+            if (latest) {
+                const previos = obtenerRivalesDesafio(latest);
+                desafioAsincronicoActivo = {
+                    ...latest,
+                    ...desafioAsincronicoActivo,
+                    rivales: previos
+                };
+            }
+        } catch (_) {}
+    }
+
+    const rivalesMerged = obtenerRivalesDesafio(desafioAsincronicoActivo).filter(r => {
+        return !(r && rivalData.id && (String(r.id) === String(rivalData.id) || (rivalData.local_id && String(r.local_id) === String(rivalData.local_id))));
+    });
+    rivalesMerged.push(rivalData);
     desafioAsincronicoActivo.rival = rivalData;
-    if (!desafioAsincronicoActivo.rivales) desafioAsincronicoActivo.rivales = [];
-    desafioAsincronicoActivo.rivales.push(rivalData);
+    desafioAsincronicoActivo.rivales = rivalesMerged;
 
     if (supabaseClient) {
         try {
@@ -5602,8 +6118,11 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
         }
     }
 
-    const creadorPts = (desafioAsincronicoActivo.creador_puntos !== undefined) 
-        ? desafioAsincronicoActivo.creador_puntos 
+    registrarIdDesafioLocal(desafioAsincronicoActivo.id);
+    marcarResultadoDesafioVisto(desafioAsincronicoActivo.id, rivalData);
+
+    const creadorPts = (desafioAsincronicoActivo.creador_puntos !== undefined)
+        ? desafioAsincronicoActivo.creador_puntos
         : (desafioAsincronicoActivo.creadorPuntos || 0);
     const rivalPts = guessrPuntosTotales;
     const diff = Math.abs(rivalPts - creadorPts);
@@ -5635,7 +6154,7 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
         <div class="desafio-h2h-header-row">
             <span>Ronda / Cancha</span>
             <span>Vos</span>
-            <span>${creadorNombre}</span>
+            <span>${sanitizarHTML(creadorNombre)}</span>
         </div>`;
 
     const rondasCreador = desafioAsincronicoActivo.creador_rondas || desafioAsincronicoActivo.creadorRondas || [];
@@ -5664,8 +6183,8 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
         tablaH2H += `
         <div class="desafio-h2h-row">
             <div class="desafio-h2h-cell-stadium">
-                <strong>R${r}: ${nombreEst}</strong>
-                <small>${nombreClub}</small>
+                <strong>R${r}: ${sanitizarHTML(nombreEst)}</strong>
+                <small>${sanitizarHTML(nombreClub)}</small>
             </div>
             <div class="desafio-h2h-cell-player ${esGanadorRival ? 'cell-winner' : ''}">
                 <b class="h2h-pts">${ptsR.toLocaleString('es-AR')}</b>
@@ -5683,12 +6202,12 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
     <div class="desafio-endgame-container">
         <div class="desafio-endgame-badge"><img src="ranking-icon-1v1.webp" alt="Duelo" style="width:18px; height:18px; object-fit:contain; vertical-align:middle; margin-right:4px; filter:drop-shadow(0 0 6px rgba(168, 85, 247, 0.5));"> CARA A CARA FINAL · 24 HORAS</div>
         <h2 class="desafio-endgame-title" style="color:${colorVeredicto};">${bannerTitulo}</h2>
-        <p class="desafio-endgame-sub">${bannerSub}</p>
+        <p class="desafio-endgame-sub">${sanitizarHTML(bannerSub)}</p>
 
         <div class="vs-card-banner" style="display:flex; align-items:center; gap:16px; background:var(--surface-color); border:2px solid var(--border-strong); padding:10px 18px; border-radius:14px; width:100%; box-sizing:border-box; justify-content:center; margin:8px 0 12px 0;">
             <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">VOS</div><strong class="vs-user-score" style="font-size:1.55rem; font-weight:900; color:#00e676;">${rivalPts.toLocaleString('es-AR')}</strong></div>
             <div class="vs-text-divider" style="font-size:1.1rem; font-weight:900; color:var(--text-muted);">VS</div>
-            <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">${creadorNombre.toUpperCase()}</div><strong class="vs-rival-score" style="font-size:1.55rem; font-weight:900; color:#2979ff;">${creadorPts.toLocaleString('es-AR')}</strong></div>
+            <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">${sanitizarHTML(creadorNombre.toUpperCase())}</div><strong class="vs-rival-score" style="font-size:1.55rem; font-weight:900; color:#2979ff;">${creadorPts.toLocaleString('es-AR')}</strong></div>
         </div>
 
         ${tablaH2H}
@@ -5698,7 +6217,7 @@ async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
                 Compartir Resultado
             </button>
             <div style="display:flex; gap:8px; width:100%;">
-                <button type="button" class="btn-3d primary" onclick="cerrarModalVideo(); abrirModalGuessr();" style="flex:1; padding:11px; font-size:.85rem;">
+                <button type="button" class="btn-3d primary" onclick="cerrarModalVideo(); iniciarDesafioAsincronico('${desafioAsincronicoActivo.dificultad || 'medio'}');" style="flex:1; padding:11px; font-size:.85rem;">
                     Crear mi Desafío
                 </button>
                 <button type="button" class="btn-3d secondary" onclick="cerrarModalVideo()" style="flex:1; padding:11px; font-size:.85rem;">
@@ -5755,32 +6274,34 @@ window.compartirResultadoDesafio = function(desafioId) {
     if (!desafioAsincronicoActivo) return;
     const urlLimpia = window.location.origin + window.location.pathname;
     const d = desafioAsincronicoActivo;
+    const linkResultado = `${urlLimpia}?desafio=${d.id || desafioId}`;
     const creadorNombre = d.creador_nombre || 'Rival';
     const creadorPts = (d.creador_puntos || 0).toLocaleString('es-AR');
-    const rivalNombre = d.rival?.nombre || 'Yo';
-    const rivalPts = (d.rival?.puntos || 0).toLocaleString('es-AR');
-    
+    const rivalObj = d.rival || obtenerRivalesDesafio(d).slice(-1)[0] || {};
+    const rivalNombre = rivalObj.nombre || 'Rival';
+    const rivalPts = (rivalObj.puntos || 0).toLocaleString('es-AR');
+
     let veredicto = '';
-    if ((d.rival?.puntos || 0) > (d.creador_puntos || 0)) {
+    if ((rivalObj.puntos || 0) > (d.creador_puntos || 0)) {
         veredicto = `👑 ¡Ganó ${rivalNombre}! (${rivalPts} vs ${creadorPts} pts) 🔥`;
-    } else if ((d.rival?.puntos || 0) < (d.creador_puntos || 0)) {
+    } else if ((rivalObj.puntos || 0) < (d.creador_puntos || 0)) {
         veredicto = `👑 ¡Ganó ${creadorNombre}! (${creadorPts} vs ${rivalPts} pts) ⚽`;
     } else {
         veredicto = `🤝 ¡Empate de cracks! (${rivalPts} pts cada uno)`;
     }
 
-    const msg = `🏆 ¡Terminó el Desafío en StadiumGuessr! ⚽\n\n` +
+    const msg = `🏆 ¡Terminó el Desafío 24hs en StadiumGuessr! ⚽\n\n` +
                 `${veredicto}\n\n` +
-                `¿Querés la revancha o desafiar a tus amigos? Jugalo gratis en:\n${urlLimpia}`;
+                `Mirá el cara a cara completo cancha por cancha acá:\n${linkResultado}`;
 
     if (navigator.share) {
-        navigator.share({ title: 'Resultado del Desafío StadiumGuessr 🏆', text: msg, url: urlLimpia }).catch(() => {});
+        navigator.share({ title: 'Resultado del Desafío StadiumGuessr 🏆', text: msg, url: linkResultado }).catch(() => {});
         return;
     }
 
     if (navigator.clipboard) {
         navigator.clipboard.writeText(msg).then(() => {
-            showToast("¡Resultado copiado! Pegalo para compartirlo 📋", "ph-check", "success");
+            showToast("¡Resultado y enlace copiados! Pegalo para compartirlo 📋", "ph-check", "success");
         }).catch(() => {
             showToast("Error al copiar resultado.", "ph-warning-circle", "danger");
         });
@@ -5838,25 +6359,36 @@ async function cargarYPresentarDesafioAsincronico(codigoDesafio) {
         const desafio = data.datos_juego;
         const ahora = new Date().getTime();
         const expira = new Date(desafio.expira_en).getTime();
-
-        if (ahora > expira) {
-            alert(`⏰ Este desafío de 24 horas creado por ${desafio.creador_nombre} ya expiró. ¡Podés crear uno nuevo para retarlo!`);
-            window.history.replaceState({}, document.title, window.location.pathname);
-            return;
-        }
+        const rivales = obtenerRivalesDesafio(desafio);
+        const soyCreador = esCreadorDesafio(desafio);
+        const miRivalIdx = rivales.findIndex(esRivalMioDesafio);
 
         desafioAsincronicoActivo = desafio;
-        const miId = getUserId();
 
-        // Si ya fue jugado por este rival o el creador lo está inspeccionando y ya hay rival:
-        if (desafio.rival && (desafio.rival.id === miId || desafio.creador_id === miId)) {
-            mostrarPantallaComparativaH2HModal(desafio);
+        // 1. Si ya hay rivales y soy el creador o ya jugué este desafío → mostrar siempre el cara a cara (incluso si pasaron las 24hs!)
+        if (rivales.length > 0 && (soyCreador || miRivalIdx >= 0)) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            mostrarPantallaComparativaH2HModal(desafio, miRivalIdx >= 0 ? miRivalIdx : rivales.length - 1);
             return;
         }
 
-        // Si el creador abre su propio link y el rival todavía no jugó:
-        if (desafio.creador_id === miId) {
+        // 2. Si el desafío ya expiró: si hay resultado público permitir verlo; si nadie jugó, avisar sin alert() nativo
+        if (ahora > expira) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            if (rivales.length > 0) {
+                mostrarPantallaComparativaH2HModal(desafio, rivales.length - 1);
+                return;
+            }
+            showToast(`⏰ El Desafío 24hs de ${desafio.creador_nombre || 'tu amigo'} ya expiró. ¡Creá uno nuevo para retarlo!`, "ph-hourglass-low", "warning");
+            return;
+        }
+
+        // 3. Si el creador abre su propio link y todavía nadie jugó:
+        if (soyCreador) {
+            window.history.replaceState({}, document.title, window.location.pathname);
             const horasRestantes = Math.max(1, Math.round((expira - ahora) / (1000 * 60 * 60)));
+            const prevPop = document.getElementById('desafio-creator-status-modal');
+            if (prevPop) prevPop.remove();
             const popup = document.createElement('div');
             popup.id = 'desafio-creator-status-modal';
             popup.className = 'desafio-welcome-overlay';
@@ -5866,7 +6398,7 @@ async function cargarYPresentarDesafioAsincronico(codigoDesafio) {
                     <h3 class="desafio-welcome-title">Esperando a tu rival...</h3>
                     <p class="desafio-welcome-sub">
                         Tu marca registrada es de <strong style="color:var(--accent-color);">${(desafio.creador_puntos || 0).toLocaleString('es-AR')} PTS</strong>.<br>
-                        Le quedan <b>${horasRestantes} horas</b> para jugar el mano a mano.
+                        Le quedan <b>${horasRestantes} horas</b> para jugar. Apenas termine te avisamos acá y en <b>Mis 24hs</b>.
                     </p>
                     <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:14px;">
                         <button type="button" class="btn-3d btn-desafio-share" onclick="compartirDesafio('${desafio.id}', ${desafio.creador_puntos})">
@@ -5882,8 +6414,10 @@ async function cargarYPresentarDesafioAsincronico(codigoDesafio) {
             return;
         }
 
-        // Caso Rival: Mostrar Modal de Bienvenida para aceptar el reto
+        // 4. Caso Rival nuevo: Mostrar Modal de Bienvenida para aceptar el reto
         const horasRestantes = Math.max(1, Math.round((expira - ahora) / (1000 * 60 * 60)));
+        const prevWel = document.getElementById('desafio-welcome-modal');
+        if (prevWel) prevWel.remove();
         const popup = document.createElement('div');
         popup.id = 'desafio-welcome-modal';
         popup.className = 'desafio-welcome-overlay';
@@ -5975,98 +6509,170 @@ window.comenzarPartidaDesafioRival = async function() {
     lanzarRondaGuessr();
 };
 
-function mostrarPantallaComparativaH2HModal(desafio) {
-    const creadorPts = desafio.creador_puntos || 0;
-    const rivalPts = desafio.rival?.puntos || 0;
+window.cambiarRivalEnModalH2H = function(idx) {
+    if (!window._evDesafioH2HActual) return;
+    mostrarPantallaComparativaH2HModal(window._evDesafioH2HActual, idx, window._evDesafioH2HOpts || {});
+};
+
+function mostrarPantallaComparativaH2HModal(desafio, rivalIdx = null, opts = {}) {
+    const prev = document.getElementById('desafio-h2h-inspect-modal');
+    if (prev) prev.remove();
+
+    const rivales = obtenerRivalesDesafio(desafio);
+    if (!rivales.length) return;
+
+    const soyCreador = esCreadorDesafio(desafio);
+    let idx = (typeof rivalIdx === 'number' && rivalIdx >= 0 && rivalIdx < rivales.length)
+        ? rivalIdx
+        : (rivales.findIndex(esRivalMioDesafio) >= 0 ? rivales.findIndex(esRivalMioDesafio) : rivales.length - 1);
+    const rivalObj = rivales[idx] || rivales[0];
+    const soyEsteRival = !soyCreador && esRivalMioDesafio(rivalObj);
+
+    window._evDesafioH2HActual = desafio;
+    window._evDesafioH2HOpts = opts || {};
+    desafioAsincronicoActivo = { ...desafio, rival: rivalObj };
+
+    // Acreditar victoria al creador una sola vez si ganó el duelo
+    const victoriaRecienAcreditada = soyCreador ? acreditarVictoriaDesafioCreador(desafio, rivalObj) : false;
+
+    const creadorPts = Number(desafio.creador_puntos || 0);
+    const rivalPts = Number(rivalObj.puntos || 0);
     const creadorNombre = desafio.creador_nombre || 'Creador';
-    const rivalNombre = desafio.rival?.nombre || 'Rival';
+    const rivalNombre = rivalObj.nombre || 'Rival';
+
+    // Columna izquierda = VOS (si sos creador o ese rival), derecha = el oponente
+    const izqEsCreador = soyCreador;
+    const izqNombre = soyCreador ? 'Vos' : (soyEsteRival ? 'Vos' : rivalNombre);
+    const derNombre = soyCreador ? rivalNombre : creadorNombre;
+    const izqPts = izqEsCreador ? creadorPts : rivalPts;
+    const derPts = izqEsCreador ? rivalPts : creadorPts;
+    const diffPts = Math.abs(izqPts - derPts);
 
     let bannerTitulo = '';
-    let colorVeredicto = '#ffea00';
-    if (rivalPts > creadorPts) {
-        colorVeredicto = '#00e676';
-        bannerTitulo = `¡GANÓ ${rivalNombre.toUpperCase()}! 👑`;
-    } else if (rivalPts < creadorPts) {
-        colorVeredicto = '#00e676';
-        bannerTitulo = `¡GANÓ ${creadorNombre.toUpperCase()}! 👑`;
+    let bannerSub = '';
+    let colorVeredicto = '#fbbf24';
+    let verdictCls = 'sg2-verdict-draw';
+    const ganoYo = (soyCreador || soyEsteRival) && izqPts > derPts;
+
+    if (izqPts > derPts) {
+        colorVeredicto = '#10b981';
+        verdictCls = 'sg2-verdict-win';
+        bannerTitulo = (soyCreador || soyEsteRival) ? '¡GANASTE EL DESAFÍO!' : `¡GANÓ ${sanitizarHTML(izqNombre.toUpperCase())}!`;
+        bannerSub = (soyCreador || soyEsteRival)
+            ? `Superaste a ${sanitizarHTML(derNombre)} por +${diffPts.toLocaleString('es-AR')} pts${victoriaRecienAcreditada ? ' · +1 victoria sumada' : ''}`
+            : `Ventaja de +${diffPts.toLocaleString('es-AR')} pts`;
+    } else if (izqPts < derPts) {
+        colorVeredicto = (soyCreador || soyEsteRival) ? '#f43f5e' : '#10b981';
+        verdictCls = (soyCreador || soyEsteRival) ? 'sg2-verdict-loss' : 'sg2-verdict-win';
+        bannerTitulo = `¡GANÓ ${sanitizarHTML(derNombre.toUpperCase())}!`;
+        bannerSub = (soyCreador || soyEsteRival)
+            ? `${sanitizarHTML(derNombre)} te superó por +${diffPts.toLocaleString('es-AR')} pts`
+            : `Ventaja de +${diffPts.toLocaleString('es-AR')} pts`;
     } else {
-        colorVeredicto = '#2979ff';
-        bannerTitulo = `¡EMPATE DE CRACKS! 🤝`;
+        colorVeredicto = '#38bdf8';
+        verdictCls = 'sg2-verdict-draw';
+        bannerTitulo = '¡EMPATE DE CRACKS!';
+        bannerSub = `Ambos lograron exactamente ${izqPts.toLocaleString('es-AR')} puntos`;
     }
+
+    const tabsRivalesHTML = rivales.length > 1
+        ? `<div class="sg2-h2h-rival-tabs">${rivales.map((r, i) => `
+            <button type="button" class="sg2-h2h-rtab ${i === idx ? 'active' : ''}" onclick="cambiarRivalEnModalH2H(${i})">
+                ${sanitizarHTML(r.nombre || 'Rival')} · ${Number(r.puntos || 0).toLocaleString('es-AR')}
+            </button>`).join('')}</div>`
+        : '';
+
+    const rondasCreador = desafio.creador_rondas || desafio.creadorRondas || [];
+    const rondasRival = rivalObj.rondas || desafio.rival_rondas || [];
+    const rondasIzq = izqEsCreador ? rondasCreador : rondasRival;
+    const rondasDer = izqEsCreador ? rondasRival : rondasCreador;
 
     let tablaH2H = `<div class="desafio-h2h-table">
         <div class="desafio-h2h-header-row">
             <span>Ronda / Cancha</span>
-            <span>${rivalNombre}</span>
-            <span>${creadorNombre}</span>
+            <span>${sanitizarHTML(izqNombre)}</span>
+            <span>${sanitizarHTML(derNombre)}</span>
         </div>`;
 
-    const rondasCreador = desafio.creador_rondas || desafio.creadorRondas || [];
-    const rondasRival = desafio.rival?.rondas || desafio.rival_rondas || [];
     for (let r = 1; r <= 5; r++) {
-        const itemR = rondasRival.find(x => x.ronda === r) || rondasRival[r - 1] || {};
-        const itemC = rondasCreador.find(x => x.ronda === r) || rondasCreador[r - 1] || {};
+        const itemI = rondasIzq.find(x => x.ronda === r) || rondasIzq[r - 1] || {};
+        const itemD = rondasDer.find(x => x.ronda === r) || rondasDer[r - 1] || {};
 
-        const ptsR = itemR.puntos || 0;
-        const ptsC = itemC.puntos || 0;
+        const ptsI = Number(itemI.puntos || 0);
+        const ptsD = Number(itemD.puntos || 0);
 
-        const dRVal = itemR.distancia !== undefined ? itemR.distancia : (itemR.distanciaM !== undefined ? itemR.distanciaM / 1000 : null);
-        const dCVal = itemC.distancia !== undefined ? itemC.distancia : (itemC.distanciaM !== undefined ? itemC.distanciaM / 1000 : null);
+        const dIVal = itemI.distancia !== undefined ? itemI.distancia : (itemI.distanciaM !== undefined ? itemI.distanciaM / 1000 : null);
+        const dDVal = itemD.distancia !== undefined ? itemD.distancia : (itemD.distanciaM !== undefined ? itemD.distanciaM / 1000 : null);
 
-        const distRStr = (dRVal === null || isNaN(dRVal)) ? '?' : (dRVal < 1 ? `${Math.round(dRVal * 1000)}m` : `${dRVal.toFixed(1)}km`);
-        const distCStr = (dCVal === null || isNaN(dCVal)) ? '?' : (dCVal < 1 ? `${Math.round(dCVal * 1000)}m` : `${dCVal.toFixed(1)}km`);
+        const distIStr = (dIVal === null || isNaN(dIVal)) ? '?' : (dIVal < 1 ? `${Math.round(dIVal * 1000)}m` : `${dIVal.toFixed(1)}km`);
+        const distDStr = (dDVal === null || isNaN(dDVal)) ? '?' : (dDVal < 1 ? `${Math.round(dDVal * 1000)}m` : `${dDVal.toFixed(1)}km`);
 
-        const esGanadorR = ptsR > ptsC;
-        const esGanadorC = ptsC > ptsR;
-
-        const nombreEst = itemR.estadio || itemR.estadioNombre || itemC.estadio || itemC.estadioNombre || 'Estadio';
-        const nombreClub = itemR.club || itemC.club || '';
+        const nombreEst = itemI.estadio || itemI.estadioNombre || itemD.estadio || itemD.estadioNombre || 'Estadio';
+        const nombreClub = itemI.club || itemD.club || '';
 
         tablaH2H += `
         <div class="desafio-h2h-row">
             <div class="desafio-h2h-cell-stadium">
-                <strong>R${r}: ${nombreEst}</strong>
-                <small>${nombreClub}</small>
+                <strong>R${r}: ${sanitizarHTML(nombreEst)}</strong>
+                <small>${sanitizarHTML(nombreClub)}</small>
             </div>
-            <div class="desafio-h2h-cell-player ${esGanadorR ? 'cell-winner' : ''}">
-                <b class="h2h-pts">${ptsR.toLocaleString('es-AR')}</b>
-                <span class="h2h-dist">${distRStr}</span>
+            <div class="desafio-h2h-cell-player ${ptsI > ptsD ? 'cell-winner' : ''}">
+                <b class="h2h-pts">${ptsI.toLocaleString('es-AR')}</b>
+                <span class="h2h-dist">${distIStr}</span>
             </div>
-            <div class="desafio-h2h-cell-player ${esGanadorC ? 'cell-winner' : ''}">
-                <b class="h2h-pts">${ptsC.toLocaleString('es-AR')}</b>
-                <span class="h2h-dist">${distCStr}</span>
+            <div class="desafio-h2h-cell-player ${ptsD > ptsI ? 'cell-winner' : ''}">
+                <b class="h2h-pts">${ptsD.toLocaleString('es-AR')}</b>
+                <span class="h2h-dist">${distDStr}</span>
             </div>
         </div>`;
     }
     tablaH2H += `</div>`;
 
+    const rivalClave = claveResultadoRivalDesafio(desafio.id, rivalObj);
+    window._evDesafioH2HClave = rivalClave;
+    const badgeTop = opts && opts.desdeNotificacion
+        ? `¡${sanitizarHTML(rivalNombre.toUpperCase())} JUGÓ TU DESAFÍO 24HS!`
+        : 'DUELO 24HS COMPLETADO';
+    const extraInboxBtn = (opts && opts.volverAInbox)
+        ? `<button type="button" class="btn-3d secondary" onclick="cerrarModalH2HDesafio(); abrirModalMisDesafios24h();" style="flex:1; padding:10px; font-size:.82rem;">Mis 24hs</button>`
+        : `<button type="button" class="btn-3d primary" onclick="cerrarModalH2HDesafio(); revanchaDesafio24h('${desafio.dificultad || 'medio'}');" style="flex:1; padding:10px; font-size:.82rem;">Revancha 24hs</button>`;
+
     const popup = document.createElement('div');
     popup.id = 'desafio-h2h-inspect-modal';
     popup.className = 'desafio-welcome-overlay';
     popup.innerHTML = `
-        <div class="desafio-welcome-card" style="max-width: 480px;">
-            <div class="desafio-welcome-badge">🏆 DUELO 24HS COMPLETADO</div>
-            <h3 class="desafio-welcome-title" style="color:${colorVeredicto};">${bannerTitulo}</h3>
-            
-            <div class="vs-card-banner" style="display:flex; align-items:center; gap:16px; background:var(--surface-color); border:2px solid var(--border-strong); padding:10px 18px; border-radius:14px; width:100%; box-sizing:border-box; justify-content:center; margin:8px 0 12px 0;">
-                <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">${rivalNombre.toUpperCase()}</div><strong class="vs-user-score" style="font-size:1.55rem; font-weight:900; color:#00e676;">${rivalPts.toLocaleString('es-AR')}</strong></div>
-                <div class="vs-text-divider" style="font-size:1.1rem; font-weight:900; color:var(--text-muted);">VS</div>
-                <div style="text-align:center;"><div style="font-size:.72rem; color:var(--text-muted); font-weight:800; letter-spacing:1px;">${creadorNombre.toUpperCase()}</div><strong class="vs-rival-score" style="font-size:1.55rem; font-weight:900; color:#2979ff;">${creadorPts.toLocaleString('es-AR')}</strong></div>
+        <div class="desafio-welcome-card sg2-h2h-card">
+            <div class="desafio-welcome-badge">${badgeTop}</div>
+            <h3 class="desafio-welcome-title ${verdictCls}" style="color:${colorVeredicto};">${bannerTitulo}</h3>
+            <p class="desafio-welcome-sub" style="margin-bottom:8px;">${bannerSub}</p>
+
+            ${tabsRivalesHTML}
+
+            <div class="vs-card-banner sg2-h2h-vs-banner">
+                <div style="text-align:center;"><div class="sg2-h2h-lbl">${sanitizarHTML(izqNombre.toUpperCase())}</div><strong class="vs-user-score" style="font-size:1.5rem; font-weight:900; color:#10b981;">${izqPts.toLocaleString('es-AR')}</strong></div>
+                <div class="vs-text-divider" style="font-size:1rem; font-weight:900; color:var(--text-muted);">VS</div>
+                <div style="text-align:center;"><div class="sg2-h2h-lbl">${sanitizarHTML(derNombre.toUpperCase())}</div><strong class="vs-rival-score" style="font-size:1.5rem; font-weight:900; color:#38bdf8;">${derPts.toLocaleString('es-AR')}</strong></div>
             </div>
 
             ${tablaH2H}
 
-            <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:14px;">
+            <div style="display:flex; flex-direction:column; gap:8px; width:100%; margin-top:12px;">
                 <button type="button" class="btn-3d btn-desafio-share" onclick="compartirResultadoDesafio('${desafio.id}')">
                     Compartir Resultado
                 </button>
-                <button type="button" class="btn-3d secondary" onclick="document.getElementById('desafio-h2h-inspect-modal').remove()">
-                    Cerrar
-                </button>
+                <div style="display:flex; gap:8px; width:100%;">
+                    ${extraInboxBtn}
+                    <button type="button" class="btn-3d secondary" onclick="cerrarModalH2HDesafio()" style="flex:1; padding:10px; font-size:.82rem;">
+                        Cerrar
+                    </button>
+                </div>
             </div>
         </div>
     `;
     document.body.appendChild(popup);
+    if (ganoYo && typeof lanzarConfetti === 'function') {
+        setTimeout(() => lanzarConfetti(popup.querySelector('.desafio-welcome-card')), 220);
+    }
 }
 
 // 🔍 VERIFICADOR UNIFICADO DE PARÁMETROS URL (?perfil=, ?desafio=, ?sala=, ?liga=)
@@ -6164,6 +6770,10 @@ window.copiarLinkDesafio = copiarLinkDesafio;
 window.compartirResultadoDesafio = compartirResultadoDesafio;
 window.compartirResultadoDesafioWhatsApp = compartirResultadoDesafio;
 window.cargarYPresentarDesafioAsincronico = cargarYPresentarDesafioAsincronico;
+window.verificarResultadosDesafios24h = verificarResultadosDesafios24h;
+window.cargarMisDesafios24h = cargarMisDesafios24h;
+window.abrirModalMisDesafios24h = abrirModalMisDesafios24h;
+window.mostrarPantallaComparativaH2HModal = mostrarPantallaComparativaH2HModal;
 
 // =============================================================================
 // 🚀 STADIUMGUESSR 2.0 — CONTROLADORES DE HUB BENTO, REVEAL Y MAPA FINAL
@@ -6472,6 +7082,12 @@ function actualizarHubGuessrV2() {
         // Cargar mini podio Salón de la Fama
         const activeTab = document.querySelector('#sg2-hub-rank-tabs .sg2-rank-tab.active');
         cargarMiniRankingHubV2(activeTab ? activeTab.dataset.tab : 'diario', activeTab);
+
+        // Actualizar insignia en vivo de Desafíos 24hs pendientes / terminados
+        actualizarBadgeMisDesafiosHub();
+        if (typeof verificarResultadosDesafios24h === 'function') {
+            verificarResultadosDesafios24h({ autoMostrar: false });
+        }
     } catch(e) {
         console.warn('[SG2 Hub] Aviso al hidratar hub:', e);
     }

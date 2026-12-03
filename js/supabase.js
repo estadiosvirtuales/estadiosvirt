@@ -79,6 +79,15 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
         const premiosReclamadosSync = Array.from(new Set(
             (Array.isArray(stats.premiosReclamados) ? stats.premiosReclamados : []).filter(Boolean)
         ));
+        const desafiosCreadosSync = Array.from(new Set(
+            (Array.isArray(stats.desafiosCreados) ? stats.desafiosCreados : []).filter(Boolean)
+        )).slice(-20);
+        const desafiosVistosSync = Array.from(new Set(
+            (Array.isArray(stats.desafiosVistos) ? stats.desafiosVistos : []).filter(Boolean)
+        )).slice(-60);
+        const desafiosGanadosSync = Array.from(new Set(
+            (Array.isArray(stats.desafiosGanadosRegistrados) ? stats.desafiosGanadosRegistrados : []).filter(Boolean)
+        )).slice(-60);
         const hairRaw = getPref('ev_avatar_hair', '1.webp');
         const hairSeguro = (!hairRaw || hairRaw === 'short') ? '1.webp' : hairRaw;
 
@@ -91,6 +100,9 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
             activeDates: Array.isArray(stats.activeDates) ? stats.activeDates : [],
             recompensasVistas: vistasUnificadas,
             premiosReclamados: premiosReclamadosSync,
+            desafiosCreados: desafiosCreadosSync,
+            desafiosVistos: desafiosVistosSync,
+            desafiosGanadosRegistrados: desafiosGanadosSync,
             nivelRecompensaVisto: Math.max(Number(stats.nivelRecompensaVisto || 0), 0),
             packBienvenidaAbierto: packBienvenidaSync,
             
@@ -235,6 +247,9 @@ async function cargarProgresoDesdeSupabase() {
                     ligasExploradas: unionSet(prev.ligasExploradas, dj.ligasExploradas),
                     activeDates: unionArr(prev.activeDates, dj.activeDates),
                     premiosReclamados: unionArr(prev.premiosReclamados, dj.premiosReclamados),
+                    desafiosCreados: unionArr(prev.desafiosCreados, dj.desafiosCreados).slice(-20),
+                    desafiosVistos: unionArr(prev.desafiosVistos, dj.desafiosVistos).slice(-60),
+                    desafiosGanadosRegistrados: unionArr(prev.desafiosGanadosRegistrados, dj.desafiosGanadosRegistrados).slice(-60),
                     puntosHabilidad: spFinal,
                     mejorasJugadores: mejorasMerged,
                     copasGanadas: Array.from(copasMap.values())

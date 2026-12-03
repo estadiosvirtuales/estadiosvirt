@@ -65,6 +65,7 @@ async function manejarRespuestaGoogle(response){
     showToast(`¡Bienvenido, ${user.name.split(' ')[0]}! 🎉`);
     if (pendingScore !== null) setTimeout(() => guardarScorePendiente(), 500);
     setTimeout(() => verificarPremiosPendientes(), 1000);
+    setTimeout(() => { if (typeof verificarResultadosDesafios24h === 'function') verificarResultadosDesafios24h({ autoMostrar: true }); }, 1900);
 }
 
 // [registrarUsuarioEnSupabase migrado a js/supabase.js]
@@ -327,6 +328,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     setTimeout(() => verificarPremiosPendientes(), 1200);
     setTimeout(() => verificarInvitacionesLigaPendientes(), 1600);
     setTimeout(() => verificarSobreBienvenidaPostPartida(), 1400);
+    setTimeout(() => { if (typeof verificarResultadosDesafios24h === 'function') verificarResultadosDesafios24h({ autoMostrar: true }); }, 2400);
 
     const lastGid = localStorage.getItem('ev_last_gid');
     if (lastGid) {
