@@ -1471,7 +1471,6 @@ function mostrarResultadosMutuosVersus() {
     const modalCardRes = document.getElementById('modal-card');
     if (modalCardRes) {
         modalCardRes.classList.remove('sg2-pressure-active');
-        modalCardRes.classList.add('sg2-round-resolved');
     }
     document.querySelectorAll('.guessr-hint-balloon.active').forEach(b => b.classList.remove('active'));
     const mhVs = document.getElementById('map-hint-overlay');
@@ -1521,22 +1520,40 @@ function mostrarResultadosMutuosVersus() {
     if (guessrUserMarker) marcasParaEncuadrar.push(guessrUserMarker);
     if (rivalMarker) marcasParaEncuadrar.push(rivalMarker);
 
-    const reencuadrarVersusMapa = () => {
-        if (!guessrMapInstance) return;
-        try {
-            guessrMapInstance.invalidateSize({ animate: false });
-            const group = L.featureGroup(marcasParaEncuadrar);
-            const b = group.getBounds();
-            if (b.isValid()) {
-                const esMob = window.innerWidth <= 768;
-                guessrMapInstance.fitBounds(b, {
-                    paddingTopLeft: esMob ? [36, 92] : [70, 112],
-                    paddingBottomRight: esMob ? [36, 44] : [70, 56],
-                    maxZoom: 14,
-                    animate: false
-                });
+    // Encuadre atómico en una sola pasada (cero tironeos ni saltos a los 180ms)
+    const sg2AjustarMapaReveal = (marcas, es1v1Flag) => {
+        if (!guessrMapInstance || !marcas || !marcas.length) return;
+        const mapEl = document.getElementById('map-guess-container');
+        window._sg2FittingReveal = true;
+        clearTimeout(window._sg2FitLockTimer);
+        window._sg2FitLockTimer = setTimeout(() => { window._sg2FittingReveal = false; }, 220);
+
+        const aplicar = () => {
+            if (!guessrMapInstance) return;
+            try {
+                guessrMapInstance.invalidateSize({ animate: false, pan: false });
+                const b = L.featureGroup(marcas).getBounds();
+                if (b.isValid()) {
+                    const esMob = window.innerWidth <= 768;
+                    guessrMapInstance.fitBounds(b, {
+                        paddingTopLeft: esMob ? [36, es1v1Flag ? 92 : 86] : [70, es1v1Flag ? 112 : 102],
+                        paddingBottomRight: esMob ? [36, 44] : [70, 56],
+                        maxZoom: 14,
+                        animate: false
+                    });
+                }
+            } catch (e) {}
+        };
+
+        aplicar();
+        const prevW = mapEl ? mapEl.clientWidth : 0;
+        const prevH = mapEl ? mapEl.clientHeight : 0;
+        requestAnimationFrame(() => {
+            if (!mapEl) return;
+            if (Math.abs(mapEl.clientWidth - prevW) > 2 || Math.abs(mapEl.clientHeight - prevH) > 2) {
+                aplicar();
             }
-        } catch(e) {}
+        });
     };
 
     renderizarScoreboardVersus();
@@ -1554,10 +1571,9 @@ function mostrarResultadosMutuosVersus() {
             segsRestantes: segundosRestantes
         });
     }
+    if (modalCardRes) modalCardRes.classList.add('sg2-round-resolved');
 
-    reencuadrarVersusMapa();
-    requestAnimationFrame(reencuadrarVersusMapa);
-    setTimeout(reencuadrarVersusMapa, 180);
+    sg2AjustarMapaReveal(marcasParaEncuadrar, true);
 
     btn.setAttribute('data-estado', 'resultado');
     btn.disabled = true;
@@ -1999,8 +2015,7 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
 
     if (icon) icon.className = quedoExpandido ? 'ph-bold ph-arrows-in-simple' : 'ph-bold ph-arrows-out-simple';
     if (txt) txt.textContent = quedoExpandido ? 'Contraer' : 'Expandir';
-    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 90);
-    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize(); }, 280);
+    setTimeout(() => { if (guessrMapInstance) guessrMapInstance.invalidateSize({ animate: false, pan: false }); }, 240);
 };
 window.seleccionarDificultadGuessr = function(diff, btn) {
     guessrDificultad = diff;
@@ -2195,8 +2210,17 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         const mapContainer = document.getElementById('map-guess-container');
         if (!mapContainer) return;
 
-        guessrMapInstance = L.map(mapContainer, { attributionControl: false, zoomControl: false }).setView([20, 0], 1);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(guessrMapInstance);
+        guessrMapInstance = L.map(mapContainer, {
+            attributionControl: false,
+            zoomControl: false,
+            fadeAnimation: true,
+            zoomAnimation: true
+        }).setView([20, 0], 1);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            keepBuffer: 4,
+            updateWhenZooming: false
+        }).addTo(guessrMapInstance);
         
         guessrMapInstance.on('click', e => {
             if (btn.getAttribute('data-estado') === 'resultado' || btn.getAttribute('data-estado') === 'procesando') return;
@@ -2219,8 +2243,16 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         });
 
         if (!window._guessrMapResizeObs) {
+            let _sg2ResizeRaf = 0;
             window._guessrMapResizeObs = new ResizeObserver(() => {
-                if (guessrMapInstance) guessrMapInstance.invalidateSize();
+                if (!guessrMapInstance || window._sg2FittingReveal) return;
+                if (_sg2ResizeRaf) cancelAnimationFrame(_sg2ResizeRaf);
+                _sg2ResizeRaf = requestAnimationFrame(() => {
+                    _sg2ResizeRaf = 0;
+                    if (guessrMapInstance && !window._sg2FittingReveal) {
+                        guessrMapInstance.invalidateSize({ animate: false, pan: false });
+                    }
+                });
             });
             window._guessrMapResizeObs.observe(mapContainer);
         }
@@ -2340,7 +2372,6 @@ guessrHistorialCoordenadas.push({
 if(!isNaN(dist)&&dist<5)userStats.medallaLocalista=true;if(!isNaN(dist)&&dist<1)userStats.guessrUnKm=true;actualizarDotsProgreso();
 
 const modalCardSolo = document.getElementById('modal-card');
-if (modalCardSolo) modalCardSolo.classList.add('sg2-round-resolved');
 
 window._sg2ExtraMapLayers = window._sg2ExtraMapLayers || [];
 const targetIcSolo = L.divIcon({ className: '', html: '<div class="sg2-pin-target">★</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
@@ -2359,19 +2390,6 @@ window._sg2ExtraMapLayers.push(radarSolo, distPillSolo);
 
 let marcasParaEncuadrar = [guessrTargetMarker];
 if (guessrUserMarker) marcasParaEncuadrar.push(guessrUserMarker);
-const fitSoloMap = () => {
-    if (!guessrMapInstance) return;
-    try {
-        guessrMapInstance.invalidateSize({ animate: false });
-        const esMob = window.innerWidth <= 768;
-        guessrMapInstance.fitBounds(L.featureGroup(marcasParaEncuadrar).getBounds(), {
-            paddingTopLeft: esMob ? [36, 86] : [70, 102],
-            paddingBottomRight: esMob ? [36, 44] : [70, 56],
-            maxZoom: 14,
-            animate: false
-        });
-    } catch(e) {}
-};
 
 actualizarHUDSoloGuessr();
 
@@ -2385,10 +2403,40 @@ if (typeof renderizarRevealRondaV2 === 'function') {
         segsRestantes: segsRestantes
     });
 }
+if (modalCardSolo) modalCardSolo.classList.add('sg2-round-resolved');
 
-fitSoloMap();
-requestAnimationFrame(fitSoloMap);
-setTimeout(fitSoloMap, 180);
+// Encuadre atómico en una sola pasada (cero tironeos ni saltos a los 180ms)
+(() => {
+    if (!guessrMapInstance) return;
+    const mapEl = document.getElementById('map-guess-container');
+    window._sg2FittingReveal = true;
+    clearTimeout(window._sg2FitLockTimer);
+    window._sg2FitLockTimer = setTimeout(() => { window._sg2FittingReveal = false; }, 220);
+
+    const aplicar = () => {
+        if (!guessrMapInstance) return;
+        try {
+            guessrMapInstance.invalidateSize({ animate: false, pan: false });
+            const esMob = window.innerWidth <= 768;
+            guessrMapInstance.fitBounds(L.featureGroup(marcasParaEncuadrar).getBounds(), {
+                paddingTopLeft: esMob ? [36, 86] : [70, 102],
+                paddingBottomRight: esMob ? [36, 44] : [70, 56],
+                maxZoom: 14,
+                animate: false
+            });
+        } catch(e) {}
+    };
+
+    aplicar();
+    const prevW = mapEl ? mapEl.clientWidth : 0;
+    const prevH = mapEl ? mapEl.clientHeight : 0;
+    requestAnimationFrame(() => {
+        if (!mapEl) return;
+        if (Math.abs(mapEl.clientWidth - prevW) > 2 || Math.abs(mapEl.clientHeight - prevH) > 2) {
+            aplicar();
+        }
+    });
+})();
 
 dispararJuicinessRonda(dist);
 btn.setAttribute('data-estado', 'resultado');
@@ -4217,10 +4265,8 @@ function dispararJuicinessRonda(distancia) {
         stamp.classList.add('stamp-lejos');
         stamp.innerHTML = '🗺️ EN OTRA CIUDAD';
     } else {
-        stamp.classList.add('stamp-lejos');
+        stamp.classList.add('stamp-lejos', 'animate-wrong');
         stamp.innerHTML = '🛰️ A LA ESTRATÓSFERA';
-        card.classList.add('animate-wrong');
-        setTimeout(() => card.classList.remove('animate-wrong'), 450);
     }
 
     card.appendChild(stamp);
@@ -6394,6 +6440,8 @@ function ocultarRevealRondaV2() {
     }
     const mc = document.getElementById('modal-card');
     if (mc) mc.style.removeProperty('--sg2-reveal-h');
+    const mb = document.getElementById('guessr-floating-map-box');
+    if (mb) mb.style.removeProperty('--sg2-reveal-h');
 }
 
 function renderizarRevealRondaV2(cfg) {
@@ -6509,10 +6557,10 @@ function renderizarRevealRondaV2(cfg) {
         ${actionHTML}
     </div>`;
     deck.classList.add('active');
-    const mcReveal = document.getElementById('modal-card');
-    if (mcReveal) {
-        const hDeck = Math.max(88, Math.round(deck.getBoundingClientRect().height || deck.offsetHeight || 118));
-        mcReveal.style.setProperty('--sg2-reveal-h', hDeck + 'px');
+    const mapBoxReveal = document.getElementById('guessr-floating-map-box');
+    if (mapBoxReveal) {
+        const hDeck = Math.max(88, Math.round(deck.offsetHeight || 118));
+        mapBoxReveal.style.setProperty('--sg2-reveal-h', hDeck + 'px');
     }
 }
 

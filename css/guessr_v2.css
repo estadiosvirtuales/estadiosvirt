@@ -1244,6 +1244,13 @@
 /* =============================================================================
    4. MAPA FLOTANTE (EXPANDIR/CONTRAER CLÁSICO + MAPA CLARO POR DEFECTO + TOGGLE DISCRETO)
    ============================================================================= */
+#modal-card.stadium-guessr-layout:not(.resultado-final-layout) {
+  contain: strict !important;
+}
+#modal-card.stadium-guessr-layout.sg2-round-resolved #modal-video-container {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 #modal-card.stadium-guessr-layout #guessr-floating-map-box {
   width: 340px !important;
   height: 245px !important;
@@ -1251,10 +1258,17 @@
   padding: 0 !important;
   gap: 0 !important;
   overflow: hidden !important;
-  background: rgba(8, 14, 26, 0.95) !important;
+  background: rgba(8, 14, 26, 0.97) !important;
   border: 1.5px solid rgba(16, 185, 129, 0.42) !important;
   box-shadow: 0 22px 58px rgba(0, 0, 0, 0.82) !important;
-  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: layout paint !important;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease !important;
+}
+@keyframes sg2MapRevealSmooth {
+  from { opacity: 0.78; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 #modal-card.stadium-guessr-layout.sg2-pressure-active #guessr-floating-map-box {
   border-color: rgba(244, 63, 94, 0.62) !important;
@@ -1290,8 +1304,10 @@
     min-height: 0 !important;
     border-radius: 0 !important;
     border: none !important;
+    box-shadow: none !important;
     z-index: 2015 !important;
     transition: none !important;
+    animation: sg2MapRevealSmooth 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .map-header-mini-bar,
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .sg2-map-footer {
@@ -1460,8 +1476,14 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.82);
   padding: 16px 26px 18px;
   box-sizing: border-box;
-  animation: fadeSlideUp 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+  animation: sg2DeckSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  contain: layout style;
   pointer-events: auto;
+}
+@keyframes sg2DeckSlideUp {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 #sg2-round-reveal-deck.active {
   display: block;
@@ -2250,8 +2272,10 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     min-height: 0 !important;
     border-radius: 0 !important;
     border: none !important;
+    box-shadow: none !important;
     z-index: 2015 !important;
     transition: none !important;
+    animation: sg2MapRevealSmooth 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .map-header-mini-bar,
   #modal-card.stadium-guessr-layout.sg2-round-resolved #guessr-floating-map-box .sg2-sheet-handle,
