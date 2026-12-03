@@ -1,0 +1,56 @@
+================================================================================
+🗺️ ESTADIOS VIRTUALES — HOJA DE RUTA DE MONETIZACIÓN Y CRECIMIENTO
+Actualizado: Diciembre 2026
+================================================================================
+
+Métricas de referencia:
+• Noviembre 2026: 382 usuarios activos (+5 min de interacción / 22,6% rebote).
+• Arranque Diciembre 2026 (3 días): 116 usuarios totales (~79 reales LATAM/ES,
+  con permanencias de 3m40s a 20 min por sesión en Argentina, Chile, Uruguay,
+  Paraguay y España).
+• Comunidad TikTok: +17.000 seguidores orgánicos.
+
+--------------------------------------------------------------------------------
+FASE 1 (AHORA): LANZAMIENTO ACTUALIZACIÓN 2.0 (100% LIBRE Y SIN FRICCIÓN)
+--------------------------------------------------------------------------------
+• Prioridad absoluta: pulir y lanzar la 2.0 sin muros de pago ni límites de
+  partidas gratis para maximizar retención, boca en boca y viralidad en TikTok.
+• Mantener 'js/sponsors.js' con 'activo: false' (cero impacto visual).
+• Medir en Google Analytics el pico de usuarios y qué modos de la 2.0 retienen
+  más (excluyendo tráfico de 5s / bots al sacar capturas comerciales).
+
+--------------------------------------------------------------------------------
+FASE 2 (CON LA OLA DE LA 2.0): PRIMEROS SPONSORS NATIVOS (B2B)
+--------------------------------------------------------------------------------
+• Usar 'MEDIA_KIT_Y_PITCH_SPONSORS.txt' y 'POST_LINKEDIN_ESTADIOS_VIRTUALES.txt'
+  actualizados con las métricas nuevas de la 2.0.
+• Contactar tiendas medianas de camisetas retro, cuadros 3D de estadios y
+  accesorios deportivos (5k a 40k seguidores en Instagram).
+• Espacios ya listos en 'js/sponsors.js' (activar cambiando 'activo: true'):
+  1. Tira de Partners en el Footer.
+  2. Naming Rights en Reto Diario («Presentado por...»).
+  3. Cartel LED Perimetral en pantalla final de StadiumGuessr.
+  4. Title Sponsor en Circuito de Copas / Ranking Mensual de Modo Carrera.
+
+--------------------------------------------------------------------------------
+FASE 3 (CON LA 2.0 ESTABLE): INTERNACIONALIZACIÓN ES / EN + REDDIT
+--------------------------------------------------------------------------------
+• Implementar diccionario limpio ('js/i18n.js') + botón ES | EN en el header
+  (evitar widget de Google Translate que rompe nombres de clubes y diseño).
+  - Etapa 1: Home, Catálogo, StadiumGuessr, Reto Diario, 1v1 y Rankings.
+  - Etapa 2: Modo Carrera completo y Cartas FUT.
+• Lanzamiento orgánico en inglés en Reddit (r/soccer, r/PremierLeague,
+  r/geoguessr) y videos puntuales en inglés para captar tráfico UK / EE.UU.
+  (donde el valor comercial por usuario es 5x a 10x superior).
+
+--------------------------------------------------------------------------------
+FASE 4 (COMUNIDAD CONSOLIDADA): MONETIZACIÓN OPCIONAL AL USUARIO (B2C)
+--------------------------------------------------------------------------------
+• REGLA: Nunca limitar las partidas gratis ni romper el equilibrio (cero
+  Pay-to-Win).
+• Opciones sanas conectadas a Supabase + Mercado Pago:
+  - Abono "Socio VIP" mensual: x2 XP y x2 SP al jugar, insignia ★ SOCIO en
+    rankings, marcos exclusivos de Carta FUT y navegación sin banners.
+  - Packs / Sobres cosméticos o atajos moderados (ediciones especiales de
+    Cartas FUT / avatares de leyendas).
+================================================================================
