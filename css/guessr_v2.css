@@ -2004,34 +2004,52 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     gap: 10px;
     max-height: 94dvh;
   }
-  .sg2-topbar { gap: 6px; }
-  .sg2-brand { gap: 7px; }
+  .sg2-topbar { gap: 8px; }
+  .sg2-brand { gap: 8px; flex: 1; min-width: 0; }
+  .sg2-brand-text { min-width: 0; flex: 1; }
   .sg2-back-btn { width: 32px; height: 32px; font-size: 14px; border-radius: 9px; }
-  .sg2-brand-logo { width: 26px; height: 26px; }
-  .sg2-brand-text h2 { font-size: 0.94rem; letter-spacing: 0.3px; white-space: nowrap; }
+  .sg2-brand-logo { width: 28px; height: 28px; }
+  #guessr-modal #guessr-modal-title,
+  .sg2-brand-text h2 {
+    font-size: 1.15rem !important;
+    letter-spacing: 0.4px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .sg2-brand-text p { display: none; }
+  /* En celular el botón de usuario queda solo en la interfaz principal para evitar superposición con el título */
+  #guessr-modal .sg2-player-strip { display: none !important; }
   .sg2-stat-chip { display: none; }
-  .sg2-user-pill { padding: 3px 8px 3px 4px; gap: 5px; max-width: 126px; }
-  .sg2-user-pill .sg2-uav { width: 25px; height: 25px; }
-  .sg2-user-pill .sg2-uinfo strong { font-size: 0.7rem; max-width: 74px; }
-  .sg2-user-pill .sg2-uinfo span { font-size: 0.56rem; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .sg2-mobile-quick-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .sg2-mq-pill {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 6px 6px;
+    padding: 7px 8px;
     border-radius: 10px;
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 800;
     background: rgba(12, 20, 36, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  [data-theme="light"] .sg2-mq-pill {
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }
+  [data-theme="light"] #sg2-mob-wins {
+    border-color: rgba(217, 119, 6, 0.42) !important;
+    color: #b45309 !important;
+  }
+  [data-theme="light"] #sg2-mob-best {
+    border-color: rgba(2, 132, 199, 0.42) !important;
+    color: #0369a1 !important;
   }
 
   .sg2-bento-grid {
@@ -2045,8 +2063,10 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   .sg2-card-1v1 .sg2-bg-art { width: 62px; height: 62px; right: 10px; top: 8px; opacity: 0.3; }
   .sg2-btn-tac { padding: 9px 13px; font-size: 0.74rem; border-radius: 11px; gap: 7px; }
   .sg2-btn-tac .sg2-ic { width: 19px; height: 19px; font-size: 11px; }
-  .sg2-diff-row { gap: 6px; }
-  .sg2-diff-chip { padding: 7px; }
+  .sg2-diff-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sg2-diff-chip { padding: 7px 5px; min-width: 0; align-items: center; }
+  .sg2-diff-chip .dtop { flex-direction: column; align-items: center; text-align: center; gap: 3px; font-size: 0.72rem; width: 100%; }
+  .sg2-diff-chip .dxp { font-size: 0.6rem; padding: 1px 5px; }
   .sg2-diff-chip p { display: none; }
   .sg2-friends-split { gap: 7px; }
   .sg2-friend-opt { padding: 8px 9px; }
