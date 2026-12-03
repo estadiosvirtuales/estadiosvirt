@@ -874,11 +874,13 @@ function procesarResultadoOrden() {
     if (typeof guardarStats === 'function') guardarStats();
 
     const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
-    let nombreParaGuardar = typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '';
+    let nombreParaGuardar = (typeof asegurarNickJugadorRegistrable === 'function')
+        ? asegurarNickJugadorRegistrable()
+        : (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '').trim();
     if (!nombreParaGuardar && u && u.name) {
         nombreParaGuardar = u.name.split(' ')[0];
     }
-    if (!nombreParaGuardar) {
+    if (!nombreParaGuardar || ['jugador', 'invitado', 'anónimo', 'anonimo'].includes(nombreParaGuardar.toLowerCase())) {
         const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
         const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
         nombreParaGuardar = `${pref}_${Math.floor(100 + Math.random() * 900)}`;

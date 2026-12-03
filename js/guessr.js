@@ -2641,7 +2641,8 @@ async function finalizarJuegoGuessr(){
         }
         
         let spPillVersus = '';
-        const esNombreRegistrable1v1 = !esRegistroBot(nombreLocal, 0);
+        const esAutomatizado1v1 = typeof navigator !== 'undefined' && (navigator.webdriver || window.__TIKTOK_RECORDER__);
+        const esNombreRegistrable1v1 = !esAutomatizado1v1 && !esRegistroBot(nombreLocal, 0);
         if (gano1v1) {
             cartelResultado = `<span>¡VICTORIA!</span> <img src="liga-trofeo-header.webp" alt="Trofeo" class="vs-result-trophy">`;
             colorResultado = "#00e676";
@@ -3115,8 +3116,12 @@ function asegurarNickJugadorRegistrable() {
     }
     if (esGenerico(nick)) {
         const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
-        const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
-        nick = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
+        let intentosNick = 0;
+        do {
+            const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
+            nick = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
+            intentosNick++;
+        } while (esRegistroBot(nick, 0) && intentosNick < 20);
         if (typeof setPref === 'function') setPref('ev_custom_nick', nick);
         if (typeof renderizarBotonLogin === 'function') renderizarBotonLogin();
     }
@@ -3861,7 +3866,8 @@ async function manejarAbandonoRival() {
     
     // Impactamos el triunfo en la base de datos remota de Supabase
         try {
-            if (supabaseClient && !esRegistroBot(nombreLocal, 0)) {
+            const esAutoAbandono = typeof navigator !== 'undefined' && (navigator.webdriver || window.__TIKTOK_RECORDER__);
+            if (supabaseClient && !esAutoAbandono && !esRegistroBot(nombreLocal, 0)) {
                 const idFinal = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : ((id && id !== 'guest') ? id : obtenerIdRedVersus());
                 await supabaseClient.from('victorias_versus').insert([{ id_usuario: idFinal, nombre: nombreLocal, liga: versusLigaOrigen }]);
                 console.log("[1v1] Victoria por abandono asentada en la nube de Supabase.");
