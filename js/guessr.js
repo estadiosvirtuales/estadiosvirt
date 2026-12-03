@@ -69,9 +69,11 @@ var versusConfirmLoopInterval = null;
 var versusReconnectTimer = null;
 var versusAbandonoGraceTimer = null;
 var versusGuestFailsafeTimer = null;
+var versusPromoHostTimer = null;
 var versusHostAckRecibido = false;
 var versusGuestConfirmEnviada = false;
 var versusMatchIniciadoEn = 0;
+var versusSoyCuentaHost = false;
 var rivalForcedTimeout = false;
 var resultadosRondaMostrados = false;
 var esModoBot = false;
@@ -420,6 +422,7 @@ function limpiarTimersSalaPrivadaYVersus() {
     if (versusReconnectTimer) { clearTimeout(versusReconnectTimer); versusReconnectTimer = null; }
     if (versusAbandonoGraceTimer) { clearTimeout(versusAbandonoGraceTimer); versusAbandonoGraceTimer = null; }
     if (versusGuestFailsafeTimer) { clearTimeout(versusGuestFailsafeTimer); versusGuestFailsafeTimer = null; }
+    if (versusPromoHostTimer) { clearTimeout(versusPromoHostTimer); versusPromoHostTimer = null; }
     if (versusTimeoutBusqueda) { clearTimeout(versusTimeoutBusqueda); versusTimeoutBusqueda = null; }
 }
 
@@ -501,14 +504,19 @@ async function cancelarBusquedaVersus(silencioso = false) {
     }
 
     if (salaIdCancelada && !eraEnCurso && supabaseClient) {
-        if (String(salaIdCancelada).startsWith('PRIV_') && eraHost) {
+        if (!silencioso && String(salaIdCancelada).startsWith('PRIV_') && eraHost) {
+            const miPeerCancel = obtenerIdRedVersus();
             try {
-                await guardarEstadoSalaPrivada(salaIdCancelada, (prev) => ({
-                    ...(prev || {}),
-                    id: salaIdCancelada,
-                    estado: 'cancelada',
-                    cancelada_en: new Date().toISOString()
-                }));
+                await guardarEstadoSalaPrivada(salaIdCancelada, (prev) => {
+                    // Si otra pestaña del mismo creador ya tomó el mando, no cancelar la sala nueva
+                    if (prev && prev.host_id && prev.host_id !== miPeerCancel) return prev;
+                    return {
+                        ...(prev || {}),
+                        id: salaIdCancelada,
+                        estado: 'cancelada',
+                        cancelada_en: new Date().toISOString()
+                    };
+                });
             } catch (e) {}
         } else if (!String(salaIdCancelada).startsWith('PRIV_')) {
             try {
@@ -762,6 +770,14 @@ async function chequearSalaPrivadaEnNube() {
         if (!sala) return;
 
         if (versusRol === 'jugador_1') {
+            // Si el creador reabrió su propia sala desde otra pestaña/link de WhatsApp, esta pestaña vieja cede el lugar sin interferir
+            if (sala.host_id && sala.host_id !== obtenerIdRedVersus()) {
+                await cancelarBusquedaVersus(true);
+                return;
+            }
+            // No arrancar la partida en segundo plano mientras la pestaña está oculta (ej: usuario aún en WhatsApp)
+            if (document.visibilityState === 'hidden') return;
+
             if (sala.invitado && sala.invitado.id && sala.invitado.id !== obtenerIdRedVersus()) {
                 const nomInv = sala.invitado.nombre || 'Rival';
                 versusRivalNombre = nomInv;
@@ -896,15 +912,22 @@ function crearSalaPrivada() {
     versusPartidaEnCurso = false;
     versusHostAckRecibido = false;
     versusGuestConfirmEnviada = false;
+    versusSoyCuentaHost = true;
 
     const urlLimpia = window.location.origin + window.location.pathname;
     const linkACompartir = `${urlLimpia}?sala=${versusPartidaId}`;
 
-    // Persistir sala en Supabase para tolerar saltos a WhatsApp, cortes breves o reconexiones móviles
+    try { localStorage.setItem('ev_mi_sala_privada_' + versusPartidaId, '1'); } catch (_) {}
+
+    // Persistir sala en Supabase para tolerar saltos a WhatsApp, reapertura desde el mismo link o reconexiones móviles
+    const cuentaHostId = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : '';
+    const localHostId = (typeof getUserId === 'function') ? getUserId() : '';
     guardarEstadoSalaPrivada(versusPartidaId, {
         tipo: 'sala_privada_vivo',
         id: versusPartidaId,
         host_id: idRed,
+        host_account_id: cuentaHostId,
+        host_local_id: localHostId,
         host_nombre: miNombre,
         estadios: versusEstadios,
         estadios_meta: versusEstadiosMeta,
@@ -943,31 +966,12 @@ function abrirLobbyPrivado(link, codigo) {
             <span class="private-lobby-dot"></span> Sala activa · Esperando a tu rival...
         </div>
         <p class="private-lobby-desc">Compartile este link a tu rival para jugar mano a mano en vivo:</p>
-        <div class="private-lobby-actions">
-            <button id="btn-copiar-privado" type="button" onclick="compartirLinkPrivado('${link}')" class="btn-3d btn-private-invite">
-                <i class="ph-bold ph-share-network"></i> Invitar a sala privada
-            </button>
-            <button id="btn-copiar-link-privado" type="button" onclick="copiarSoloLinkPrivado('${link}')" class="private-lobby-copy-btn">
-                <i class="ph-bold ph-copy"></i> Copiar enlace
-            </button>
-        </div>
+        <button id="btn-copiar-privado" type="button" onclick="compartirLinkPrivado('${link}')" class="btn-3d btn-private-invite">
+            <i class="ph-bold ph-share-network"></i> Invitar a sala privada
+        </button>
     `;
     document.body.appendChild(lobby);
 }
-
-window.copiarSoloLinkPrivado = function(link) {
-    if (!navigator.clipboard) {
-        showToast('Copiá el enlace desde compartir.', 'ph-warning-circle', 'warning');
-        return;
-    }
-    navigator.clipboard.writeText(link).then(() => {
-        showToast('¡Enlace de la sala copiado! 📋', 'ph-check-circle', 'success');
-        const btn = document.getElementById('btn-copiar-link-privado');
-        if (btn) btn.innerHTML = `<i class="ph-bold ph-check"></i> ¡Copiado!`;
-    }).catch(() => {
-        showToast('Error al copiar enlace.', 'ph-warning-circle', 'danger');
-    });
-};
 
 window.compartirLinkPrivado = async function(link) {
     const msg = `⚽ ¡Te reté a un duelo en StadiumGuessr! 🌍\nEntrá a este link para jugar contra mí en vivo:\n\n${link}`;
@@ -977,11 +981,9 @@ window.compartirLinkPrivado = async function(link) {
         try {
             await navigator.share({
                 title: 'Duelo en StadiumGuessr ⚽',
-                text: msg,
-                url: link
+                text: msg
             });
             showToast('¡Invitación enviada! Esperando que entre tu rival... ⏳', 'ph-hourglass', 'info');
-            // Al volver de WhatsApp/Share Sheet re-validamos conexión y sala en la nube al instante
             setTimeout(verificarReconexionSalaPrivada, 250);
             return;
         } catch (e) {
@@ -996,7 +998,7 @@ window.compartirLinkPrivado = async function(link) {
         const btn = document.getElementById('btn-copiar-privado');
         if (btn) btn.innerHTML = `<i class="ph-bold ph-check"></i> ¡Copiado!`;
     }).catch(() => {
-        showToast('Error al copiar. Usá el botón "Copiar enlace".', 'ph-warning-circle', 'danger');
+        showToast('Error al copiar. Seleccionalo de la barra de arriba.', 'ph-warning-circle', 'danger');
     });
 };
 
@@ -1043,20 +1045,21 @@ async function unirseSalaPrivada(salaId) {
 
     const miNombre = asegurarNickJugadorRegistrable();
     versusPartidaId = salaId;
-    versusRol = 'jugador_2';
     esModoVersus = true;
     esModoBot = false;
     versusPartidaEnCurso = false;
     versusHostAckRecibido = false;
     versusGuestConfirmEnviada = false;
+    versusSoyCuentaHost = false;
     versusEstadios = [];
     versusEstadiosMeta = [];
 
     window.history.replaceState({}, document.title, window.location.pathname);
 
-    // Pre-cargar datos de sala privada desde la nube (incluso si el host sigue volviendo de WhatsApp)
+    // Pre-cargar datos de sala privada desde la nube (y detectar si el propio creador reabrió el link desde WhatsApp)
+    let salaRemota = null;
     if (String(salaId).startsWith('PRIV_')) {
-        const salaRemota = await leerEstadoSalaPrivada(salaId);
+        salaRemota = await leerEstadoSalaPrivada(salaId);
         if (salaRemota) {
             if (salaRemota.estado === 'cancelada') {
                 esModoVersus = false;
@@ -1072,8 +1075,27 @@ async function unirseSalaPrivada(salaId) {
                 if (salaRemota.dificultad) guessrDificultad = salaRemota.dificultad;
                 if (salaRemota.host_nombre) versusRivalNombre = salaRemota.host_nombre;
             }
-            await guardarEstadoSalaPrivada(salaId, (prev) => ({
-                ...(prev || salaRemota),
+
+            let creadaEnEsteNavegador = false;
+            try { creadaEnEsteNavegador = Boolean(localStorage.getItem('ev_mi_sala_privada_' + salaId)); } catch (_) {}
+            const misIdsCuenta = (typeof obtenerMisIdsDesafio === 'function') ? obtenerMisIdsDesafio() : [];
+            const coincideCuentaHost = Boolean(salaRemota.host_account_id && misIdsCuenta.includes(String(salaRemota.host_account_id)));
+            versusSoyCuentaHost = creadaEnEsteNavegador || coincideCuentaHost;
+        }
+    }
+
+    versusRol = 'jugador_2';
+
+    if (salaRemota && String(salaId).startsWith('PRIV_')) {
+        await guardarEstadoSalaPrivada(salaId, (prev) => {
+            const base = prev || salaRemota;
+            // Si ya había un invitado real distinto esperando y soy el creador re-entrando por link, NO pisar al invitado
+            const invPrev = base && base.invitado;
+            if (versusSoyCuentaHost && invPrev && invPrev.id && invPrev.id !== idRed) {
+                return base;
+            }
+            return {
+                ...base,
                 estado: 'jugando',
                 invitado: {
                     id: idRed,
@@ -1081,8 +1103,8 @@ async function unirseSalaPrivada(salaId) {
                     confirmado: false,
                     unido_en: new Date().toISOString()
                 }
-            }));
-        }
+            };
+        });
     }
 
     showToast(
@@ -1385,6 +1407,71 @@ function confirmarYArrancarComoInvitado(hostNombre, desdeHostEnVivo = true) {
     }
 }
 
+function promovermeAHostSalaPrivada(canal, rivalNombre) {
+    if (versusPartidaEnCurso || versusRol !== 'jugador_2') return;
+    if (!Array.isArray(versusEstadios) || versusEstadios.length < 5) return;
+    if (!canal || canal !== versusChannel) return;
+
+    const idRed = obtenerIdRedVersus();
+    const miNombreLocal = obtenerNombreDisplay();
+    versusRol = 'jugador_1';
+    if (rivalNombre) versusRivalNombre = rivalNombre;
+    console.log(`[1v1] 👑 Auto-promoción determinista a Host (jugador_1) para destrabar ingreso por link compartido.`);
+
+    try {
+        canal.track({
+            id: idRed,
+            rol: 'jugador_1',
+            nombre: miNombreLocal,
+            estadios: versusEstadios,
+            dificultad: guessrDificultad,
+            en_curso: false
+        });
+    } catch (_) {}
+
+    if (versusPartidaId && String(versusPartidaId).startsWith('PRIV_')) {
+        guardarEstadoSalaPrivada(versusPartidaId, (prev) => {
+            const base = prev || {};
+            const invLimpio = (base.invitado && base.invitado.id === idRed) ? null : base.invitado;
+            return {
+                ...base,
+                host_id: idRed,
+                host_nombre: miNombreLocal,
+                host_en_curso: false,
+                invitado: invLimpio
+            };
+        });
+    }
+
+    if (!rivalNombre && versusPartidaId && String(versusPartidaId).startsWith('PRIV_')) {
+        const codigoCorto = String(versusPartidaId).replace(/^PRIV_/, '');
+        const urlLimpia = window.location.origin + window.location.pathname;
+        abrirLobbyPrivado(`${urlLimpia}?sala=${versusPartidaId}`, codigoCorto);
+    }
+
+    const enviarDatosHost = () => {
+        if (canal !== versusChannel || versusPartidaEnCurso) return;
+        try {
+            canal.send({
+                type: 'broadcast',
+                event: 'host_datos_partida',
+                payload: {
+                    id: idRed,
+                    nombre: miNombreLocal,
+                    estadios: versusEstadios,
+                    estadios_meta: versusEstadiosMeta,
+                    dificultad: guessrDificultad
+                }
+            });
+        } catch (_) {}
+    };
+
+    try { canal.send({ type: 'broadcast', event: 'host_reemplazado', payload: { nuevo_host_id: idRed } }); } catch (_) {}
+    enviarDatosHost();
+    if (handshakeInterval) clearInterval(handshakeInterval);
+    handshakeInterval = setInterval(enviarDatosHost, 400);
+}
+
 function inspeccionarPresenceVersus(canal, idRed, miNombreLocal) {
     if (!canal || typeof canal.presenceState !== 'function') return;
     let state = null;
@@ -1404,7 +1491,7 @@ function inspeccionarPresenceVersus(canal, idRed, miNombreLocal) {
     }
 
     if (versusRol === 'jugador_1') {
-        const inv = otros.find(p => p.rol === 'jugador_2') || otros[0];
+        const inv = otros.find(p => p.rol === 'jugador_2');
         if (inv) {
             if (inv.nombre) versusRivalNombre = inv.nombre;
             if (!versusPartidaEnCurso) {
@@ -1416,6 +1503,7 @@ function inspeccionarPresenceVersus(canal, idRed, miNombreLocal) {
                             id: idRed,
                             nombre: miNombreLocal,
                             estadios: versusEstadios,
+                            estadios_meta: versusEstadiosMeta,
                             dificultad: guessrDificultad
                         }
                     });
@@ -1428,8 +1516,9 @@ function inspeccionarPresenceVersus(canal, idRed, miNombreLocal) {
             }
         }
     } else if (versusRol === 'jugador_2') {
-        const host = otros.find(p => p.rol === 'jugador_1') || otros[0];
+        const host = otros.find(p => p.rol === 'jugador_1');
         if (host) {
+            if (versusPromoHostTimer) { clearTimeout(versusPromoHostTimer); versusPromoHostTimer = null; }
             if (host.nombre) versusRivalNombre = host.nombre;
             if (Array.isArray(host.estadios) && host.estadios.length >= 5) {
                 versusEstadios = [...host.estadios];
@@ -1439,12 +1528,44 @@ function inspeccionarPresenceVersus(canal, idRed, miNombreLocal) {
                     confirmarYArrancarComoInvitado(host.nombre, true);
                 }
             }
+            return;
+        }
+
+        // Si ambos jugadores entraron por el link ?sala=PRIV_ (ej: el creador tocó su propio link dentro del navegador interno de WhatsApp)
+        // y no hay ningún jugador_1 vivo en la sala, uno de los dos se auto-promueve determinísticamente a Host
+        const otroInv = otros.find(p => p.rol === 'jugador_2');
+        if (otroInv && !versusPartidaEnCurso && String(versusPartidaId || '').startsWith('PRIV_') && Array.isArray(versusEstadios) && versusEstadios.length >= 5) {
+            if (!versusPromoHostTimer) {
+                versusPromoHostTimer = setTimeout(() => {
+                    versusPromoHostTimer = null;
+                    if (canal !== versusChannel || versusPartidaEnCurso || versusRol !== 'jugador_2') return;
+                    let stNow = {};
+                    try { stNow = canal.presenceState() || {}; } catch (_) {}
+                    const peersNow = [];
+                    Object.keys(stNow).forEach(k => {
+                        (stNow[k] || []).forEach(p => { if (p && p.id && p.id !== idRed) peersNow.push(p); });
+                    });
+                    if (peersNow.some(p => p.rol === 'jugador_1')) return;
+                    const rivalJ2 = peersNow.find(p => p.rol === 'jugador_2');
+                    if (!rivalJ2) return;
+
+                    const meTocaSerHost = (versusSoyCuentaHost && !rivalJ2.esCuentaHost)
+                        ? true
+                        : (!versusSoyCuentaHost && rivalJ2.esCuentaHost)
+                            ? false
+                            : (String(idRed) < String(rivalJ2.id));
+
+                    if (meTocaSerHost) {
+                        promovermeAHostSalaPrivada(canal, rivalJ2.nombre);
+                    }
+                }, 350);
+            }
         }
     }
 }
 
 function conectarRealtimeVersus(opts = {}) {
-    const { reconexion = false } = opts || {};
+    const { reconexion = false, reemplazarHostAnterior = false } = opts || {};
     if (!supabaseClient || !versusPartidaId) return;
 
     const idRed = obtenerIdRedVersus();
@@ -1512,6 +1633,13 @@ function conectarRealtimeVersus(opts = {}) {
                     manejarAbandonoRival();
                 }
             }, 4500);
+        })
+        .on('broadcast', { event: 'host_reemplazado' }, (response) => {
+            const data = response.payload || response;
+            if (data && data.nuevo_host_id && data.nuevo_host_id !== idRed && versusRol === 'jugador_1' && !versusPartidaEnCurso) {
+                console.log('[1v1] Host reemplazado por otra pestaña del mismo creador. Cerrando lobby anterior.');
+                cancelarBusquedaVersus(true);
+            }
         })
         .on('broadcast', { event: 'invitado_unido' }, (response) => {
             const data = response.payload || response;
@@ -1629,8 +1757,14 @@ function conectarRealtimeVersus(opts = {}) {
             if (status === 'SUBSCRIBED') {
                 const trackPayload = (versusRol === 'jugador_1')
                     ? { id: idRed, rol: 'jugador_1', nombre: miNombreLocal, estadios: versusEstadios, dificultad: guessrDificultad, en_curso: versusPartidaEnCurso }
-                    : { id: idRed, rol: 'jugador_2', nombre: miNombreLocal, confirmada: versusGuestConfirmEnviada, en_curso: versusPartidaEnCurso };
+                    : { id: idRed, rol: 'jugador_2', nombre: miNombreLocal, esCuentaHost: versusSoyCuentaHost, confirmada: versusGuestConfirmEnviada, en_curso: versusPartidaEnCurso };
                 try { canalActual.track(trackPayload); } catch (_) {}
+
+                if (reemplazarHostAnterior && versusRol === 'jugador_1') {
+                    try {
+                        canalActual.send({ type: 'broadcast', event: 'host_reemplazado', payload: { nuevo_host_id: idRed } });
+                    } catch (_) {}
+                }
 
                 if (versusRol === 'jugador_1' && !versusPartidaEnCurso) {
                     actualizarEstadoLobbyPrivado('Sala activa · Esperando a tu rival...', 'waiting');
@@ -1669,6 +1803,25 @@ function conectarRealtimeVersus(opts = {}) {
                         };
                         pingInvitado();
                         handshakeInterval = setInterval(pingInvitado, 450);
+
+                        // Si el propio creador reabrió su link en otra pestaña y su pestaña original ya no está viva,
+                        // después de 1.1s sin respuesta de ningún jugador_1 retoma automáticamente el mando como Host
+                        if (versusSoyCuentaHost && String(versusPartidaId || '').startsWith('PRIV_') && Array.isArray(versusEstadios) && versusEstadios.length >= 5) {
+                            if (versusPromoHostTimer) clearTimeout(versusPromoHostTimer);
+                            versusPromoHostTimer = setTimeout(() => {
+                                versusPromoHostTimer = null;
+                                if (canalActual !== versusChannel || versusPartidaEnCurso || versusRol !== 'jugador_2') return;
+                                let stNow = {};
+                                try { stNow = canalActual.presenceState() || {}; } catch (_) {}
+                                const peersNow = [];
+                                Object.keys(stNow).forEach(k => {
+                                    (stNow[k] || []).forEach(p => { if (p && p.id && p.id !== idRed) peersNow.push(p); });
+                                });
+                                if (peersNow.some(p => p.rol === 'jugador_1')) return;
+                                const rivalEsp = peersNow.find(p => p.rol === 'jugador_2');
+                                promovermeAHostSalaPrivada(canalActual, rivalEsp ? rivalEsp.nombre : null);
+                            }, 1100);
+                        }
                     } else if (versusRol === 'jugador_1') {
                         const pingHost = () => {
                             if (canalActual !== versusChannel || versusPartidaEnCurso) return;
