@@ -15,8 +15,12 @@ window.supabaseClient = null;
 // Memoria global para guardar los promedios de Supabase
 var promediosSupabase = {};
 window.promediosSupabase = promediosSupabase;
-var bloqueasSincronizacionNube = false;
-window.bloqueasSincronizacionNube = false;
+var bloqueasSincronizacionNube = true;
+window.bloqueasSincronizacionNube = true;
+var _evNubeDescargada = false;
+window._evNubeDescargada = false;
+var _evNubeDescargadaId = null;
+window._evNubeDescargadaId = null;
 var guessrHistorialCoordenadas = [];
 window.guessrHistorialCoordenadas = guessrHistorialCoordenadas;
 
@@ -45,7 +49,17 @@ async function cargarPromediosSupabase() {
 // Función para sincronizar la TOTALIDAD absoluta de la cuenta (Estadísticas + Identidad Visual)
 async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
     const idFinal = (idUsuario && idUsuario !== 'guest') ? idUsuario : (typeof obtenerIdNube === 'function' ? obtenerIdNube() : null);
-    if (!supabaseClient || !idFinal) return;
+    if (!supabaseClient || !idFinal || !stats) return;
+
+    const expFinal = Number(exp !== undefined ? exp : (stats.xpTotal || 0)) || 0;
+    // 🛡️ Anti-wipe: si la descarga inicial desde la nube para ESTA cuenta falló o no terminó y el perfil local está vacío,
+    // jamás sobrescribimos la fila remota con 0 XP.
+    const nubeVerificadaParaEstaCuenta = (window._evNubeDescargada === true && window._evNubeDescargadaId === idFinal);
+    if (!nubeVerificadaParaEstaCuenta && expFinal === 0 && Number(stats.partidasJugadas || 0) === 0 && Number(stats.votosRealizados || 0) === 0) {
+        console.warn("🛡️ Sincronización omitida: nube aún no verificada para esta cuenta y perfil local sin progreso (protección anti-wipe).");
+        return;
+    }
+
     try {
         const customNick = getPref('ev_custom_nick', '') || (typeof obtenerNombreDisplay === 'function' ? obtenerNombreDisplay() : '') || 'Jugador';
 
@@ -62,14 +76,21 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
             localStorage.getItem('ev_pack_bienvenida_abierto_' + localId) ||
             localStorage.getItem('ev_pack_bienvenida_abierto_global')
         );
+        const premiosReclamadosSync = Array.from(new Set(
+            (Array.isArray(stats.premiosReclamados) ? stats.premiosReclamados : []).filter(Boolean)
+        ));
+        const hairRaw = getPref('ev_avatar_hair', '1.webp');
+        const hairSeguro = (!hairRaw || hairRaw === 'short') ? '1.webp' : hairRaw;
 
         const datosParaNube = {
             ...stats,
+            xpTotal: expFinal,
             ligas5: [...(stats.ligas5 || [])],
             triviasDescubiertas: [...(stats.triviasDescubiertas || [])],
             ligasExploradas: [...(stats.ligasExploradas || [])],
-            activeDates: stats.activeDates || [],
+            activeDates: Array.isArray(stats.activeDates) ? stats.activeDates : [],
             recompensasVistas: vistasUnificadas,
+            premiosReclamados: premiosReclamadosSync,
             nivelRecompensaVisto: Math.max(Number(stats.nivelRecompensaVisto || 0), 0),
             packBienvenidaAbierto: packBienvenidaSync,
             
@@ -78,7 +99,7 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
                 user_pos: getPref('ev_user_pos', 'DT'),
                 card_theme: getPref('ev_card_theme', 'arg'),
                 custom_nick: customNick,
-                avatar_hair: getPref('ev_avatar_hair', 'short'),
+                avatar_hair: hairSeguro,
                 avatar_shirt: getPref('ev_avatar_shirt', 'solid'),
                 avatar_color: getPref('ev_avatar_color', '#00e676'),
                 avatar_color2: getPref('ev_avatar_color2', '#ffffff'),
@@ -92,7 +113,7 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
             .from('perfiles')
             .upsert({ 
                 id_usuario: idFinal, 
-                experiencia: exp !== undefined ? exp : (userStats.xpTotal || 0),
+                experiencia: expFinal,
                 datos_juego: datosParaNube, 
                 updated_at: new Date()
             }, { onConflict: 'id_usuario' });
@@ -123,69 +144,145 @@ async function cargarProgresoDesdeSupabase() {
             return;
         }
 
+        // Confirmamos respuesta limpia de Supabase para esta cuenta (haya o no fila previa)
+        _evNubeDescargada = true;
+        window._evNubeDescargada = true;
+        _evNubeDescargadaId = id;
+        window._evNubeDescargadaId = id;
+
         if (data && data.length > 0) {
             const perfilNube = data[0];
+            const prev = { ...userStats };
+            const dj = (perfilNube.datos_juego && typeof perfilNube.datos_juego === 'object') ? perfilNube.datos_juego : null;
+            const localKeyId = typeof getUserId === 'function' ? getUserId() : id;
 
-            // Sincronizamos la experiencia principal
-            if (perfilNube.experiencia > userStats.xpTotal || userStats.primeraVez) {
-                userStats.xpTotal = perfilNube.experiencia;
-                userStats.nivelActual = calcularNivelIdx(userStats.xpTotal);
-                userStats.primeraVez = false;
-            }
+            // 1. Experiencia monotónica: nunca perdemos XP ya ganado ni en local ni en la nube
+            const xpLocal = Number(prev.xpTotal || 0);
+            const xpNubeCol = Number(perfilNube.experiencia || 0);
+            const xpNubeJson = Number((dj && dj.xpTotal) || 0);
+            const xpNubeMax = Math.max(xpNubeCol, xpNubeJson);
+            const xpFinal = Math.max(xpLocal, xpNubeMax);
 
-            // Sincronizamos el JSON masivo de datos
-            if (perfilNube.datos_juego) {
-                const dj = perfilNube.datos_juego;
-                
-                // 1. Restauramos estadísticas, logros, medallas y datos del Once Inicial
-                    userStats = {
-                        ...userStats,
-                        ...dj,
-                        ligas5: new Set(dj.ligas5 || []),
-                        triviasDescubiertas: new Set(dj.triviasDescubiertas || []),
-                        ligasExploradas: new Set(dj.ligasExploradas || []),
-                        activeDates: dj.activeDates || [],
-                        puntosHabilidad: dj.puntosHabilidad !== undefined ? dj.puntosHabilidad : (userStats.puntosHabilidad || 0),
-                        mejorasJugadores: dj.mejorasJugadores || userStats.mejorasJugadores || {},
-                        copasGanadas: dj.copasGanadas || userStats.copasGanadas || []
-                    };
-                    if (dj.onceInicial) localStorage.setItem('ev_once_inicial_' + id, JSON.stringify(dj.onceInicial));
-                    if (dj.onceCapitan) localStorage.setItem('ev_once_capitan_' + id, dj.onceCapitan);
-                    if (dj.onceEscudo) localStorage.setItem('ev_once_escudo_' + id, dj.onceEscudo);
+            if (dj) {
+                const maxNum = (k) => Math.max(Number(prev[k] || 0), Number(dj[k] || 0));
+                const anyBool = (k) => Boolean(prev[k] || dj[k]);
+                const unionArr = (a, b) => Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].filter(Boolean)));
+                const unionSet = (a, b) => new Set([
+                    ...(a instanceof Set ? [...a] : (Array.isArray(a) ? a : [])),
+                    ...(b instanceof Set ? [...b] : (Array.isArray(b) ? b : []))
+                ].filter(Boolean));
 
-                    // 🛡️ Sincronizar recompensas ya vistas y sobre de bienvenida desde la nube (nunca reabrir desde Nivel 1)
-                    const localKeyId = typeof getUserId === 'function' ? getUserId() : id;
-                    const nivelRestaurado = calcularNivelIdx(userStats.xpTotal || 0);
-                    userStats.nivelActual = nivelRestaurado;
-                    userStats.nivelRecompensaVisto = Math.max(
-                        Number(dj.nivelRecompensaVisto || 0),
-                        Number(userStats.nivelRecompensaVisto || 0),
-                        nivelRestaurado
-                    );
-                    let vistasLocal = [];
-                    try { vistasLocal = JSON.parse(localStorage.getItem('ev_recompensas_vistas_' + localKeyId) || '[]'); } catch (e) {}
-                    const vistasNube = Array.isArray(dj.recompensasVistas) ? dj.recompensasVistas : [];
-                    const vistasAuto = (typeof AVATARES_LISTA !== 'undefined')
-                        ? AVATARES_LISTA.filter(a => a.nivel > 0 && a.nivel <= userStats.nivelRecompensaVisto).map(a => a.id)
-                        : [];
-                    const vistasMerged = Array.from(new Set([...vistasLocal, ...vistasNube, ...vistasAuto].map(x => String(x || '').replace(/\.png$/i, '.webp')).filter(Boolean)));
-                    userStats.recompensasVistas = vistasMerged;
-                    localStorage.setItem('ev_recompensas_vistas_' + localKeyId, JSON.stringify(vistasMerged));
+                // Mejoras de jugadores: conservar el máximo nivel entrenado de cada carta
+                const mejorasMerged = { ...(prev.mejorasJugadores || {}) };
+                if (dj.mejorasJugadores && typeof dj.mejorasJugadores === 'object') {
+                    Object.keys(dj.mejorasJugadores).forEach(k => {
+                        mejorasMerged[k] = Math.max(Number(mejorasMerged[k] || 0), Number(dj.mejorasJugadores[k] || 0));
+                    });
+                }
 
-                    if (dj.packBienvenidaAbierto || nivelRestaurado >= 1 || (dj.preferencias && dj.preferencias.avatar_hair && dj.preferencias.avatar_hair !== 'short')) {
-                        userStats.packBienvenidaAbierto = true;
-                        localStorage.setItem('ev_pack_bienvenida_abierto_' + localKeyId, 'true');
-                        localStorage.setItem('ev_pack_bienvenida_abierto_global', 'true');
-                    }
-                    procesarRachaDiaria();
+                // Copas ganadas: unión deduplicada
+                const copasMap = new Map();
+                [...(Array.isArray(prev.copasGanadas) ? prev.copasGanadas : []), ...(Array.isArray(dj.copasGanadas) ? dj.copasGanadas : [])].forEach(c => {
+                    if (!c) return;
+                    const key = `${c.tier || ''}|${c.fecha || ''}|${c.nombre || ''}`;
+                    if (!copasMap.has(key)) copasMap.set(key, c);
+                });
+
+                // SP: si local avanzó offline en XP respecto a la nube, protegemos el máximo; si nube está al día o adelante, respetamos SP de nube (incluyendo gasto en mejoras)
+                const spFinal = (xpLocal > xpNubeMax)
+                    ? Math.max(Number(prev.puntosHabilidad || 0), Number(dj.puntosHabilidad || 0))
+                    : (dj.puntosHabilidad !== undefined ? Number(dj.puntosHabilidad) : Number(prev.puntosHabilidad || 0));
+
+                const ganadasMerged = maxNum('partidasGanadas');
+                const versusMerged = Math.max(maxNum('partidasVersus'), ganadasMerged);
+                const maxScoreMerged = Math.min(25000, maxNum('maxScore'));
+
+                userStats = {
+                    ...prev,
+                    ...dj,
+                    xpTotal: xpFinal,
+                    primeraVez: false,
+                    maxScore: maxScoreMerged,
+                    maxScore_facil: Math.min(25000, maxNum('maxScore_facil')),
+                    maxScore_medio: Math.min(25000, maxNum('maxScore_medio')),
+                    maxScore_dificil: Math.min(25000, maxNum('maxScore_dificil')),
+                    partidasJugadas: maxNum('partidasJugadas'),
+                    partidasVersus: versusMerged,
+                    partidasGanadas: ganadasMerged,
+                    votosRealizados: maxNum('votosRealizados'),
+                    triviasVistas: maxNum('triviasVistas'),
+                    vuelosAleatorios: maxNum('vuelosAleatorios'),
+                    sesionesTotal: maxNum('sesionesTotal'),
+                    rachaMaxima: maxNum('rachaMaxima'),
+                    duelosGanados: maxNum('duelosGanados'),
+                    duelosJugados: maxNum('duelosJugados'),
+                    duelosEmpatados: maxNum('duelosEmpatados'),
+                    duelosPerdidos: maxNum('duelosPerdidos'),
+                    partidas_capacidad: maxNum('partidas_capacidad'),
+                    partidas_antiguedad: maxNum('partidas_antiguedad'),
+                    medallaLocalista: anyBool('medallaLocalista'),
+                    guessrPerfecto: anyBool('guessrPerfecto'),
+                    guessrUnKm: anyBool('guessrUnKm'),
+                    topRanking: anyBool('topRanking'),
+                    ordenPerfecto: anyBool('ordenPerfecto'),
+                    scoreMayor20000: anyBool('scoreMayor20000'),
+                    scoreMayor10000: anyBool('scoreMayor10000'),
+                    votadoTodosEstilos: anyBool('votadoTodosEstilos'),
+                    nickPersonalizado: anyBool('nickPersonalizado'),
+                    ordenSinFallar: anyBool('ordenSinFallar'),
+                    ligas5: unionSet(prev.ligas5, dj.ligas5),
+                    triviasDescubiertas: unionSet(prev.triviasDescubiertas, dj.triviasDescubiertas),
+                    ligasExploradas: unionSet(prev.ligasExploradas, dj.ligasExploradas),
+                    activeDates: unionArr(prev.activeDates, dj.activeDates),
+                    premiosReclamados: unionArr(prev.premiosReclamados, dj.premiosReclamados),
+                    puntosHabilidad: spFinal,
+                    mejorasJugadores: mejorasMerged,
+                    copasGanadas: Array.from(copasMap.values())
+                };
+                window.userStats = userStats;
+
+                // Espejar premios reclamados de la nube al almacenamiento local
+                (userStats.premiosReclamados || []).forEach(pk => {
+                    if (pk) localStorage.setItem(`${pk}_${localKeyId}`, '1');
+                });
+
+                if (dj.onceInicial) localStorage.setItem('ev_once_inicial_' + localKeyId, JSON.stringify(dj.onceInicial));
+                if (dj.onceCapitan) localStorage.setItem('ev_once_capitan_' + localKeyId, dj.onceCapitan);
+                if (dj.onceEscudo) localStorage.setItem('ev_once_escudo_' + localKeyId, dj.onceEscudo);
+
+                // 🛡️ Sincronizar recompensas ya vistas y sobre de bienvenida desde la nube (nunca reabrir desde Nivel 1)
+                const nivelRestaurado = calcularNivelIdx(userStats.xpTotal || 0);
+                userStats.nivelActual = nivelRestaurado;
+                userStats.nivelRecompensaVisto = Math.max(
+                    Number(dj.nivelRecompensaVisto || 0),
+                    Number(prev.nivelRecompensaVisto || 0),
+                    nivelRestaurado
+                );
+                let vistasLocal = [];
+                try { vistasLocal = JSON.parse(localStorage.getItem('ev_recompensas_vistas_' + localKeyId) || '[]'); } catch (e) {}
+                const vistasNube = Array.isArray(dj.recompensasVistas) ? dj.recompensasVistas : [];
+                const vistasAuto = (typeof AVATARES_LISTA !== 'undefined')
+                    ? AVATARES_LISTA.filter(a => a.nivel > 0 && a.nivel <= userStats.nivelRecompensaVisto).map(a => a.id)
+                    : [];
+                const vistasMerged = Array.from(new Set([...vistasLocal, ...vistasNube, ...vistasAuto].map(x => String(x || '').replace(/\.png$/i, '.webp')).filter(Boolean)));
+                userStats.recompensasVistas = vistasMerged;
+                localStorage.setItem('ev_recompensas_vistas_' + localKeyId, JSON.stringify(vistasMerged));
+
+                if (dj.packBienvenidaAbierto || prev.packBienvenidaAbierto || nivelRestaurado >= 1 || (dj.preferencias && dj.preferencias.avatar_hair && dj.preferencias.avatar_hair !== 'short')) {
+                    userStats.packBienvenidaAbierto = true;
+                    localStorage.setItem('ev_pack_bienvenida_abierto_' + localKeyId, 'true');
+                    localStorage.setItem('ev_pack_bienvenida_abierto_global', 'true');
+                }
+                procesarRachaDiaria();
 
                 // 2. Restauramos toda tu personalización visual en el dispositivo
                 if (dj.preferencias) {
                     const p = dj.preferencias;
+                    const hairLimpio = (!p.avatar_hair || p.avatar_hair === 'short') ? '1.webp' : p.avatar_hair;
                     setPref('ev_user_pos', p.user_pos || 'DT');
                     setPref('ev_card_theme', p.card_theme || 'arg');
-                    setPref('ev_custom_nick', p.custom_nick || '');
-                    setPref('ev_avatar_hair', p.avatar_hair || 'short');
+                    if (p.custom_nick) setPref('ev_custom_nick', p.custom_nick);
+                    setPref('ev_avatar_hair', hairLimpio);
                     setPref('ev_avatar_shirt', p.with_shirt || p.avatar_shirt || 'solid');
                     setPref('ev_avatar_color', p.avatar_color || '#00e676');
                     setPref('ev_avatar_color2', p.avatar_color2 || '#ffffff');
@@ -197,18 +294,24 @@ async function cargarProgresoDesdeSupabase() {
                         localStorage.setItem('ev_codigo_liga_amigos', p.liga_privada);
                     }
                 }
+            } else {
+                userStats.xpTotal = xpFinal;
+                userStats.nivelActual = calcularNivelIdx(xpFinal);
+                userStats.primeraVez = false;
+                window.userStats = userStats;
             }
 
-            // Guardamos localmente para impactar los cambios de inmediato
-            localStorage.setItem('ev_user_stats_' + id, JSON.stringify({
+            // Guardamos localmente bajo la clave real del usuario (`getUserId()`) para persistir en recargas
+            localStorage.setItem('ev_user_stats_' + localKeyId, JSON.stringify({
                 ...userStats,
-                ligas5: [...userStats.ligas5],
-                triviasDescubiertas: [...userStats.triviasDescubiertas],
-                ligasExploradas: [...userStats.ligasExploradas]
+                ligas5: [...(userStats.ligas5 || [])],
+                triviasDescubiertas: [...(userStats.triviasDescubiertas || [])],
+                ligasExploradas: [...(userStats.ligasExploradas || [])]
             }));
 
             renderizarBotonLogin();
             if (typeof ancestralHeaderNivel === 'function') ancestralHeaderNivel();
+            if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
             console.log("¡Sincronización completa finalizada! Identidad y progreso restaurados.");
         }
     } catch (e) {

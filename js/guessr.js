@@ -743,6 +743,17 @@ window.compartirLinkPrivado = async function(link) {
 }
 
 async function unirseSalaPrivada(salaId) {
+    // 🛡️ Esperar a que Supabase esté inicializado si el usuario entró directo por link ?sala=
+    let intentosSb = 0;
+    while ((typeof supabaseClient === 'undefined' || !supabaseClient) && intentosSb < 30) {
+        await new Promise(r => setTimeout(r, 150));
+        intentosSb++;
+    }
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+        showToast("No se pudo conectar al servidor de duelos. Reintentá en unos segundos. 📡", "ph-warning-circle", "danger");
+        return;
+    }
+
     const idRed = obtenerIdRedVersus();
 
     let nickExistente = getPref('ev_custom_nick', '');
@@ -882,9 +893,6 @@ async function buscarPartidaVersus() {
         if (partida.estadios_ids && partida.estadios_ids.length >= 5) {
             versusEstadios = partida.estadios_ids;
         }
-        if (partida.dificultad && versusRol === 'jugador_2') {
-            guessrDificultad = partida.dificultad;
-        }
 
         const estadoPartida = String(partida.estado || '').toLowerCase();
 
@@ -894,7 +902,10 @@ async function buscarPartidaVersus() {
             conectarRealtimeVersus();
         } else if (estadoPartida === 'jugando') {
             versusRol = 'jugador_2';
-            console.log("[1v1] ¡Conectando a rival en vivo! Partida ID:", versusPartidaId);
+            if (partida.dificultad) {
+                guessrDificultad = partida.dificultad;
+            }
+            console.log("[1v1] ¡Conectando a rival en vivo! Partida ID:", versusPartidaId, "| Dif:", guessrDificultad);
             conectarRealtimeVersus();
         }
         
@@ -1007,7 +1018,8 @@ function conectarRealtimeVersus() {
         })
         .on('broadcast', { event: 'rival_voto' }, (response) => {
             const data = response.payload || response;
-            if (data && data.id === idRed) return;
+            if (!data || data.id === idRed) return;
+            if (data.ronda && Number(data.ronda) !== Number(guessrRondaActual)) return;
             console.log("[1v1] Voto recibido del oponente:", data);
             
             rivalGuessConfirmado = true;
@@ -1333,7 +1345,7 @@ async function confirmarArriesgoLocalVersus() {
         const latUsuario = guessrSelectedLatLng.lat;
         const lngUsuario = guessrSelectedLatLng.lng;
 
-        // 🛡️ Validación en servidor por RPC
+        // 🛡️ Validación en servidor por RPC (con guardia anti-estadio no indexado en tabla remota)
         if (supabaseClient) {
             try {
                 const { data: resCalculo, error } = await supabaseClient.rpc('calcular_puntaje_tiro', {
@@ -1342,12 +1354,19 @@ async function confirmarArriesgoLocalVersus() {
                     p_lng: lngUsuario
                 });
 
-                if (!error && resCalculo) {
-                    dist = resCalculo.distancia;
-                    pts = resCalculo.puntos;
-                    if (resCalculo.lat_real && resCalculo.lng_real) {
-                        tLat = resCalculo.lat_real;
-                        tLng = resCalculo.lng_real;
+                const rpcDist = resCalculo ? Number(resCalculo.distancia) : NaN;
+                const rpcLat = resCalculo ? Number(resCalculo.lat_real) : 0;
+                const rpcLng = resCalculo ? Number(resCalculo.lng_real) : 0;
+                const rpcValido = !error && resCalculo &&
+                    Number.isFinite(rpcDist) && rpcDist >= 0 && rpcDist < 25000 &&
+                    !(rpcLat === 0 && rpcLng === 0);
+
+                if (rpcValido) {
+                    dist = rpcDist;
+                    pts = Math.max(0, Math.min(5000, Number(resCalculo.puntos) || 0));
+                    if (Number.isFinite(rpcLat) && Number.isFinite(rpcLng) && !(rpcLat === 0 && rpcLng === 0)) {
+                        tLat = rpcLat;
+                        tLng = rpcLng;
                     }
                 } else {
                     dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
@@ -1362,13 +1381,22 @@ async function confirmarArriesgoLocalVersus() {
             pts = isNaN(dist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
         }
 
+        // Guardamos el cálculo exacto de esta ronda para que ambos jugadores vean el MISMO puntaje sin desincronización
+        window._sg2MiResultadoRondaVersus = { ronda: guessrRondaActual, dist, pts, tLat, tLng };
         miGuessConfirmado = true;
 
         if (!esModoBot && versusChannel) {
             versusChannel.send({
                 type: 'broadcast',
                 event: 'rival_voto',
-                payload: { lat: guessrSelectedLatLng.lat, lng: guessrSelectedLatLng.lng, puntos: pts, distancia: dist }
+                payload: {
+                    id: obtenerIdRedVersus(),
+                    ronda: guessrRondaActual,
+                    lat: guessrSelectedLatLng.lat,
+                    lng: guessrSelectedLatLng.lng,
+                    puntos: pts,
+                    distancia: dist
+                }
             });
         }
 
@@ -1440,11 +1468,24 @@ function mostrarResultadosMutuosVersus() {
 
     const btn = document.getElementById('game-action-btn');
     
-    const tLat = parseFloat(String(bscarPropiedad(guessrEstadioCorrecto, 'Latitud')).trim().replace(',', '.'));
-    const tLng = parseFloat(String(bscarPropiedad(guessrEstadioCorrecto, 'Longitud')).trim().replace(',', '.'));
+    const resRondaPropio = (window._sg2MiResultadoRondaVersus && window._sg2MiResultadoRondaVersus.ronda === guessrRondaActual)
+        ? window._sg2MiResultadoRondaVersus
+        : null;
 
-    const miDist = calcularDistanciaHaversine(guessrSelectedLatLng.lat, guessrSelectedLatLng.lng, tLat, tLng);
-    const misPts = isNaN(miDist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -miDist / 1200)));
+    const tLat = resRondaPropio && Number.isFinite(resRondaPropio.tLat)
+        ? resRondaPropio.tLat
+        : parseFloat(String(bscarPropiedad(guessrEstadioCorrecto, 'Latitud')).trim().replace(',', '.'));
+    const tLng = resRondaPropio && Number.isFinite(resRondaPropio.tLng)
+        ? resRondaPropio.tLng
+        : parseFloat(String(bscarPropiedad(guessrEstadioCorrecto, 'Longitud')).trim().replace(',', '.'));
+
+    const miDist = resRondaPropio
+        ? resRondaPropio.dist
+        : calcularDistanciaHaversine(guessrSelectedLatLng.lat, guessrSelectedLatLng.lng, tLat, tLng);
+    const misPts = resRondaPropio
+        ? resRondaPropio.pts
+        : (isNaN(miDist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -miDist / 1200))));
+    window._sg2MiResultadoRondaVersus = null;
     
     guessrPuntosTotales += misPts;
     rivalPuntosTotales += rivalDataRonda.puntos; 
@@ -1718,6 +1759,7 @@ function ejecutarPasoDeRondaVersus() {
     miGuessConfirmado = false;
     rivalGuessConfirmado = false;
     rivalDataRonda = null;
+    window._sg2MiResultadoRondaVersus = null;
     miListoSiguiente = false;
     rivalListoSiguiente = false;
     rivalForcedTimeout = false;
@@ -1784,6 +1826,7 @@ async function arrancarPartidoVersus() {
     miGuessConfirmado = false;
     rivalGuessConfirmado = false;
     rivalDataRonda = null;
+    window._sg2MiResultadoRondaVersus = null;
     miListoSiguiente = false;
     rivalListoSiguiente = false;
     resultadosRondaMostrados = false;
@@ -1807,9 +1850,11 @@ function obtenerEstadiosRetoDiario() {
     // 2. ORDEN CLAVE: Los ordenamos por nombre para que la base sea idéntica en todo el mundo
     pool.sort((a, b) => String(bscarPropiedad(a, 'Estadio')).localeCompare(String(bscarPropiedad(b, 'Estadio'))));
 
-    // 3. Creamos una "semilla" numérica basada en la fecha de hoy (Ej: 20260625)
-    const hoy = new Date();
-    let seed = hoy.getFullYear() * 10000 + (hoy.getMonth() + 1) * 100 + hoy.getDate();
+    // 3. Creamos una "semilla" numérica basada en la fecha de hoy en horario Argentina (Ej: 20260625)
+    const hoyArg = (typeof obtenerPartesFechaArgentina === 'function')
+        ? obtenerPartesFechaArgentina(new Date())
+        : (() => { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }; })();
+    let seed = hoyArg.year * 10000 + hoyArg.month * 100 + hoyArg.day;
 
     // 4. Generador aleatorio atado a la semilla (siempre da el mismo resultado el mismo día)
     function randomSeeded() {
@@ -1845,8 +1890,9 @@ async function iniciarRetoDiario() {
     const miEmail = (u && u.email) ? u.email.trim() : '';
     const miNick = (getPref('ev_custom_nick', '') || (u ? u.name.split(' ')[0] : '')).trim();
 
-    const hoy = new Date();
-    const fechaHoy = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+    const fechaHoy = (typeof obtenerFechaArgentina === 'function')
+        ? obtenerFechaArgentina(0)
+        : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
     const storageKey = 'ev_reto_diario_fecha_' + idUsuario;
 
     // 1. Verificación rápida local en disco
@@ -2316,7 +2362,7 @@ if (mhSolo) mhSolo.style.opacity = '0';
 const latUsuario = guessrSelectedLatLng.lat;
 const lngUsuario = guessrSelectedLatLng.lng;
 
-// 🛡️ Validación en servidor por RPC
+// 🛡️ Validación en servidor por RPC (con guardia anti-estadio no indexado en tabla remota)
 if (supabaseClient) {
     try {
         const { data: resCalculo, error } = await supabaseClient.rpc('calcular_puntaje_tiro', {
@@ -2325,12 +2371,19 @@ if (supabaseClient) {
             p_lng: lngUsuario
         });
 
-        if (!error && resCalculo) {
-            dist = resCalculo.distancia;
-            pts = resCalculo.puntos;
-            if (resCalculo.lat_real && resCalculo.lng_real) {
-                tLat = resCalculo.lat_real;
-                tLng = resCalculo.lng_real;
+        const rpcDist = resCalculo ? Number(resCalculo.distancia) : NaN;
+        const rpcLat = resCalculo ? Number(resCalculo.lat_real) : 0;
+        const rpcLng = resCalculo ? Number(resCalculo.lng_real) : 0;
+        const rpcValido = !error && resCalculo &&
+            Number.isFinite(rpcDist) && rpcDist >= 0 && rpcDist < 25000 &&
+            !(rpcLat === 0 && rpcLng === 0);
+
+        if (rpcValido) {
+            dist = rpcDist;
+            pts = Math.max(0, Math.min(5000, Number(resCalculo.puntos) || 0));
+            if (Number.isFinite(rpcLat) && Number.isFinite(rpcLng) && !(rpcLat === 0 && rpcLng === 0)) {
+                tLat = rpcLat;
+                tLng = rpcLng;
             }
         } else {
             dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
@@ -2567,6 +2620,7 @@ async function finalizarJuegoGuessr(){
         }
 
         const id = getUserId();
+        const idNube1v1 = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : ((id && id !== 'guest') ? id : obtenerIdRedVersus());
         const u = obtenerUsuarioLogueado();
         const nombreLocal = obtenerNombreDisplay().trim();
         userStats.partidasJugadas = (userStats.partidasJugadas || 0) + 1;
@@ -2577,39 +2631,47 @@ async function finalizarJuegoGuessr(){
         let colorResultado = "#ffea00";
         
         const ligaJugada = versusLigaOrigen;
+        const gano1v1 = guessrPuntosTotales > rivalPuntosTotales;
+        const empato1v1 = guessrPuntosTotales === rivalPuntosTotales;
+        const multXP1v1 = guessrDificultad === 'facil' ? 0.8 : guessrDificultad === 'dificil' ? 1.5 : 1.0;
+        const xpGanada1v1 = Math.round(guessrPuntosTotales * multXP1v1) + (gano1v1 ? 500 : 0);
 
         if (ligaJugada) {
             await enviarPuntaje(nombreLocal, guessrPuntosTotales, u?.email || '', 'duelo_' + ligaJugada);
         }
         
         let spPillVersus = '';
-        if (guessrPuntosTotales > rivalPuntosTotales) {
+        const esNombreRegistrable1v1 = !esRegistroBot(nombreLocal, 0);
+        if (gano1v1) {
             cartelResultado = `<span>¡VICTORIA!</span> <img src="liga-trofeo-header.webp" alt="Trofeo" class="vs-result-trophy">`;
             colorResultado = "#00e676";
 
-            // ⚡ Acreditación de +2 SP por victoria en 1 vs 1
+            // ⚡ Acreditación atómica de +2 SP + XP por victoria en 1 vs 1
             const spPremio1v1 = 2;
             userStats.puntosHabilidad = (userStats.puntosHabilidad || 0) + spPremio1v1;
-            spPillVersus = `<div class="versus-sp-reward-pill"><i class="ph-bold ph-lightning"></i> Recompensa: +${spPremio1v1} SP</div>`;
+            spPillVersus = `<div class="versus-sp-reward-pill"><i class="ph-bold ph-lightning"></i> Recompensa: +${spPremio1v1} SP · +${xpGanada1v1.toLocaleString('es-AR')} XP</div>`;
 
-            showToast(`¡Ganaste el partido! +${spPremio1v1} SP de Habilidad 🔥`, "ph-trophy", "success");
+            showToast(`¡Ganaste el partido! +${spPremio1v1} SP y +${xpGanada1v1.toLocaleString('es-AR')} XP 🔥`, "ph-trophy", "success");
             userStats.partidasGanadas = (userStats.partidasGanadas || 0) + 1;
-            guardarStats(); 
             registrarH2HMutual(versusRivalNombre, 'win');
-            try { await supabaseClient.from('victorias_versus').insert([{ id_usuario: id, nombre: nombreLocal, liga: ligaJugada }]); } catch(err) {}
-        } else if (guessrPuntosTotales < rivalPuntosTotales) {
+            agregarXP(xpGanada1v1);
+            if (supabaseClient && esNombreRegistrable1v1) {
+                try { await supabaseClient.from('victorias_versus').insert([{ id_usuario: idNube1v1, nombre: nombreLocal, liga: ligaJugada }]); } catch(err) {}
+            }
+        } else if (!empato1v1) {
             cartelResultado = "<span>DERROTA</span> ❌";
             colorResultado = "#ff4757";
-            showToast("Derrota. ¡A entrenar para la revancha! ⚽", "ph-x-circle", "danger");
+            showToast(`Derrota. Sumaste +${xpGanada1v1.toLocaleString('es-AR')} XP. ¡A entrenar para la revancha! ⚽`, "ph-x-circle", "danger");
             registrarH2HMutual(versusRivalNombre, 'loss');
-            guardarStats();
-            
-            try { await supabaseClient.from('derrotas_versus').insert([{ id_usuario: id, nombre: nombreLocal, liga: ligaJugada }]); } catch(err) {}
+            agregarXP(xpGanada1v1);
+            if (supabaseClient && esNombreRegistrable1v1) {
+                try { await supabaseClient.from('derrotas_versus').insert([{ id_usuario: idNube1v1, nombre: nombreLocal, liga: ligaJugada }]); } catch(err) {}
+            }
         } else {
             cartelResultado = "<span>¡EMPATE DE CRACKS!</span> 🤝";
             colorResultado = "#2979ff";
             registrarH2HMutual(versusRivalNombre, 'draw');
-            guardarStats();
+            agregarXP(xpGanada1v1);
         }
 
         versusLigaOrigen = null;
@@ -2633,8 +2695,6 @@ async function finalizarJuegoGuessr(){
         const pctU = Math.min(Math.max(Math.round((guessrPuntosTotales / totalAm) * 100), 14), 86);
         const pctR = 100 - pctU;
         const diffFin = Math.abs(guessrPuntosTotales - rivalPuntosTotales);
-        const gano1v1 = guessrPuntosTotales > rivalPuntosTotales;
-        const empato1v1 = guessrPuntosTotales === rivalPuntosTotales;
         const rondasGanadas = guessrHistorialRondas.filter(r => (r.puntos || 0) > (r.rivalPuntos || 0)).length;
         const diffLbl1v1 = guessrDificultad === 'facil' ? 'PROMESA' : guessrDificultad === 'dificil' ? 'LEYENDA' : 'CRACK';
         const titulo1v1 = gano1v1 ? '¡<span style="color:#34d399;">VICTORIA</span> EN EL MANO A MANO!' : empato1v1 ? '¡<span style="color:#38bdf8;">EMPATE</span> DE CRACKS!' : '<span style="color:#fb7185;">DERROTA</span> EN EL DUELO';
@@ -2710,7 +2770,7 @@ async function finalizarJuegoGuessr(){
                     <div class="sg2-rew-grid">
                         <div class="sg2-rew-card">
                             <div class="sg2-rew-ic" style="background:rgba(16,185,129,0.16); color:#34d399; border:1px solid rgba(16,185,129,0.35);"><i class="ph-fill ph-lightning"></i></div>
-                            <div><strong style="color:#6ee7b7;">${gano1v1 ? '+2 SP' : '+0 SP'}</strong><span>${gano1v1 ? 'Premio victoria 1v1' : 'Seguí intentando'}</span></div>
+                            <div><strong style="color:#6ee7b7;">${gano1v1 ? `+2 SP · +${xpGanada1v1.toLocaleString('es-AR')} XP` : `+${xpGanada1v1.toLocaleString('es-AR')} XP`}</strong><span>${gano1v1 ? 'Botín victoria 1v1' : 'Experiencia de duelo'}</span></div>
                         </div>
                         <div class="sg2-rew-card">
                             <div class="sg2-rew-ic" style="background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35);"><i class="ph-fill ph-users"></i></div>
@@ -2738,8 +2798,9 @@ async function finalizarJuegoGuessr(){
     // CIERRE MODO SOLITARIO / RETO DIARIO
     // ==========================================
     const eraRetoDiario = esModoDiario;
-    const hoyObj = new Date();
-    const fechaHoyStr = hoyObj.getFullYear() + '-' + String(hoyObj.getMonth() + 1).padStart(2, '0') + '-' + String(hoyObj.getDate()).padStart(2, '0');
+    const fechaHoyStr = (typeof obtenerFechaArgentina === 'function')
+        ? obtenerFechaArgentina(0)
+        : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 
     if (eraRetoDiario) {
         const idUsuario = getUserId();
@@ -2769,7 +2830,13 @@ async function finalizarJuegoGuessr(){
     if (guessrPuntosTotales >= 10000) userStats.scoreMayor10000 = true;
     if (guessrHistorialRondas.length === 5 && guessrHistorialRondas.every(r => r.puntos >= 4000)) userStats.guessrPerfecto = true;
     userStats.partidasJugadas = (userStats.partidasJugadas || 0) + 1;
-    guardarStats();
+
+    // ⚡ Cálculo y acreditación de Puntos de Habilidad (SP) ANTES de agregarXP() para persistir XP + SP atómicamente en disco y nube
+    let spGanados = Math.floor(guessrPuntosTotales / 3000);
+    const tirosAlArea = guessrHistorialRondas.filter(r => !isNaN(r.distancia) && r.distancia < 15).length;
+    if (tirosAlArea > 0) spGanados += tirosAlArea; // +1 SP bonus por cada tiro clavado a menos de 15 km
+    if (guessrPuntosTotales >= 20000) spGanados += 2; // +2 SP bonus por rendimiento galáctico
+    userStats.puntosHabilidad = (userStats.puntosHabilidad || 0) + spGanados;
 
     let multXP = 1.0;
     if (!esModoVersus && !eraRetoDiario) {
@@ -2777,14 +2844,7 @@ async function finalizarJuegoGuessr(){
         else if (guessrDificultad === 'dificil') multXP = 1.5;
     }
     const xpGanada = Math.round(guessrPuntosTotales * multXP);
-    agregarXP(xpGanada);
-
-    // ⚡ Cálculo y acreditación de Puntos de Habilidad (SP) para el Once Inicial
-    let spGanados = Math.floor(guessrPuntosTotales / 3000);
-    const tirosAlArea = guessrHistorialRondas.filter(r => !isNaN(r.distancia) && r.distancia < 15).length;
-    if (tirosAlArea > 0) spGanados += tirosAlArea; // +1 SP bonus por cada tiro clavado a menos de 15 km
-    if (guessrPuntosTotales >= 20000) spGanados += 2; // +2 SP bonus por rendimiento galáctico
-    userStats.puntosHabilidad = (userStats.puntosHabilidad || 0) + spGanados;
+    agregarXP(xpGanada); // Persiste XP + SP + récords + partidas en una sola sincronización atómica
 
     pendingScore = guessrPuntosTotales;
     pendingScoreType = eraRetoDiario ? ('diario_' + fechaHoyStr) : ('guessr_' + diffActualPartida);
@@ -2802,20 +2862,24 @@ async function finalizarJuegoGuessr(){
         nombreParaGuardar = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
         setPref('ev_custom_nick', nombreParaGuardar);
         renderizarBotonLogin();
+        guardarStats();
     }
 
     const emailParaGuardar = (u && u.email) ? u.email : '';
     if (!esAutomatizado && !esRegistroBot(nombreParaGuardar, guessrPuntosTotales)) {
-        enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, pendingScoreType);
-
+        const promesasGuardado = [
+            enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, pendingScoreType)
+        ];
         if (eraRetoDiario) {
-            enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, 'guessr');
+            promesasGuardado.push(enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, 'guessr'));
         }
         const ligaAmigos = localStorage.getItem('ev_codigo_liga_amigos');
         if (ligaAmigos) {
-            enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, 'duelo_' + ligaAmigos);
+            promesasGuardado.push(enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, 'duelo_' + ligaAmigos));
         }
+        window._evGuardadoPuntajePromesa = Promise.allSettled(promesasGuardado);
     } else {
+        window._evGuardadoPuntajePromesa = null;
         console.warn(`🛡️ Auto-guardado omitido para sesión bot/grabador: ${nombreParaGuardar} (${guessrPuntosTotales} pts)`);
     }
 
@@ -2841,7 +2905,9 @@ async function finalizarJuegoGuessr(){
             const kTxt = p >= 1000 ? (p / 1000).toFixed(1) + 'k' : String(p);
             sqHtml += `<div class="sg2-w-sq ${cls}">${kTxt}</div>`;
         });
-        const fechaVisualEnd = String(hoyObj.getDate()).padStart(2, '0') + '/' + String(hoyObj.getMonth() + 1).padStart(2, '0');
+        const fechaVisualEnd = (typeof obtenerFechaVisualArgentina === 'function')
+            ? obtenerFechaVisualArgentina(0)
+            : fechaHoyStr.split('-').slice(1).reverse().join('/');
         wordleBoxHTML = `
         <div class="sg2-wordle-box">
             <div class="sg2-wordle-top">
@@ -2977,9 +3043,16 @@ window.cambiarApodoDesdePantallaFinal = async function() {
         return;
     }
 
+    // Esperar si el guardado del puntaje de la partida recién terminada sigue en vuelo
+    if (window._evGuardadoPuntajePromesa) {
+        try { await Promise.race([window._evGuardadoPuntajePromesa, new Promise(r => setTimeout(r, 2000))]); } catch (_) {}
+    }
+
     const viejo = apodoActual;
     setPref('ev_custom_nick', nuevo);
+    userStats.nickPersonalizado = true;
     renderizarBotonLogin();
+    guardarStats();
 
     const lbl = document.getElementById('lbl-apodo-guardado');
     if (lbl) lbl.textContent = nuevo;
@@ -2991,8 +3064,9 @@ function calcularDistanciaHaversine(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2
 function compartirResultado(){const msg=`⚽ ¡Hice ${guessrPuntosTotales} puntos en StadiumGuessr | Estadios Virtuales! 🌍✈️ ¿Podés superarme?`;if(navigator.share)navigator.share({title:'StadiumGuessr',text:msg,url:location.href}).catch(()=>{});else{navigator.clipboard.writeText(`${msg} ${location.href}`).then(()=>showToast('¡Resultado copiado!')).catch(()=>showToast(`Puntaje: ${guessrPuntosTotales} pts`));}}
 
 function compartirRetoDiarioWordle() {
-    const hoy = new Date();
-    const fechaText = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
+    const fechaText = (typeof obtenerFechaVisualArgentina === 'function')
+        ? obtenerFechaVisualArgentina(0)
+        : (() => { const hoy = new Date(); return String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0'); })();
     
     // Calificación de rendimiento viral según el puntaje total
     let rangoTexto = "¡Amateur total! 🥶";
@@ -3046,8 +3120,8 @@ function esRegistroBot(nombre, puntaje) {
     const p = Number(puntaje) || 0;
     const nLower = n.toLowerCase();
 
-    // 0. Cualquier nick anónimo, sin nombre o de prueba
-    if (nLower === 'anónimo' || nLower === 'anonimo') return true;
+    // 0. Cualquier nick anónimo, genérico, sin nombre o de prueba
+    if (nLower === 'anónimo' || nLower === 'anonimo' || nLower === 'jugador' || nLower === 'invitado') return true;
     if (nLower.includes('test') || nLower.includes('prueba')) return true;
 
     // 1. Bots explícitos reportados y archivo histórico de pruebas
@@ -3073,6 +3147,10 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
     const body = document.getElementById('ranking-modal-body');
     body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted);"><i class="ph-duotone ph-circle-notch" style="font-size:2.5rem;color:var(--accent-color);animation:spinSlow 1s linear infinite;"></i><br><br>Conectando...</div>';
     modalRankingEl.style.display = 'flex';
+    // Si una partida acaba de mandar su puntaje, esperamos brevemente para que ya figure en la tabla
+    if (window._evGuardadoPuntajePromesa) {
+        try { await Promise.race([window._evGuardadoPuntajePromesa, new Promise(r => setTimeout(r, 2000))]); } catch (_) {}
+    }
     await precargarAvataresComunidad();
 
     let modo = modoEspecifico || 'solo';
@@ -3136,9 +3214,12 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
         };
 
         if (modo === 'diario') {
-            const hoy = new Date();
-            const fechaHoy = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
-            const fechaVisual = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
+            const fechaHoy = (typeof obtenerFechaArgentina === 'function')
+                ? obtenerFechaArgentina(0)
+                : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+            const fechaVisual = (typeof obtenerFechaVisualArgentina === 'function')
+                ? obtenerFechaVisualArgentina(0)
+                : fechaHoy.split('-').slice(1).reverse().join('/');
             const juegoClave = 'diario_' + fechaHoy;
 
             const { data: rankingRaw, error } = await supabaseClient
@@ -3760,22 +3841,21 @@ async function manejarAbandonoRival() {
     showToast("🏆 ¡Victoria por abandono! Tu oponente se retiró de la cancha.", "ph-trophy", "success");
     
     const id = getUserId();
-    const nombreLocal = getPref('ev_custom_nick', '') || obtenerUsuarioLogueado()?.name || 'Jugador';
+    const nombreLocal = obtenerNombreDisplay().trim();
     
-    // 🏅 COMPUTACIÓN REGLAMENTARIA: Sumamos victoria al perfil local, XP y +2 SP
+    // 🏅 COMPUTACIÓN REGLAMENTARIA: Sumamos victoria al perfil local, +2 SP y +1000 XP en una sola escritura atómica
     userStats.partidasGanadas = (userStats.partidasGanadas || 0) + 1;
     userStats.partidasJugadas = (userStats.partidasJugadas || 0) + 1;
     userStats.partidasVersus = (userStats.partidasVersus || 0) + 1;
     userStats.puntosHabilidad = (userStats.puntosHabilidad || 0) + 2;
     localStorage.setItem('ev_primera_partida_finalizada_' + id, 'true');
     localStorage.setItem('ev_primera_partida_finalizada_global', 'true');
-    guardarStats();
     agregarXP(1000); 
     
     // Impactamos el triunfo en la base de datos remota de Supabase
         try {
-            if (supabaseClient) {
-                const idFinal = (id && id !== 'guest') ? id : obtenerIdRedVersus();
+            if (supabaseClient && !esRegistroBot(nombreLocal, 0)) {
+                const idFinal = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : ((id && id !== 'guest') ? id : obtenerIdRedVersus());
                 await supabaseClient.from('victorias_versus').insert([{ id_usuario: idFinal, nombre: nombreLocal, liga: versusLigaOrigen }]);
                 console.log("[1v1] Victoria por abandono asentada en la nube de Supabase.");
             }
@@ -5352,14 +5432,15 @@ function iniciarDesafioAsincronico(diff = 'medio') {
     guessrDificultad = diff;
 
     const idDesafio = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const u = obtenerUsuarioLogueado();
-    const miNombre = (getPref('ev_custom_nick', '') || (u ? u.name : 'Jugador')).trim();
+    const miNombre = obtenerNombreDisplay().trim();
+    const hairDesaf = getPref('ev_avatar_hair', '1.webp');
+    const avatarDesafioSeguro = (!hairDesaf || hairDesaf === 'short') ? '1.webp' : hairDesaf;
 
     desafioAsincronicoActivo = {
         id: idDesafio,
-        creador_id: getUserId(),
+        creador_id: (typeof obtenerIdNube === 'function') ? obtenerIdNube() : getUserId(),
         creador_nombre: miNombre,
-        creador_avatar: getPref('ev_avatar_hair', 'short'),
+        creador_avatar: avatarDesafioSeguro,
         dificultad: diff,
         estadios: misEstadios.map(e => bscarPropiedad(e, 'Estadio')),
         creado_en: new Date().toISOString(),
@@ -5380,17 +5461,16 @@ function iniciarDesafioAsincronico(diff = 'medio') {
 
 async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
     esModoDesafioAsincronico = false;
-    const u = obtenerUsuarioLogueado();
-    const miNombre = (getPref('ev_custom_nick', '') || (u ? u.name : 'Jugador')).trim();
-    const miAvatar = getPref('ev_avatar_hair', 'short');
+    const miNombre = obtenerNombreDisplay().trim();
+    const hairFin = getPref('ev_avatar_hair', '1.webp');
+    const miAvatar = (!hairFin || hairFin === 'short') ? '1.webp' : hairFin;
 
     let multXP = 1.0;
     if (guessrDificultad === 'facil') multXP = 0.8;
     else if (guessrDificultad === 'dificil') multXP = 1.5;
     const xpGanada = Math.round(guessrPuntosTotales * multXP);
-    agregarXP(xpGanada);
     userStats.partidasJugadas = (userStats.partidasJugadas || 0) + 1;
-    guardarStats();
+    agregarXP(xpGanada);
 
     // 1. CASO CREADOR: Acaba de jugar sus 5 canchas
     if (!desafioEsRival) {
@@ -5985,7 +6065,7 @@ async function verificarParametrosURL() {
 window.verificarParametrosURL = verificarParametrosURL;
 
 window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(verificarParametrosURL, 700);
+    setTimeout(verificarParametrosURL, 3500);
 });
 
 // =============================================================================
@@ -6168,8 +6248,9 @@ function renderizarCajasRetoDiarioHubV2(idUsuario, fechaHoy, yaJugoHoy) {
     const uid = idUsuario || (typeof getUserId === 'function' ? getUserId() : 'guest');
     let fHoy = fechaHoy;
     if (!fHoy) {
-        const d = new Date();
-        fHoy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        fHoy = (typeof obtenerFechaArgentina === 'function')
+            ? obtenerFechaArgentina(0)
+            : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
     }
     const jugado = typeof yaJugoHoy === 'boolean'
         ? yaJugoHoy
@@ -6282,10 +6363,11 @@ function actualizarHubGuessrV2() {
             avBox.innerHTML = `<img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'">`;
         }
 
-        // Estado Reto Diario hoy + cajitas R1..R5 conectadas al resultado real del día
+        // Estado Reto Diario hoy + cajitas R1..R5 conectadas al resultado real del día (horario Argentina)
         const idUsuario = typeof getUserId === 'function' ? getUserId() : 'guest';
-        const hoy = new Date();
-        const fechaHoy = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+        const fechaHoy = (typeof obtenerFechaArgentina === 'function')
+            ? obtenerFechaArgentina(0)
+            : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
         const yaJugoHoy = localStorage.getItem('ev_reto_diario_fecha_' + idUsuario) === fechaHoy;
         renderizarCajasRetoDiarioHubV2(idUsuario, fechaHoy, yaJugoHoy);
 
@@ -6379,8 +6461,10 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
         } else {
             let clave = 'guessr_dificil';
             if (tab === 'diario') {
-                const hoy = new Date();
-                clave = 'diario_' + hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+                const fechaHoyMini = (typeof obtenerFechaArgentina === 'function')
+                    ? obtenerFechaArgentina(0)
+                    : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+                clave = 'diario_' + fechaHoyMini;
             }
             const { data } = await supabaseClient.from('ranking').select('nombre, puntaje').eq('juego', clave).order('puntaje', { ascending: false }).limit(80);
             const map = {};

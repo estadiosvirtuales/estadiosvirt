@@ -1711,38 +1711,35 @@ async function actualizarApodoEnTodoElSistema(nickViejo, nickNuevo) {
     if (!supabaseClient || !nickNuevo) return;
     const u = obtenerUsuarioLogueado();
     const miEmail = (u && u.email) ? u.email.trim() : '';
-    const idUser = getUserId();
+    const idUser = typeof obtenerIdNube === 'function' ? obtenerIdNube() : getUserId();
     const vLimpio = (nickViejo || '').trim();
     const nLimpio = (nickNuevo || '').trim();
 
     try {
-        // 1. Ejecutar función maestra en Supabase (un solo viaje de red blindado)
-        await supabaseClient.rpc('actualizar_apodo_global', {
+        // 1. Ejecutar función maestra en Supabase (un solo viaje de red blindado con permisos de servidor)
+        const { error: rpcErr } = await supabaseClient.rpc('actualizar_apodo_global', {
             p_id_usuario: idUser,
             p_email: miEmail,
             p_nombre_viejo: vLimpio,
             p_nombre_nuevo: nLimpio
         });
 
-        // 2. Fallback de cliente directo en ranking (Reto Diario, Guessr, Capacidad, Antigüedad)
-        if (miEmail) {
-            await supabaseClient.from('ranking').update({ nombre: nLimpio }).eq('email', miEmail);
-        }
-        if (vLimpio && vLimpio !== 'Anónimo' && vLimpio !== 'Invitado') {
-            await supabaseClient.from('ranking').update({ nombre: nLimpio }).ilike('nombre', vLimpio);
-        }
-
-        // 3. Fallback directo en duelos 1v1
-        if (idUser && idUser !== 'guest') {
-            await supabaseClient.from('victorias_versus').update({ nombre: nLimpio }).eq('id_usuario', idUser);
-            await supabaseClient.from('derrotas_versus').update({ nombre: nLimpio }).eq('id_usuario', idUser);
-        }
-        if (vLimpio && vLimpio !== 'Anónimo' && vLimpio !== 'Invitado') {
-            await supabaseClient.from('victorias_versus').update({ nombre: nLimpio }).ilike('nombre', vLimpio);
-            await supabaseClient.from('derrotas_versus').update({ nombre: nLimpio }).ilike('nombre', vLimpio);
+        // 2. Fallbacks directos SOLO si el RPC falló (jamás filtramos por columna privada `email` desde cliente)
+        if (rpcErr) {
+            console.warn("Aviso al actualizar apodo vía RPC, ejecutando fallbacks seguros:", rpcErr.message);
+            const esGenericoViejo = !vLimpio || ['anónimo', 'anonimo', 'invitado', 'jugador'].includes(vLimpio.toLowerCase());
+            if (!esGenericoViejo) {
+                try { await supabaseClient.from('ranking').update({ nombre: nLimpio }).ilike('nombre', vLimpio); } catch(e) {}
+                try { await supabaseClient.from('victorias_versus').update({ nombre: nLimpio }).ilike('nombre', vLimpio); } catch(e) {}
+                try { await supabaseClient.from('derrotas_versus').update({ nombre: nLimpio }).ilike('nombre', vLimpio); } catch(e) {}
+            }
+            if (idUser && idUser !== 'guest') {
+                try { await supabaseClient.from('victorias_versus').update({ nombre: nLimpio }).eq('id_usuario', idUser); } catch(e) {}
+                try { await supabaseClient.from('derrotas_versus').update({ nombre: nLimpio }).eq('id_usuario', idUser); } catch(e) {}
+            }
         }
 
-        // 4. Actualizar presencia y tablas de liga de amigos en vivo
+        // 3. Actualizar presencia y tablas de liga de amigos en vivo
         const nombreLiga = localStorage.getItem('ev_codigo_liga_amigos');
         if (nombreLiga) {
             try {

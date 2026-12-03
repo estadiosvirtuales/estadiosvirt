@@ -37,6 +37,11 @@ async function manejarRespuestaGoogle(response){
     
     // 1. Levantamos el escudo antes de inicializar las estadísticas locales del celular
     bloqueasSincronizacionNube = true;
+    window.bloqueasSincronizacionNube = true;
+    _evNubeDescargada = false;
+    window._evNubeDescargada = false;
+    _evNubeDescargadaId = null;
+    window._evNubeDescargadaId = null;
     
     cargarStats(); // Esto calcula la racha localmente en el celu pero NO la sube todavía
     
@@ -45,6 +50,7 @@ async function manejarRespuestaGoogle(response){
     
     // 3. Ahora que el celu ya tiene tu progreso real de la PC, apagamos el escudo
     bloqueasSincronizacionNube = false;
+    window.bloqueasSincronizacionNube = false;
     guardarStats();
     
     cerrarLoginModal();
@@ -305,10 +311,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 
     // 🛡️ 2. Cargas de red independientes (Si una falla, las demás siguen funcionando)
+    bloqueasSincronizacionNube = true;
+    window.bloqueasSincronizacionNube = true;
     try { await inicializarSupabaseSeguro(); } catch(e) { console.warn(e); }
     try { await cargarPromediosSupabase(); } catch(e) { console.warn(e); }
     try { await cargarProgresoDesdeSupabase(); } catch(e) { console.warn(e); }
     bloqueasSincronizacionNube = false;
+    window.bloqueasSincronizacionNube = false;
     
     // Refrescamos el perfil por si bajó datos nuevos de la nube
     renderizarBotonLogin();
