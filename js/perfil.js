@@ -638,6 +638,8 @@ window.cambiarTemaPaso = function(direccion) {
         badge.className = `theme-dot td-${nuevo.k} active`;
         badge.dataset.tema = nuevo.k;
     }
+    const counter = document.getElementById('evc-theme-counter');
+    if (counter) counter.textContent = `${idx + 1} / ${TEMAS_LISTA.length}`;
     previsualizarTema(nuevo.k);
 };
 
@@ -648,8 +650,8 @@ window.toggleCustomization=function(){
     const isOpen = panel.classList.toggle('open');
     if (btn) {
         btn.classList.toggle('active-panel', isOpen);
-        const flecha = isOpen ? '▲' : '▼';
-        btn.innerHTML = `<img src="personaliza-tu-carta.webp" class="btn-custom-icon" alt="Icono"> <span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ${flecha}</span><span class="btn-custom-text-mobile">EDITAR ${flecha}</span>`;
+        const flecha = isOpen ? '▴' : '▾';
+        btn.innerHTML = `<span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ${flecha}</span><span class="btn-custom-text-mobile">EDITAR ${flecha}</span>`;
     }
 };
 const AVATARES_LISTA = [
@@ -1460,10 +1462,14 @@ window.renderizarCanchaTactica = function() {
 
 window.togglePitchPicker = function(el) {
     const pitchContainer = document.getElementById('pitch-picker-dropdown');
-    const chev = el ? el.querySelector('.pitch-chevron') : document.querySelector('.pitch-chevron');
+    const triggerEl = el || document.getElementById('evc-pos-trigger-btn');
+    const chev = triggerEl ? triggerEl.querySelector('.pitch-chevron, .evc-pos-chevron') : document.querySelector('.pitch-chevron, .evc-pos-chevron');
     if (pitchContainer) {
         const isOpen = pitchContainer.classList.toggle('open');
-        if (chev) chev.className = isOpen ? 'ph-bold ph-caret-up pitch-chevron' : 'ph-bold ph-caret-down pitch-chevron';
+        if (triggerEl) triggerEl.classList.toggle('open', isOpen);
+        if (chev && chev.classList.contains('pitch-chevron')) {
+            chev.className = isOpen ? 'ph-bold ph-caret-up pitch-chevron' : 'ph-bold ph-caret-down pitch-chevron';
+        }
         if (isOpen) renderizarCanchaTactica();
     }
 };
@@ -1472,10 +1478,13 @@ window.seleccionarPosicionCancha = function(pos, idx = null) {
     const input = document.getElementById('avatar-pos-input');
     const label = document.getElementById('pitch-pos-selected-name');
     const headerPreview = document.getElementById('pitch-header-preview');
-    const textoCompleto = `${pos} — ${POSICIONES_NOMBRES[pos] || pos}`;
+    const fullNameEl = document.getElementById('evc-pos-fullname');
+    const nombrePos = POSICIONES_NOMBRES[pos] || pos;
+    const textoCompleto = `${pos} — ${nombrePos}`;
     if (input) input.value = pos;
     if (label) label.textContent = textoCompleto;
     if (headerPreview) headerPreview.textContent = pos;
+    if (fullNameEl) fullNameEl.textContent = nombrePos;
 
     if (pos === 'DT') {
         nodoPosicionSeleccionadoIdx = -1;
@@ -1514,18 +1523,26 @@ window.actualizarAvatarLive = function() {
         if (container) { container.innerHTML = generarAvatarHTML(imgId); }
 
         if (hLabel) {
-            hLabel.innerHTML = `<span>${obtenerNombreAvatar(imgId)}</span> <i class="ph-bold ph-magnifying-glass" style="color:var(--accent-color); font-size:0.85rem; flex-shrink:0;"></i>`;
+            hLabel.textContent = obtenerNombreAvatar(imgId);
         }
+        const avThumb = document.getElementById('evc-avatar-thumb');
+        if (avThumb) avThumb.src = String(imgId).replace(/\.png$/i, '.webp');
     }
 
     const posInput = document.getElementById('avatar-pos-input');
     if(posInput) { const futPos = document.getElementById('fut-pos-display');if(futPos) futPos.textContent = posInput.value; }
     const logoInput = document.getElementById('avatar-logo-input');
     if(logoInput) { 
+        const urlEscudo = obtenerUrlEscudo(logoInput.value);
         const futClub = document.getElementById('fut-club-display');
         if(futClub) {
-            futClub.src = obtenerUrlEscudo(logoInput.value);
+            futClub.src = urlEscudo;
             futClub.setAttribute('referrerpolicy', 'no-referrer');
+        }
+        const logoPrev = document.getElementById('avatar-logo-preview');
+        if (logoPrev) {
+            logoPrev.src = urlEscudo;
+            logoPrev.setAttribute('referrerpolicy', 'no-referrer');
         }
     }
 };
@@ -2026,7 +2043,7 @@ document.getElementById('profile-modal-body').innerHTML=`
 
 
             <div class="profile-card-actions-row">
-                <button class="btn-3d secondary" id="btn-toggle-custom" onclick="toggleCustomization()"><img src="personaliza-tu-carta.webp" class="btn-custom-icon" alt="Icono"> <span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ▼</span><span class="btn-custom-text-mobile">EDITAR ▼</span></button>
+                <button class="btn-3d secondary" id="btn-toggle-custom" onclick="toggleCustomization()"><span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ▾</span><span class="btn-custom-text-mobile">EDITAR ▾</span></button>
                 <div class="share-btn-wrapper">
                     <button class="btn-3d secondary" id="btn-share-card" onclick="abrirModalOpcionesCompartir()"><i class="ph-bold ph-share-network"></i></button>
                     <div class="share-tooltip">Compartí tu carta</div>
@@ -2040,71 +2057,94 @@ document.getElementById('profile-modal-body').innerHTML=`
                 </div>
             </div>
             <div id="customization-panel-wrapper">
-                <div class="avatar-picker">
-                    <div class="avatar-picker-label theme-stepper-wrapper">
-                        <span class="theme-stepper-title"><img src="diseño-de-la-carta.webp" class="custom-label-icon" alt="Diseño"> DISEÑO DE LA CARTA</span>
-                        <div class="theme-stepper-control">
-                            <button type="button" class="avatar-stepper-btn" onclick="cambiarTemaPaso(-1)"><i class="ph-bold ph-caret-left"></i></button>
-                            <div class="theme-dot td-${savedTheme} active" id="theme-current-badge" data-tema="${savedTheme}"></div>
-                            <button type="button" class="avatar-stepper-btn" onclick="cambiarTemaPaso(1)"><i class="ph-bold ph-caret-right"></i></button>
+                <div class="avatar-picker evc-panel">
+                    <div class="evc-field">
+                        <div class="evc-field-head">
+                            <span class="evc-label">Diseño de carta</span>
+                            <span class="evc-meta-pill" id="evc-theme-counter">${Math.max(1, TEMAS_LISTA.findIndex(t => t.k === savedTheme) + 1)} / ${TEMAS_LISTA.length}</span>
+                        </div>
+                        <div class="evc-theme-row">
+                            <button type="button" class="evc-step-btn" onclick="cambiarTemaPaso(-1)" aria-label="Diseño anterior"><i class="ph-bold ph-caret-left"></i></button>
+                            <div class="evc-theme-center">
+                                <div class="theme-dot td-${savedTheme} active" id="theme-current-badge" data-tema="${savedTheme}"></div>
+                            </div>
+                            <button type="button" class="evc-step-btn" onclick="cambiarTemaPaso(1)" aria-label="Siguiente diseño"><i class="ph-bold ph-caret-right"></i></button>
                             <input type="hidden" id="card-theme-input" value="${savedTheme}">
                         </div>
                     </div>
-                    <div class="avatar-divider"></div>
-                    <label class="avatar-nick-label"><img src="selecciona-tu-jugador.webp" class="custom-label-icon" alt="Jugador"> SELECCIONÁ TU JUGADOR/A</label>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                        <div class="avatar-stepper-box" onclick="abrirModalSelectorAvatar()" style="cursor:pointer;" title="Elegir futbolista">
-                            <span class="avatar-stepper-label" id="avatar-hair-label" style="display:flex;align-items:center;justify-content:center;gap:6px;">
-                                <span>${obtenerNombreAvatar(savedHair)}</span>
-                                <i class="ph-bold ph-magnifying-glass" style="color:var(--accent-color); font-size:0.85rem; flex-shrink:0;"></i>
-                            </span>
-                            <input type="hidden" id="avatar-hair-input" value="${savedHair}">
-                        </div>
-                        <div class="avatar-stepper-box" onclick="abrirModalSelectorEscudo()" style="cursor:pointer;" title="Elegir escudo o bandera">
-                            <span class="avatar-stepper-label" id="avatar-logo-label" style="display:flex;align-items:center;justify-content:center;gap:6px;">
-                                <img src="${obtenerUrlEscudo(savedLogo)}" id="avatar-logo-preview" referrerpolicy="no-referrer" style="width:28px;height:24px;object-fit:contain;border-radius:3px;box-shadow:0 0 6px rgba(0,0,0,0.5);" onerror="this.src='${ESCUDOS_MAP['ev']}';">
-                                <span style="font-size:0.75rem; color:var(--accent-color); font-weight:800;"><i class="ph-bold ph-magnifying-glass"></i> Elegir</span>
-                            </span>
-                            <input type="hidden" id="avatar-logo-input" value="${savedLogo}">
-                        </div>
-                    </div>
-                    <div class="avatar-picker-label pitch-stepper-wrapper" onclick="window.togglePitchPicker(this)">
-                        <img src="posicion.webp" class="custom-label-icon" alt="Posición">
-                        <span class="theme-stepper-title pitch-title-text">POSICIÓN</span>
-                        <div class="pitch-header-control">
-                            <span class="pitch-current-preview" id="pitch-header-preview">${savedPos}</span>
-                            <i class="ph-bold ph-caret-down pitch-chevron"></i>
-                        </div>
-                    </div>
-                    <div class="pitch-picker-container" id="pitch-picker-dropdown">
-                        <div class="pitch-formations-bar">
-                            <button type="button" class="pitch-form-tab active" data-form="4-3-3" onclick="cambiarFormacionTactica('4-3-3')">4-3-3</button>
-                            <button type="button" class="pitch-form-tab" data-form="4-4-2" onclick="cambiarFormacionTactica('4-4-2')">4-4-2</button>
-                            <button type="button" class="pitch-form-tab" data-form="4-2-3-1" onclick="cambiarFormacionTactica('4-2-3-1')">4-2-3-1</button>
-                            <button type="button" class="pitch-form-tab" data-form="3-5-2" onclick="cambiarFormacionTactica('3-5-2')">3-5-2</button>
-                        </div>
 
-                        <div class="pitch-tactical-field">
-                            <div class="pitch-line-center"></div>
-                            <div class="pitch-circle-center"></div>
-                            <div class="pitch-box-top"></div>
-                            <div class="pitch-box-bottom"></div>
-                            <div id="pitch-tactical-nodes"></div>
+                    <div class="evc-field">
+                        <div class="evc-field-head">
+                            <span class="evc-label">Jugador y escudo</span>
                         </div>
-
-                        <div class="pitch-footer-bar">
-                            <span class="pitch-selected-badge" id="pitch-pos-selected-name">${savedPos} — ${POSICIONES_NOMBRES[savedPos] || savedPos}</span>
-                            <button type="button" class="pitch-pos-node dt-node" data-pos="DT" onclick="seleccionarPosicionCancha('DT')">
-                                <i class="ph-bold ph-clipboard-text"></i> DT
+                        <div class="evc-dual-grid">
+                            <button type="button" class="evc-pick-tile" onclick="abrirModalSelectorAvatar()" title="Elegir futbolista">
+                                <div class="evc-tile-thumb">
+                                    <img src="${String(savedHair || '1.webp').replace(/\.png$/i, '.webp')}" id="evc-avatar-thumb" class="evc-av-img" alt="" onerror="this.src='1.webp'">
+                                </div>
+                                <div class="evc-tile-info">
+                                    <span class="evc-tile-kicker">Jugador</span>
+                                    <span class="evc-tile-val" id="avatar-hair-label">${obtenerNombreAvatar(savedHair)}</span>
+                                </div>
+                                <input type="hidden" id="avatar-hair-input" value="${savedHair}">
+                            </button>
+                            <button type="button" class="evc-pick-tile" onclick="abrirModalSelectorEscudo()" title="Elegir escudo o bandera">
+                                <div class="evc-tile-thumb">
+                                    <img src="${obtenerUrlEscudo(savedLogo)}" id="avatar-logo-preview" class="evc-crest-img" referrerpolicy="no-referrer" alt="" onerror="this.src='${ESCUDOS_MAP['ev']}';">
+                                </div>
+                                <div class="evc-tile-info">
+                                    <span class="evc-tile-kicker">Escudo</span>
+                                    <span class="evc-tile-val" id="avatar-logo-label">Elegir club</span>
+                                </div>
+                                <input type="hidden" id="avatar-logo-input" value="${savedLogo}">
                             </button>
                         </div>
-                        <input type="hidden" id="avatar-pos-input" value="${savedPos}">
                     </div>
-                    <label class="avatar-nick-label"><img src="apodo.webp" class="custom-label-icon" alt="Apodo"> APODO</label>
-                    <div class="avatar-nickname-row">
-                        <input type="text" class="avatar-nickname-input" id="avatar-nick-input" placeholder="Tu apodo…" maxlength="16" value="${savedNick}" oninput="const fn=document.getElementById('fut-name-display');if(fn)fn.textContent=this.value||'${nombreDefault.replace(/'/g,"\\'")}';">
+
+                    <div class="evc-field">
+                        <div class="evc-field-head">
+                            <span class="evc-label">Posición en cancha</span>
+                        </div>
+                        <button type="button" class="evc-pos-trigger" id="evc-pos-trigger-btn" onclick="window.togglePitchPicker(this)">
+                            <span class="evc-pos-sub" id="evc-pos-fullname">${POSICIONES_NOMBRES[savedPos] || savedPos}</span>
+                            <div class="evc-pos-right">
+                                <span class="evc-pos-badge" id="pitch-header-preview">${savedPos}</span>
+                                <i class="ph-bold ph-caret-down evc-pos-chevron"></i>
+                            </div>
+                        </button>
+                        <div class="pitch-picker-container" id="pitch-picker-dropdown">
+                            <div class="pitch-formations-bar">
+                                <button type="button" class="pitch-form-tab active" data-form="4-3-3" onclick="cambiarFormacionTactica('4-3-3')">4-3-3</button>
+                                <button type="button" class="pitch-form-tab" data-form="4-4-2" onclick="cambiarFormacionTactica('4-4-2')">4-4-2</button>
+                                <button type="button" class="pitch-form-tab" data-form="4-2-3-1" onclick="cambiarFormacionTactica('4-2-3-1')">4-2-3-1</button>
+                                <button type="button" class="pitch-form-tab" data-form="3-5-2" onclick="cambiarFormacionTactica('3-5-2')">3-5-2</button>
+                            </div>
+
+                            <div class="pitch-tactical-field">
+                                <div class="pitch-line-center"></div>
+                                <div class="pitch-circle-center"></div>
+                                <div class="pitch-box-top"></div>
+                                <div class="pitch-box-bottom"></div>
+                                <div id="pitch-tactical-nodes"></div>
+                            </div>
+
+                            <div class="pitch-footer-bar">
+                                <span class="pitch-selected-badge" id="pitch-pos-selected-name">${savedPos} — ${POSICIONES_NOMBRES[savedPos] || savedPos}</span>
+                                <button type="button" class="pitch-pos-node dt-node" data-pos="DT" onclick="seleccionarPosicionCancha('DT')">DT</button>
+                            </div>
+                            <input type="hidden" id="avatar-pos-input" value="${savedPos}">
+                        </div>
                     </div>
-                    <button class="avatar-save-btn" onclick="guardarPersonalizacion()"><img src="guardar-cambios.webp" class="btn-custom-icon" alt="Guardar"> GUARDAR CAMBIOS</button>
+
+                    <div class="evc-field">
+                        <div class="evc-field-head">
+                            <label class="evc-label" for="avatar-nick-input">Apodo</label>
+                            <span class="evc-meta-pill" id="evc-nick-count">${(savedNick || '').length} / 16</span>
+                        </div>
+                        <input type="text" class="avatar-nickname-input evc-nick-input" id="avatar-nick-input" placeholder="Tu apodo…" maxlength="16" value="${savedNick}" oninput="const fn=document.getElementById('fut-name-display');if(fn)fn.textContent=this.value||'${nombreDefault.replace(/'/g,"\\'")}';const nc=document.getElementById('evc-nick-count');if(nc)nc.textContent=this.value.length+' / 16';">
+                    </div>
+
+                    <button type="button" class="avatar-save-btn evc-save-btn" onclick="guardarPersonalizacion()">GUARDAR CAMBIOS</button>
                 </div>
             </div>
             ${authBtnHTML}
