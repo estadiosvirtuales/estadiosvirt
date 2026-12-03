@@ -2857,3 +2857,97 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     padding: 4px 8px;
   }
 }
+
+/* Estado en vivo y copiar enlace en Lobby de Sala Privada 1v1 */
+.private-lobby-card {
+  background: linear-gradient(165deg, rgba(12, 19, 34, 0.98) 0%, rgba(7, 11, 22, 0.99) 100%) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1.5px solid rgba(168, 85, 247, 0.45) !important;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.85), 0 0 30px rgba(168, 85, 247, 0.16) !important;
+}
+[data-theme="light"] .private-lobby-card {
+  background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 22px 55px rgba(15, 23, 42, 0.24) !important;
+}
+[data-theme="light"] .private-lobby-card .btn-private-invite {
+  background: linear-gradient(180deg, #6d28d9 0%, #4c1d95 100%) !important;
+  border: 1.5px solid #7c3aed !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(109, 40, 217, 0.28) !important;
+}
+.private-lobby-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+.private-lobby-status.reconnecting {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
+}
+.private-lobby-status.connected {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.72);
+  color: #a7f3d0;
+}
+.private-lobby-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  flex-shrink: 0;
+}
+.private-lobby-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.private-lobby-copy-btn {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 1 !important;
+  transition: all 0.18s ease;
+}
+.private-lobby-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+[data-theme="light"] .private-lobby-status {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+[data-theme="light"] .private-lobby-status.reconnecting {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+[data-theme="light"] .private-lobby-card .private-lobby-copy-btn {
+  background: #f1f5f9 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  opacity: 1 !important;
+}

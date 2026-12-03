@@ -51,6 +51,7 @@ var estadiosDiariosList = [];
 var versusPartidaId = null;
 var versusRol = null;
 var versusEstadios = [];
+var versusEstadiosMeta = [];
 var versusChannel = null;
 var versusPartidaEnCurso = false;
 
@@ -63,6 +64,14 @@ var versusTimerInterval = null;
 var versusCountdownInterval = null;
 var versusTiempoRestante = 15;
 var handshakeInterval = null;
+var privSalaMonitorInterval = null;
+var versusConfirmLoopInterval = null;
+var versusReconnectTimer = null;
+var versusAbandonoGraceTimer = null;
+var versusGuestFailsafeTimer = null;
+var versusHostAckRecibido = false;
+var versusGuestConfirmEnviada = false;
+var versusMatchIniciadoEn = 0;
 var rivalForcedTimeout = false;
 var resultadosRondaMostrados = false;
 var esModoBot = false;
@@ -156,22 +165,23 @@ function cerrarModalVideo(){
         document.getElementById('taunts-container').style.display = 'none';
     }
     // 🛡️ ESCUDO DE ABANDONO MANUAL: Si cerrás la ventana con la cruz en medio de un Versus, liquidamos la sesión
-    if (esModoVersus && versusChannel) {
+    if (esModoVersus && (versusChannel || versusPartidaId)) {
         try {
-            // Le avisamos al rival en tiempo real para otorgarle su victoria instantánea
-            versusChannel.send({ type: 'broadcast', event: 'rival_abandono', payload: {} });
-            if (supabaseClient) supabaseClient.removeChannel(versusChannel);
-        } catch(err) { 
-            console.error("Error al remover canal en cierre manual:", err); 
+            if (versusChannel) {
+                versusChannel.send({ type: 'broadcast', event: 'rival_abandono', payload: {} });
+                if (supabaseClient) supabaseClient.removeChannel(versusChannel);
+                versusChannel = null;
+            }
+        } catch(err) {
+            console.error("Error al remover canal en cierre manual:", err);
         }
-        
-        // Apagamos todos los motores e intervalos de la partida en esta pestaña
-        if (handshakeInterval) clearInterval(handshakeInterval);
+
+        if (typeof limpiarTimersSalaPrivadaYVersus === 'function') limpiarTimersSalaPrivadaYVersus();
         if (versusTimerInterval) clearInterval(versusTimerInterval);
         if (botAntesTimer) clearTimeout(botAntesTimer);
         if (botSiguienteTimer) clearTimeout(botSiguienteTimer);
-        handshakeInterval = versusTimerInterval = botAntesTimer = botSiguienteTimer = null;
-        
+        versusTimerInterval = botAntesTimer = botSiguienteTimer = null;
+
         esModoVersus = false;
         esModoBot = false;
         esModoDesafioAsincronico = false;
@@ -393,15 +403,24 @@ window.filtrarJugadoresRanking = function(term) {
 // IDENTIFICADOR ÚNICO DE RED (ANTI-COLISIÓN DE INVITADOS)
 // ========================================================
 function obtenerIdRedVersus() {
-    if (typeof obtenerIdNube === 'function') return obtenerIdNube();
-    const u = obtenerUsuarioLogueado();
-    if (u && u.id && u.id !== 'guest') return u.id;
-    let guestId = localStorage.getItem('ev_cloud_anon_id') || sessionStorage.getItem('ev_guest_versus_id');
-    if (!guestId) {
-        guestId = 'guest_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36);
-        sessionStorage.setItem('ev_guest_versus_id', guestId);
+    // ID único por pestaña/dispositivo para que dos equipos con la misma cuenta o sesiones distintas jamás colisionen en Realtime/Presence
+    let peerId = '';
+    try { peerId = sessionStorage.getItem('ev_versus_peer_id') || ''; } catch (_) {}
+    if (!peerId) {
+        peerId = 'peer_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+        try { sessionStorage.setItem('ev_versus_peer_id', peerId); } catch (_) {}
     }
-    return guestId;
+    return peerId;
+}
+
+function limpiarTimersSalaPrivadaYVersus() {
+    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
+    if (privSalaMonitorInterval) { clearInterval(privSalaMonitorInterval); privSalaMonitorInterval = null; }
+    if (versusConfirmLoopInterval) { clearInterval(versusConfirmLoopInterval); versusConfirmLoopInterval = null; }
+    if (versusReconnectTimer) { clearTimeout(versusReconnectTimer); versusReconnectTimer = null; }
+    if (versusAbandonoGraceTimer) { clearTimeout(versusAbandonoGraceTimer); versusAbandonoGraceTimer = null; }
+    if (versusGuestFailsafeTimer) { clearTimeout(versusGuestFailsafeTimer); versusGuestFailsafeTimer = null; }
+    if (versusTimeoutBusqueda) { clearTimeout(versusTimeoutBusqueda); versusTimeoutBusqueda = null; }
 }
 
 // ⏳ CREA EL CONTADOR VISUAL FLOTANTE DE TIEMPO EN COLA
@@ -464,34 +483,50 @@ function abrirLobbyEspera() {
 }
 
 // 🛑 CANCELA EL MATCHMAKING Y DESCONECTA LOS CANALES DE SUPABASE
-async function cancelarBusquedaVersus() {
-    cerrarLobbyEspera(); 
-    
-    if (versusTimeoutBusqueda) {
-        clearTimeout(versusTimeoutBusqueda);
-        versusTimeoutBusqueda = null;
-    }
-    if (handshakeInterval) {
-        clearInterval(handshakeInterval);
-        handshakeInterval = null;
-    }
-    
+async function cancelarBusquedaVersus(silencioso = false) {
+    cerrarLobbyEspera();
+    limpiarTimersSalaPrivadaYVersus();
+
+    const salaIdCancelada = versusPartidaId;
+    const eraEnCurso = versusPartidaEnCurso;
+    const eraHost = versusRol === 'jugador_1';
+
     if (versusChannel) {
-        versusChannel.unsubscribe();
+        const canalViejo = versusChannel;
         versusChannel = null;
+        try {
+            if (supabaseClient) supabaseClient.removeChannel(canalViejo);
+            else canalViejo.unsubscribe();
+        } catch (e) {}
     }
 
-    if (versusPartidaId && !versusPartidaId.startsWith('PRIV_') && !versusPartidaEnCurso) {
-        try {
-            await supabaseClient.from('partidas').update({ estado: 'cancelada' }).eq('id', versusPartidaId);
-        } catch(e) { console.warn("No se pudo limpiar la sala en la nube."); }
+    if (salaIdCancelada && !eraEnCurso && supabaseClient) {
+        if (String(salaIdCancelada).startsWith('PRIV_') && eraHost) {
+            try {
+                await guardarEstadoSalaPrivada(salaIdCancelada, (prev) => ({
+                    ...(prev || {}),
+                    id: salaIdCancelada,
+                    estado: 'cancelada',
+                    cancelada_en: new Date().toISOString()
+                }));
+            } catch (e) {}
+        } else if (!String(salaIdCancelada).startsWith('PRIV_')) {
+            try {
+                await supabaseClient.from('partidas').update({ estado: 'cancelada' }).eq('id', salaIdCancelada);
+            } catch (e) { console.warn("No se pudo limpiar la sala en la nube."); }
+        }
     }
-    
+
     esModoVersus = false;
     versusPartidaEnCurso = false;
+    versusHostAckRecibido = false;
+    versusGuestConfirmEnviada = false;
+    versusPartidaId = null;
     versusLigaOrigen = null;
-    
-    showToast("Búsqueda cancelada con éxito 🛑", "ph-x-circle", "info");
+
+    if (!silencioso) {
+        showToast("Búsqueda cancelada con éxito 🛑", "ph-x-circle", "info");
+    }
 }
 
 // ⏳ DESTRUYE EL CONTADOR VISUAL FLOTANTE
@@ -660,8 +695,183 @@ function ejecutarVotoBotDinamico() {
 }
 
 // ==========================================
-// MOTOR DE SALAS PRIVADAS (DESAFÍO POR LINK)
+// MOTOR DE SALAS PRIVADAS EN VIVO (REALTIME + PRESENCE + RESPALDO EN NUBE)
 // ==========================================
+async function leerEstadoSalaPrivada(salaId) {
+    if (!supabaseClient || !salaId || !String(salaId).startsWith('PRIV_')) return null;
+    try {
+        const { data, error } = await supabaseClient
+            .from('perfiles')
+            .select('datos_juego, updated_at')
+            .eq('id_usuario', 'sala_priv_' + salaId)
+            .limit(1);
+        if (!error && Array.isArray(data) && data[0] && data[0].datos_juego) {
+            return data[0].datos_juego;
+        }
+    } catch (_) {}
+    return null;
+}
+
+async function guardarEstadoSalaPrivada(salaId, mutador) {
+    if (!supabaseClient || !salaId || !String(salaId).startsWith('PRIV_')) return null;
+    try {
+        const actual = await leerEstadoSalaPrivada(salaId);
+        const nuevo = (typeof mutador === 'function') ? mutador(actual || {}) : { ...(actual || {}), ...(mutador || {}) };
+        await supabaseClient.from('perfiles').upsert({
+            id_usuario: 'sala_priv_' + salaId,
+            experiencia: 0,
+            datos_juego: nuevo,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'id_usuario' });
+        return nuevo;
+    } catch (e) {
+        console.warn('[1v1 Privada] Aviso guardando respaldo en nube:', e);
+        return null;
+    }
+}
+
+function actualizarEstadoLobbyPrivado(texto, tipo = 'waiting') {
+    const el = document.getElementById('private-lobby-status');
+    if (!el) return;
+    el.className = `private-lobby-status ${tipo}`;
+    el.innerHTML = `<span class="private-lobby-dot"></span> ${sanitizarHTML(texto)}`;
+}
+
+function iniciarMonitorSalaPrivada() {
+    if (privSalaMonitorInterval) {
+        clearInterval(privSalaMonitorInterval);
+        privSalaMonitorInterval = null;
+    }
+    if (!versusPartidaId || !String(versusPartidaId).startsWith('PRIV_')) return;
+
+    privSalaMonitorInterval = setInterval(() => {
+        if (!esModoVersus || esModoBot || versusPartidaEnCurso || !versusPartidaId || !String(versusPartidaId).startsWith('PRIV_')) {
+            if (privSalaMonitorInterval) { clearInterval(privSalaMonitorInterval); privSalaMonitorInterval = null; }
+            return;
+        }
+        chequearSalaPrivadaEnNube();
+    }, 1500);
+}
+
+async function chequearSalaPrivadaEnNube() {
+    if (!esModoVersus || esModoBot || versusPartidaEnCurso || !versusPartidaId || !String(versusPartidaId).startsWith('PRIV_')) return;
+    if (window._evCheckingPrivSala) return;
+    window._evCheckingPrivSala = true;
+    try {
+        const sala = await leerEstadoSalaPrivada(versusPartidaId);
+        if (!sala) return;
+
+        if (versusRol === 'jugador_1') {
+            if (sala.invitado && sala.invitado.id && sala.invitado.id !== obtenerIdRedVersus()) {
+                const nomInv = sala.invitado.nombre || 'Rival';
+                versusRivalNombre = nomInv;
+                actualizarEstadoLobbyPrivado(`¡${nomInv} se unió! Entrando a la cancha...`, 'connected');
+
+                // Si el WebSocket se durmió en WhatsApp, lo reconectamos de inmediato para que los votos en vivo funcionen
+                const canalVivo = versusChannel && (!versusChannel.state || versusChannel.state === 'joined');
+                if (!canalVivo) {
+                    conectarRealtimeVersus({ reconexion: true });
+                } else {
+                    try {
+                        versusChannel.send({
+                            type: 'broadcast',
+                            event: 'host_datos_partida',
+                            payload: {
+                                id: obtenerIdRedVersus(),
+                                nombre: obtenerNombreDisplay(),
+                                estadios: versusEstadios,
+                                dificultad: guessrDificultad
+                            }
+                        });
+                    } catch (_) {}
+                }
+
+                // Si el invitado ya confirmó (o ya pasaron >1.2s desde que se unió), arrancamos de inmediato para jamás quedar trabados
+                const unidoHaceMs = sala.invitado.unido_en ? (Date.now() - new Date(sala.invitado.unido_en).getTime()) : 2000;
+                if (sala.invitado.confirmado || unidoHaceMs >= 1200) {
+                    iniciarPartidoComoHostSiListo(nomInv);
+                }
+            }
+        } else if (versusRol === 'jugador_2') {
+            if (sala.estado === 'cancelada') {
+                await cancelarBusquedaVersus(true);
+                showToast("El creador cerró esta sala privada.", "ph-info", "warning");
+                return;
+            }
+            if (Array.isArray(sala.estadios) && sala.estadios.length >= 5 && (!versusEstadios || versusEstadios.length < 5)) {
+                versusEstadios = [...sala.estadios];
+                if (sala.dificultad) guessrDificultad = sala.dificultad;
+                if (sala.host_nombre) versusRivalNombre = sala.host_nombre;
+            }
+            if (sala.host_en_curso && Array.isArray(versusEstadios) && versusEstadios.length >= 5) {
+                versusHostAckRecibido = true;
+                iniciarPartidoComoInvitadoSiListo();
+            }
+        }
+    } finally {
+        window._evCheckingPrivSala = false;
+    }
+}
+
+function verificarReconexionSalaPrivada() {
+    if (!esModoVersus || esModoBot || !versusPartidaId || !supabaseClient) return;
+    const canalVivo = versusChannel && (!versusChannel.state || versusChannel.state === 'joined');
+    if (!canalVivo) {
+        if (!versusPartidaEnCurso && versusRol === 'jugador_1') {
+            actualizarEstadoLobbyPrivado('Reconectando sala...', 'reconnecting');
+        }
+        conectarRealtimeVersus({ reconexion: true });
+    } else if (versusRol === 'jugador_1' && !versusPartidaEnCurso) {
+        // Re-enviar paquete al instante al volver de WhatsApp
+        try {
+            versusChannel.send({
+                type: 'broadcast',
+                event: 'host_datos_partida',
+                payload: {
+                    id: obtenerIdRedVersus(),
+                    nombre: obtenerNombreDisplay(),
+                    estadios: versusEstadios,
+                    dificultad: guessrDificultad
+                }
+            });
+        } catch (_) {}
+    }
+    if (!versusPartidaEnCurso && String(versusPartidaId).startsWith('PRIV_')) {
+        chequearSalaPrivadaEnNube();
+    }
+}
+
+if (!window._evVersusVisibilityBound) {
+    window._evVersusVisibilityBound = true;
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            setTimeout(verificarReconexionSalaPrivada, 180);
+        }
+    });
+    window.addEventListener('pageshow', () => {
+        setTimeout(verificarReconexionSalaPrivada, 220);
+    });
+    window.addEventListener('focus', () => {
+        if (esModoVersus && !esModoBot && !versusPartidaEnCurso && versusPartidaId) {
+            setTimeout(verificarReconexionSalaPrivada, 200);
+        }
+    });
+}
+
+function construirEstadiosMetaCompacta(listaEstadiosObjs) {
+    if (!Array.isArray(listaEstadiosObjs)) return [];
+    return listaEstadiosObjs.map(e => ({
+        Estadio: bscarPropiedad(e, 'Estadio'),
+        Club: bscarPropiedad(e, 'Club'),
+        'País': bscarPropiedad(e, 'País'),
+        Latitud: bscarPropiedad(e, 'Latitud'),
+        Longitud: bscarPropiedad(e, 'Longitud'),
+        'Link del Video': bscarPropiedad(e, 'Link del Video'),
+        Capacidad: bscarPropiedad(e, 'Capacidad'),
+        Inauguracion: bscarPropiedad(e, 'Inauguración') || bscarPropiedad(e, 'Inauguracion')
+    }));
+}
+
 function crearSalaPrivada() {
     cerrarModalGuessr();
     const misEstadiosAleatorios = obtener5EstadiosVersus();
@@ -670,31 +880,52 @@ function crearSalaPrivada() {
         return;
     }
 
-    obtenerIdRedVersus();
+    limpiarTimersSalaPrivadaYVersus();
+    const idRed = obtenerIdRedVersus();
+    const miNombre = asegurarNickJugadorRegistrable();
 
     const idSala = Math.random().toString(36).substring(2, 8).toUpperCase();
     versusPartidaId = 'PRIV_' + idSala;
     versusEstadios = misEstadiosAleatorios.map(e => bscarPropiedad(e, 'Estadio'));
+    versusEstadiosMeta = construirEstadiosMetaCompacta(misEstadiosAleatorios);
     versusLigaOrigen = null;
-    
+
     versusRol = 'jugador_1';
     esModoVersus = true;
     esModoBot = false;
     versusPartidaEnCurso = false;
+    versusHostAckRecibido = false;
+    versusGuestConfirmEnviada = false;
 
     const urlLimpia = window.location.origin + window.location.pathname;
     const linkACompartir = `${urlLimpia}?sala=${versusPartidaId}`;
 
+    // Persistir sala en Supabase para tolerar saltos a WhatsApp, cortes breves o reconexiones móviles
+    guardarEstadoSalaPrivada(versusPartidaId, {
+        tipo: 'sala_privada_vivo',
+        id: versusPartidaId,
+        host_id: idRed,
+        host_nombre: miNombre,
+        estadios: versusEstadios,
+        estadios_meta: versusEstadiosMeta,
+        dificultad: guessrDificultad,
+        estado: 'esperando',
+        host_en_curso: false,
+        invitado: null,
+        creado_en: new Date().toISOString()
+    });
+
     abrirLobbyPrivado(linkACompartir, idSala);
     conectarRealtimeVersus();
+    iniciarMonitorSalaPrivada();
 }
 
 function abrirLobbyPrivado(link, codigo) {
-    cerrarLobbyEspera(); 
+    cerrarLobbyEspera();
     const lobby = document.createElement('div');
     lobby.id = 'matchmaking-lobby';
     lobby.className = 'private-lobby-card';
-    
+
     lobby.innerHTML = `
         <div class="private-lobby-header">
             <div class="private-lobby-title-wrap">
@@ -708,13 +939,35 @@ function abrirLobbyPrivado(link, codigo) {
                 <i class="ph-bold ph-x"></i>
             </button>
         </div>
+        <div id="private-lobby-status" class="private-lobby-status waiting">
+            <span class="private-lobby-dot"></span> Sala activa · Esperando a tu rival...
+        </div>
         <p class="private-lobby-desc">Compartile este link a tu rival para jugar mano a mano en vivo:</p>
-        <button id="btn-copiar-privado" type="button" onclick="compartirLinkPrivado('${link}')" class="btn-3d btn-private-invite">
-            <i class="ph-bold ph-share-network"></i> Invitar a sala privada
-        </button>
+        <div class="private-lobby-actions">
+            <button id="btn-copiar-privado" type="button" onclick="compartirLinkPrivado('${link}')" class="btn-3d btn-private-invite">
+                <i class="ph-bold ph-share-network"></i> Invitar a sala privada
+            </button>
+            <button id="btn-copiar-link-privado" type="button" onclick="copiarSoloLinkPrivado('${link}')" class="private-lobby-copy-btn">
+                <i class="ph-bold ph-copy"></i> Copiar enlace
+            </button>
+        </div>
     `;
     document.body.appendChild(lobby);
 }
+
+window.copiarSoloLinkPrivado = function(link) {
+    if (!navigator.clipboard) {
+        showToast('Copiá el enlace desde compartir.', 'ph-warning-circle', 'warning');
+        return;
+    }
+    navigator.clipboard.writeText(link).then(() => {
+        showToast('¡Enlace de la sala copiado! 📋', 'ph-check-circle', 'success');
+        const btn = document.getElementById('btn-copiar-link-privado');
+        if (btn) btn.innerHTML = `<i class="ph-bold ph-check"></i> ¡Copiado!`;
+    }).catch(() => {
+        showToast('Error al copiar enlace.', 'ph-warning-circle', 'danger');
+    });
+};
 
 window.compartirLinkPrivado = async function(link) {
     const msg = `⚽ ¡Te reté a un duelo en StadiumGuessr! 🌍\nEntrá a este link para jugar contra mí en vivo:\n\n${link}`;
@@ -724,12 +977,17 @@ window.compartirLinkPrivado = async function(link) {
         try {
             await navigator.share({
                 title: 'Duelo en StadiumGuessr ⚽',
-                text: msg
+                text: msg,
+                url: link
             });
             showToast('¡Invitación enviada! Esperando que entre tu rival... ⏳', 'ph-hourglass', 'info');
+            // Al volver de WhatsApp/Share Sheet re-validamos conexión y sala en la nube al instante
+            setTimeout(verificarReconexionSalaPrivada, 250);
             return;
         } catch (e) {
             console.log("Compartir nativo cancelado o no disponible, usando portapapeles.");
+            setTimeout(verificarReconexionSalaPrivada, 250);
+            if (e && e.name === 'AbortError') return;
         }
     }
 
@@ -738,9 +996,9 @@ window.compartirLinkPrivado = async function(link) {
         const btn = document.getElementById('btn-copiar-privado');
         if (btn) btn.innerHTML = `<i class="ph-bold ph-check"></i> ¡Copiado!`;
     }).catch(() => {
-        showToast('Error al copiar. Seleccionalo de la barra de arriba.', 'ph-warning-circle', 'danger');
+        showToast('Error al copiar. Usá el botón "Copiar enlace".', 'ph-warning-circle', 'danger');
     });
-}
+};
 
 async function unirseSalaPrivada(salaId) {
     // 🛡️ Esperar a que Supabase esté inicializado si el usuario entró directo por link ?sala=
@@ -754,6 +1012,7 @@ async function unirseSalaPrivada(salaId) {
         return;
     }
 
+    limpiarTimersSalaPrivadaYVersus();
     const idRed = obtenerIdRedVersus();
 
     let nickExistente = getPref('ev_custom_nick', '');
@@ -761,7 +1020,7 @@ async function unirseSalaPrivada(salaId) {
         let nuevoNick = prompt("🏆 ¡Te desafiaron a un duelo! Ingresá tu apodo para entrar a la cancha:");
         if (nuevoNick === null) {
             window.history.replaceState({}, document.title, window.location.pathname);
-            return; 
+            return;
         }
         nuevoNick = nuevoNick.trim() || ("Jugador_" + Math.random().toString(36).substring(2, 6).toUpperCase());
         if (nuevoNick.length > 16) nuevoNick = nuevoNick.substring(0, 16);
@@ -782,27 +1041,69 @@ async function unirseSalaPrivada(salaId) {
         setPref('ev_custom_nick', nuevoNick);
     }
 
+    const miNombre = asegurarNickJugadorRegistrable();
     versusPartidaId = salaId;
     versusRol = 'jugador_2';
     esModoVersus = true;
     esModoBot = false;
     versusPartidaEnCurso = false;
+    versusHostAckRecibido = false;
+    versusGuestConfirmEnviada = false;
     versusEstadios = [];
+    versusEstadiosMeta = [];
 
     window.history.replaceState({}, document.title, window.location.pathname);
 
-    showToast("Buscando al creador de la sala... 📡", "ph-circle-notch", "info");
-    
-    abrirLobbyEspera(); 
+    // Pre-cargar datos de sala privada desde la nube (incluso si el host sigue volviendo de WhatsApp)
+    if (String(salaId).startsWith('PRIV_')) {
+        const salaRemota = await leerEstadoSalaPrivada(salaId);
+        if (salaRemota) {
+            if (salaRemota.estado === 'cancelada') {
+                esModoVersus = false;
+                versusPartidaId = null;
+                showToast("El creador cerró esta sala privada.", "ph-info", "warning");
+                return;
+            }
+            if (Array.isArray(salaRemota.estadios) && salaRemota.estadios.length >= 5) {
+                versusEstadios = [...salaRemota.estadios];
+                if (Array.isArray(salaRemota.estadios_meta) && salaRemota.estadios_meta.length >= 5) {
+                    versusEstadiosMeta = [...salaRemota.estadios_meta];
+                }
+                if (salaRemota.dificultad) guessrDificultad = salaRemota.dificultad;
+                if (salaRemota.host_nombre) versusRivalNombre = salaRemota.host_nombre;
+            }
+            await guardarEstadoSalaPrivada(salaId, (prev) => ({
+                ...(prev || salaRemota),
+                estado: 'jugando',
+                invitado: {
+                    id: idRed,
+                    nombre: miNombre,
+                    confirmado: false,
+                    unido_en: new Date().toISOString()
+                }
+            }));
+        }
+    }
+
+    showToast(
+        versusRivalNombre && versusRivalNombre !== 'Rival'
+            ? `Conectando con ${versusRivalNombre}... 📡`
+            : "Buscando al creador de la sala... 📡",
+        "ph-circle-notch",
+        "info"
+    );
+
+    abrirLobbyEspera();
     conectarRealtimeVersus();
+    iniciarMonitorSalaPrivada();
 
     if (versusTimeoutBusqueda) clearTimeout(versusTimeoutBusqueda);
     versusTimeoutBusqueda = setTimeout(() => {
         if (!versusPartidaEnCurso) {
-            cancelarBusquedaVersus();
+            cancelarBusquedaVersus(true);
             showToast("El creador de la sala no respondió a tiempo. ❌", "ph-warning-circle", "danger");
         }
-    }, 60000); 
+    }, 60000);
 }
 
 // Función principal para buscar rival o crear una sala de espera
@@ -915,11 +1216,237 @@ async function buscarPartidaVersus() {
 }
 
 // ========================================================
-// MOTOR REALTIME ROBUSTO: HANDSHAKE ASIMÉTRICO Y DETERMINISTA
+// MOTOR REALTIME ROBUSTO: HANDSHAKE TRIPLE (BROADCAST + PRESENCE + NUBE)
 // ========================================================
-function conectarRealtimeVersus() {
+function cancelarGraciaAbandonoRival() {
+    if (versusAbandonoGraceTimer) {
+        clearTimeout(versusAbandonoGraceTimer);
+        versusAbandonoGraceTimer = null;
+    }
+}
+
+function emitirHostAckInicio() {
+    if (!versusChannel) return;
+    const payload = {
+        id: obtenerIdRedVersus(),
+        nombre: obtenerNombreDisplay(),
+        estadios: versusEstadios,
+        estadios_meta: versusEstadiosMeta,
+        dificultad: guessrDificultad
+    };
+    const enviar = () => {
+        if (!versusChannel) return;
+        try {
+            versusChannel.send({ type: 'broadcast', event: 'host_ack_inicio', payload });
+        } catch (_) {}
+    };
+    enviar();
+    setTimeout(enviar, 250);
+    setTimeout(enviar, 650);
+}
+
+function iniciarPartidoComoHostSiListo(rivalNombre) {
+    if (rivalNombre) versusRivalNombre = rivalNombre;
+    if (versusRol !== 'jugador_1') return;
+
+    emitirHostAckInicio();
+
+    if (versusPartidaEnCurso) return;
+    versusPartidaEnCurso = true;
+    versusMatchIniciadoEn = Date.now();
+
+    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
+    if (privSalaMonitorInterval) { clearInterval(privSalaMonitorInterval); privSalaMonitorInterval = null; }
+    if (versusTimeoutBusqueda) { clearTimeout(versusTimeoutBusqueda); versusTimeoutBusqueda = null; }
+
+    try {
+        if (versusChannel) {
+            versusChannel.track({
+                id: obtenerIdRedVersus(),
+                rol: 'jugador_1',
+                nombre: obtenerNombreDisplay(),
+                estadios: versusEstadios,
+                dificultad: guessrDificultad,
+                en_curso: true
+            });
+        }
+    } catch (_) {}
+
+    if (versusPartidaId && String(versusPartidaId).startsWith('PRIV_')) {
+        guardarEstadoSalaPrivada(versusPartidaId, (prev) => ({
+            ...(prev || {}),
+            estado: 'jugando',
+            host_en_curso: true
+        }));
+    }
+
+    showToast(`¡Rival conectado: ${versusRivalNombre || 'Rival'}! Sincronizando cancha... 🚀`, "ph-lightning", "success");
+    arrancarPartidoVersus();
+}
+
+function iniciarPartidoComoInvitadoSiListo() {
+    if (versusRol !== 'jugador_2') return;
+    if (versusPartidaEnCurso) return;
+    if (!Array.isArray(versusEstadios) || versusEstadios.length < 5) return;
+
+    versusPartidaEnCurso = true;
+    versusMatchIniciadoEn = Date.now();
+    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
+    if (privSalaMonitorInterval) { clearInterval(privSalaMonitorInterval); privSalaMonitorInterval = null; }
+    if (versusGuestFailsafeTimer) { clearTimeout(versusGuestFailsafeTimer); versusGuestFailsafeTimer = null; }
+    if (versusTimeoutBusqueda) { clearTimeout(versusTimeoutBusqueda); versusTimeoutBusqueda = null; }
+
+    try {
+        if (versusChannel) {
+            versusChannel.track({
+                id: obtenerIdRedVersus(),
+                rol: 'jugador_2',
+                nombre: obtenerNombreDisplay(),
+                confirmada: true,
+                en_curso: true
+            });
+        }
+    } catch (_) {}
+
+    showToast(`¡Conectado con ${versusRivalNombre || 'Rival'}! Que empiece el partido... 🚀`, "ph-lightning", "success");
+    arrancarPartidoVersus();
+}
+
+function confirmarYArrancarComoInvitado(hostNombre, desdeHostEnVivo = true) {
+    if (hostNombre) versusRivalNombre = hostNombre;
+    if (versusRol !== 'jugador_2') return;
+
+    const idRed = obtenerIdRedVersus();
+    const miNombreLocal = obtenerNombreDisplay();
+    versusGuestConfirmEnviada = true;
+
+    const enviarConfirmacion = () => {
+        if (!versusChannel || versusHostAckRecibido) return;
+        try {
+            versusChannel.send({
+                type: 'broadcast',
+                event: 'partida_confirmada',
+                payload: { id: idRed, nombre: miNombreLocal }
+            });
+        } catch (_) {}
+    };
+
+    enviarConfirmacion();
+    try {
+        if (versusChannel) {
+            versusChannel.track({
+                id: idRed,
+                rol: 'jugador_2',
+                nombre: miNombreLocal,
+                confirmada: true,
+                en_curso: versusPartidaEnCurso
+            });
+        }
+    } catch (_) {}
+
+    if (versusPartidaId && String(versusPartidaId).startsWith('PRIV_')) {
+        guardarEstadoSalaPrivada(versusPartidaId, (prev) => ({
+            ...(prev || {}),
+            estado: 'jugando',
+            invitado: {
+                ...((prev && prev.invitado) || {}),
+                id: idRed,
+                nombre: miNombreLocal,
+                confirmado: true,
+                unido_en: (prev && prev.invitado && prev.invitado.unido_en) || new Date().toISOString()
+            }
+        }));
+    }
+
+    // Seguir enviando partida_confirmada cada 450ms hasta que el Host envíe host_ack_inicio (tolera cortes breves del Host)
+    if (!versusConfirmLoopInterval && !versusHostAckRecibido) {
+        let intentosConfirm = 0;
+        versusConfirmLoopInterval = setInterval(() => {
+            intentosConfirm++;
+            if (versusHostAckRecibido || !esModoVersus || !versusChannel || intentosConfirm > 32) {
+                clearInterval(versusConfirmLoopInterval);
+                versusConfirmLoopInterval = null;
+                return;
+            }
+            enviarConfirmacion();
+        }, 450);
+    }
+
+    if (versusHostAckRecibido) {
+        iniciarPartidoComoInvitadoSiListo();
+    } else if (desdeHostEnVivo && !versusPartidaEnCurso && !versusGuestFailsafeTimer) {
+        // Espera breve de sincronía para que Host reciba partida_confirmada y arranque a la par (si tarda >750ms entra igual y sigue avisando)
+        versusGuestFailsafeTimer = setTimeout(() => {
+            versusGuestFailsafeTimer = null;
+            if (!versusPartidaEnCurso && esModoVersus) {
+                iniciarPartidoComoInvitadoSiListo();
+            }
+        }, 750);
+    }
+}
+
+function inspeccionarPresenceVersus(canal, idRed, miNombreLocal) {
+    if (!canal || typeof canal.presenceState !== 'function') return;
+    let state = null;
+    try { state = canal.presenceState(); } catch (_) { return; }
+    if (!state || typeof state !== 'object') return;
+
+    const otros = [];
+    Object.keys(state).forEach(k => {
+        const lista = Array.isArray(state[k]) ? state[k] : [];
+        lista.forEach(p => {
+            if (p && p.id && p.id !== idRed) otros.push(p);
+        });
+    });
+
+    if (otros.length > 0) {
+        cancelarGraciaAbandonoRival();
+    }
+
+    if (versusRol === 'jugador_1') {
+        const inv = otros.find(p => p.rol === 'jugador_2') || otros[0];
+        if (inv) {
+            if (inv.nombre) versusRivalNombre = inv.nombre;
+            if (!versusPartidaEnCurso) {
+                try {
+                    canal.send({
+                        type: 'broadcast',
+                        event: 'host_datos_partida',
+                        payload: {
+                            id: idRed,
+                            nombre: miNombreLocal,
+                            estadios: versusEstadios,
+                            dificultad: guessrDificultad
+                        }
+                    });
+                } catch (_) {}
+                if (inv.confirmada || inv.en_curso) {
+                    iniciarPartidoComoHostSiListo(inv.nombre);
+                }
+            } else {
+                emitirHostAckInicio();
+            }
+        }
+    } else if (versusRol === 'jugador_2') {
+        const host = otros.find(p => p.rol === 'jugador_1') || otros[0];
+        if (host) {
+            if (host.nombre) versusRivalNombre = host.nombre;
+            if (Array.isArray(host.estadios) && host.estadios.length >= 5) {
+                versusEstadios = [...host.estadios];
+                if (host.dificultad) guessrDificultad = host.dificultad;
+                if (host.en_curso) versusHostAckRecibido = true;
+                if (!versusPartidaEnCurso) {
+                    confirmarYArrancarComoInvitado(host.nombre, true);
+                }
+            }
+        }
+    }
+}
+
+function conectarRealtimeVersus(opts = {}) {
+    const { reconexion = false } = opts || {};
     if (!supabaseClient || !versusPartidaId) return;
-    
+
     const idRed = obtenerIdRedVersus();
     const miNombreLocal = obtenerNombreDisplay();
 
@@ -927,101 +1454,135 @@ function conectarRealtimeVersus() {
         clearInterval(handshakeInterval);
         handshakeInterval = null;
     }
+    if (versusReconnectTimer) {
+        clearTimeout(versusReconnectTimer);
+        versusReconnectTimer = null;
+    }
 
     if (versusChannel) {
         const canalViejo = versusChannel;
         versusChannel = null;
-        try { supabaseClient.removeChannel(canalViejo); } catch(e) {}
+        try { supabaseClient.removeChannel(canalViejo); } catch (e) {}
     }
 
-    console.log(`[1v1] 📡 Conectando canal: sala_${versusPartidaId} | Rol: ${versusRol} | ID: ${idRed}`);
+    console.log(`[1v1] 📡 Conectando canal: sala_${versusPartidaId} | Rol: ${versusRol} | ID: ${idRed}${reconexion ? ' (reconexión)' : ''}`);
 
-    versusChannel = supabaseClient.channel(`sala_${versusPartidaId}`, {
-        config: { 
+    const canalActual = supabaseClient.channel(`sala_${versusPartidaId}`, {
+        config: {
             broadcast: { self: false },
             presence: { key: idRed }
         }
     });
+    versusChannel = canalActual;
 
-    versusChannel
+    canalActual
+        .on('presence', { event: 'sync' }, () => {
+            if (canalActual !== versusChannel) return;
+            inspeccionarPresenceVersus(canalActual, idRed, miNombreLocal);
+        })
+        .on('presence', { event: 'join' }, ({ newPresences }) => {
+            if (canalActual !== versusChannel) return;
+            if (Array.isArray(newPresences) && newPresences.some(p => p && p.id && p.id !== idRed)) {
+                cancelarGraciaAbandonoRival();
+            }
+            inspeccionarPresenceVersus(canalActual, idRed, miNombreLocal);
+        })
         .on('presence', { event: 'leave' }, ({ leftPresences }) => {
-            console.log("[1v1] 🚨 Desconexión de socket detectada:", leftPresences);
+            if (canalActual !== versusChannel) return;
             const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
-            if (versusPartidaEnCurso && !esModoBot && !partidaYaFinalizada) {
-                const idRedActual = obtenerIdRedVersus();
-                const rivalSeFue = Array.isArray(leftPresences) && leftPresences.some(p => p.id && p.id !== idRedActual);
-                if (rivalSeFue) {
+            if (!versusPartidaEnCurso || esModoBot || partidaYaFinalizada) return;
+            const idRedActual = obtenerIdRedVersus();
+            const rivalSeFue = Array.isArray(leftPresences) && leftPresences.some(p => p && p.id && p.id !== idRedActual);
+            if (!rivalSeFue) return;
+
+            // Período de gracia de 4.5s para tolerar micro-cortes móviles o vuelta desde WhatsApp sin falsos abandonos
+            cancelarGraciaAbandonoRival();
+            versusAbandonoGraceTimer = setTimeout(() => {
+                versusAbandonoGraceTimer = null;
+                const yaTermino = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
+                if (!versusPartidaEnCurso || esModoBot || yaTermino || canalActual !== versusChannel) return;
+                let rivalPresente = false;
+                try {
+                    const st = canalActual.presenceState ? canalActual.presenceState() : {};
+                    Object.keys(st || {}).forEach(k => {
+                        (st[k] || []).forEach(p => { if (p && p.id && p.id !== idRedActual) rivalPresente = true; });
+                    });
+                } catch (_) {}
+                if (!rivalPresente) {
                     manejarAbandonoRival();
                 }
-            }
+            }, 4500);
         })
         .on('broadcast', { event: 'invitado_unido' }, (response) => {
             const data = response.payload || response;
             if (data && data.id !== idRed && versusRol === 'jugador_1') {
-                console.log(`[1v1] 📥 Invitado detectado en la sala. Transmitiendo configuración oficial.`);
+                cancelarGraciaAbandonoRival();
+                console.log(`[1v1] 📥 Invitado detectado en la sala. Transmitiendo configuración.`);
                 if (data.nombre) versusRivalNombre = data.nombre;
+                actualizarEstadoLobbyPrivado(`¡${versusRivalNombre || 'Tu rival'} se unió! Sincronizando...`, 'connected');
 
-                versusChannel.send({
-                    type: 'broadcast',
-                    event: 'host_datos_partida',
-                    payload: { 
-                        id: idRed, 
-                        nombre: miNombreLocal, 
-                        estadios: versusEstadios, 
-                        dificultad: guessrDificultad 
-                    } 
-                });
+                try {
+                    canalActual.send({
+                        type: 'broadcast',
+                        event: 'host_datos_partida',
+                        payload: {
+                            id: idRed,
+                            nombre: miNombreLocal,
+                            estadios: versusEstadios,
+                            estadios_meta: versusEstadiosMeta,
+                            dificultad: guessrDificultad
+                        }
+                    });
+                } catch (_) {}
+
+                if (versusPartidaEnCurso) {
+                    emitirHostAckInicio();
+                }
             }
         })
         .on('broadcast', { event: 'host_datos_partida' }, (response) => {
             const data = response.payload || response;
             if (data && data.id !== idRed && versusRol === 'jugador_2') {
+                cancelarGraciaAbandonoRival();
                 console.log(`[1v1] 📥 Datos del Host recibidos con éxito.`);
                 if (data.nombre) versusRivalNombre = data.nombre;
-                if (data.estadios && data.estadios.length > 0) versusEstadios = data.estadios;
+                if (Array.isArray(data.estadios) && data.estadios.length >= 5) versusEstadios = data.estadios;
+                if (Array.isArray(data.estadios_meta) && data.estadios_meta.length >= 5) versusEstadiosMeta = data.estadios_meta;
                 if (data.dificultad) guessrDificultad = data.dificultad;
 
-                const enviarConfirmacion = () => {
-                    if (versusChannel) {
-                        versusChannel.send({
-                            type: 'broadcast',
-                            event: 'partida_confirmada',
-                            payload: { id: idRed, nombre: miNombreLocal } 
-                        });
-                    }
-                };
-                enviarConfirmacion();
-                setTimeout(enviarConfirmacion, 200);
-                setTimeout(enviarConfirmacion, 500);
-
-                if (!versusPartidaEnCurso) {
-                    versusPartidaEnCurso = true;
-                    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
-                    showToast(`¡Conectado con ${versusRivalNombre}! Que empiece el partido... 🚀`, "ph-lightning", "success");
-                    arrancarPartidoVersus();
-                }
+                confirmarYArrancarComoInvitado(data.nombre, true);
             }
         })
         .on('broadcast', { event: 'partida_confirmada' }, (response) => {
             const data = response.payload || response;
             if (data && data.id !== idRed && versusRol === 'jugador_1') {
-                if (data.nombre) versusRivalNombre = data.nombre;
+                cancelarGraciaAbandonoRival();
                 console.log(`[1v1] 📥 Confirmación final recibida. ¡Arrancando partido!`);
-
+                iniciarPartidoComoHostSiListo(data.nombre);
+            }
+        })
+        .on('broadcast', { event: 'host_ack_inicio' }, (response) => {
+            const data = response.payload || response;
+            if (data && data.id !== idRed && versusRol === 'jugador_2') {
+                cancelarGraciaAbandonoRival();
+                versusHostAckRecibido = true;
+                if (versusConfirmLoopInterval) { clearInterval(versusConfirmLoopInterval); versusConfirmLoopInterval = null; }
+                if (data.nombre) versusRivalNombre = data.nombre;
+                if (Array.isArray(data.estadios) && data.estadios.length >= 5) versusEstadios = data.estadios;
+                if (Array.isArray(data.estadios_meta) && data.estadios_meta.length >= 5) versusEstadiosMeta = data.estadios_meta;
+                if (data.dificultad) guessrDificultad = data.dificultad;
                 if (!versusPartidaEnCurso) {
-                    versusPartidaEnCurso = true;
-                    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
-                    showToast(`¡Rival conectado: ${versusRivalNombre}! Sincronizando cancha... 🚀`, "ph-lightning", "success");
-                    arrancarPartidoVersus();
+                    iniciarPartidoComoInvitadoSiListo();
                 }
             }
         })
         .on('broadcast', { event: 'rival_voto' }, (response) => {
             const data = response.payload || response;
             if (!data || data.id === idRed) return;
+            cancelarGraciaAbandonoRival();
             if (data.ronda && Number(data.ronda) !== Number(guessrRondaActual)) return;
             console.log("[1v1] Voto recibido del oponente:", data);
-            
+
             rivalGuessConfirmado = true;
             rivalDataRonda = data;
 
@@ -1034,11 +1595,13 @@ function conectarRealtimeVersus() {
         })
         .on('broadcast', { event: 'rival_taunt' }, (response) => {
             const data = response.payload || response;
+            cancelarGraciaAbandonoRival();
             if (data && data.emoji) {
                 mostrarTauntEnPantalla(data.emoji, false);
             }
         })
         .on('broadcast', { event: 'rival_listo_siguiente' }, () => {
+            cancelarGraciaAbandonoRival();
             rivalListoSiguiente = true;
             if (miListoSiguiente) {
                 ejecutarPasoDeRondaVersus();
@@ -1047,10 +1610,12 @@ function conectarRealtimeVersus() {
             }
         })
         .on('broadcast', { event: 'forzar_siguiente_ronda' }, () => {
+            cancelarGraciaAbandonoRival();
             console.log("[1v1] Avance forzado sincronizado por inactividad.");
             ejecutarPasoDeRondaVersus();
         })
         .on('broadcast', { event: 'rival_abandono' }, () => {
+            cancelarGraciaAbandonoRival();
             console.log("[1v1] El oponente abandonó la sesión.");
             const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
             if (!partidaYaFinalizada) {
@@ -1058,43 +1623,86 @@ function conectarRealtimeVersus() {
             }
         })
         .subscribe((status) => {
+            if (canalActual !== versusChannel) return;
             console.log(`[1v1] 🚦 Estado WebSocket (${versusRol}): ${status}`);
+
             if (status === 'SUBSCRIBED') {
-                versusChannel.track({ id: idRed });
+                const trackPayload = (versusRol === 'jugador_1')
+                    ? { id: idRed, rol: 'jugador_1', nombre: miNombreLocal, estadios: versusEstadios, dificultad: guessrDificultad, en_curso: versusPartidaEnCurso }
+                    : { id: idRed, rol: 'jugador_2', nombre: miNombreLocal, confirmada: versusGuestConfirmEnviada, en_curso: versusPartidaEnCurso };
+                try { canalActual.track(trackPayload); } catch (_) {}
+
+                if (versusRol === 'jugador_1' && !versusPartidaEnCurso) {
+                    actualizarEstadoLobbyPrivado('Sala activa · Esperando a tu rival...', 'waiting');
+                }
+
+                // Si reconectamos en medio de una partida y ya habíamos votado esta ronda, re-enviamos el voto
+                if (reconexion && versusPartidaEnCurso && miGuessConfirmado && window._sg2MiResultadoRondaVersus) {
+                    try {
+                        canalActual.send({
+                            type: 'broadcast',
+                            event: 'rival_voto',
+                            payload: {
+                                id: idRed,
+                                ronda: guessrRondaActual,
+                                lat: window._sg2MiResultadoRondaVersus.lat,
+                                lng: window._sg2MiResultadoRondaVersus.lng,
+                                puntos: window._sg2MiResultadoRondaVersus.puntos,
+                                distancia: window._sg2MiResultadoRondaVersus.distancia
+                            }
+                        });
+                    } catch (_) {}
+                }
 
                 if (handshakeInterval) clearInterval(handshakeInterval);
+                if (!versusPartidaEnCurso) {
+                    if (versusRol === 'jugador_2') {
+                        const pingInvitado = () => {
+                            if (canalActual !== versusChannel || versusPartidaEnCurso) return;
+                            try {
+                                canalActual.send({
+                                    type: 'broadcast',
+                                    event: 'invitado_unido',
+                                    payload: { id: idRed, nombre: miNombreLocal }
+                                });
+                            } catch (_) {}
+                        };
+                        pingInvitado();
+                        handshakeInterval = setInterval(pingInvitado, 450);
+                    } else if (versusRol === 'jugador_1') {
+                        const pingHost = () => {
+                            if (canalActual !== versusChannel || versusPartidaEnCurso) return;
+                            try {
+                                canalActual.send({
+                                    type: 'broadcast',
+                                    event: 'host_datos_partida',
+                                    payload: {
+                                        id: idRed,
+                                        nombre: miNombreLocal,
+                                        estadios: versusEstadios,
+                                        estadios_meta: versusEstadiosMeta,
+                                        dificultad: guessrDificultad
+                                    }
+                                });
+                            } catch (_) {}
+                        };
+                        pingHost();
+                        handshakeInterval = setInterval(pingHost, 450);
+                    }
+                }
 
-                if (versusRol === 'jugador_2') {
-                    versusChannel.send({ 
-                        type: 'broadcast', 
-                        event: 'invitado_unido', 
-                        payload: { id: idRed, nombre: miNombreLocal } 
-                    });
-
-                    handshakeInterval = setInterval(() => {
-                        if (versusChannel && !versusPartidaEnCurso) {
-                            versusChannel.send({ 
-                                type: 'broadcast', 
-                                event: 'invitado_unido', 
-                                payload: { id: idRed, nombre: miNombreLocal } 
-                            });
+                inspeccionarPresenceVersus(canalActual, idRed, miNombreLocal);
+            } else if ((status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && esModoVersus && !esModoBot && versusPartidaId) {
+                if (!versusPartidaEnCurso && versusRol === 'jugador_1') {
+                    actualizarEstadoLobbyPrivado('Reconectando sala...', 'reconnecting');
+                }
+                if (!versusReconnectTimer) {
+                    versusReconnectTimer = setTimeout(() => {
+                        versusReconnectTimer = null;
+                        if (esModoVersus && !esModoBot && versusPartidaId) {
+                            conectarRealtimeVersus({ reconexion: true });
                         }
-                    }, 400);
-                } else if (versusRol === 'jugador_1') {
-                    handshakeInterval = setInterval(() => {
-                        if (versusChannel && !versusPartidaEnCurso) {
-                            versusChannel.send({
-                                type: 'broadcast',
-                                event: 'host_datos_partida',
-                                payload: { 
-                                    id: idRed, 
-                                    nombre: miNombreLocal, 
-                                    estadios: versusEstadios, 
-                                    dificultad: guessrDificultad 
-                                } 
-                            });
-                        }
-                    }, 400);
+                    }, 1200);
                 }
             }
         });
@@ -1783,6 +2391,14 @@ async function arrancarPartidoVersus() {
         clearInterval(handshakeInterval);
         handshakeInterval = null;
     }
+    if (privSalaMonitorInterval) {
+        clearInterval(privSalaMonitorInterval);
+        privSalaMonitorInterval = null;
+    }
+    if (versusGuestFailsafeTimer) {
+        clearTimeout(versusGuestFailsafeTimer);
+        versusGuestFailsafeTimer = null;
+    }
     
     cerrarLobbyEspera();
 
@@ -1809,7 +2425,19 @@ async function arrancarPartidoVersus() {
     });
 
     let intentos = 0;
-    while ((!catalogoGlobal || catalogoGlobal.length === 0) && intentos < 25) {
+    const estadiosListosParaArrancar = () => {
+        if (Array.isArray(versusEstadiosMeta) && versusEstadiosMeta.length >= 5) return true;
+        const pool = (typeof catalogoGlobal !== 'undefined' && catalogoGlobal.length > 0)
+            ? catalogoGlobal
+            : (typeof estadiosCargados !== 'undefined' ? estadiosCargados : []);
+        if (!pool || pool.length === 0) return false;
+        if (!Array.isArray(versusEstadios) || versusEstadios.length === 0) return true;
+        return versusEstadios.every(nom => {
+            const target = String(nom || '').trim().toLowerCase();
+            return pool.some(e => String(bscarPropiedad(e, 'Estadio') || '').trim().toLowerCase() === target);
+        });
+    };
+    while (!estadiosListosParaArrancar() && intentos < 40) {
         await new Promise(r => setTimeout(r, 150));
         intentos++;
     }
@@ -2103,8 +2731,12 @@ const disp=poolActual.filter(f=>{const l=bscarPropiedad(f,'Link del Video').toSt
 // === REEMPLAZA DESDE ACÁ ===
     if (esModoVersus) {
         const nombreEstadioOficial = versusEstadios[guessrRondaActual - 1];
-        guessrEstadioCorrecto = (catalogoGlobal.length > 0 ? catalogoGlobal : estadiosCargados).find(e => bscarPropiedad(e, 'Estadio') === nombreEstadioOficial);
-        
+        const targetNorm = String(nombreEstadioOficial || '').trim().toLowerCase();
+        guessrEstadioCorrecto = poolActual.find(e => String(bscarPropiedad(e, 'Estadio') || '').trim().toLowerCase() === targetNorm);
+        if (!guessrEstadioCorrecto && Array.isArray(versusEstadiosMeta) && versusEstadiosMeta.length >= guessrRondaActual) {
+            guessrEstadioCorrecto = versusEstadiosMeta.find(e => String(bscarPropiedad(e, 'Estadio') || '').trim().toLowerCase() === targetNorm) || versusEstadiosMeta[guessrRondaActual - 1];
+        }
+
         if (!guessrEstadioCorrecto) {
             showToast("Error al cargar el estadio del versus 🚨", "ph-warning-circle", "danger");
             cerrarModalVideo();
