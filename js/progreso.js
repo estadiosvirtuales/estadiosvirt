@@ -8,6 +8,65 @@ var colaPremiosPendientes = [];
 window.colaPremiosPendientes = colaPremiosPendientes;
 var xpPremioEnPantalla = 0;
 window.xpPremioEnPantalla = xpPremioEnPantalla;
+var premioActualEnPantalla = null;
+window.premioActualEnPantalla = null;
+var _evPremiosEncoladosSesion = new Set();
+
+// 🇦🇷 Calendario canónico de Estadios Virtuales (America/Argentina/Buenos_Aires, UTC-3)
+function obtenerPartesFechaArgentina(fechaBase = new Date()) {
+    try {
+        const fmt = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Argentina/Buenos_Aires',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        });
+        const parts = fmt.formatToParts(fechaBase);
+        const y = Number(parts.find(p => p.type === 'year')?.value);
+        const m = Number(parts.find(p => p.type === 'month')?.value);
+        const d = Number(parts.find(p => p.type === 'day')?.value);
+        if (y && m && d) return { year: y, month: m, day: d };
+    } catch (_) {}
+    const argMs = fechaBase.getTime() - (3 * 60 * 60 * 1000);
+    const dArg = new Date(argMs);
+    return { year: dArg.getUTCFullYear(), month: dArg.getUTCMonth() + 1, day: dArg.getUTCDate() };
+}
+
+function obtenerFechaArgentina(offsetDias = 0) {
+    const p = obtenerPartesFechaArgentina(new Date());
+    const refUtc = new Date(Date.UTC(p.year, p.month - 1, p.day + (Number(offsetDias) || 0)));
+    const y = refUtc.getUTCFullYear();
+    const m = String(refUtc.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(refUtc.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function obtenerFechaVisualArgentina(offsetDias = 0) {
+    const iso = obtenerFechaArgentina(offsetDias);
+    const [, m, d] = iso.split('-');
+    return `${d}/${m}`;
+}
+
+function obtenerRangoSemanaPasadaArgentina() {
+    const p = obtenerPartesFechaArgentina(new Date());
+    const hoyUtc = new Date(Date.UTC(p.year, p.month - 1, p.day));
+    const diaSemana = hoyUtc.getUTCDay(); // 0=Dom..6=Sab
+    const diasHaciaAtras = diaSemana === 0 ? 7 : diaSemana;
+    const domingoUtc = new Date(Date.UTC(p.year, p.month - 1, p.day - diasHaciaAtras));
+    const lunesUtc = new Date(Date.UTC(domingoUtc.getUTCFullYear(), domingoUtc.getUTCMonth(), domingoUtc.getUTCDate() - 6));
+    const fmtDate = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    const fechaLunes = fmtDate(lunesUtc);
+    const fechaDomingo = fmtDate(domingoUtc);
+    return {
+        fechaSemanaStr: fechaLunes,
+        inicioISO: new Date(`${fechaLunes}T00:00:00.000-03:00`).toISOString(),
+        cierreISO: new Date(`${fechaDomingo}T23:59:59.999-03:00`).toISOString()
+    };
+}
+window.obtenerPartesFechaArgentina = obtenerPartesFechaArgentina;
+window.obtenerFechaArgentina = obtenerFechaArgentina;
+window.obtenerFechaVisualArgentina = obtenerFechaVisualArgentina;
+window.obtenerRangoSemanaPasadaArgentina = obtenerRangoSemanaPasadaArgentina;
 
 var NIVELES=(function(){
 const n=[];
@@ -143,7 +202,9 @@ if(userStats.partidasVersus===undefined) {
 }
 if(userStats.puntosHabilidad===undefined) userStats.puntosHabilidad = 0;
 if(!userStats.mejorasJugadores || typeof userStats.mejorasJugadores !== 'object') userStats.mejorasJugadores = {};
+if(!Array.isArray(userStats.premiosReclamados)) userStats.premiosReclamados = [];
 userStats.nivelActual=calcularNivelIdx(userStats.xpTotal);
+window.userStats = userStats;
 // 🛡️ Blindaje de recompensas de nivel ya vistas (evita reabrir sobres desde Nivel 1 tras actualizaciones o cambio de dispositivo)
 if (userStats.nivelRecompensaVisto === undefined || userStats.nivelRecompensaVisto === null) {
     userStats.nivelRecompensaVisto = userStats.nivelActual;
@@ -179,6 +240,7 @@ function guardarStats(){
             sincronizarPerfilSupabase(idSincro, userStats.xpTotal, userStats);
         }
     }
+    if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
 }
 
 function calcularNivelIdx(xp){for(let i=NIVELES.length-1;i>=0;i--){if(xp>=NIVELES[i].min)return i;}return 0;}
@@ -199,6 +261,33 @@ if(nivelDespues>nivelAntes){
 }
 }
 
+function actualizarChipsV2HeaderYHome() {
+    try {
+        const racha = (typeof userStats !== 'undefined' && userStats.rachaActual) ? userStats.rachaActual : 1;
+        const sp = (typeof userStats !== 'undefined' && userStats.puntosHabilidad) ? userStats.puntosHabilidad : 0;
+        const elRacha = document.getElementById('hdr-chip-racha-val');
+        const elSp = document.getElementById('hdr-chip-sp-val');
+        if (elRacha) elRacha.textContent = `Racha ${racha}d`;
+        if (elSp) elSp.textContent = `${sp} SP`;
+
+        const grlPill = document.getElementById('home-carrera-grl-pill');
+        if (grlPill) {
+            const ovr = typeof calcularOvrEquipoOnce === 'function' ? calcularOvrEquipoOnce() : 0;
+            grlPill.textContent = ovr > 0 ? `GRL ${ovr}` : 'CLUB & DT';
+        }
+
+        const catBadge = document.getElementById('home-stadium-count-badge');
+        if (catBadge && typeof catalogoGlobal !== 'undefined' && Array.isArray(catalogoGlobal) && catalogoGlobal.length > 0) {
+            catBadge.textContent = `${catalogoGlobal.length} canchas`;
+        }
+    } catch (e) {}
+}
+window.actualizarChipsV2HeaderYHome = actualizarChipsV2HeaderYHome;
+document.addEventListener('DOMContentLoaded', () => {
+    actualizarChipsV2HeaderYHome();
+    setTimeout(actualizarChipsV2HeaderYHome, 1200);
+});
+
 function ancestralHeaderNivel(){
 const badge=document.getElementById('header-level-badge');
 const dot=document.getElementById('header-level-dot');
@@ -206,6 +295,7 @@ const label=document.getElementById('header-level-label');
 const nivel=NIVELES[calcularNivelIdx(userStats.xpTotal)];
 const userPos=getPref('ev_user_pos','DT');
 if(badge&&dot&&label){badge.style.display='flex';dot.style.background=nivel.color;dot.style.boxShadow=`0 0 6px ${nivel.color}`;label.innerHTML=nivel.emoji+' '+userPos;}
+actualizarChipsV2HeaderYHome();
 }
 
 function dispararEfectoLucesGaming() {
@@ -237,19 +327,23 @@ function dispararEfectoLucesGaming() {
     }, 3200);
 }
 
-function dispararEfectoPackOpening() {
+function dispararEfectoPackOpening(accentHex) {
     const viejo = document.querySelector('.ev-pack-lights-overlay');
     if (viejo) viejo.remove();
 
     const fxContainer = document.createElement('div');
     fxContainer.className = 'ev-pack-lights-overlay';
 
+    const glowStyle = accentHex
+        ? ` style="background: radial-gradient(circle, ${accentHex}55 0%, transparent 68%);"`
+        : '';
+
     fxContainer.innerHTML = `
         <div class="ev-corner-spot top-left"></div>
         <div class="ev-corner-spot top-right"></div>
         <div class="ev-corner-spot bottom-left"></div>
         <div class="ev-corner-spot bottom-right"></div>
-        <div class="ev-center-ambient-glow"></div>
+        <div class="ev-center-ambient-glow"${glowStyle}></div>
     `;
 
     document.body.appendChild(fxContainer);
@@ -283,14 +377,77 @@ function dispararEfectoLucesDelicadas() {
 }
 window.dispararEfectoLucesDelicadas = dispararEfectoLucesDelicadas;
 
-function mostrarLevelUp(nivel){
-const overlay=document.getElementById('levelup-overlay');
-document.getElementById('levelup-icon').innerHTML=`<img src="${nivel.iconUrl}" style="width:200px; height:200px; object-fit:contain; filter:drop-shadow(0 0 20px ${nivel.color});">`;
-document.getElementById('levelup-title').textContent='¡Subiste de nivel!';
-document.getElementById('levelup-sub').innerHTML=`Ahora sos <b style="color:${nivel.color};">${nivel.nombre}</b>`;
-overlay.classList.add('active');
-dispararEfectoLucesGaming();
-setTimeout(() => { if (typeof lanzarConfetti === 'function') lanzarConfetti('oro'); }, 200);
+function mostrarLevelUp(nivel) {
+    const overlay = document.getElementById('levelup-overlay');
+    if (!overlay || !nivel) return;
+
+    const lvlIdx = NIVELES.indexOf(nivel) >= 0
+        ? NIVELES.indexOf(nivel)
+        : (typeof userStats !== 'undefined' && userStats.nivelActual ? Number(userStats.nivelActual) : 1);
+
+    const tier = (typeof window.obtenerTierSobrePorNivel === 'function')
+        ? window.obtenerTierSobrePorNivel(lvlIdx)
+        : {
+            tierNum: 2, btnClass: 'emerald', kicker: 'TITULAR', packName: 'SOBRE PLATA',
+            tierShort: 'PLATA', accentHex: '#34d399',
+            glowRgba: 'rgba(16, 185, 129, 0.22)',
+            borderRgba: 'rgba(52, 211, 153, 0.48)',
+            shadowRgba: 'rgba(16, 185, 129, 0.18)'
+        };
+
+    const box = document.getElementById('levelup-box');
+    if (box) {
+        box.classList.remove('ev2-tier-bronce', 'ev2-tier-plata', 'ev2-tier-oro', 'ev2-tier-esmeralda', 'ev2-tier-zafiro', 'ev2-tier-icono');
+        if (tier.tierClass) box.classList.add(tier.tierClass);
+        box.style.setProperty('--ev2-lvl-glow', tier.glowRgba);
+        box.style.setProperty('--ev2-lvl-border', tier.borderRgba);
+        box.style.setProperty('--ev2-lvl-shadow', tier.shadowRgba);
+    }
+
+    const topPill = document.getElementById('levelup-top-pill');
+    if (topPill) {
+        topPill.className = 'ev2-modal-top-pill ev2-lvl-pill';
+        topPill.textContent = `NIVEL ${lvlIdx} ALCANZADO · ${tier.tierShort}`;
+    }
+
+    document.getElementById('levelup-icon').innerHTML =
+        `<img src="${nivel.iconUrl}" alt="${nivel.nombre}" style="filter:drop-shadow(0 12px 22px rgba(0,0,0,0.75)) drop-shadow(0 0 22px ${tier.accentHex}70);">`;
+    document.getElementById('levelup-title').textContent = '¡SUBISTE DE NIVEL!';
+    document.getElementById('levelup-sub').innerHTML = `Ahora sos <b class="ev2-lvl-rank-name">${nivel.nombre}</b>`;
+
+    const ovrEl = document.getElementById('levelup-stat-ovr');
+    if (ovrEl) ovrEl.textContent = `GRL ${nivel.ovr || 50}`;
+
+    // Detectar si este salto desbloquea al menos un sobre de jugador pendiente
+    const salto = window._ultimoSaltoNivel;
+    const desde = salto ? Number(salto.desde) : Math.max(0, lvlIdx - 1);
+    const hasta = salto ? Number(salto.hasta) : lvlIdx;
+    const tieneSobreNuevo = (typeof AVATARES_LISTA !== 'undefined' && Array.isArray(AVATARES_LISTA))
+        ? AVATARES_LISTA.some(a => a.nivel > desde && a.nivel <= hasta)
+        : false;
+
+    const packLbl = document.getElementById('levelup-stat-pack-lbl');
+    const packVal = document.getElementById('levelup-stat-pack-val');
+    if (packLbl && packVal) {
+        if (tieneSobreNuevo) {
+            packLbl.textContent = 'RECOMPENSA LISTA';
+            packVal.textContent = tier.packName;
+        } else {
+            packLbl.textContent = 'CATEGORÍA';
+            packVal.textContent = tier.kicker;
+        }
+    }
+
+    const closeBtn = document.getElementById('levelup-close-btn');
+    if (closeBtn) {
+        closeBtn.className = `ev2-cta-btn ${tier.btnClass} levelup-close`;
+        closeBtn.textContent = tieneSobreNuevo ? 'ABRIR MI SOBRE' : 'CONTINUAR';
+    }
+
+    overlay.classList.add('active');
+    if (typeof window.reproducirSonido === 'function') window.reproducirSonido('nivel_up');
+    dispararEfectoLucesGaming();
+    setTimeout(() => { if (typeof lanzarConfetti === 'function') lanzarConfetti('oro'); }, 200);
 }
 function cerrarLevelUp(){
     if (typeof window.detenerConfetti === 'function') window.detenerConfetti();
@@ -310,22 +467,35 @@ window.mostrarModalPremio = function(data) {
     const overlay = document.getElementById('reward-overlay');
     if (!overlay) return;
 
-    xpPremioEnPantalla = Number(data.xp) || 0;
+    premioActualEnPantalla = data || null;
+    window.premioActualEnPantalla = premioActualEnPantalla;
+    xpPremioEnPantalla = Number(data && data.xp) || 0;
+    window.xpPremioEnPantalla = xpPremioEnPantalla;
+
+    const topBadge = document.getElementById('reward-top-badge');
+    if (topBadge) {
+        topBadge.textContent = data.badgeSuperior || 'PODIO OFICIAL · PUESTO #1';
+    }
+    const posLbl = document.getElementById('reward-cap-pos-lbl');
+    if (posLbl) {
+        posLbl.textContent = data.capLabel || 'POSICIÓN';
+    }
 
     document.getElementById('reward-icon').innerHTML = data.icono;
     document.getElementById('reward-title').textContent = data.titulo;
     document.getElementById('reward-sub').textContent = data.subtitulo;
-    document.getElementById('reward-pill-label').textContent = data.botinNombre;
+    document.getElementById('reward-pill-label').textContent = data.botinNombre || '#1 OFICIAL';
     document.getElementById('reward-pill-xp').textContent = `+${xpPremioEnPantalla.toLocaleString('es-AR')} XP`;
     
     const btn = document.getElementById('reward-claim-btn');
     if (btn) {
-        btn.innerHTML = `<span>¡Reclamar Premio!</span> <img src="cohete.webp" alt="Cohete" class="reward-btn-cohete">`;
+        btn.textContent = 'RECLAMAR PREMIO';
     }
 
     overlay.style.display = 'flex';
     overlay.classList.add('active');
-    lanzarConfetti();
+    if (typeof window.reproducirSonido === 'function') window.reproducirSonido('victoria');
+    lanzarConfetti('oro');
 };
 
 window.cerrarModalPremio = function() {
@@ -336,10 +506,27 @@ window.cerrarModalPremio = function() {
         overlay.style.display = 'none';
     }
 
+    // 🛡️ Recién al confirmar el reclamo marcamos el premio como acreditado en local + nube
+    if (premioActualEnPantalla && premioActualEnPantalla.premioKey) {
+        const pk = premioActualEnPantalla.premioKey;
+        const idUsuario = getUserId();
+        localStorage.setItem(`${pk}_${idUsuario}`, '1');
+        if (!Array.isArray(userStats.premiosReclamados)) userStats.premiosReclamados = [];
+        if (!userStats.premiosReclamados.includes(pk)) {
+            userStats.premiosReclamados.push(pk);
+        }
+    }
+    premioActualEnPantalla = null;
+    window.premioActualEnPantalla = null;
+
     if (xpPremioEnPantalla > 0) {
-        agregarXP(xpPremioEnPantalla);
-        showToast(`¡+${xpPremioEnPantalla.toLocaleString('es-AR')} XP acreditados a tu cuenta! 🚀`, 'ph-sparkle', 'success');
+        const xpAcreditar = xpPremioEnPantalla;
         xpPremioEnPantalla = 0;
+        window.xpPremioEnPantalla = 0;
+        agregarXP(xpAcreditar);
+        showToast(`¡+${xpAcreditar.toLocaleString('es-AR')} XP acreditados a tu cuenta!`, 'ph-sparkle', 'success');
+    } else {
+        guardarStats();
     }
 
     if (colaPremiosPendientes.length > 0) {
@@ -348,12 +535,30 @@ window.cerrarModalPremio = function() {
     }
 };
 
+function _esNombreValidoParaPremio(nombre, puntaje = 0) {
+    const n = String(nombre || '').trim();
+    if (!n) return false;
+    const k = n.toLowerCase();
+    if (k === 'anónimo' || k === 'anonimo' || k === 'jugador' || k === 'invitado') return false;
+    if (k.includes('test') || k.includes('prueba')) return false;
+    if (typeof esRegistroBot === 'function' && esRegistroBot(n, puntaje)) return false;
+    return true;
+}
+
+function _premioYaEntregadoOEncolado(premioKeyBase, idUsuario) {
+    if (!premioKeyBase) return true;
+    if (_evPremiosEncoladosSesion.has(premioKeyBase)) return true;
+    if (localStorage.getItem(`${premioKeyBase}_${idUsuario}`) === '1') return true;
+    if (Array.isArray(userStats.premiosReclamados) && userStats.premiosReclamados.includes(premioKeyBase)) return true;
+    return false;
+}
+
 async function verificarPremiosPendientes() {
     if (!supabaseClient) return;
     const idUsuario = getUserId();
     const u = obtenerUsuarioLogueado();
     const miNombre = (getPref('ev_custom_nick', '') || (u ? u.name.split(' ')[0] : '')).trim();
-    if (!miNombre || miNombre === 'Jugador' || miNombre === 'Invitado') return;
+    if (!_esNombreValidoParaPremio(miNombre, 0)) return;
     const miNombreLower = miNombre.toLowerCase();
 
     const nivelIdx = calcularNivelIdx(userStats.xpTotal);
@@ -361,32 +566,28 @@ async function verificarPremiosPendientes() {
     const nivelSig = NIVELES[Math.min(nivelIdx + 1, NIVELES.length - 1)];
     const spanNivel = (nivelSig.min === Infinity ? 12000 : (nivelSig.min - nivelActual.min)) || 8000;
 
-    // 1. 📅 RECOMPENSA RETO DIARIO (10% DEL NIVEL AL #1 DE AYER)
+    // 1. 📅 RECOMPENSA RETO DIARIO (10% DEL NIVEL AL #1 DE AYER · HORARIO ARGENTINA UTC-3)
     try {
-        const ayer = new Date();
-        ayer.setDate(ayer.getDate() - 1);
-        const fechaAyerStr = ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0');
+        const fechaAyerStr = obtenerFechaArgentina(-1);
         const claveDiarioAyer = 'diario_' + fechaAyerStr;
-        const storageDiarioKey = `ev_premio_diario_${fechaAyerStr}_${idUsuario}`;
+        const premioDiarioKey = `ev_premio_diario_${fechaAyerStr}`;
 
-        if (!localStorage.getItem(storageDiarioKey)) {
+        if (!_premioYaEntregadoOEncolado(premioDiarioKey, idUsuario)) {
             const { data: rankingAyer, error: errDiario } = await supabaseClient
                 .from('ranking')
                 .select('nombre, puntaje')
                 .eq('juego', claveDiarioAyer)
                 .order('puntaje', { ascending: false })
-                .limit(50);
+                .limit(200);
 
             if (!errDiario && rankingAyer && rankingAyer.length > 0) {
                 const mejorPorJugador = {};
                 rankingAyer.forEach(row => {
                     const n = (row.nombre || '').trim();
-                    const p = row.puntaje || 0;
-                    if (!n) return;
+                    const p = Number(row.puntaje) || 0;
+                    if (!_esNombreValidoParaPremio(n, p)) return;
                     const k = n.toLowerCase();
-                    if (k.includes('test') || k.includes('prueba')) return;
-                    if (typeof esRegistroBot === 'function' && esRegistroBot(n, p)) return;
-                    if (n && (!mejorPorJugador[k] || p > mejorPorJugador[k].puntaje)) {
+                    if (!mejorPorJugador[k] || p > mejorPorJugador[k].puntaje) {
                         mejorPorJugador[k] = { nombre: n, puntaje: p };
                     }
                 });
@@ -394,13 +595,15 @@ async function verificarPremiosPendientes() {
 
                 if (tablaAyer.length > 0 && tablaAyer[0].puntaje > 0 && tablaAyer[0].nombre.trim().toLowerCase() === miNombreLower) {
                     const xpPremio = Math.max(400, Math.round(spanNivel * 0.10));
-                    localStorage.setItem(storageDiarioKey, '1');
+                    _evPremiosEncoladosSesion.add(premioDiarioKey);
 
                     colaPremiosPendientes.push({
+                        premioKey: premioDiarioKey,
+                        badgeSuperior: 'PODIO OFICIAL · PUESTO #1',
                         icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla Oro">',
-                        titulo: '¡Rey del Reto Diario!',
+                        titulo: 'REY DEL RETO DIARIO',
                         subtitulo: `Ayer coronaste el puesto #1 con ${tablaAyer[0].puntaje.toLocaleString('es-AR')} puntos. Tu precisión aérea no tuvo rival.`,
-                        botinNombre: 'Premio',
+                        botinNombre: '#1 AYER',
                         xp: xpPremio
                     });
                 }
@@ -410,36 +613,27 @@ async function verificarPremiosPendientes() {
         console.warn("Aviso en verificación de premio diario:", e);
     }
 
-    // 2. ⚔️ RECOMPENSA PODIO SEMANAL 1 VS 1 (1º: 40%, 2º: 30%, 3º: 20% DEL NIVEL)
+    // 2. ⚔️ RECOMPENSA PODIO SEMANAL 1 VS 1 (1º: 40%, 2º: 30%, 3º: 20% DEL NIVEL · LUN-DOM ARGENTINA)
     try {
-        const ahora = new Date();
-        const diaSemana = ahora.getDay();
-        const diasHaciaAtras = diaSemana === 0 ? 7 : diaSemana;
-        
-        // Domingo de cierre exacto de la semana pasada (23:59:59.999)
-        const domingoCierre = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - diasHaciaAtras, 23, 59, 59, 999);
-        // Lunes de inicio exacto de la semana pasada (00:00:00.000)
-        const lunesInicio = new Date(domingoCierre.getFullYear(), domingoCierre.getMonth(), domingoCierre.getDate() - 6, 0, 0, 0, 0);
+        const { fechaSemanaStr, inicioISO, cierreISO } = obtenerRangoSemanaPasadaArgentina();
+        const premioSemanaKey = `ev_premio_semanal_${fechaSemanaStr}`;
 
-        const fechaSemanaStr = `${lunesInicio.getFullYear()}-${String(lunesInicio.getMonth() + 1).padStart(2, '0')}-${String(lunesInicio.getDate()).padStart(2, '0')}`;
-        const storageSemanaKey = `ev_premio_semanal_${fechaSemanaStr}_${idUsuario}`;
-
-        if (!localStorage.getItem(storageSemanaKey)) {
+        if (!_premioYaEntregadoOEncolado(premioSemanaKey, idUsuario)) {
             const { data: victoriasRaw, error: errSemana } = await supabaseClient
                 .from('victorias_versus')
                 .select('nombre')
-                .gte('created_at', lunesInicio.toISOString())
-                .lte('created_at', domingoCierre.toISOString());
+                .gte('created_at', inicioISO)
+                .lte('created_at', cierreISO)
+                .limit(2000);
 
             if (!errSemana && victoriasRaw && victoriasRaw.length > 0) {
                 const conteo = {};
                 victoriasRaw.forEach(row => {
                     const n = (row.nombre || '').trim();
-                    if (n) {
-                        const k = n.toLowerCase();
-                        if (!conteo[k]) conteo[k] = { nombre: n, victorias: 0 };
-                        conteo[k].victorias++;
-                    }
+                    if (!_esNombreValidoParaPremio(n, 0)) return;
+                    const k = n.toLowerCase();
+                    if (!conteo[k]) conteo[k] = { nombre: n, victorias: 0 };
+                    conteo[k].victorias++;
                 });
                 const podio = Object.values(conteo).sort((a, b) => b.victorias - a.victorias).slice(0, 3);
                 const puesto = podio.findIndex(p => p.nombre.trim().toLowerCase() === miNombreLower && p.victorias > 0);
@@ -448,31 +642,36 @@ async function verificarPremiosPendientes() {
                     const porcentajes = [0.40, 0.30, 0.20];
                     const mult = porcentajes[puesto];
                     const xpPremio = Math.max(800, Math.round(spanNivel * mult));
-                    localStorage.setItem(storageSemanaKey, '1');
+                    _evPremiosEncoladosSesion.add(premioSemanaKey);
 
                     const configs = [
                         {
+                            badgeSuperior: 'PODIO SEMANAL · PUESTO #1',
                             icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Oro">',
-                            titulo: '¡Campeón de la Semana!',
+                            titulo: 'CAMPEÓN DE LA SEMANA',
                             subtitulo: 'Te consagraste en el puesto #1 del 1 vs 1 semanal. La gloria es tuya.',
-                            botin: 'Premio'
+                            botin: '#1 SEMANAL'
                         },
                         {
+                            badgeSuperior: 'PODIO SEMANAL · PUESTO #2',
                             icono: '<img src="medalla-plata.webp" class="reward-medal-img" alt="Plata">',
-                            titulo: '¡Subcampeón Semanal!',
+                            titulo: 'SUBCAMPEÓN SEMANAL',
                             subtitulo: 'Peleaste hasta el último minuto y conquistaste el puesto #2 del podio.',
-                            botin: 'Premio'
+                            botin: '#2 SEMANAL'
                         },
                         {
+                            badgeSuperior: 'PODIO SEMANAL · PUESTO #3',
                             icono: '<img src="medalla-bronce.webp" class="reward-medal-img" alt="Bronce">',
-                            titulo: '¡Podio de Bronce!',
+                            titulo: 'PODIO DE BRONCE',
                             subtitulo: 'Te metiste en el puesto #3 entre los mejores duelistas de la semana.',
-                            botin: 'Premio'
+                            botin: '#3 SEMANAL'
                         }
                     ];
 
                     const cfg = configs[puesto];
                     colaPremiosPendientes.push({
+                        premioKey: premioSemanaKey,
+                        badgeSuperior: cfg.badgeSuperior,
                         icono: cfg.icono,
                         titulo: cfg.titulo,
                         subtitulo: cfg.subtitulo,
@@ -486,7 +685,8 @@ async function verificarPremiosPendientes() {
         console.warn("Aviso en verificación de premio semanal:", e);
     }
 
-    if (colaPremiosPendientes.length > 0) {
+    const overlayActivo = document.getElementById('reward-overlay')?.classList.contains('active');
+    if (colaPremiosPendientes.length > 0 && !overlayActivo && !premioActualEnPantalla) {
         const primero = colaPremiosPendientes.shift();
         setTimeout(() => window.mostrarModalPremio(primero), 800);
     }

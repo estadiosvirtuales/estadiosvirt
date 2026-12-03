@@ -307,12 +307,97 @@
                 gain.connect(ctx.destination);
                 osc.start(now);
                 osc.stop(now + 0.065);
+
+            } else if (tipo === 'nivel_up') {
+                // Acorde armónico ascendente de ascenso de nivel (cero whoosh)
+                const notas = [
+                    { f: 440.00, t: 0.00, d: 0.18, g: 0.18 },
+                    { f: 554.37, t: 0.09, d: 0.18, g: 0.19 },
+                    { f: 659.25, t: 0.18, d: 0.22, g: 0.21 },
+                    { f: 880.00, t: 0.28, d: 0.56, g: 0.24 },
+                    { f: 659.25, t: 0.28, d: 0.52, g: 0.13 }
+                ];
+                notas.forEach(n => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const st = now + n.t;
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, st);
+                    gain.gain.setValueAtTime(0.001, st);
+                    gain.gain.linearRampToValueAtTime(n.g, st + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(st);
+                    osc.stop(st + n.d + 0.03);
+                });
             }
         } catch (err) {
             console.warn("Audio synthesis error:", err);
         }
     }
     window.reproducirSonido = reproducirSonido;
+
+    // 🎴 Sonido progresivo de apertura de sobres 2.0 (Tier 1 Bronce -> Tier 6 Ícono, 100% armónico sin whoosh)
+    function reproducirSonidoSobre(tierNum) {
+        if (!soundEnabled) return;
+        const ctx = initAudioContext();
+        if (!ctx) return;
+
+        try {
+            const tier = Math.max(1, Math.min(6, Number(tierNum) || 2));
+            const now = ctx.currentTime;
+
+            // 1. Micro-clic metálico de rasgado del precinto
+            const snap = ctx.createOscillator();
+            const snapGain = ctx.createGain();
+            snap.type = 'triangle';
+            snap.frequency.setValueAtTime(920 + tier * 70, now);
+            snap.frequency.exponentialRampToValueAtTime(240, now + 0.055);
+            snapGain.gain.setValueAtTime(0.2, now);
+            snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            snap.connect(snapGain);
+            snapGain.connect(ctx.destination);
+            snap.start(now);
+            snap.stop(now + 0.065);
+
+            // 2. Arpegio armónico ascendente escalado por categoría del sobre
+            const secuencias = {
+                1: [392.00, 523.25],                                         // Bronce: Sol4 -> Do5
+                2: [440.00, 554.37, 659.25],                                 // Plata: tríada La mayor
+                3: [523.25, 659.25, 783.99, 1046.50],                        // Oro 24K: Do mayor completo
+                4: [523.25, 659.25, 783.99, 987.77, 1046.50],                // Esmeralda: Maj7 brillante
+                5: [587.33, 739.99, 880.00, 1108.73, 1174.66],               // Zafiro: Re Maj7 cristalino
+                6: [261.63, 523.25, 659.25, 783.99, 1046.50, 1318.51]        // Ícono: Walkout con bajo cálido + fanfarria
+            };
+            const notas = secuencias[tier] || secuencias[2];
+            const paso = tier >= 5 ? 0.075 : 0.085;
+
+            notas.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const isLast = idx === notas.length - 1;
+                const isBass = tier === 6 && idx === 0;
+                const st = now + 0.06 + (isBass ? 0 : idx * paso);
+                const dur = isLast ? (0.48 + tier * 0.06) : (isBass ? 0.85 : 0.22);
+
+                osc.type = isBass ? 'sine' : (tier >= 4 ? 'triangle' : 'sine');
+                osc.frequency.setValueAtTime(freq, st);
+
+                gain.gain.setValueAtTime(0.001, st);
+                gain.gain.linearRampToValueAtTime(isLast ? 0.24 : (isBass ? 0.18 : 0.17), st + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, st + dur);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(st);
+                osc.stop(st + dur + 0.03);
+            });
+        } catch (err) {
+            console.warn("Pack audio synthesis error:", err);
+        }
+    }
+    window.reproducirSonidoSobre = reproducirSonidoSobre;
 
     // Resumir AudioContext con cualquier interacción inicial del usuario
     ['click', 'keydown', 'touchstart'].forEach(evt => {

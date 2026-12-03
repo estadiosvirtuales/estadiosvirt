@@ -71,7 +71,7 @@ const CONFIG_DUELOS = {
             capacidadTexto: '85.018 esp.',
             escudoFile: 'River.webp',
             borderColor: '#ff2233',
-            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Sin título.mp4",
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Nuevo\\Estadio Mas Monumental_River Plate.mp4",
             esGanador: true
         },
         team2: {
@@ -83,16 +83,44 @@ const CONFIG_DUELOS = {
             capacidadTexto: '57.200 esp.',
             escudoFile: 'Boca.webp',
             borderColor: '#0044cc',
-            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Bombonera(listo)\\Boca 2.mp4",
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Bombonera(listo)\\Bombonera(listo)\\bombonera.mp4",
             esGanador: false
         },
-        copy: `🥊 DUELO DE CAPACIDAD: ¿RIVER O BOCA? 🏟️🔥
-El Mâs Monumental vs La Bombonera. ¿Cuál tiene mayor capacidad oficial de público?
+        copy: `=== VARIANTE 1 (Clásica / Retención) ===
+🥊 DUELO DE CAPACIDAD: ¿RIVER O BOCA? 🏟️🔥
+El Mâs Monumental (actualizado con su nueva fachada 2026) vs La Bombonera desde el aire. ¿Cuál tiene mayor capacidad oficial y por cuántos lugares de diferencia? 😱
 
-👉 Dejá tu respuesta en los comentarios antes de que termine la cuenta regresiva.
-🎮 Desafiá tu conocimiento futbolero en: estadiosvirtuales.com
+👉 Dejá tu respuesta en comentarios antes de que termine la cuenta regresiva.
+🎮 Desafiá tu conocimiento futbolero gratis en: estadiosvirtuales.com
 
-#RiverPlate #BocaJuniors #Superclasico #Monumental #LaBombonera #Estadios #FutbolArgentino #EstadiosVirtuales`
+#RiverPlate #BocaJuniors #Superclasico #MasMonumental #LaBombonera #Estadios #FutbolArgentino #EstadiosVirtuales
+
+=== VARIANTE 2 (Debate / Polémica sana) ===
+🔴⚪ vs 🔵🟡 ¡SUPERCLÁSICO DESDE EL AIRE! 🚁⚽
+Muchos saben cuál es más grande, pero casi nadie acierta la diferencia exacta de espectadores entre el Monumental renovado y La Bombonera 👀
+
+¿Acertaste el número o te sorprendió? Comentá abajo 👇
+🔗 Jugá a adivinar estadios en el link de nuestro perfil: estadiosvirtuales.com
+
+#River #Boca #SuperclasicoArgentino #Monumental #Bombonera #FutbolArgentino #EstadiosDeFutbol #EstadiosVirtuales
+
+=== VARIANTE 3 (Corta / TikTok & Reels) ===
+🥊 Mâs Monumental 2026 vs La Bombonera 🏟️🔥
+¿Cuántos lugares de diferencia hay realmente entre los dos templos del Superclásico? Quedate hasta el final 👀
+
+🎮 Jugá gratis al StadiumGuessr en estadiosvirtuales.com
+#RiverPlate #BocaJuniors #Superclasico #Monumental #LaBombonera #TikTokFutbol #EstadiosVirtuales
+
+=== VARIANTE 4 (Comunidad / Desafío) ===
+🏟️ SUPERCLÁSICO DE CAPACIDAD: RIVER PLATE vs BOCA JUNIORS 🔥
+Miralo desde el aire con el Monumental actualizado 2026 frente a la mítica Bombonera. ¿Qué otro duelo de capacidad querés ver en el próximo video? 🗳️
+
+📲 Entrá a estadiosvirtuales.com y probá el Reto Diario.
+#RiverPlate #BocaJuniors #Superclasico #Estadios #FutbolArgentino #LigaProfesional #EstadiosVirtuales
+
+=== COMENTARIOS FIJADOS SUGERIDOS ===
+1) 🗳️ ¿Sos de River 🔴⚪ o de Boca 🔵🟡? ¡Comentá qué otro clásico querés en el próximo Duelo de Capacidad y lo hacemos! 🏟️🔥
+2) 🎮 ¿Cuánto sabés de estadios? Jugá gratis al StadiumGuessr en 👉 estadiosvirtuales.com (link en el perfil) ⚽`
     },
     'lanus-banfield': {
         slug: 'LANUS-VS-BANFIELD',
@@ -2627,6 +2655,48 @@ El choque tradicional que cruza los Apeninos: el Artemio Franchi de Florencia fr
 🎮 Jugá la trivia diaria de canchas en el link de la bio: estadiosvirtuales.com
 
 #Fiorentina #Bologna #DerbyDellAppennino #ArtemioFranchi #RenatoDallAra #SerieA #EstadiosVirtuales`
+    },
+    'penarol-nacional': {
+        slug: 'PENAROL-VS-NACIONAL',
+        pais: 'Uruguay',
+        tituloBadge: '🥊 Duelo de Capacidad · Clásico Uruguayo',
+        pregunta: '¿CUÁL TIENE MÁS CAPACIDAD?',
+        subtitulo: 'El Superclásico del Fútbol Uruguayo',
+        subtituloVotacion: '¿Cuál es más grande? Votá en comentarios 🗳️',
+        videoFileName: 'Duelo_Capacidad_Penarol_vs_Nacional.mp4',
+        portadaFileName: 'Portada_Duelo_Penarol_Nacional.jpg',
+        bannerDiferencia: '¡PEÑAROL POR +6.700 LUGARES!',
+        team1: {
+            id: 'penarol',
+            nombre: 'PEÑAROL',
+            estadio: 'Campeón del Siglo',
+            apodo: 'Campeón del Siglo',
+            capacidadNum: 40700,
+            capacidadTexto: '40.700 esp.',
+            escudoFile: 'penarol.webp',
+            borderColor: '#ffd700',
+            videoPath: "E:\\Google earth studio\\Uruguay\\Estadio Campeón del Siglo_Peñarol.mp4",
+            esGanador: true
+        },
+        team2: {
+            id: 'nacional',
+            nombre: 'NACIONAL',
+            estadio: 'Gran Parque Central',
+            apodo: 'Gran Parque Central',
+            capacidadNum: 34000,
+            capacidadTexto: '34.000 esp.',
+            escudoFile: 'nacional_uy.webp',
+            borderColor: '#003da5',
+            videoPath: "E:\\Google earth studio\\Uruguay\\Gran Parque Central_Nacional.mp4",
+            esGanador: false
+        },
+        copy: `🥊 DUELO DE CAPACIDAD: ¿PEÑAROL O NACIONAL? 🇺🇾🏟️🔥
+El histórico Clásico del Fútbol Uruguayo desde el aire: el Estadio Campeón del Siglo frente al legendario Gran Parque Central. ¿Cuál de los dos templos de Montevideo tiene mayor capacidad oficial? 😱
+
+👉 ¿Acertaste antes de la cuenta regresiva o pensabas que era al revés? Dejá tu respuesta en comentarios 👇
+🎮 Poné a prueba cuánto sabés de estadios gratis en el link del perfil: estadiosvirtuales.com
+
+#Penarol #Nacional #ClasicoUruguayo #CampeonDelSiglo #GranParqueCentral #FutbolUruguayo #Uruguay #Estadios #EstadiosVirtuales`
     }
 };
 
@@ -2907,6 +2977,7 @@ async function generarOverlaysGraficos(duelo, assetsDir) {
     `;
 
     const htmlRevelacion = getBaseHTML(`
+        <style>.club-pill.team2 { display: none !important; }</style>
         ${cardTop1}
         <div style="position:absolute; top:925px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg, #ffd700 0%, #ff9900 100%); color:#04160a; padding:12px 30px; border-radius:30px; font-size:26px; font-weight:900; border:3px solid #ffffff; box-shadow:0 10px 30px rgba(255,180,0,0.6); white-space:nowrap; text-transform:uppercase; letter-spacing:0.5px;">${duelo.bannerDiferencia}</div>
         ${cardBottom2}

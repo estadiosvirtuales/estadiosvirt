@@ -4686,6 +4686,350 @@ const TRIVIAS_DATABASE = [
       "paisHashtag": "#malvinasargentinas #mendoza #futbolargentino #copadelmundo #mundial78 #godoycruz #stadiumguessr #estadios",
       "extraPista": "El coloso cuyano construido para el Mundial 1978 en el Parque San Martín de Mendoza."
     }
+  },
+  {
+    "id": "uruguay_estadio_centenario",
+    "folderName": "Uruguay\\ESTADIO-CENTENARIO",
+    "nombreMostrar": "ESTADIO CENTENARIO",
+    "clubMostrar": "SELECCIÓN URUGUAYA",
+    "pais": "Uruguay",
+    "videoFileName": "Estadio_Centenario_Uruguay.mp4",
+    "coverFileName": "Portada_Estadio_Centenario_Uruguay.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Uruguay\\Estadio Centenario_Uruguay.mp4",
+    "targetLat": -34.8945,
+    "targetLng": -56.1528,
+    "userLat": -34.8928,
+    "userLng": -56.1512,
+    "distanciaTexto": "240 METROS",
+    "puntosTexto": "4.940 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Parque Batlle, Montevideo · ESTADIO CENTENARIO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para más de 60.000 espectadores",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🌳",
+        "tag": "PISTA 2:",
+        "text": "Rodeado por un gran parque urbano en una capital sudamericana",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Único estadio declarado Monumento Histórico del Fútbol Mundial",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "Más de 60.000 hinchas · Capital sudamericana · Joya histórica mundial",
+    "copys": {
+      "club": "la Selección Uruguaya",
+      "paisHashtag": "#estadiocentenario #uruguay #montevideo #laceleste #futboluruguayo #copadelmundo",
+      "extraPista": "su declaración de la FIFA como Monumento Histórico del Fútbol Mundial, la mística de la Torre de los Homenajes y las gestas en Parque Batlle"
+    }
+  },
+  {
+    "id": "uruguay_campeon_del_siglo",
+    "folderName": "Uruguay\\CAMPEON-DEL-SIGLO-PENAROL",
+    "nombreMostrar": "CAMPEÓN DEL SIGLO",
+    "clubMostrar": "CLUB ATLÉTICO PEÑAROL",
+    "pais": "Uruguay",
+    "videoFileName": "Estadio_Campeon_Del_Siglo_Penarol.mp4",
+    "coverFileName": "Portada_Estadio_Campeon_Del_Siglo_Penarol.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Uruguay\\Estadio Campeón del Siglo_Peñarol.mp4",
+    "targetLat": -34.7968,
+    "targetLng": -56.0671,
+    "userLat": -34.7986,
+    "userLng": -56.0652,
+    "distanciaTexto": "265 METROS",
+    "puntosTexto": "4.900 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Bañados de Carrasco, Montevideo · CAMPEÓN DEL SIGLO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Inaugurado en 2016 con capacidad para 40.700 hinchas",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🗺️",
+        "tag": "PISTA 2:",
+        "text": "Ubicado en las afueras de una capital del Río de la Plata",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "⭐",
+        "tag": "PISTA 3:",
+        "text": "Casa moderna de un tricampeón intercontinental sudamericano",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "Inaugurado en 2016 · 40.700 hinchas · Río de la Plata",
+    "copys": {
+      "club": "Peñarol",
+      "paisHashtag": "#penarol #campeondelsiglo #uruguay #montevideo #futboluruguayo #libertadores",
+      "extraPista": "su inauguración en 2016, las noches coperas en las afueras de Montevideo y la mística de un gigante del continente"
+    }
+  },
+  {
+    "id": "uruguay_gran_parque_central",
+    "folderName": "Uruguay\\GRAN-PARQUE-CENTRAL-NACIONAL",
+    "nombreMostrar": "GRAN PARQUE CENTRAL",
+    "clubMostrar": "CLUB NACIONAL DE FOOTBALL",
+    "pais": "Uruguay",
+    "videoFileName": "Estadio_Gran_Parque_Central_Nacional.mp4",
+    "coverFileName": "Portada_Estadio_Gran_Parque_Central_Nacional.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Uruguay\\Gran Parque Central_Nacional.mp4",
+    "targetLat": -34.8844,
+    "targetLng": -56.1588,
+    "userLat": -34.8861,
+    "userLng": -56.1604,
+    "distanciaTexto": "240 METROS",
+    "puntosTexto": "4.940 PUNTOS 🔥",
+    "ubicacionBadge": "📍 La Blanqueada, Montevideo · GRAN PARQUE CENTRAL",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 34.000 hinchas en pleno barrio residencial",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏛️",
+        "tag": "PISTA 2:",
+        "text": "Inaugurado en 1900, uno de los estadios más antiguos de América",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Albergó uno de los primeros partidos en la historia de los Mundiales",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "34.000 hinchas · Inaugurado en 1900 · Historia mundialista",
+    "copys": {
+      "club": "Nacional",
+      "paisHashtag": "#nacional #granparquecentral #uruguay #montevideo #futboluruguayo #libertadores",
+      "extraPista": "su inauguración en 1900 como el estadio más antiguo de América, los primeros partidos mundialistas y las noches coperas en La Blanqueada"
+    }
+  },
+  {
+    "id": "argentina_madre_de_ciudades",
+    "folderName": "Argentina\\Primera División\\MADRE-DE-CIUDADES-SANTIAGO",
+    "nombreMostrar": "ÚNICO MADRE DE CIUDADES",
+    "clubMostrar": "SANTIAGO DEL ESTERO",
+    "pais": "Argentina",
+    "videoFileName": "Estadio_Unico_Madre_de_Ciudades_Santiago.mp4",
+    "coverFileName": "Portada_Estadio_Unico_Madre_de_Ciudades.jpg",
+    "inputVideoPath": "C:\\Users\\Jonathan\\Desktop\\Estadio Unico Madre de Ciudades_Santiago del Estero.mp4",
+    "targetLat": -27.7661,
+    "targetLng": -64.2700,
+    "userLat": -27.7681,
+    "userLng": -64.2683,
+    "distanciaTexto": "270 METROS",
+    "puntosTexto": "4.920 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Santiago del Estero, Arg. · MADRE DE CIUDADES",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 30.000 hinchas, inaugurado en marzo de 2021.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Diseño circular futurista junto a un río y un icónico puente rojo.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Sede de finales argentinas y donde Messi superó los 100 goles con la Selección.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "30.000 hinchas · Inaugurado en 2021 · Diseño futurista",
+    "copys": {
+      "club": "Santiago del Estero",
+      "paisHashtag": "#madredeciudades #santiagodelestero #futbolargentino #centralcordoba #seleccionargentina #estadios #stadiumguessr",
+      "extraPista": "su arquitectura circular única inaugurada en 2021, el histórico Puente Carretero rojo a su lado y la noche en que Messi superó los 100 goles con la Selección"
+    }
+  },
+  {
+    "id": "brasil_beira_rio_internacional",
+    "folderName": "Brasil\\BEIRA-RIO-INTERNACIONAL",
+    "nombreMostrar": "ESTÁDIO BEIRA-RIO",
+    "clubMostrar": "INTERNACIONAL",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Beira_Rio_Internacional.mp4",
+    "coverFileName": "Portada_Estadio_Beira_Rio_Internacional.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Estadio Beira-Rio_ Internacional.mp4",
+    "targetLat": -30.0655,
+    "targetLng": -51.2358,
+    "userLat": -30.0637,
+    "userLng": -51.2338,
+    "distanciaTexto": "280 METROS",
+    "puntosTexto": "4.910 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Porto Alegre, Brasil · ESTÁDIO BEIRA-RIO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 50.842 hinchas, a orillas de un inmenso lago del sur.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Su icónico techo de 65 hojas blancas lo renovó para el Mundial 2014.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Casa de un bicampeón de América y campeón mundial de clubes 2006.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "50.842 hinchas · Mundial 2014 · 65 hojas blancas",
+    "copys": {
+      "club": "Internacional de Porto Alegre",
+      "paisHashtag": "#internacional #beirario #portoalegre #brasileirao #futbolbrasileño #libertadores #estadios #stadiumguessr",
+      "extraPista": "su icónico techo de 65 hojas blancas junto al Lago Guaíba, las noches mundialistas de 2014 y la mística colorada"
+    }
+  },
+  {
+    "id": "brasil_arena_do_gremio",
+    "folderName": "Brasil\\ARENA-DO-GREMIO",
+    "nombreMostrar": "ARENA DO GRÊMIO",
+    "clubMostrar": "GRÊMIO FBPA",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Arena_do_Gremio.mp4",
+    "coverFileName": "Portada_Estadio_Arena_do_Gremio.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Arena do Gremio_ Gremio.mp4",
+    "targetLat": -29.9741,
+    "targetLng": -51.1948,
+    "userLat": -29.9722,
+    "userLng": -51.1929,
+    "distanciaTexto": "280 METROS",
+    "puntosTexto": "4.910 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Porto Alegre, Brasil · ARENA DO GRÊMIO",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 55.662 espectadores, inaugurado a fines de 2012.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Famoso por su fachada vidriada azul y su gran explanada elevada.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Casa moderna de un tricampeón de la Copa Libertadores.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "55.662 hinchas · Inaugurado en 2012 · Tricampeón de América",
+    "copys": {
+      "club": "Grêmio",
+      "paisHashtag": "#gremio #arenadogremio #portoalegre #brasileirao #futbolbrasileño #libertadores #estadios #stadiumguessr",
+      "extraPista": "su monumental fachada azul, su explanada elevada en Porto Alegre y las noches coperas del tricolor gaúcho"
+    }
+  },
+  {
+    "id": "brasil_arena_mrv_atletico_mineiro",
+    "folderName": "Brasil\\ARENA-MRV-ATLETICO-MINEIRO",
+    "nombreMostrar": "ARENA MRV",
+    "clubMostrar": "ATLÉTICO MINEIRO",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Arena_MRV_Atletico_Mineiro.mp4",
+    "coverFileName": "Portada_Estadio_Arena_MRV_Atletico_Mineiro.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Arena MRV_ Atletico Mineiro.mp4",
+    "targetLat": -19.9300,
+    "targetLng": -44.0145,
+    "userLat": -19.9282,
+    "userLng": -44.0127,
+    "distanciaTexto": "270 METROS",
+    "puntosTexto": "4.920 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Belo Horizonte, Brasil · ARENA MRV",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 46.000 hinchas, inaugurado oficialmente en 2023.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "Inconfundible carcasa curva con franjas metálicas blancas y grises.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "La nueva casa propia de un gigante brasileño campeón de América 2013.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "46.000 hinchas · Inaugurado en 2023 · Franjas albinegras",
+    "copys": {
+      "club": "Atlético Mineiro",
+      "paisHashtag": "#atleticomineiro #galo #arenamrv #belohorizonte #brasileirao #futbolbrasileño #estadios #stadiumguessr",
+      "extraPista": "su arquitectura albinegra inaugurada en 2023 en Belo Horizonte y la fiesta de la hinchada del Galo"
+    }
+  },
+  {
+    "id": "brasil_arena_da_baixada_athletico_paranaense",
+    "folderName": "Brasil\\ARENA-DA-BAIXADA-ATHLETICO-PARANAENSE",
+    "nombreMostrar": "ARENA DA BAIXADA",
+    "clubMostrar": "ATHLETICO PARANAENSE",
+    "pais": "Brasil",
+    "videoFileName": "Estadio_Arena_da_Baixada_Athletico_Paranaense.mp4",
+    "coverFileName": "Portada_Estadio_Arena_da_Baixada.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Brasil\\Estadio Arena da Baixada_ Atlético Paranaense.mp4",
+    "targetLat": -25.4481,
+    "targetLng": -49.2770,
+    "userLat": -25.4464,
+    "userLng": -49.2752,
+    "distanciaTexto": "260 METROS",
+    "puntosTexto": "4.930 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Curitiba, Brasil · ARENA DA BAIXADA",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 42.372 hinchas y fue sede del Mundial 2014.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 2:",
+        "text": "¡El primer estadio de toda Sudamérica en tener techo retráctil!",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 3:",
+        "text": "Fortaleza rojinegra de un bicampeón de la Copa Sudamericana.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "42.372 hinchas · Mundial 2014 · Primer techo retráctil",
+    "copys": {
+      "club": "Athletico Paranaense",
+      "paisHashtag": "#athleticoparanaense #arenadabaixada #liggaarena #curitiba #brasileirao #futbolbrasileño #estadios #stadiumguessr",
+      "extraPista": "su histórico techo retráctil pionero en Sudamérica, su fachada renovada en Curitiba y la caldera del Furacão"
+    }
   }
 ];
 

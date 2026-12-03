@@ -59,22 +59,10 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         const ranking = todosOrdenados.slice(0, 50);
 
         let recordReal = 0;
-        const miEmail = u && u.email ? u.email : '';
         const miApodo = (miNombre || '').trim().toLowerCase();
+        const esApodoValido = Boolean(miApodo && miApodo !== 'vos' && miApodo !== 'anónimo' && miApodo !== 'anonimo' && miApodo !== 'invitado' && miApodo !== 'jugador');
 
-        if (miEmail) {
-            const { data: filaPorEmail } = await supabaseClient
-                .from('ranking')
-                .select('puntaje')
-                .eq('juego', 'capacidad')
-                .eq('email', miEmail)
-                .order('puntaje', { ascending: false })
-                .limit(1);
-
-            if (filaPorEmail && filaPorEmail.length > 0) recordReal = filaPorEmail[0].puntaje || 0;
-        }
-
-        if (!recordReal && miApodo) {
+        if (esApodoValido) {
             const { data: filaPorNombre } = await supabaseClient
                 .from('ranking')
                 .select('puntaje')
@@ -87,16 +75,17 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         }
 
         const textoRecord = recordReal > 0 ? `${recordReal.toLocaleString('es-AR')} pts` : 'Sin récord';
-        const miPuestoIdx = todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo);
+        const miPuestoIdx = esApodoValido ? todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo) : -1;
         const textoPosicion = miPuestoIdx !== -1 ? `#${miPuestoIdx + 1}` : (recordReal > 0 ? '+50' : 'Sin clasif.');
 
         let cantPartidas = userStats['partidas_capacidad'] || 0;
-        if (supabaseClient) {
+        if (supabaseClient && esApodoValido) {
             try {
-                let qPartidas = supabaseClient.from('ranking').select('*', { count: 'exact', head: true }).eq('juego', 'capacidad');
-                if (miEmail) qPartidas = qPartidas.eq('email', miEmail);
-                else if (miApodo) qPartidas = qPartidas.ilike('nombre', miApodo);
-                const { count: partidasDb } = await qPartidas;
+                const { count: partidasDb } = await supabaseClient
+                    .from('ranking')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('juego', 'capacidad')
+                    .ilike('nombre', miApodo);
                 if (partidasDb !== null && partidasDb > cantPartidas) {
                     cantPartidas = partidasDb;
                     userStats['partidas_capacidad'] = cantPartidas;
@@ -780,20 +769,14 @@ function renderJuegoOrden(revelar = false) {
                 <span><b>Consejo:</b> Arrastrá las tarjetas directamente a su lugar. Hacé clic en las fotos para ver tribunas.</span>
             </div>
             <button type="button" onclick="procesarResultadoOrden()" class="btn-confirm-order-desktop">
-                <i class="ph-bold ph-check" style="font-size:1.15rem;"></i>
                 <span>¡Confirmar orden!</span>
-                <i class="ph-bold ph-arrow-right"></i>
             </button>
         </div>
 
         <!-- BOTÓN CONFIRMAR EN MOBILE -->
         <div class="order-mobile-confirm-bar">
             <button type="button" onclick="procesarResultadoOrden()" class="btn-3d order-btn-confirm-mobile">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                    <i class="ph-bold ph-check" style="font-size: 1.15rem;"></i>
-                    <span>¡Confirmar orden!</span>
-                </span>
-                <i class="ph-bold ph-arrow-right" style="font-size: 1.05rem; opacity: 0.9;"></i>
+                <span>¡Confirmar orden!</span>
             </button>
         </div>`;
     } else {
@@ -807,7 +790,7 @@ function renderJuegoOrden(revelar = false) {
                 <i class="ph-fill ph-check-circle" style="color:#00ff77; font-size:1.1rem; flex-shrink:0;"></i> Récord anotado: <b id="lbl-apodo-guardado" style="color:#00ff77;">${sanitizarHTML(nombreGuardadoOrden)}</b>
             </span>
             <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="btn-3d secondary order-btn-change-nick">
-                <i class="ph-bold ph-pencil-simple"></i> Cambiar
+                Cambiar
             </button>
         </div>`;
 
@@ -828,11 +811,11 @@ function renderJuegoOrden(revelar = false) {
                     <img src="medalla-oro.webp" alt="Ranking" class="order-endgame-btn-icon"> Ranking
                 </button>
                 <button type="button" onclick="iniciarJuegoOrden('capacidad')" class="btn-3d btn-endgame-replay order-endgame-btn-action">
-                    <i class="ph-bold ph-arrow-counter-clockwise"></i> Rejugar
+                    Rejugar
                 </button>
             </div>
             <button type="button" onclick="abrirModalOrden()" class="btn-3d btn-endgame-back order-endgame-btn-back">
-                <i class="ph-bold ph-arrow-left"></i> Volver al menú de desafíos
+                Volver al menú de desafíos
             </button>
         </div>`;
     }
@@ -891,11 +874,13 @@ function procesarResultadoOrden() {
     if (typeof guardarStats === 'function') guardarStats();
 
     const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
-    let nombreParaGuardar = typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '';
+    let nombreParaGuardar = (typeof asegurarNickJugadorRegistrable === 'function')
+        ? asegurarNickJugadorRegistrable()
+        : (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '').trim();
     if (!nombreParaGuardar && u && u.name) {
         nombreParaGuardar = u.name.split(' ')[0];
     }
-    if (!nombreParaGuardar) {
+    if (!nombreParaGuardar || ['jugador', 'invitado', 'anónimo', 'anonimo'].includes(nombreParaGuardar.toLowerCase())) {
         const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
         const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
         nombreParaGuardar = `${pref}_${Math.floor(100 + Math.random() * 900)}`;

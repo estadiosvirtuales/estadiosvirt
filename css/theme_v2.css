@@ -1,0 +1,2086 @@
+/* =============================================================================
+   🏟️ ESTADIOS VIRTUALES 2.0 — SISTEMA VISUAL UNIFICADO (DARK-TACTICAL)
+   Extiende la estética Dark-Tactical de StadiumGuessr 2.0 al sitio completo:
+   Home, Header/Footer, Catálogo, Modo Carrera, Pizarra Táctica, Desafío de Orden,
+   Salón de la Fama, Liga Privada de Amigos y Perfil / Carta FUT.
+   - 100% aditivo: cero cambios en motores de juego, Realtime, RPCs ni IDs del DOM.
+   - Modo Claro ([data-theme="light"]) preservado con alto contraste.
+   - Regla inmutable: estilos móviles aislados en @media (max-width: 768px).
+   ============================================================================= */
+
+:root {
+  --ev2-bg: #060a12;
+  --ev2-surface: linear-gradient(160deg, rgba(17, 26, 44, 0.94) 0%, rgba(8, 13, 24, 0.98) 100%);
+  --ev2-surface-solid: #0a101d;
+  --ev2-border: rgba(255, 255, 255, 0.11);
+  --ev2-border-strong: rgba(255, 255, 255, 0.18);
+  --ev2-em: #10b981;
+  --ev2-em-b: #34d399;
+  --ev2-au: #f59e0b;
+  --ev2-au-b: #fbbf24;
+  --ev2-cr: #f43f5e;
+  --ev2-cr-b: #fb7185;
+  --ev2-vi: #a855f7;
+  --ev2-vi-b: #c084fc;
+  --ev2-cy: #38bdf8;
+  --ev2-txt: #f8fafc;
+  --ev2-sec: #cbd5e1;
+  --ev2-mut: #94a3b8;
+}
+
+/* =============================================================================
+   1. LIENZO GLOBAL, TIPOGRAFÍA Y HEADER / FOOTER 2.0
+   ============================================================================= */
+html:not([data-theme="light"]) body {
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  background-color: var(--ev2-bg) !important;
+  background-image:
+    radial-gradient(circle at 14% 8%, rgba(16, 185, 129, 0.13), transparent 40%),
+    radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.10), transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(168, 85, 247, 0.08), transparent 45%) !important;
+  color: var(--ev2-txt);
+}
+
+html:not([data-theme="light"]) .app-header {
+  background: rgba(6, 10, 18, 0.88) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.app-title {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.6px !important;
+  text-transform: uppercase !important;
+}
+
+html:not([data-theme="light"]) .sound-toggle-btn,
+html:not([data-theme="light"]) .theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+  border-radius: 11px !important;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.18s ease !important;
+}
+
+html:not([data-theme="light"]) .sound-toggle-btn:hover,
+html:not([data-theme="light"]) .theme-toggle-btn:hover {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #f8fafc !important;
+}
+
+html:not([data-theme="light"]) .app-footer {
+  background: rgba(6, 10, 18, 0.92) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+html:not([data-theme="light"]) .footer-brand-text strong {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.8px !important;
+}
+
+html:not([data-theme="light"]) .social-icon-btn {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+
+html:not([data-theme="light"]) .social-icon-btn:hover {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #34d399 !important;
+}
+
+html:not([data-theme="light"]) .cafecito-btn {
+  background: linear-gradient(180deg, rgba(20, 30, 48, 0.92), rgba(10, 16, 28, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* =============================================================================
+   2. SISTEMA UNIFICADO DE BOTONES DARK-TACTICAL (.btn-3d) Y MODALES BASE
+   Cero bloques neón saturados: metálico oscuro + borde luminoso fino + brillo top
+   ============================================================================= */
+html:not([data-theme="light"]) .btn-3d {
+  font-family: 'Outfit', system-ui, sans-serif !important;
+  border-radius: 13px !important;
+  letter-spacing: 0.35px !important;
+  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease !important;
+}
+
+html:not([data-theme="light"]) .btn-3d.primary:not(#game-action-btn) {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.72) !important;
+  border-top-color: rgba(110, 231, 183, 0.85) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 16px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(167, 243, 208, 0.22) !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="light"]) .btn-3d.primary:not(#game-action-btn):hover:not(:disabled) {
+  border-color: #34d399 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 22px rgba(16, 185, 129, 0.32) !important;
+  filter: brightness(1.08);
+}
+
+html:not([data-theme="light"]) .btn-3d.secondary:not(#game-action-btn) {
+  background: linear-gradient(180deg, rgba(24, 34, 54, 0.94) 0%, rgba(12, 18, 32, 0.98) 100%) !important;
+  color: #e2e8f0 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
+  border-top-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+html:not([data-theme="light"]) .btn-3d.secondary:not(#game-action-btn):hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.5) !important;
+  color: #ffffff !important;
+  filter: brightness(1.08);
+}
+
+html:not([data-theme="light"]) .btn-3d.danger:not(#game-action-btn) {
+  background: linear-gradient(180deg, rgba(58, 16, 28, 0.96) 0%, rgba(28, 8, 15, 0.99) 100%) !important;
+  color: #ffe4e6 !important;
+  border: 1.5px solid rgba(244, 63, 94, 0.7) !important;
+  border-top-color: rgba(253, 164, 175, 0.8) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 16px rgba(244, 63, 94, 0.18) !important;
+}
+
+html:not([data-theme="light"]) .modal-overlay:not(#video-modal) {
+  background: radial-gradient(circle at 50% 30%, rgba(12, 22, 40, 0.84) 0%, rgba(3, 6, 12, 0.95) 100%) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+html:not([data-theme="light"]) .modal-content:not(.sg2-hub-modal-content):not(#modal-card) {
+  background:
+    radial-gradient(circle at 12% 6%, rgba(16, 185, 129, 0.10), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.08), transparent 38%),
+    #070c16 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  border-top: 2px solid rgba(52, 211, 153, 0.55) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 30px 85px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+html:not([data-theme="light"]) .modal-content:not(#modal-card) > .close-btn {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #cbd5e1 !important;
+  border-radius: 11px !important;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}
+
+html:not([data-theme="light"]) .modal-content:not(#modal-card) > .close-btn:hover {
+  background: rgba(244, 63, 94, 0.22) !important;
+  border-color: rgba(244, 63, 94, 0.6) !important;
+  color: #fda4af !important;
+}
+
+html:not([data-theme="light"]) .login-modal-box,
+html:not([data-theme="light"]) .privacy-modal-box {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 52%),
+    #070c16 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  border-top: 2px solid rgba(52, 211, 153, 0.6) !important;
+  border-radius: 22px !important;
+}
+
+/* =============================================================================
+   3. HOME / PORTADA PRINCIPAL 2.0 (BUSCADOR, TAGS, 4 MODOS Y ATAJOS)
+   ============================================================================= */
+html:not([data-theme="light"]) .hero-section {
+  background: transparent !important;
+}
+
+html:not([data-theme="light"]) .welcome-sub {
+  color: #cbd5e1 !important;
+}
+
+html:not([data-theme="light"]) .search-bar {
+  background: rgba(11, 18, 32, 0.92) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 15px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+html:not([data-theme="light"]) .search-bar:focus {
+  border-color: rgba(52, 211, 153, 0.72) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+}
+
+html:not([data-theme="light"]) .quick-tag-pill {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #cbd5e1 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+html:not([data-theme="light"]) .quick-tag-pill:hover {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #f8fafc !important;
+}
+
+/* 4 Tarjetas de Modos en el Home — Misma familia Bento Dark-Tactical que StadiumGuessr */
+html:not([data-theme="light"]) .game-modes .game-card {
+  background: var(--ev2-surface) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card:hover {
+  transform: translateY(-4px) !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card.btn-guessr {
+  background: radial-gradient(circle at 50% 24%, rgba(16, 185, 129, 0.25), transparent 62%), var(--ev2-surface) !important;
+  border-color: rgba(16, 185, 129, 0.46) !important;
+}
+html:not([data-theme="light"]) .game-modes .game-card.btn-guessr:hover {
+  border-color: rgba(52, 211, 153, 0.82) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.58), 0 0 24px rgba(16, 185, 129, 0.22) !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card.btn-order {
+  background: radial-gradient(circle at 50% 24%, rgba(245, 158, 11, 0.23), transparent 62%), var(--ev2-surface) !important;
+  border-color: rgba(245, 158, 11, 0.44) !important;
+}
+html:not([data-theme="light"]) .game-modes .game-card.btn-order:hover {
+  border-color: rgba(251, 191, 36, 0.8) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.58), 0 0 24px rgba(245, 158, 11, 0.22) !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card.btn-carrera {
+  background: radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.23), transparent 62%), var(--ev2-surface) !important;
+  border-color: rgba(56, 189, 248, 0.44) !important;
+}
+html:not([data-theme="light"]) .game-modes .game-card.btn-carrera:hover {
+  border-color: rgba(125, 211, 252, 0.8) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.58), 0 0 24px rgba(56, 189, 248, 0.22) !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card.btn-catalog {
+  background: radial-gradient(circle at 50% 24%, rgba(168, 85, 247, 0.23), transparent 62%), var(--ev2-surface) !important;
+  border-color: rgba(168, 85, 247, 0.44) !important;
+}
+html:not([data-theme="light"]) .game-modes .game-card.btn-catalog:hover {
+  border-color: rgba(192, 132, 252, 0.82) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.58), 0 0 24px rgba(168, 85, 247, 0.22) !important;
+}
+
+.game-modes .game-card-text strong {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.45px !important;
+  text-transform: uppercase !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card-text strong {
+  color: #f8fafc !important;
+}
+
+html:not([data-theme="light"]) .game-modes .game-card-text span {
+  color: #94a3b8 !important;
+}
+
+/* Atajos Hero: Reto Diario & Liga Privada */
+html:not([data-theme="light"]) .btn-reto-banner {
+  background: radial-gradient(circle at 12% 50%, rgba(16, 185, 129, 0.20), transparent 55%), var(--ev2-surface) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.42) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html:not([data-theme="light"]) .btn-reto-banner:hover {
+  border-color: rgba(52, 211, 153, 0.82) !important;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.58), 0 0 24px rgba(16, 185, 129, 0.24) !important;
+}
+
+html:not([data-theme="light"]) .btn-liga-banner {
+  background: radial-gradient(circle at 12% 50%, rgba(245, 158, 11, 0.18), transparent 55%), var(--ev2-surface) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.40) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html:not([data-theme="light"]) .btn-liga-banner:hover {
+  border-color: rgba(251, 191, 36, 0.82) !important;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.58), 0 0 24px rgba(245, 158, 11, 0.24) !important;
+}
+
+.reto-banner-text strong {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.45px !important;
+  text-transform: uppercase !important;
+}
+
+html:not([data-theme="light"]) .reto-timer-chip {
+  font-family: 'JetBrains Mono', monospace !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  border: 1px solid rgba(52, 211, 153, 0.42) !important;
+  color: #6ee7b7 !important;
+}
+
+html:not([data-theme="light"]) .reto-sub-pill.pill-liga {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(251, 191, 36, 0.42) !important;
+  color: #fde68a !important;
+}
+
+/* FAQ desplegable */
+html:not([data-theme="light"]) .seo-master-details {
+  background: rgba(10, 16, 28, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+}
+
+/* =============================================================================
+   4. CATÁLOGO / EXPLORADOR DE ESTADIOS 2.0
+   ============================================================================= */
+.cat-main-title {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.7px !important;
+}
+
+html:not([data-theme="light"]) .cat-title-badge {
+  background: rgba(16, 185, 129, 0.15) !important;
+  border: 1px solid rgba(52, 211, 153, 0.42) !important;
+  color: #6ee7b7 !important;
+}
+
+html:not([data-theme="light"]) .ligas-dropdown-panel {
+  background: var(--ev2-surface) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+html:not([data-theme="light"]) .btn-cat-action {
+  background: linear-gradient(180deg, rgba(24, 34, 54, 0.94), rgba(12, 18, 32, 0.98)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+  border-radius: 11px !important;
+}
+
+html:not([data-theme="light"]) .btn-cat-action:hover {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #f8fafc !important;
+}
+
+html:not([data-theme="light"]) .card {
+  background: var(--ev2-surface) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+html:not([data-theme="light"]) .card:hover {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), 0 0 22px rgba(16, 185, 129, 0.16) !important;
+}
+
+.card-title {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.25px !important;
+}
+
+html:not([data-theme="light"]) .btn-view {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.68) !important;
+  border-top-color: rgba(110, 231, 183, 0.8) !important;
+  color: #ecfdf5 !important;
+  border-radius: 11px !important;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(167, 243, 208, 0.18) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+html:not([data-theme="light"]) .btn-view:hover {
+  background: linear-gradient(180deg, rgba(16, 66, 48, 0.98) 0%, rgba(9, 36, 26, 1) 100%) !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), 0 0 18px rgba(16, 185, 129, 0.3) !important;
+}
+
+html:not([data-theme="light"]) .btn-view i {
+  color: #34d399 !important;
+}
+
+html:not([data-theme="light"]) .trivia-mobile-box {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 42%),
+    #070c16 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  border-top: 2px solid rgba(52, 211, 153, 0.65) !important;
+}
+
+html:not([data-theme="light"]) .btn-trivia-action.btn-video {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96), rgba(7, 26, 20, 0.99)) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.72) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+html:not([data-theme="light"]) .btn-trivia-action.btn-mapa {
+  background: linear-gradient(180deg, rgba(14, 42, 64, 0.96), rgba(8, 22, 36, 0.99)) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.65) !important;
+  color: #f8fafc !important;
+}
+
+/* =============================================================================
+   5. MODO CARRERA 2.0 HUB (MISMO ADN DARK-TACTICAL QUE STADIUMGUESSR 2.0),
+      PIZARRA TÁCTICA, COPAS Y SIMULADOR 2.0
+   ============================================================================= */
+#carrera-modal .cr2-hub-modal-content {
+  width: 95vw !important;
+  max-width: 980px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 92vh !important;
+  padding: 0 !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.13), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.08), transparent 46%),
+    #060a12 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.88) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative;
+  font-family: 'Outfit', system-ui, sans-serif !important;
+}
+
+#carrera-modal .cr2-hub-modal-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at 50% 45%, black 25%, transparent 90%);
+}
+
+.cr2-hub-inner {
+  position: relative;
+  z-index: 2;
+  padding: 22px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  max-height: 92vh;
+  box-sizing: border-box;
+}
+
+.cr2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cr2-brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.45));
+  flex-shrink: 0;
+}
+
+.cr2-player-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(10, 17, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  flex-wrap: wrap;
+}
+
+.cr2-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.cr2-mode-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 22px 22px 20px;
+  min-height: 196px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.11);
+  background: var(--ev2-surface);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
+  text-align: left;
+  cursor: pointer;
+  color: #f8fafc;
+  transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.cr2-mode-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+.cr2-mode-card:hover {
+  transform: translateY(-3px);
+}
+
+.cr2-card-pizarra {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(16, 185, 129, 0.22), transparent 56%),
+    linear-gradient(150deg, rgba(10, 32, 24, 0.94) 0%, rgba(8, 13, 24, 0.98) 70%);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+.cr2-card-pizarra:hover {
+  border-color: rgba(52, 211, 153, 0.78);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(16, 185, 129, 0.18);
+}
+
+.cr2-card-liga {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.20), transparent 56%),
+    linear-gradient(150deg, rgba(12, 26, 46, 0.94) 0%, rgba(8, 13, 24, 0.98) 70%);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+.cr2-card-liga:hover {
+  border-color: rgba(125, 211, 252, 0.75);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(56, 189, 248, 0.16);
+}
+
+.cr2-card-copas {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(245, 158, 11, 0.22), transparent 56%),
+    linear-gradient(150deg, rgba(32, 23, 12, 0.94) 0%, rgba(9, 13, 24, 0.98) 70%);
+  border-color: rgba(245, 158, 11, 0.40);
+}
+.cr2-card-copas:hover {
+  border-color: rgba(251, 191, 36, 0.78);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(245, 158, 11, 0.18);
+}
+
+.cr2-card-campeones {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(168, 85, 247, 0.22), transparent 56%),
+    linear-gradient(150deg, rgba(24, 15, 42, 0.94) 0%, rgba(9, 13, 24, 0.98) 70%);
+  border-color: rgba(168, 85, 247, 0.40);
+}
+.cr2-card-campeones:hover {
+  border-color: rgba(192, 132, 252, 0.78);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 0 26px rgba(168, 85, 247, 0.18);
+}
+
+.cr2-mode-card.is-locked {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.cr2-bg-art {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.25s ease;
+}
+.cr2-mode-card:hover .cr2-bg-art {
+  transform: translateY(-54%) scale(1.06);
+}
+.cr2-art-pizarra {
+  width: 162px;
+  height: 118px;
+  right: 8px;
+  filter: drop-shadow(0 12px 24px rgba(16, 185, 129, 0.34));
+}
+.cr2-art-liga {
+  width: 152px;
+  height: 116px;
+  right: 8px;
+  filter: drop-shadow(0 12px 24px rgba(56, 189, 248, 0.32));
+}
+.cr2-art-copas {
+  width: 164px;
+  height: 138px;
+  right: 2px;
+  filter: drop-shadow(0 12px 24px rgba(245, 158, 11, 0.36));
+}
+.cr2-art-campeones {
+  width: 116px;
+  height: 118px;
+  right: 18px;
+  filter: drop-shadow(0 12px 24px rgba(168, 85, 247, 0.34));
+}
+.cr2-mode-card.is-locked .cr2-bg-art {
+  opacity: 0.72;
+}
+
+.cr2-card-head {
+  position: relative;
+  z-index: 2;
+  max-width: 63%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cr2-card-title {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  font-size: 1.42rem;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 0;
+  color: #f8fafc;
+}
+
+.cr2-card-desc {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.cr2-lock-note {
+  color: #fbbf24;
+  font-weight: 800;
+}
+
+.cr2-cta-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cr2-card-cta {
+  padding: 10px 18px !important;
+  font-size: 0.78rem !important;
+  pointer-events: none;
+}
+
+/* Modo Claro Modo Carrera 2.0 */
+[data-theme="light"] #carrera-modal .cr2-hub-modal-content {
+  background: linear-gradient(160deg, #f8fafc 0%, #eef5f1 100%) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18) !important;
+}
+[data-theme="light"] .cr2-player-strip {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .cr2-mode-card {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .cr2-card-pizarra {
+  background: radial-gradient(circle at 88% 24%, rgba(16, 185, 129, 0.14), transparent 56%), #ffffff !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-liga {
+  background: radial-gradient(circle at 88% 24%, rgba(56, 189, 248, 0.15), transparent 56%), #ffffff !important;
+  border-color: rgba(14, 165, 233, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-copas {
+  background: radial-gradient(circle at 88% 24%, rgba(245, 158, 11, 0.15), transparent 56%), #ffffff !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-campeones {
+  background: radial-gradient(circle at 88% 24%, rgba(168, 85, 247, 0.14), transparent 56%), #ffffff !important;
+  border-color: rgba(168, 85, 247, 0.45) !important;
+}
+[data-theme="light"] .cr2-card-title { color: #0f172a !important; }
+[data-theme="light"] .cr2-card-desc { color: #475569 !important; }
+[data-theme="light"] .cr2-lock-note { color: #b45309 !important; }
+[data-theme="light"] .cr2-mode-card .sg2-btn-tac.slate {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+  box-shadow: none !important;
+}
+[data-theme="light"] .sg2-back-btn {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+[data-theme="light"] .sg2-back-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #f43f5e !important;
+  color: #be123c !important;
+}
+
+/* Pizarra Táctica Broadcast Header */
+html:not([data-theme="light"]) .once-header-broadcast-deck {
+  background: linear-gradient(180deg, rgba(14, 22, 38, 0.96), rgba(8, 13, 24, 0.98)) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 16px !important;
+}
+
+.once-header-broadcast-deck .opt3-title-wrap h2,
+.torneo-modal-title {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.6px !important;
+}
+
+html:not([data-theme="light"]) .opt3-hero-ovr strong,
+html:not([data-theme="light"]) .opt3-lines-badge b,
+html:not([data-theme="light"]) .opt3-res-badge b {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+html:not([data-theme="light"]) .torneo-tier-card {
+  background: var(--ev2-surface) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 18px !important;
+}
+
+html:not([data-theme="light"]) .torneo-tier-card.tier-unlocked {
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+
+/* =============================================================================
+   6. DESAFÍO DE ORDEN 2.0 (CAPACIDAD)
+   ============================================================================= */
+html:not([data-theme="light"]) #order-modal .order-modal-content {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.11), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.10), transparent 40%),
+    #070c16 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  border-top: 2px solid rgba(251, 191, 36, 0.65) !important;
+  border-radius: 24px !important;
+}
+
+#order-modal .order-game-title,
+#order-modal h2 {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.7px !important;
+}
+
+html:not([data-theme="light"]) #order-modal .guessr-option-btn.btn-opt-capacidad {
+  background: linear-gradient(160deg, rgba(52, 34, 11, 0.94), rgba(22, 14, 6, 0.98)) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.65) !important;
+  border-top-color: rgba(253, 230, 138, 0.75) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), 0 0 20px rgba(245, 158, 11, 0.16) !important;
+}
+
+html:not([data-theme="light"]) #order-modal .btn-order-ranking-gold {
+  background: linear-gradient(180deg, rgba(44, 30, 10, 0.96), rgba(22, 15, 5, 0.99)) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.68) !important;
+  border-top-color: rgba(253, 230, 138, 0.8) !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48) !important;
+}
+
+html:not([data-theme="light"]) .order-scale-bar-desktop {
+  background: rgba(12, 20, 36, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+html:not([data-theme="light"]) .order-slot {
+  background: var(--ev2-surface) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+}
+
+html:not([data-theme="light"]) .order-slot.selected {
+  border-color: rgba(251, 191, 36, 0.85) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52), 0 0 22px rgba(245, 158, 11, 0.25) !important;
+}
+
+html:not([data-theme="light"]) .order-slot.ok-reveal {
+  border-color: rgba(52, 211, 153, 0.82) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 60%), var(--ev2-surface) !important;
+}
+
+html:not([data-theme="light"]) .order-slot.wrong-reveal {
+  border-color: rgba(251, 113, 133, 0.78) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.16), transparent 60%), var(--ev2-surface) !important;
+}
+
+.order-desktop-rank-badge,
+.order-mobile-circle {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+html:not([data-theme="light"]) .order-arrow-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Botones Confirmar Orden y Fin de Partida (Dark-Tactical sin neon saturado) */
+html:not([data-theme="light"]) .btn-confirm-order-desktop,
+html:not([data-theme="light"]) .order-btn-confirm-mobile,
+html:not([data-theme="light"]) .btn-endgame-replay {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
+  border-top-color: rgba(110, 231, 183, 0.88) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), 0 0 18px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.24) !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="light"]) .btn-confirm-order-desktop:hover,
+html:not([data-theme="light"]) .order-btn-confirm-mobile:hover,
+html:not([data-theme="light"]) .btn-endgame-replay:hover {
+  border-color: #34d399 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62), 0 0 24px rgba(16, 185, 129, 0.34) !important;
+  filter: brightness(1.08);
+}
+
+html:not([data-theme="light"]) .btn-confirm-order-desktop i,
+html:not([data-theme="light"]) .order-btn-confirm-mobile i,
+html:not([data-theme="light"]) .btn-endgame-replay i {
+  color: #34d399 !important;
+}
+
+html:not([data-theme="light"]) .btn-endgame-rank {
+  background: linear-gradient(180deg, rgba(52, 34, 11, 0.96), rgba(26, 17, 6, 0.99)) !important;
+  color: #fef3c7 !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.72) !important;
+  border-top-color: rgba(253, 230, 138, 0.82) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48) !important;
+}
+
+html:not([data-theme="light"]) .btn-endgame-back {
+  background: linear-gradient(180deg, rgba(24, 34, 54, 0.94), rgba(12, 18, 32, 0.98)) !important;
+  color: #e2e8f0 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html:not([data-theme="light"]) .ev-pack-card {
+  background:
+    radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.14), transparent 55%),
+    #070c16 !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.48) !important;
+}
+
+html:not([data-theme="light"]) .ev-btn-abrir-pack {
+  background: linear-gradient(180deg, rgba(52, 34, 11, 0.96) 0%, rgba(26, 17, 6, 0.99) 100%) !important;
+  color: #fef3c7 !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.78) !important;
+  border-top-color: rgba(253, 230, 138, 0.85) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), 0 0 18px rgba(245, 158, 11, 0.22) !important;
+}
+
+/* =============================================================================
+   7. SALÓN DE LA FAMA, LIGA PRIVADA DE AMIGOS & INSPECCIÓN DE RIVAL 2.0
+   ============================================================================= */
+html:not([data-theme="light"]) #ranking-modal .modal-content,
+html:not([data-theme="light"]) #liga-amigos-modal .modal-content,
+html:not([data-theme="light"]) #ranking-carrera-modal .modal-content,
+html:not([data-theme="light"]) #inspect-profile-modal .modal-content {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.10), transparent 38%),
+    radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.10), transparent 38%),
+    #070c16 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  border-top: 2px solid rgba(251, 191, 36, 0.62) !important;
+}
+
+.liga-modal-title {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.6px !important;
+  text-transform: uppercase !important;
+}
+
+html:not([data-theme="light"]) .ranking-left-panel {
+  background: linear-gradient(180deg, rgba(14, 22, 38, 0.92), rgba(8, 13, 24, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 18px !important;
+}
+
+html:not([data-theme="light"]) .header-stat-pill {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 12px !important;
+}
+
+html:not([data-theme="light"]) .liga-tab-btn {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #cbd5e1 !important;
+  border-radius: 11px !important;
+}
+
+html:not([data-theme="light"]) .liga-tab-btn.active,
+html:not([data-theme="light"]) #liga-amigos-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active,
+html:not([data-theme="light"]) #liga-amigos-modal .ranking-left-panel .liga-tab-btn[onclick*="puntaje"].active,
+html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active,
+html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .liga-tab-btn[onclick*="solo"].active {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
+  border-top-color: rgba(110, 231, 183, 0.88) !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.22) !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="light"]) #liga-amigos-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active span,
+html:not([data-theme="light"]) #ranking-modal .ranking-left-panel .ranking-tabs-row .liga-tab-btn.active span {
+  color: #ecfdf5 !important;
+  text-shadow: none !important;
+}
+
+[data-theme="light"] .game-modes .game-card span.gc-v2-cta,
+[data-theme="light"] .gc-v2-cta,
+[data-theme="light"] .sc-v2-cta {
+  color: #f8fafc !important;
+}
+
+.sg2-liga-3d-ic {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+#sg2-hub-liga-name {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-bottom: 2px !important;
+}
+
+#sg2-solo-diff-strip .sg2-diff-chip {
+  justify-content: center !important;
+  padding: 12px 11px !important;
+}
+
+#sg2-friends-mode-strip .sg2-friend-opt {
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  padding: 12px 10px !important;
+}
+
+html:not([data-theme="light"]) .once-quick-btn.once-btn-auto {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
+  border-top-color: rgba(110, 231, 183, 0.88) !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.22) !important;
+}
+html:not([data-theme="light"]) .once-quick-btn.once-btn-auto i {
+  color: #34d399 !important;
+}
+
+html:not([data-theme="light"]) .liga-table-card {
+  background: rgba(10, 16, 28, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 16px !important;
+}
+
+html:not([data-theme="light"]) .liga-row-item {
+  background: rgba(255, 255, 255, 0.028) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px !important;
+}
+
+html:not([data-theme="light"]) .liga-row-item:hover {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+}
+
+html:not([data-theme="light"]) .liga-row-item.es-propio {
+  background: rgba(16, 185, 129, 0.13) !important;
+  border-color: rgba(52, 211, 153, 0.48) !important;
+}
+
+/* =============================================================================
+   8. PERFIL, CARTA FUT, RACHA SEMANAL Y VITRINA DE LOGROS 2.0
+   ============================================================================= */
+html:not([data-theme="light"]) #profile-modal .modal-content {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.11), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.09), transparent 38%),
+    #070c16 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.13) !important;
+  border-top: 2px solid rgba(52, 211, 153, 0.62) !important;
+}
+
+html:not([data-theme="light"]) .geoguessr-dash-box,
+html:not([data-theme="light"]) .profile-fan-passport-box,
+html:not([data-theme="light"]) .avatar-picker {
+  background: var(--ev2-surface) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 17px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4) !important;
+}
+
+.right-dashboard-top-row .xp-profile-section,
+.right-dashboard-top-row .profile-streak-box {
+  height: auto !important;
+  max-height: none !important;
+}
+
+.xp-profile-section .xp-compact-footer {
+  line-height: 1.35 !important;
+  padding-bottom: 2px !important;
+}
+
+.profile-level-title,
+.dash-title-premium {
+  font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
+  letter-spacing: 0.45px !important;
+}
+
+html:not([data-theme="light"]) .xp-compact-pct,
+html:not([data-theme="light"]) .xp-progress-label,
+html:not([data-theme="light"]) .passport-chip-info strong {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+html:not([data-theme="light"]) .avatar-save-btn {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96) 0%, rgba(7, 26, 20, 0.99) 100%) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.75) !important;
+  border-top-color: rgba(110, 231, 183, 0.85) !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 16px rgba(16, 185, 129, 0.2) !important;
+}
+
+html:not([data-theme="light"]) .avatar-save-btn:hover {
+  border-color: #34d399 !important;
+  filter: brightness(1.08);
+}
+
+html:not([data-theme="light"]) .logro-tab-btn {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #94a3b8 !important;
+  border-radius: 9px !important;
+}
+
+html:not([data-theme="light"]) .logro-tab-btn.active {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #6ee7b7 !important;
+}
+
+html:not([data-theme="light"]) .streak-fire-badge,
+html:not([data-theme="light"]) .palmares-counter-badge {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border: 1px solid rgba(251, 191, 36, 0.4) !important;
+  color: #fde68a !important;
+}
+
+/* =============================================================================
+   9. COMPONENTES ESTRUCTURALES 2.0 (HEADER CHIPS, HOME BENTO 4 COL, CATÁLOGO KPI,
+      CARRERA CLUB STRIP, LIGA PRIVADA, SIMULADOR Y SELECTORES)
+   ============================================================================= */
+
+/* --- 9A. HEADER 2.0 CHIPS (SOLO PC) --- */
+.ev2-hdr-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 4px;
+}
+
+.ev2-hdr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: rgba(12, 20, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  white-space: nowrap;
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.ev2-hdr-chip:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.ev2-hdr-chip.chip-racha {
+  border-color: rgba(245, 158, 11, 0.36);
+  color: #fde68a;
+}
+.ev2-hdr-chip.chip-racha i { color: #fbbf24; font-size: 0.9rem; }
+
+.ev2-hdr-chip.chip-sp {
+  border-color: rgba(16, 185, 129, 0.36);
+  color: #6ee7b7;
+}
+.ev2-hdr-chip.chip-sp i { color: #34d399; font-size: 0.9rem; }
+
+.ev2-hdr-chip.chip-rank {
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #bae6fd;
+}
+.ev2-hdr-chip.chip-rank i { color: #38bdf8; font-size: 0.9rem; }
+
+[data-theme="light"] .ev2-hdr-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+[data-theme="light"] .ev2-hdr-chip.chip-racha { border-color: rgba(217, 119, 6, 0.45); color: #92400e; }
+[data-theme="light"] .ev2-hdr-chip.chip-sp { border-color: rgba(5, 150, 105, 0.45); color: #065f46; }
+[data-theme="light"] .ev2-hdr-chip.chip-rank { border-color: rgba(2, 132, 199, 0.45); color: #075985; }
+
+/* --- 9B. HOME 2.0: BUSCADOR + PILLS + BENTO 4 COLUMNAS + SHORTCUTS --- */
+.search-container {
+  position: relative;
+}
+
+.ev2-search-count {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-theme="light"] .ev2-search-count {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.search-container .search-bar {
+  padding-right: 18px !important;
+}
+
+.qtag-3d-ic {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.ev2-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ev2-pill.em { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.42); color: #6ee7b7; }
+.ev2-pill.cy { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.42); color: #7dd3fc; }
+.ev2-pill.au { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.42); color: #fcd34d; }
+.ev2-pill.vi { background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.44); color: #d8b4fe; }
+
+[data-theme="light"] .ev2-pill.em { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+[data-theme="light"] .ev2-pill.cy { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; }
+[data-theme="light"] .ev2-pill.au { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+[data-theme="light"] .ev2-pill.vi { background: #faf5ff; border-color: #d8b4fe; color: #7e22ce; }
+
+.ev2-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  display: inline-block;
+}
+
+/* Bento 4 columnas en PC */
+@media (min-width: 769px) {
+  .hero-content {
+    max-width: 1120px !important;
+  }
+
+  .search-quick-tags {
+    max-width: 720px !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+  }
+
+  .game-modes.ev2-bento-modes {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 1080px !important;
+    margin: 22px auto 0 !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    text-align: center !important;
+    padding: 20px 16px 15px !important;
+    gap: 10px !important;
+    min-height: 214px !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: hidden !important;
+  }
+
+  .game-modes.ev2-bento-modes .gc-v2-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 84px !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-3d-icon {
+    width: 82px !important;
+    height: 82px !important;
+    min-width: 82px !important;
+    margin: 0 !important;
+    position: static !important;
+    transform: none !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.58)) !important;
+    transition: transform 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card:hover .game-3d-icon {
+    transform: scale(1.08) translateY(-2px) !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card.btn-carrera .game-3d-icon {
+    transform: scale(1.22) !important;
+  }
+  .game-modes.ev2-bento-modes .game-card.btn-carrera:hover .game-3d-icon {
+    transform: scale(1.30) translateY(-2px) !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card.btn-catalog .game-3d-icon {
+    transform: scale(1.26) !important;
+  }
+  .game-modes.ev2-bento-modes .game-card.btn-catalog:hover .game-3d-icon {
+    transform: scale(1.34) translateY(-2px) !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card-text {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    flex: 1 !important;
+    width: 100% !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card-text strong {
+    font-size: 1.08rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card-text span {
+    font-size: 0.75rem !important;
+    line-height: 1.36 !important;
+  }
+
+  .hero-shortcuts-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 1080px !important;
+    margin: 16px auto 0 !important;
+  }
+
+  .hero-shortcuts-row .btn-reto-banner,
+  .hero-shortcuts-row .btn-liga-banner {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 112px !important;
+    max-height: none !important;
+    padding: 15px 18px 15px 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    text-align: left !important;
+    overflow: hidden !important;
+  }
+
+  .hero-shortcuts-row .liga-banner-img {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 74px !important;
+    height: 74px !important;
+    min-width: 74px !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    object-fit: contain !important;
+  }
+
+  .hero-shortcuts-row .btn-liga-banner:hover .liga-banner-img {
+    transform: scale(1.08) rotate(3deg) !important;
+  }
+
+  .hero-shortcuts-row .reto-baul-img {
+    position: static !important;
+    inset: auto !important;
+    width: 74px !important;
+    height: 74px !important;
+    min-width: 74px !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    object-fit: contain !important;
+    transform: scale(1.68) !important;
+    transform-origin: center center !important;
+  }
+
+  .hero-shortcuts-row .btn-reto-banner:hover .reto-baul-img {
+    transform: scale(1.78) rotate(-3deg) !important;
+  }
+
+  .hero-shortcuts-row .reto-banner-text {
+    flex: 1 !important;
+    min-width: 0 !important;
+    align-items: flex-start !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .hero-shortcuts-row .reto-sub-pill.pill-liga {
+    margin-top: 4px !important;
+  }
+}
+
+.gc-v2-cta,
+.sc-v2-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: #f8fafc;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(24, 34, 54, 0.95), rgba(12, 18, 32, 0.98));
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.gc-v2-cta { width: 100%; }
+
+.gc-ic {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.gc-v2-cta.em, .sc-v2-cta.em {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96), rgba(7, 26, 20, 0.99));
+  border-color: rgba(16, 185, 129, 0.72);
+  border-top-color: rgba(110, 231, 183, 0.85);
+}
+.gc-v2-cta.em .gc-ic, .sc-v2-cta.em .gc-ic { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+
+.gc-v2-cta.cy, .sc-v2-cta.cy {
+  background: linear-gradient(180deg, rgba(14, 42, 64, 0.96), rgba(8, 22, 36, 0.99));
+  border-color: rgba(56, 189, 248, 0.68);
+  border-top-color: rgba(125, 211, 252, 0.82);
+}
+.gc-v2-cta.cy .gc-ic, .sc-v2-cta.cy .gc-ic { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+.gc-v2-cta.au, .sc-v2-cta.au {
+  background: linear-gradient(180deg, rgba(52, 34, 11, 0.96), rgba(26, 17, 6, 0.99));
+  border-color: rgba(245, 158, 11, 0.72);
+  border-top-color: rgba(253, 230, 138, 0.8);
+}
+.gc-v2-cta.au .gc-ic, .sc-v2-cta.au .gc-ic { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+.gc-v2-cta.vi, .sc-v2-cta.vi {
+  background: linear-gradient(180deg, rgba(42, 20, 68, 0.96), rgba(20, 10, 36, 0.99));
+  border-color: rgba(168, 85, 247, 0.72);
+  border-top-color: rgba(216, 180, 254, 0.8);
+}
+.gc-v2-cta.vi .gc-ic, .sc-v2-cta.vi .gc-ic { background: rgba(168, 85, 247, 0.22); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.35); }
+
+.game-card:hover .gc-v2-cta,
+.btn-reto-banner:hover .sc-v2-cta,
+.btn-liga-banner:hover .sc-v2-cta {
+  filter: brightness(1.12);
+}
+
+.sc-v2-eyebrow {
+  margin-bottom: 3px;
+}
+
+/* --- 9C. CATÁLOGO 2.0: GRILLA LIMPIA + CAPACIDAD DISCRETA + PILL TRIVIA --- */
+@media (min-width: 1160px) {
+  .catalogo-layout .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+}
+
+.estadio-foto-container .trivia-hint {
+  width: auto !important;
+  height: auto !important;
+  padding: 4px 9px !important;
+  border-radius: 999px !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 0.62rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  text-transform: uppercase !important;
+  background: rgba(7, 12, 22, 0.78) !important;
+  border: 1px solid rgba(251, 191, 36, 0.42) !important;
+  color: #fde68a !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+.estadio-foto-container .trivia-hint:hover {
+  background: rgba(52, 34, 11, 0.95) !important;
+  border-color: rgba(251, 191, 36, 0.85) !important;
+  color: #fef3c7 !important;
+  transform: scale(1.04) !important;
+}
+
+.card-cap-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 1px 0 3px;
+}
+
+.card-cap-meta span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: #94a3b8;
+}
+
+.card-cap-meta strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .card-cap-meta {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+[data-theme="light"] .card-cap-meta strong { color: #0f172a; }
+
+.card .rating-title {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+/* --- 9D. MODO CARRERA HUB CLUB & KPI STRIP 2.0 --- */
+#carrera-modal .carrera-hub-stats-pill {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  padding: 9px 14px !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 8px auto 0 !important;
+}
+
+.ev2-carrera-club-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Chakra Petch', 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #f8fafc;
+}
+
+[data-theme="light"] .ev2-carrera-club-pill { color: #0f172a; }
+
+.ev2-carrera-club-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+
+.ev2-carrera-kpi-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ev2-ckpi {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ev2-ckpi small { font-size: 0.6rem; color: #94a3b8; font-weight: 700; }
+.ev2-ckpi.cy b { color: #38bdf8; }
+.ev2-ckpi.em b { color: #34d399; }
+.ev2-ckpi.au b { color: #fbbf24; }
+.ev2-ckpi.cy { border-color: rgba(56, 189, 248, 0.32); }
+.ev2-ckpi.em { border-color: rgba(16, 185, 129, 0.32); }
+.ev2-ckpi.au { border-color: rgba(245, 158, 11, 0.32); }
+
+[data-theme="light"] .ev2-ckpi { background: #f8fafc; }
+[data-theme="light"] .ev2-ckpi.cy b { color: #0284c7; }
+[data-theme="light"] .ev2-ckpi.em b { color: #059669; }
+[data-theme="light"] .ev2-ckpi.au b { color: #d97706; }
+
+/* --- 9E. LIGA PRIVADA, SIMULADOR Y SELECTORES — CERO NEÓN SATURADO --- */
+html:not([data-theme="light"]) .btn-invitar-liga {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96), rgba(7, 26, 20, 0.99)) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.72) !important;
+  border-top-color: rgba(110, 231, 183, 0.85) !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.18) !important;
+}
+
+html:not([data-theme="light"]) .btn-salir-liga {
+  background: linear-gradient(180deg, rgba(58, 16, 28, 0.92), rgba(28, 8, 15, 0.98)) !important;
+  border: 1px solid rgba(244, 63, 94, 0.55) !important;
+  color: #fda4af !important;
+}
+
+html:not([data-theme="light"]) .btn-desafiar-row {
+  background: linear-gradient(180deg, rgba(52, 34, 11, 0.95), rgba(26, 17, 6, 0.98)) !important;
+  border: 1px solid rgba(245, 158, 11, 0.65) !important;
+  color: #fde68a !important;
+  border-radius: 9px !important;
+}
+
+html:not([data-theme="light"]) .guessr-subtab-switch {
+  background: rgba(12, 20, 36, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 10px !important;
+}
+
+html:not([data-theme="light"]) .guessr-subtab-btn.active {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.5) !important;
+}
+
+.ranking-search-box {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="light"]) .ranking-search-input {
+  background: rgba(12, 20, 36, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+  color: #f8fafc !important;
+}
+
+html:not([data-theme="light"]) .ranking-search-input:focus {
+  border-color: rgba(52, 211, 153, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
+  background: rgba(15, 25, 44, 0.96) !important;
+}
+
+html:not([data-theme="light"]) .sim-scoreboard-card,
+html:not([data-theme="light"]) .sim-stats-live-bar,
+html:not([data-theme="light"]) .sim-events-wrapper {
+  background: var(--ev2-surface) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 14px !important;
+}
+
+html:not([data-theme="light"]) .sim-score-digits,
+html:not([data-theme="light"]) .sim-match-clock,
+html:not([data-theme="light"]) .sim-pos-num {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+html:not([data-theme="light"]) .sim-et-resume-btn {
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.96), rgba(7, 26, 20, 0.99)) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.75) !important;
+  color: #f8fafc !important;
+}
+
+html:not([data-theme="light"]) .escudo-tab-btn {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #cbd5e1 !important;
+}
+
+html:not([data-theme="light"]) .escudo-tab-btn.active {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.6) !important;
+  color: #6ee7b7 !important;
+}
+
+/* --- 9F. HOLGURA DE CIERRE (X) EN RANKINGS / LIGA + BADGES PERFIL --- */
+#ranking-modal .ranking-table-top-bar,
+#liga-amigos-modal .ranking-table-top-bar,
+#ranking-carrera-modal .ranking-table-top-bar {
+  padding-right: 48px !important;
+  box-sizing: border-box !important;
+}
+
+.avatar-card-lock-badge {
+  font-size: 0.56rem !important;
+  padding: 3px 7px !important;
+  gap: 3px !important;
+  letter-spacing: 0.4px !important;
+  max-width: 92% !important;
+  box-sizing: border-box !important;
+}
+
+.ev2-streak-flame-ic {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  transform: scale(1.45);
+  vertical-align: middle;
+  margin: -3px 5px -3px -1px;
+  flex-shrink: 0;
+}
+
+/* --- 9G. MODO CLARO ([data-theme="light"]) — CONTRASTE TOTAL EN TODOS LOS MODALES --- */
+[data-theme="light"] .cat-main-title {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .cat-main-title .text-accent {
+  color: #059669 !important;
+}
+[data-theme="light"] .ligas-dropdown-panel .ligas-panel-inner,
+[data-theme="light"] .section-ligas .ligas-panel-inner {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+}
+[data-theme="light"] .ligas-panel-label {
+  color: #475569 !important;
+}
+[data-theme="light"] .liga-country-btn .country-name,
+[data-theme="light"] .liga-country-btn .chevron {
+  color: #f8fafc !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+[data-theme="light"] .card h2.card-title,
+[data-theme="light"] .card .card-title,
+[data-theme="light"] .card h3 {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .card .btn-view {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #047857 !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24) !important;
+}
+[data-theme="light"] .card .fan-badge-btn {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Pizarra Táctica en Modo Claro: el césped sigue verde oscuro -> nombres blancos legibles */
+[data-theme="light"] .once-player-label {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.78) !important;
+}
+[data-theme="light"] .avatar-grid-lock-mask {
+  background: rgba(15, 23, 42, 0.68) !important;
+}
+[data-theme="light"] .avatar-grid-lock-mask span {
+  color: #fef08a !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+}
+
+/* Desafío de Orden en Modo Claro */
+[data-theme="light"] #order-modal .order-desktop-top-bar,
+[data-theme="light"] #order-modal .order-desktop-card-top {
+  background: #f1f5f9 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] #order-modal .order-desktop-card-footer {
+  background: #f8fafc !important;
+  border-top-color: #e2e8f0 !important;
+}
+[data-theme="light"] #order-modal .order-swap-label {
+  color: #475569 !important;
+}
+[data-theme="light"] #order-modal .order-arrow-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+[data-theme="light"] #order-modal .order-desktop-confirm-bar {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+}
+[data-theme="light"] #order-modal .order-tip-box {
+  color: #334155 !important;
+}
+[data-theme="light"] #order-modal .order-tip-box strong {
+  color: #0f172a !important;
+}
+[data-theme="light"] #order-modal .btn-confirm-order-desktop {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #047857 !important;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28) !important;
+}
+
+/* Liga Privada en Modo Claro */
+[data-theme="light"] .guessr-subtab-switch {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+[data-theme="light"] .guessr-subtab-btn {
+  color: #475569 !important;
+}
+[data-theme="light"] .guessr-subtab-btn.active {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #047857 !important;
+}
+[data-theme="light"] #liga-amigos-modal .ranking-left-panel .liga-tab-btn[onclick*="puntaje"].active {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+  border: 1.5px solid #047857 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25) !important;
+}
+[data-theme="light"] #liga-amigos-modal .ranking-left-panel .liga-tab-btn[onclick*="puntaje"].active span {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+/* =============================================================================
+   10. ADAPTACIONES MÓVILES AISLADAS (REGLA INMUTABLE: SOLO <= 768px)
+   ============================================================================= */
+@media (max-width: 768px) {
+  .ev2-hdr-chips {
+    display: none !important;
+  }
+
+  .ev2-search-count {
+    display: none !important;
+  }
+
+  .search-container .search-bar {
+    padding-right: 16px !important;
+  }
+
+  /* Home Bento compacto 2x2 en celular */
+  .game-modes.ev2-bento-modes {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 13px 10px 10px !important;
+    gap: 7px !important;
+    min-height: 162px !important;
+    border-radius: 15px !important;
+    text-align: center !important;
+  }
+
+  .game-modes.ev2-bento-modes .gc-v2-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 54px !important;
+    width: 100% !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-3d-icon {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    margin: 0 !important;
+    position: static !important;
+    transform: none !important;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card.btn-carrera .game-3d-icon {
+    transform: scale(1.18) !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card.btn-catalog .game-3d-icon {
+    transform: scale(1.22) !important;
+  }
+
+  .game-modes.ev2-bento-modes .ev2-pill {
+    font-size: 0.52rem !important;
+    padding: 2px 6px !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card-text {
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin: 0 !important;
+    gap: 2px !important;
+    width: 100% !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card-text strong {
+    font-size: 0.85rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .game-modes.ev2-bento-modes .game-card-text span {
+    font-size: 0.64rem !important;
+    line-height: 1.28 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .game-modes.ev2-bento-modes .gc-v2-cta {
+    padding: 6px 8px !important;
+    font-size: 0.64rem !important;
+    gap: 5px !important;
+    border-radius: 9px !important;
+  }
+
+  .game-modes.ev2-bento-modes .gc-ic {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 9px !important;
+  }
+
+  .sc-v2-eyebrow,
+  .sc-v2-cta {
+    display: none !important;
+  }
+
+  html:not([data-theme="light"]) .btn-reto-banner,
+  html:not([data-theme="light"]) .btn-liga-banner {
+    border-radius: 15px !important;
+  }
+
+  html:not([data-theme="light"]) .modal-content:not(.sg2-hub-modal-content):not(#modal-card) {
+    border-radius: 18px !important;
+  }
+
+  html:not([data-theme="light"]) .card {
+    border-radius: 15px !important;
+  }
+
+  /* Catálogo móvil aireado: TRIVIA · MAPA arriba sin tapar escudos anchos */
+  .card .estadio-foto-container {
+    padding-top: 22px !important;
+    box-sizing: border-box !important;
+  }
+  .estadio-foto-container .trivia-hint {
+    padding: 2px 6px !important;
+    font-size: 0.48rem !important;
+    letter-spacing: 0.35px !important;
+    top: 5px !important;
+    right: 5px !important;
+  }
+
+  /* Despeje limpio del botón X en cabeceras móviles (Pizarra, Orden, Rankings, Liga) */
+  #once-inicial-modal .once-modal-header {
+    padding-right: 44px !important;
+    box-sizing: border-box !important;
+  }
+  #once-inicial-modal .once-title-group h2 {
+    font-size: 1.1rem !important;
+  }
+  #order-modal .order-game-header {
+    padding: 0 42px !important;
+    box-sizing: border-box !important;
+  }
+  #order-modal .order-game-title {
+    font-size: 1.06rem !important;
+  }
+  #ranking-modal .ranking-left-panel,
+  #liga-amigos-modal .ranking-left-panel,
+  #ranking-carrera-modal .ranking-left-panel {
+    padding-top: 44px !important;
+  }
+  #ranking-modal .ranking-table-top-bar,
+  #liga-amigos-modal .ranking-table-top-bar,
+  #ranking-carrera-modal .ranking-table-top-bar {
+    padding-right: 0 !important;
+  }
+  .card-cap-meta {
+    padding: 3px 6px !important;
+    margin: 0 0 2px !important;
+  }
+  .card-cap-meta span {
+    font-size: 0.54rem !important;
+  }
+  .card-cap-meta strong {
+    font-size: 0.64rem !important;
+  }
+  .card .btn-view {
+    padding: 7px 8px !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.4px !important;
+  }
+  .card .fan-badge-btn {
+    padding: 5px 4px !important;
+    font-size: 0.64rem !important;
+  }
+  .card .rating-box {
+    padding-top: 5px !important;
+  }
+  .card .rating-title {
+    font-size: 0.58rem !important;
+  }
+
+  /* Modo Carrera 2.0 Hub móvil (misma ergonomía que StadiumGuessr 2.0) */
+  #carrera-modal .cr2-hub-modal-content {
+    width: 96vw !important;
+    max-height: 92vh !important;
+    border-radius: 20px !important;
+  }
+  .cr2-hub-inner {
+    padding: 14px 14px 18px !important;
+    gap: 12px !important;
+  }
+  .cr2-topbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .cr2-brand-logo {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .cr2-player-strip {
+    justify-content: space-between !important;
+    padding: 7px 10px !important;
+    gap: 6px !important;
+  }
+  .cr2-bento-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .cr2-mode-card {
+    padding: 15px 14px 14px !important;
+    min-height: 136px !important;
+    border-radius: 16px !important;
+    gap: 12px !important;
+  }
+  .cr2-card-head {
+    max-width: 68% !important;
+    gap: 4px !important;
+  }
+  .cr2-card-title {
+    font-size: 1.12rem !important;
+  }
+  .cr2-card-desc {
+    font-size: 0.74rem !important;
+    line-height: 1.32 !important;
+  }
+  .cr2-bg-art {
+    top: 44% !important;
+  }
+  .cr2-art-pizarra { width: 96px !important; height: 74px !important; right: 6px !important; }
+  .cr2-art-liga { width: 92px !important; height: 72px !important; right: 6px !important; }
+  .cr2-art-copas { width: 106px !important; height: 90px !important; right: 0 !important; }
+  .cr2-art-campeones { width: 74px !important; height: 76px !important; right: 12px !important; }
+  .cr2-cta-row {
+    width: 100% !important;
+  }
+  .cr2-card-cta {
+    width: 100% !important;
+    padding: 8px 12px !important;
+    font-size: 0.72rem !important;
+  }
+  .ev2-carrera-club-pill {
+    font-size: 0.76rem !important;
+  }
+  .ev2-ckpi {
+    font-size: 0.66rem !important;
+    padding: 3px 7px !important;
+  }
+}

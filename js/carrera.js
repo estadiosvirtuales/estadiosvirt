@@ -177,36 +177,109 @@ window.iniciarDesafioOnceRivalDirecto = function() {
 
     cerrarModalInspeccionarRival();
 
-    // 2. Determinar titulares y OVR del rival
-    let titularesRival = [];
-    let ovrRival = rival.ovr || 60;
+    // 2. Determinar titulares, formación, DT, capitán y OVR reales del Once FUT del rival
+    const rivalFormKey = (rival.onceFormacion && typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[rival.onceFormacion])
+        ? rival.onceFormacion
+        : '4-3-3';
+    const fRival = (typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[rivalFormKey])
+        ? FORMACIONES_TACTICAS[rivalFormKey]
+        : { nombre: '4-3-3', posiciones: [
+            { pos: 'DC' }, { pos: 'EI' }, { pos: 'ED' },
+            { pos: 'MC' }, { pos: 'MCD' }, { pos: 'MC' },
+            { pos: 'LI' }, { pos: 'DFC' }, { pos: 'DFC' }, { pos: 'LD' },
+            { pos: 'POR' }
+        ] };
 
-    if (rival.onceInicial && Object.keys(rival.onceInicial).length > 0) {
-        const onceR = rival.onceInicial;
-        const idsTitulares = Object.keys(onceR).filter(k => k !== 'DT' && onceR[k]).map(k => onceR[k]);
-        if (idsTitulares.length > 0) {
-            titularesRival = idsTitulares.map(id => obtenerNombreAvatar(id));
-            let sumaOvr = 0;
-            idsTitulares.forEach(id => {
-                const extra = (rival.mejorasJugadores && rival.mejorasJugadores[id]) || 0;
-                const item = AVATARES_LISTA.find(a => a.id === id);
-                const nivelReq = item ? item.nivel : 0;
-                const baseOvr = NIVELES[nivelReq]?.ovr || 50;
-                sumaOvr += Math.min(99, baseOvr + extra);
-            });
-            ovrRival = Math.round(sumaOvr / idsTitulares.length);
-                if (rival.onceCapitan) ovrRival += 2;
-                if (onceR['DT']) ovrRival += 1;
-                ovrRival = Math.min(99, ovrRival);
-            }
+    const onceR = (rival.onceInicial && typeof rival.onceInicial === 'object') ? rival.onceInicial : {};
+    const dtRivalId = onceR['DT'] ? String(onceR['DT']).replace(/\.png$/i, '.webp') : null;
+    const mejorasRival = (rival.mejorasJugadores && typeof rival.mejorasJugadores === 'object') ? rival.mejorasJugadores : {};
+    const calcOvrAvatarRival = (avatarId) => {
+        const cleanId = String(avatarId || '').replace(/\.png$/i, '.webp');
+        const extra = mejorasRival[cleanId] || mejorasRival[avatarId] || 0;
+        const item = (typeof AVATARES_LISTA !== 'undefined') ? AVATARES_LISTA.find(a => a.id === cleanId) : null;
+        const nivelReq = item ? item.nivel : 0;
+        const baseOvr = (typeof NIVELES !== 'undefined' && NIVELES[nivelReq]) ? NIVELES[nivelReq].ovr : 50;
+        return Math.min(99, baseOvr + extra);
+    };
+
+    const titularesEstructurados = [];
+    const usadosRival = new Set();
+    if (dtRivalId) usadosRival.add(dtRivalId);
+
+    const poolDesbloqueadosCampo = (typeof AVATARES_LISTA !== 'undefined')
+        ? AVATARES_LISTA.filter(a => (rival.nivelActual || 0) >= a.nivel && (typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)))
+            .sort((a, b) => b.nivel - a.nivel)
+        : [];
+    const poolFallbackCampo = poolDesbloqueadosCampo.length >= 11
+        ? poolDesbloqueadosCampo
+        : ((typeof AVATARES_LISTA !== 'undefined') ? AVATARES_LISTA.filter(a => typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)) : []);
+
+    let sumaOvr = 0;
+    let mejorOvrTitular = -1;
+    let mejorNombreTitular = '';
+    const capitanClean = rival.onceCapitan ? String(rival.onceCapitan).replace(/\.png$/i, '.webp') : '';
+    let capitanEncontrado = '';
+
+    fRival.posiciones.forEach((slotDef, idx) => {
+        let rawId = onceR[idx] || onceR[String(idx)] || null;
+        let cleanId = rawId ? String(rawId).replace(/\.png$/i, '.webp') : null;
+        if (cleanId && (cleanId === dtRivalId || (typeof esAvatarDT === 'function' && esAvatarDT(cleanId)))) {
+            cleanId = null;
         }
+        if (!cleanId) {
+            const libre = poolFallbackCampo.find(a => !usadosRival.has(a.id));
+            if (libre) cleanId = libre.id;
+        }
+        if (cleanId) {
+            usadosRival.add(cleanId);
+            const nombreJug = (typeof obtenerNombreAvatar === 'function') ? obtenerNombreAvatar(cleanId) : cleanId;
+            const ovrJug = calcOvrAvatarRival(cleanId);
+            sumaOvr += ovrJug;
+            if (ovrJug > mejorOvrTitular) {
+                mejorOvrTitular = ovrJug;
+                mejorNombreTitular = nombreJug;
+            }
+            if (capitanClean && cleanId === capitanClean) {
+                capitanEncontrado = nombreJug;
+            }
+            titularesEstructurados.push({ pos: slotDef.pos, nombre: nombreJug, id: cleanId });
+        }
+    });
 
-    // Si el rival aún no armó su once, le asignamos titulares acordes a su nivel
-    if (!titularesRival.length) {
-        const poolDesbloqueados = AVATARES_LISTA.filter(a => (rival.nivelActual || 0) >= a.nivel);
-        const poolFinal = poolDesbloqueados.length >= 11 ? poolDesbloqueados : AVATARES_LISTA.slice(0, 11);
-        titularesRival = poolFinal.slice(0, 11).map(a => a.label);
+    let ovrRival = rival.ovr || 60;
+    if (titularesEstructurados.length > 0) {
+        ovrRival = Math.round(sumaOvr / titularesEstructurados.length);
+        if (rival.onceCapitan) ovrRival += 2;
+        if (dtRivalId) ovrRival += 1;
+        ovrRival = Math.min(99, ovrRival);
     }
+
+    const MAPA_DTS_DESAFIO = {
+        '45.webp': 'Lionel Scaloni',
+        '48.webp': 'Marcelo Gallardo',
+        '46.webp': 'Pep Guardiola',
+        'Diego Simeone.webp': 'Diego Simeone',
+        'Jurgen Klopp.webp': 'Jürgen Klopp',
+        '49.webp': 'José Mourinho',
+        '47.webp': 'Carlo Ancelotti',
+        'Alex Ferguson.webp': 'Sir Alex Ferguson'
+    };
+    let nombreDTRival = dtRivalId
+        ? (MAPA_DTS_DESAFIO[dtRivalId] || (typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtRivalId) : null))
+        : null;
+    if (!nombreDTRival) {
+        nombreDTRival = rival.custom_nick ? `DT ${rival.custom_nick}` : 'DT Rival';
+    }
+
+    const porRivalObj = titularesEstructurados.find(t => t.pos === 'POR');
+    const titularesRival = titularesEstructurados.map(t => t.nombre);
+    const plantelPersonalizado = {
+        tactica: fRival.nombre || rivalFormKey,
+        dt: nombreDTRival,
+        figura: capitanEncontrado || mejorNombreTitular || rival.custom_nick,
+        arquero: porRivalObj ? porRivalObj.nombre : 'Arquero Rival',
+        titulares: titularesEstructurados
+    };
 
     // 3. Estructuración del partido único con control diario de SP
     const estadoSP = obtenerEstadoDuelosDiariosSP();
@@ -224,7 +297,8 @@ window.iniciarDesafioOnceRivalDirecto = function() {
             id: rival.onceEscudo || rival.avatar_logo || 'ev',
             nombre: rival.custom_nick,
             ovr: ovrRival,
-            titulares: titularesRival
+            titulares: titularesRival,
+            plantelPersonalizado: plantelPersonalizado
         }],
         partidoEnCurso: false,
         recorridoPartidos: [],
@@ -482,7 +556,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar (${faseTxt})</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar (${faseTxt})</span>`;
             }
         } else {
             if (ganoNac && st) {
@@ -495,7 +569,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         }
     }
@@ -517,7 +591,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar</span>`;
             }
         } else if (okCont) {
             if (st) {
@@ -527,7 +601,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         } else {
             if (st) {
@@ -537,7 +611,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d secondary tier-action-btn';
                 btn.disabled = true;
-                btn.innerHTML = `<i class="ph-bold ph-lock-key"></i> Bloqueado`;
+                btn.innerHTML = `Bloqueado`;
             }
         }
     }
@@ -559,7 +633,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar (${faseTxt})</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar (${faseTxt})</span>`;
             }
         } else if (okClubes) {
             if (st) {
@@ -569,7 +643,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         } else {
             if (st) {
@@ -579,7 +653,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d secondary tier-action-btn';
                 btn.disabled = true;
-                btn.innerHTML = `<i class="ph-bold ph-lock-key"></i> Bloqueado`;
+                btn.innerHTML = `Bloqueado`;
             }
         }
     }
@@ -601,7 +675,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn animate-pulse';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Continuar (${faseTxt})</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Continuar (${faseTxt})</span>`;
             }
         } else if (okMundial) {
             if (st) {
@@ -611,7 +685,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d primary tier-action-btn';
                 btn.disabled = false;
-                btn.innerHTML = `<span>Disputar Copa</span> <i class="ph-bold ph-play"></i>`;
+                btn.innerHTML = `<span>Disputar Copa</span>`;
             }
         } else {
             if (st) {
@@ -621,7 +695,7 @@ window.abrirModalTorneoCopas = function() {
             if (btn) {
                 btn.className = 'btn-3d secondary tier-action-btn';
                 btn.disabled = true;
-                btn.innerHTML = `<i class="ph-bold ph-lock-key"></i> Bloqueado`;
+                btn.innerHTML = `Bloqueado`;
             }
         }
     }
@@ -1126,8 +1200,10 @@ function prepararVistaPartidoCopa() {
     if (bUser) bUser.textContent = nombreUsuario;
     if (bRival) bRival.textContent = rival.nombre;
 
-    // 📋 Pizarra Táctica de Formaciones en Previa (Tu Once vs Rival con datos reales)
-    const rivalData = (typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null;
+    // 📋 Pizarra Táctica de Formaciones en Previa (en Desafío de Comunidad usa el Once FUT real del rival, NO el club de su escudo)
+    const rivalData = (torneoEstado.esDesafioAsincronico && rival.plantelPersonalizado)
+        ? rival.plantelPersonalizado
+        : ((typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null);
     const once = (typeof obtenerOnceInicial === 'function') ? obtenerOnceInicial() : {};
     const fActual = (typeof FORMACIONES_TACTICAS !== 'undefined')
         ? (FORMACIONES_TACTICAS[formacionOnceActual] || FORMACIONES_TACTICAS['4-3-3'])
@@ -1875,8 +1951,10 @@ window.cerrarModalSimuladorPartido = function(volverACarrera = true) {
     const fU = (typeof formacionOnceActual !== 'undefined') ? formacionOnceActual : '4-3-3';
     let fR = '4-3-3';
     if (torneoEstado && torneoEstado.rivales && torneoEstado.rivales[torneoEstado.rondaIdx]) {
-        const rId = torneoEstado.rivales[torneoEstado.rondaIdx].id;
-        const rDat = (typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rId) : null;
+        const rObj = torneoEstado.rivales[torneoEstado.rondaIdx];
+        const rDat = (torneoEstado.esDesafioAsincronico && rObj.plantelPersonalizado)
+            ? rObj.plantelPersonalizado
+            : ((typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rObj.id) : null);
         if (rDat && rDat.tactica) fR = rDat.tactica;
     }
     if (typeof aplicarFormacionesCancha2D === 'function') {
@@ -2092,7 +2170,9 @@ window.iniciarSimulacionEnVivo = function() {
     if (!userDelanteros.length) userDelanteros.push('Tu Delantero');
 
     const nombreCapitan = capitanId ? obtenerNombreAvatar(capitanId) : userDelanteros[0];
-    const rivalData = (typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null;
+    const rivalData = (torneoEstado.esDesafioAsincronico && rival.plantelPersonalizado)
+        ? rival.plantelPersonalizado
+        : ((typeof obtenerDatosPlantelRival === 'function') ? obtenerDatosPlantelRival(rival.id) : null);
 
     let rivalDelanteros = [];
     let rivalVolantes = [];
@@ -2233,6 +2313,37 @@ window.iniciarSimulacionEnVivo = function() {
         });
     }
 
+    // Extrae solo el apellido para el cartel flotante en cancha de rivales (preserva apellidos compuestos, sufijos y apodos "El/La ...")
+    const obtenerApellidoCancha = (nombreCompleto) => {
+        const limpio = String(nombreCompleto || '').trim();
+        if (!limpio) return '';
+        const partes = limpio.split(/\s+/);
+        if (partes.length <= 1) return limpio;
+
+        const p0 = partes[0].toLowerCase();
+        if (partes.length === 2 && (p0 === 'el' || p0 === 'la' || p0 === 'los' || p0 === 'las')) {
+            return limpio;
+        }
+
+        const sufijosSiempre = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii', 'iv', 'júnior', 'junior']);
+        const sufijos3Plus = new Set(['filho', 'neto']);
+        const particulas3Plus = new Set(['de', 'del', 'da', 'do', 'dos', 'das', 'di', 'du', 'van', 'von', 'mac', 'mc', 'lo', 'la', 'las', 'los', 'el', 'le', 'les', 'san', 'santa', 'st', 'st.', 'al', 'ben', 'bin', 'ibn', 'ter', 'ten', 'der', 'den']);
+        const particulas2 = new Set(['de', 'del', 'da', 'do', 'dos', 'das', 'di', 'du', 'van', 'von', 'mac', 'mc', 'lo', 'le', 'les', 'san', 'santa', 'st', 'st.', 'ter', 'ten', 'der', 'den']);
+
+        let idx = partes.length - 1;
+        const ultLow = partes[idx].toLowerCase();
+        if (idx > 0 && (sufijosSiempre.has(ultLow) || (partes.length >= 3 && sufijos3Plus.has(ultLow)))) {
+            idx--;
+        }
+        while (idx > 1 && particulas3Plus.has(partes[idx - 1].toLowerCase())) {
+            idx--;
+        }
+        if (idx === 1 && particulas2.has(p0)) {
+            idx = 0;
+        }
+        return partes.slice(idx).join(' ');
+    };
+
     const jugadores = [];
     const porId = {};
     const equipos = { user: [], rival: [] };
@@ -2257,6 +2368,7 @@ window.iniciarSimulacionEnVivo = function() {
         const j = {
             id, eq, linea, el,
             nombre: nombreJugador,
+            nombreCancha: eq === 'user' ? nombreJugador : obtenerApellidoCancha(nombreJugador),
             baseY: b[0], baseX: b[1],
             y: b[0], x: b[1], vy: 0, vx: 0,
             tY: b[0], tX: b[1], vmax: CFG.velTrote,
@@ -3300,7 +3412,8 @@ window.iniciarSimulacionEnVivo = function() {
                 const hx = (d.x * factorX).toFixed(1);
                 const hy = (d.y * factorY).toFixed(1);
                 const esUser = d.eq === 'user';
-                if (holderTagEl.textContent !== d.nombre) holderTagEl.textContent = d.nombre;
+                const textoTag = d.nombreCancha || d.nombre;
+                if (holderTagEl.textContent !== textoTag) holderTagEl.textContent = textoTag;
                 const clName = `sim-ball-holder-tag active ${esUser ? 'tag-user' : 'tag-rival'}`;
                 if (holderTagEl.className !== clName) holderTagEl.className = clName;
                 holderTagEl.style.transform = `translate3d(${hx}px, ${hy}px, 0) translate(-50%, -125%)`;
@@ -3891,8 +4004,10 @@ function finalizarPartidoCopa(golesUser, golesRival) {
         // Tiradores ordenados del Once
         const listaTiradoresUser = [...userDel, ...userMed, ...userDef, userPortero];
 
-        // Tiradores y arquero rival con formación real verificada
-        const rivalData = (typeof obtenerDatosPlantelRival === 'function' && rivalActual) ? obtenerDatosPlantelRival(rivalActual.id) : null;
+        // Tiradores y arquero rival (en Desafío de Comunidad usa el Once FUT real del rival)
+        const rivalData = (torneoEstado && torneoEstado.esDesafioAsincronico && rivalActual && rivalActual.plantelPersonalizado)
+            ? rivalActual.plantelPersonalizado
+            : ((typeof obtenerDatosPlantelRival === 'function' && rivalActual) ? obtenerDatosPlantelRival(rivalActual.id) : null);
         let rivalPortero = (rivalData && rivalData.arquero) ? rivalData.arquero : 'Arquero Rival';
         let listaTiradoresRival = [];
         if (rivalData && rivalData.titulares && rivalData.titulares.length) {
@@ -4303,6 +4418,10 @@ window.cambiarFormacionOnce = function(fKey) {
     if (!FORMACIONES_TACTICAS[fKey]) return;
     formacionOnceActual = fKey;
     setPref('ev_once_formacion', fKey);
+    if (typeof userStats !== 'undefined') {
+        userStats.onceFormacion = fKey;
+        if (typeof guardarStats === 'function') guardarStats();
+    }
     slotActivoOnce = null;
     renderizarOnceInicial();
 };
@@ -5414,22 +5533,52 @@ window.abrirModalModoCarrera = function() {
 
     const sub = document.getElementById('carrera-hub-sub');
     if (sub) {
-        sub.innerHTML = `GRL Equipo: <b style="color:#38bdf8;">${ovr > 0 ? ovr : '--'}</b> · Habilidad: <b style="color:#00ff77;">${sp} SP</b> · Títulos: <b style="color:#fbbf24;">${copas}</b>`;
+        const escudoClub = typeof obtenerUrlEscudo === 'function'
+            ? obtenerUrlEscudo(typeof getPref === 'function' ? getPref('ev_avatar_logo', 'ev') : 'ev')
+            : 'https://estadiosvirtuales.github.io/estadiosvirt/escudos/Logo.webp';
+        const nombreClub = (typeof getPref === 'function' && getPref('ev_once_team_name', '')) || 'Tu Club';
+        sub.innerHTML = `
+            <div class="ev2-carrera-club-pill">
+                <img src="${escudoClub}" alt="Club" class="ev2-carrera-club-img" onerror="this.style.display='none';">
+                <span>${sanitizarHTML(nombreClub)}</span>
+            </div>
+            <div class="ev2-carrera-kpi-row">
+                <span class="ev2-ckpi cy"><small>GRL</small><b>${ovr > 0 ? ovr : '--'}</b></span>
+                <span class="ev2-ckpi em"><small>SP</small><b>${sp}</b></span>
+                <span class="ev2-ckpi au"><small>TÍTULOS</small><b>${copas}</b></span>
+            </div>`;
     }
+    if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
 
     const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
+    const bloqueadoN4 = miNivel < 4;
     const descLiga = document.getElementById('carrera-hub-liga-desc');
     const descCopas = document.getElementById('carrera-hub-copas-desc');
+    const ctaLiga = document.getElementById('carrera-hub-liga-cta');
+    const ctaCopas = document.getElementById('carrera-hub-copas-cta');
+    const cardLiga = document.getElementById('carrera-card-liga');
+    const cardCopas = document.getElementById('carrera-card-copas');
+
     if (descLiga) {
-        descLiga.innerHTML = (miNivel < 4)
-            ? `<span style="color:#fbbf24; font-weight:800;"><i class="ph-bold ph-lock-key"></i> Desbloquea en Nivel 4 (Nivel actual: ${miNivel}/4)</span>`
-            : 'Disputá el torneo fecha tras fecha y peleá por el campeonato';
+        descLiga.innerHTML = bloqueadoN4
+            ? `<span class="cr2-lock-note">Desbloquea en Nivel 4 (Actual: ${miNivel}/4)</span>`
+            : 'Disputá el torneo fecha tras fecha y peleá por el campeonato.';
     }
     if (descCopas) {
-        descCopas.innerHTML = (miNivel < 4)
-            ? `<span style="color:#fbbf24; font-weight:800;"><i class="ph-bold ph-lock-key"></i> Desbloquea en Nivel 4 (Nivel actual: ${miNivel}/4)</span>`
-            : 'Competí en eliminación directa desde Copa Desafío a Mundial';
+        descCopas.innerHTML = bloqueadoN4
+            ? `<span class="cr2-lock-note">Desbloquea en Nivel 4 (Actual: ${miNivel}/4)</span>`
+            : 'Competí en eliminación directa desde Copa Desafío a Mundial.';
     }
+    if (ctaLiga) {
+        ctaLiga.textContent = bloqueadoN4 ? 'NIVEL 4 REQUERIDO' : 'JUGAR LIGA';
+        ctaLiga.className = `sg2-btn-tac ${bloqueadoN4 ? 'slate' : 'cyan'} cr2-card-cta`;
+    }
+    if (ctaCopas) {
+        ctaCopas.textContent = bloqueadoN4 ? 'NIVEL 4 REQUERIDO' : 'DISPUTAR COPAS';
+        ctaCopas.className = `sg2-btn-tac ${bloqueadoN4 ? 'slate' : 'amber'} cr2-card-cta`;
+    }
+    if (cardLiga) cardLiga.classList.toggle('is-locked', bloqueadoN4);
+    if (cardCopas) cardCopas.classList.toggle('is-locked', bloqueadoN4);
 
     modal.style.display = 'flex';
 };
@@ -6486,6 +6635,7 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
         onceInicial: null,
         onceCapitan: null,
         onceEscudo: 'ev',
+        onceFormacion: '4-3-3',
         mejorasJugadores: {}
     };
 
@@ -6515,6 +6665,7 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
                     datosRival.onceInicial = dj.onceInicial || null;
                     datosRival.onceCapitan = dj.onceCapitan || null;
                     datosRival.onceEscudo = dj.onceEscudo || pref.avatar_logo || 'ev';
+                    datosRival.onceFormacion = dj.onceFormacion || pref.once_formacion || dj.formacionOnceActual || '4-3-3';
                     datosRival.mejorasJugadores = dj.mejorasJugadores || {};
                 }
             }
@@ -6968,10 +7119,10 @@ function renderizarHubLigaTemporada(liga) {
 
                     <div class="lt-match-actions-bar">
                         <button type="button" class="lt-btn-play-match" onclick="jugarPartidoFechaLiga()">
-                            <i class="ph-bold ph-play"></i> JUGAR FECHA
+                            JUGAR FECHA
                         </button>
                         <button type="button" class="lt-btn-sim-all ${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'disabled' : ''}" onclick="simularTemporadaCompleta()" title="${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'Ya usaste tu simulación rápida diaria de hoy (1 liga por día)' : 'Simular las fechas restantes automáticamente (1 vez al día · Máx 5 SP)'}" style="${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'opacity:0.5; filter:grayscale(0.6);' : ''}">
-                            <i class="ph-bold ${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'ph-lock-key' : 'ph-lightning'}"></i> Simular Todo
+                            Simular Todo
                         </button>
                     </div>
                 </div>
@@ -7486,7 +7637,7 @@ window.abandonarLigaTemporada = function() {
 function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimuladaRapida = false) {
     const esInvicto = filaUser && filaUser.pp === 0;
     const esCampeon = posicion === 1;
-    const esDescenso = posicion >= (totalEquipos - 1);
+    const esDescenso = !esCampeon && totalEquipos >= 4 && posicion >= (totalEquipos - 1);
 
     const idUserBotin = (typeof getUserId === 'function') ? getUserId() : 'default';
     const hoyStrBotin = new Date().toISOString().slice(0, 10);
@@ -7497,7 +7648,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
 
     let sp = 1;
     let xp = (fueSimuladaRapida || superoTopeDiario) ? 250 : 400;
-    let badge = '🛡️ PERMANENCIA ASEGURADA';
+    let badge = 'PERMANENCIA ASEGURADA';
     let titulo = `#${posicion}º PUESTO`;
     let icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Pelota">';
     let btnText = 'RECOGER RECOMPENSA';
@@ -7516,7 +7667,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (posicion === 2) {
         sp = (fueSimuladaRapida || superoTopeDiario) ? 3 : 10;
         xp = (fueSimuladaRapida || superoTopeDiario) ? 1200 : 2500;
-        badge = '🥈 SUBCAMPEÓN';
+        badge = 'SUBCAMPEÓN DE LIGA';
         titulo = '#2 CLASIFICADO CONTINENTAL';
         icono = '<img src="medalla-plata.webp" class="cofre-medalla-img" alt="Subcampeón">';
         btnText = 'RECOGER RECOMPENSA';
@@ -7524,7 +7675,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (posicion === 3) {
         sp = (fueSimuladaRapida || superoTopeDiario) ? 2 : 7;
         xp = (fueSimuladaRapida || superoTopeDiario) ? 900 : 1800;
-        badge = '🥉 PODIO DE LIGA';
+        badge = 'PODIO DE LIGA · #3';
         titulo = '#3 CLASIFICADO CONTINENTAL';
         icono = '<img src="medalla-bronce.webp" class="cofre-medalla-img" alt="Tercer Puesto">';
         btnText = 'RECOGER RECOMPENSA';
@@ -7532,7 +7683,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (posicion === 4) {
         sp = fueSimuladaRapida ? 2 : 5;
         xp = fueSimuladaRapida ? 600 : 1200;
-        badge = '🌟 ZONA DE COPAS';
+        badge = 'ZONA DE COPAS';
         titulo = '#4 CLASIFICADO A COPA';
         icono = '<img src="estrella.webp" class="cofre-estrella-img" alt="Zona de Copas">';
         btnText = 'RECOGER RECOMPENSA';
@@ -7540,20 +7691,20 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     } else if (esDescenso) {
         sp = 1;
         xp = fueSimuladaRapida ? 150 : 350;
-        badge = '🔻 ZONA DE DESCENSO';
+        badge = 'ZONA DE DESCENSO';
         titulo = `#${posicion}º PUESTO`;
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Zona de Descenso">';
         btnText = 'RECOGER RECOMPENSA';
     } else if (posicion <= 10) {
         sp = fueSimuladaRapida ? 1 : 3;
         xp = fueSimuladaRapida ? 400 : 800;
-        badge = '⚽ MITAD DE TABLA';
+        badge = 'MITAD DE TABLA';
         titulo = `#${posicion}º PUESTO`;
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Mitad de Tabla">';
     } else {
         sp = 1;
         xp = fueSimuladaRapida ? 250 : 500;
-        badge = '🛡️ PERMANENCIA ASEGURADA';
+        badge = 'PERMANENCIA ASEGURADA';
         titulo = `#${posicion}º PUESTO`;
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Permanencia">';
     }
@@ -7599,14 +7750,19 @@ window.mostrarCofreTemporada = function(liga) {
     if (badgeEl) {
         badgeEl.innerHTML = botin.badge;
         if (botin.fueSimuladaRapida) {
-            badgeEl.innerHTML += '<div style="font-size:0.68rem; color:#fde047; font-weight:800; margin-top:4px;"><i class="ph-bold ph-lightning"></i> SIMULACIÓN RÁPIDA (MÁX 5 SP)</div>';
+            badgeEl.innerHTML += '<div style="font-size:0.65rem; color:#fde047; font-weight:800; margin-top:4px;">SIMULACIÓN RÁPIDA (MÁX 5 SP)</div>';
         } else if (botin.superoTopeDiario && botin.esCampeon) {
-            badgeEl.innerHTML += '<div style="font-size:0.68rem; color:#fde047; font-weight:800; margin-top:4px;"><i class="ph-bold ph-lock-key"></i> TOPE DIARIO DE CAMPEONATOS (+2 HOY: 5 SP)</div>';
+            badgeEl.innerHTML += '<div style="font-size:0.65rem; color:#fde047; font-weight:800; margin-top:4px;">TOPE DIARIO DE CAMPEONATOS (+2 HOY: 5 SP)</div>';
         }
+        badgeEl.classList.remove('descenso', 'cup', 'mid', 'champ');
         if (botin.esDescenso) {
             badgeEl.classList.add('descenso');
+        } else if (botin.esCampeon) {
+            badgeEl.classList.add('champ');
+        } else if (pos <= 4) {
+            badgeEl.classList.add('cup');
         } else {
-            badgeEl.classList.remove('descenso');
+            badgeEl.classList.add('mid');
         }
     }
     const puestoEl = document.getElementById('cofre-revelado-puesto');
@@ -7795,23 +7951,19 @@ window.mostrarCofreTemporada = function(liga) {
         `;
     }
 
-    // 7. Botón de Reclamo y opción de compartir si es Campeón
+    // 7. Botón de Reclamo y opción de compartir si es Campeón (cero íconos planos en botones)
     const claimTxt = document.getElementById('btn-cofre-claim-text');
     if (claimTxt) claimTxt.textContent = botin.btnText;
-    const claimBtn = document.getElementById('btn-cofre-claim-btn');
-    if (claimBtn) {
-        const ico = claimBtn.querySelector('i');
-        if (ico) ico.className = `ph-bold ${botin.btnIcon}`;
-    }
 
+    const existingShareBtn = document.getElementById('btn-share-champ-story');
     if (botin.esCampeon) {
         const actionsBox = document.querySelector('.cofre-actions-wrap');
-        if (actionsBox && !document.getElementById('btn-share-champ-story')) {
+        if (actionsBox && !existingShareBtn) {
             const btnShareStory = document.createElement('button');
             btnShareStory.id = 'btn-share-champ-story';
             btnShareStory.type = 'button';
             btnShareStory.className = 'btn-share-champ-story';
-            btnShareStory.innerHTML = `<i class="ph-bold ph-share-network"></i> COMPARTIR CAMPAÑA`;
+            btnShareStory.textContent = 'COMPARTIR CAMPAÑA';
             btnShareStory.onclick = () => {
                 compartirPosterCampeon({
                     torneo: liga.nombre,
@@ -7823,6 +7975,8 @@ window.mostrarCofreTemporada = function(liga) {
             };
             actionsBox.appendChild(btnShareStory);
         }
+    } else if (existingShareBtn) {
+        existingShareBtn.remove();
     }
 
     const modal = document.getElementById('modal-cofre-temporada');
@@ -7830,16 +7984,18 @@ window.mostrarCofreTemporada = function(liga) {
 };
 
 window.animarAperturaCofreTemporada = function() {
-    if (typeof reproducirSonidoApertura === 'function') reproducirSonidoApertura();
+    const esChamp = !!(cofreTemporadaPendiente && cofreTemporadaPendiente.esCampeon);
+    if (typeof reproducirSonidoApertura === 'function') reproducirSonidoApertura(esChamp ? 6 : 4);
     const cerrado = document.getElementById('ev-cofre-cerrado');
     if (cerrado) cerrado.classList.add('ev-pack-abriendo');
 
     setTimeout(() => {
         if (cerrado) cerrado.style.display = 'none';
-        if (typeof dispararEfectoPackOpening === 'function') dispararEfectoPackOpening();
+        if (typeof dispararEfectoPackOpening === 'function') dispararEfectoPackOpening(esChamp ? '#fbbf24' : '#34d399');
         const revelado = document.getElementById('ev-cofre-revelado');
         if (revelado) revelado.style.display = 'flex';
-    }, 1100);
+        if (esChamp && typeof lanzarConfetti === 'function') setTimeout(() => lanzarConfetti('oro'), 140);
+    }, 920);
 };
 
 window.reclamarRecompensaCofreTemporada = function() {

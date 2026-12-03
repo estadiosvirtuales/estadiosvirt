@@ -3446,8 +3446,6 @@
     z-index: 15;
     padding: 2px 10px;
     border-radius: 6px;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     line-height: 1.15;
 }
 
@@ -3482,6 +3480,7 @@
     border: 1.5px solid rgba(255, 255, 255, 0.85);
     border-radius: 12px;
     overflow: hidden;
+    contain: layout paint;
     box-shadow: 
         0 0 0 2.5px #050a12,
         0 0 0 4.5px rgba(0, 255, 119, 0.7),
@@ -6253,18 +6252,14 @@
         transform-origin: center center !important;
         animation: rayoGlowCopaCarreraMobile 3s infinite alternate ease-in-out !important;
     }
-    /* 🏆 Posicionamiento óptico del ícono principal hacia la derecha en celular */
+    /* 🏆 Centrado limpio del ícono principal en celular (resuelto con flex: 1 en .ranking-brand-box) */
     #ranking-carrera-modal .ranking-brand-box.brand-box-copas .trophy-stage-wrapper,
-    #ranking-carrera-modal .ranking-brand-box:has(img[src*="trofeo"]) .trophy-stage-wrapper {
-        transform: translateX(20px) !important;
-    }
+    #ranking-carrera-modal .ranking-brand-box:has(img[src*="trofeo"]) .trophy-stage-wrapper,
     #ranking-carrera-modal .ranking-brand-box.brand-box-ligas .trophy-stage-wrapper,
-    #ranking-carrera-modal .ranking-brand-box:has(img[src*="catador"]) .trophy-stage-wrapper {
-        transform: translateX(14px) !important;
-    }
+    #ranking-carrera-modal .ranking-brand-box:has(img[src*="catador"]) .trophy-stage-wrapper,
     #ranking-carrera-modal .ranking-brand-box.brand-box-versus .trophy-stage-wrapper,
     #ranking-carrera-modal .ranking-brand-box:has(img[src*="1v1"]) .trophy-stage-wrapper {
-        transform: translateX(7px) !important;
+        transform: none !important;
     }
     .carrera-table-header span.carrera-col-dt {
         padding-left: 6px !important;

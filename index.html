@@ -9,8 +9,8 @@
     <link rel="dns-prefetch" href="https://www.google.com">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estadios Virtuales | Juego de Adivinar Estadios y Sobrevuelos Aéreos</title>
-<meta name="description" content="¿Podés reconocer un estadio desde el aire? Jugá gratis a StadiumGuessr, adiviná la ubicación de canchas de fútbol del mundo en video HD y armá tu Once en Modo Carrera.">
-<meta name="keywords" content="stadiumguessr, geoguessr futbol, juego de adivinar estadios, adivinar canchas de futbol, canchas desde el aire, estadios virtuales, trivia de futbol, estadios del mundo hd">
+<meta name="description" content="¿Podés reconocer un estadio desde el aire? Jugá gratis a StadiumGuessr, adiviná la ubicación de canchas de fútbol del mundo en video y armá tu Once en Modo Carrera.">
+<meta name="keywords" content="stadiumguessr, geoguessr futbol, juego de adivinar estadios, adivinar canchas de futbol, canchas desde el aire, estadios virtuales, trivia de futbol, estadios del mundo">
 <link rel="canonical" href="https://www.estadiosvirtuales.com/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="Estadios Virtuales">
@@ -20,8 +20,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Estadios Virtuales">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Estadios Virtuales | Juego de Adivinar Estadios en Video HD">
-<meta property="og:description" content="Explorá estadios del mundo desde el aire en video HD, adiviná la ubicación en StadiumGuessr y competí en duelos 1v1 gratis.">
+<meta property="og:title" content="Estadios Virtuales | Juego de Adivinar Estadios desde el Aire">
+<meta property="og:description" content="Explorá estadios del mundo desde el aire, adiviná la ubicación en StadiumGuessr y competí en duelos 1v1 gratis.">
 <meta property="og:image" content="https://estadiosvirtuales.github.io/estadiosvirt/escudos/Logo.webp">
 <meta property="og:image:alt" content="Logo de Estadios Virtuales y StadiumGuessr">
 <meta property="og:url" content="https://www.estadiosvirtuales.com/">
@@ -30,8 +30,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@estadiosvirtual">
 <meta name="twitter:creator" content="@estadiosvirtual">
-<meta name="twitter:title" content="Estadios Virtuales | Juego de Adivinar Estadios en Video HD">
-<meta name="twitter:description" content="Adiviná la cancha desde el aire en StadiumGuessr, completá el Reto Diario y armá tu Once ideal.">
+<meta name="twitter:title" content="Estadios Virtuales | Juego de Adivinar Estadios desde el Aire">
+<meta name="twitter:description" content="Adiviná la cancha desde el aire en StadiumGuessr, completá el Reto Diario y armá tu once ideal.">
 <meta name="twitter:image" content="https://estadiosvirtuales.github.io/estadiosvirt/escudos/Logo.webp">
 
 <!-- 📊 SCHEMA.ORG STRUCTURED DATA (GOOGLE RICH RESULTS, FAQ & KNOWLEDGE GRAPH) -->
@@ -45,7 +45,7 @@
       "url": "https://www.estadiosvirtuales.com/",
       "name": "Estadios Virtuales",
       "alternateName": ["EstadiosVirtuales", "StadiumGuessr", "GeoGuessr Fútbol", "Estadios Virtuales Fútbol"],
-      "description": "Explorá los mejores estadios de fútbol del mundo desde el aire en video HD y poné a prueba tus conocimientos en StadiumGuessr.",
+      "description": "Explorá los mejores estadios de fútbol del mundo desde el aire y poné a prueba tus conocimientos en StadiumGuessr.",
       "inLanguage": "es",
       "potentialAction": {
         "@type": "SearchAction",
@@ -77,7 +77,7 @@
       "operatingSystem": "All",
       "genre": ["Trivia", "Sports Game", "Geography", "Fútbol"],
       "gamePlatform": ["Web Browser", "Mobile Browser", "Desktop"],
-      "description": "Juego interactivo de fútbol donde debes adivinar la ubicación geográfica exacta de los estadios del mundo a partir de sobrevuelos aéreos en video HD.",
+      "description": "Juego interactivo de fútbol donde debes adivinar la ubicación geográfica exacta de los estadios del mundo a partir de sobrevuelos aéreos.",
       "aggregateRating": {
         "@type": "AggregateRating",
         "ratingValue": "4.9",
@@ -226,11 +226,17 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="estilos.css?v=20261126_trivia">
+<link rel="stylesheet" href="estilos.css?v=20261203_1">
 <link rel="stylesheet" href="css/guessr.css?v=20261104_4">
+<link rel="stylesheet" href="css/guessr_v2.css?v=20261203_1">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
-<link rel="stylesheet" href="css/carrera.css?v=20261120_1">
+<link rel="stylesheet" href="css/carrera.css?v=20261203_1">
+<link rel="stylesheet" href="css/theme_v2.css?v=20261203_1">
+<link rel="stylesheet" href="css/sobres_v2.css?v=20261203_1">
 <link rel="stylesheet" href="css/sponsors.css">
 
 <!-- 🚀 PRECARGA DE ALTA PRIORIDAD (CERO ESPERA / CERO PARPADEO) -->
@@ -349,27 +355,47 @@
 <div class="toast-container" id="toast-container"></div>
 <div id="levelup-overlay">
 <div class="levelup-box" id="levelup-box">
-<span class="levelup-icon" id="levelup-icon">🏆</span>
+<div class="ev2-modal-top-pill emerald" id="levelup-top-pill">ASCENSO DE RANGO</div>
+<div class="ev2-lvl-stage">
+    <span class="levelup-icon" id="levelup-icon">🏆</span>
+</div>
 <div class="levelup-title" id="levelup-title">¡Subiste de nivel!</div>
 <div class="levelup-sub" id="levelup-sub">Ahora sos <b>Volante de Lujo</b></div>
-<button class="btn-3d primary levelup-close" onclick="cerrarLevelUp()">¡Vamos! <i class="ph-bold ph-arrow-right"></i></button>
+<div class="ev2-stat-capsules" id="levelup-stats-row">
+    <div class="ev2-stat-cap">
+        <small>NUEVA MEDIA</small>
+        <strong id="levelup-stat-ovr" class="em">GRL 50</strong>
+    </div>
+    <div class="ev2-stat-cap">
+        <small id="levelup-stat-pack-lbl">CATEGORÍA</small>
+        <strong id="levelup-stat-pack-val" class="au">PROMESA</strong>
+    </div>
+</div>
+<button type="button" class="ev2-cta-btn emerald levelup-close" id="levelup-close-btn" onclick="cerrarLevelUp()">CONTINUAR</button>
 </div>
 </div>
 
 <!-- 🎁 OVERLAY RECOMPENSAS DE TEMPORADA Y RETO DIARIO -->
 <div id="reward-overlay">
 <div class="reward-box" id="reward-box">
-<div class="reward-icon" id="reward-icon"><img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla"></div>
+<div class="ev2-modal-top-pill" id="reward-top-badge">PODIO OFICIAL · PUESTO #1</div>
+<div class="ev2-ceremony-stage">
+    <div class="reward-icon" id="reward-icon"><img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla"></div>
+</div>
 <div class="reward-title" id="reward-title">¡Rey del Reto Diario!</div>
 <div class="reward-sub" id="reward-sub">Tu precisión aérea no tuvo rival.</div>
-<div class="reward-pill">
-    <span class="reward-pill-label" id="reward-pill-label">Premio</span>
-    <strong class="reward-pill-xp" id="reward-pill-xp">+0 XP</strong>
+<div class="ev2-stat-capsules">
+    <div class="ev2-stat-cap">
+        <small>EXPERIENCIA</small>
+        <strong class="em" id="reward-pill-xp">+0 XP</strong>
+    </div>
+    <div class="ev2-stat-cap">
+        <small id="reward-cap-pos-lbl">POSICIÓN</small>
+        <strong id="reward-pill-label">#1 AYER</strong>
+    </div>
 </div>
-<button id="reward-claim-btn" class="btn-3d reward-claim-btn" onclick="cerrarModalPremio()">
-    <span>¡Reclamar Premio!</span>
-    <img src="cohete.webp" alt="Cohete" class="reward-btn-cohete">
-</button>
+<div class="reward-pill" aria-hidden="true"></div>
+<button type="button" id="reward-claim-btn" class="reward-claim-btn" onclick="cerrarModalPremio()">RECLAMAR PREMIO</button>
 </div>
 </div>
 <header class="app-header">
@@ -417,7 +443,7 @@
 <label for="privacy-accept-check">Acepto la Política de Privacidad y los Términos de Uso.</label>
 </div>
 <button id="btn-confirm-privacy" class="btn-3d primary" onclick="confirmarPrivacyYLogin()" disabled style="width:100%;">
-Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
+Aceptar y Continuar
 </button>
 </div>
 </div>
@@ -567,7 +593,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 
 <div class="privacy-section-title">🏛️ Explorador y Catálogo Global</div>
 <ul>
-<li><strong>Tours Aéreos:</strong> Visualización de videos HD y tomas aéreas de estadios de Argentina, América y Europa.</li>
+<li><strong>Tours Aéreos:</strong> Visualización de videos y tomas aéreas de estadios de Argentina, América y Europa.</li>
 <li><strong>Fichas e Información:</strong> Trivias, datos curiosos, mapa interactivo con ubicación geográfica y sistema de calificación de la comunidad (1 a 5 estrellas).</li>
 <li><strong>Buscador Inteligente:</strong> Filtro en tiempo real por nombre de estadio, club o país.</li>
 </ul>
@@ -631,46 +657,61 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <!-- 🏷️ PASTILLAS DE FILTRO RÁPIDO -->
 <div class="search-quick-tags" id="search-quick-tags">
     <button type="button" class="quick-tag-pill" onclick="aplicarFiltroRapido('populares')">
-        <i class="ph-bold ph-fire" style="color:#ff6b4a;"></i> <span>Más Populares</span>
+        <img src="fuego.webp" alt="" class="qtag-3d-ic"> <span>Más Populares</span>
     </button>
     <button type="button" class="quick-tag-pill" onclick="aplicarFiltroRapido('70k')">
-        <i class="ph-bold ph-users-three" style="color:var(--accent-color);"></i> <span>Capacidad +70k</span>
+        <img src="capacidad.webp" alt="" class="qtag-3d-ic"> <span>Capacidad +70k</span>
     </button>
     <button type="button" class="quick-tag-pill tag-random" onclick="aplicarFiltroRapido('aleatorio')">
-        <i class="ph-bold ph-shuffle" style="color:#38bdf8;"></i> <span>Vuelo Aleatorio</span>
+        <img src="avion.webp" alt="" class="qtag-3d-ic"> <span>Vuelo Aleatorio</span>
+    </button>
+    <button type="button" class="quick-tag-pill tag-ranking" onclick="abrirModalRanking()">
+        <img src="medalla-oro.webp" alt="" class="qtag-3d-ic"> <span>Salón de la Fama</span>
     </button>
 </div>
-<div class="game-modes">
+<div class="game-modes ev2-bento-modes">
 <button class="game-card btn-guessr" onclick="abrirModalGuessr()">
-    <img src="mundo.webp" alt="StadiumGuessr" class="game-3d-icon">
+    <div class="gc-v2-top">
+        <img src="mundo.webp" alt="StadiumGuessr" class="game-3d-icon">
+    </div>
     <div class="game-card-text">
         <strong>StadiumGuessr</strong>
         <span>Adiviná la ubicación</span>
     </div>
-</button>
-
-<button class="game-card btn-order" onclick="abrirModalOrden()">
-    <img src="podio.webp" alt="Ordenar Estadios" class="game-3d-icon">
-    <div class="game-card-text">
-        <strong>Ordenar Estadios</strong>
-        <span>Por Capacidad</span>
-    </div>
+    <span class="gc-v2-cta em">JUGAR</span>
 </button>
 
 <button class="game-card btn-carrera" onclick="abrirModalModoCarrera()">
-    <img src="posicion.webp" alt="Modo Carrera" class="game-3d-icon">
+    <div class="gc-v2-top">
+        <img src="posicion.webp" alt="Modo Carrera" class="game-3d-icon">
+    </div>
     <div class="game-card-text">
         <strong>Modo Carrera</strong>
-        <span>Tu Club, Once y Copas</span>
+        <span>Armá tu once ideal, jugá Ligas y Copas</span>
     </div>
+    <span class="gc-v2-cta cy">JUGAR</span>
+</button>
+
+<button class="game-card btn-order" onclick="abrirModalOrden()">
+    <div class="gc-v2-top">
+        <img src="podio.webp" alt="Ordenar Estadios" class="game-3d-icon">
+    </div>
+    <div class="game-card-text">
+        <strong>Ordenar Estadios</strong>
+        <span>Ordená 5 canchas del mundo de mayor a menor aforo de espectadores</span>
+    </div>
+    <span class="gc-v2-cta au">JUGAR</span>
 </button>
 
 <button class="game-card btn-catalog" onclick="abrirCatalogo()">
-    <img src="catalogo.webp" alt="Explorá el Catálogo" class="game-3d-icon">
-    <div class="game-card-text">
-        <strong>Explorá el Catálogo</strong>
-        <span>Países, ligas y clubes</span>
+    <div class="gc-v2-top">
+        <img src="catalogo.webp" alt="Catálogo Mundial" class="game-3d-icon">
     </div>
+    <div class="game-card-text">
+        <strong>Catálogo Mundial</strong>
+        <span>Explorá ligas y clubes con tomas aéreas, datos curiosos y mapa</span>
+    </div>
+    <span class="gc-v2-cta vi">EXPLORAR</span>
 </button>
 </div>
 
@@ -681,23 +722,27 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
         <div class="shortcut-ambient-glow glow-reto"></div>
         <img src="https://estadiosvirtuales.github.io/estadiosvirt/escudos/baul.webp" alt="Reto Diario" class="reto-baul-img" onerror="this.src='https://estadiosvirtuales.github.io/estadiosvirt/escudos/baul.jpg';">
         <div class="reto-banner-text">
+            <span class="ev2-pill em sc-v2-eyebrow">RETO DE HOY</span>
             <strong>Reto Diario</strong>
-            <span class="reto-sub-desc">¡Completá el desafío de hoy!</span>
+            <span class="reto-sub-desc">¡Completá las 5 canchas de hoy!</span>
             <div class="reto-timer-chip" id="reto-diario-timer">
                 <i class="ph-bold ph-hourglass-high"></i>
                 <span id="reto-timer-texto">--:--:--</span>
             </div>
         </div>
+        <span class="sc-v2-cta em">JUGAR</span>
     </button>
 
     <button class="btn-liga-banner" onclick="abrirModalLigaAmigosPrivada()">
         <div class="shortcut-ambient-glow glow-liga"></div>
         <img src="icono-liga.webp" alt="Liga Privada de Amigos" class="liga-banner-img">
         <div class="reto-banner-text">
-            <strong>Ingresa a tu liga</strong>
-            <span class="reto-sub-desc">Creá o unite a un torneo</span>
+            <span class="ev2-pill au sc-v2-eyebrow">TORNEO PRIVADO</span>
+            <strong>Ingresá a tu liga</strong>
+            <span class="reto-sub-desc">Creá o unite a un torneo con amigos</span>
             <span class="reto-sub-pill pill-liga">Duelos 1v1 <img src="liga-icon-historial.webp" class="sub-pill-img" alt="Duelo"></span>
         </div>
+        <span class="sc-v2-cta au">MI LIGA</span>
     </button>
 </div>
 </section>
@@ -706,7 +751,6 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <div class="ligas-header">
 <div class="ligas-title-area modern-cat-header">
     <div class="cat-title-badge">
-        <i class="ph-bold ph-compass"></i>
         <span>EXPLORADOR</span>
     </div>
     <h2 class="cat-main-title">CATÁLOGO <span class="text-accent">DE ESTADIOS</span></h2>
@@ -721,10 +765,10 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 </div>
 <div class="cat-header-actions">
     <button id="btn-cambiar-liga-mobile" class="btn-cat-action secondary" onclick="toggleSelectorLigasMobile()" title="Elegir liga">
-        <i class="ph-bold ph-caret-down"></i> <span id="txt-btn-cambiar-liga">Elegir Liga</span>
+        <span id="txt-btn-cambiar-liga">Elegir Liga</span>
     </button>
     <button id="btn-volver-ligas" class="btn-cat-action secondary" onclick="mostrarLigas()" style="display:none;" title="Volver a ligas">
-        <i class="ph-bold ph-arrow-left"></i> Volver
+        Volver
     </button>
     <button id="btn-cerrar-catalogo" class="btn-cat-action close" onclick="cerrarCatalogo()" title="Cerrar catálogo">
         <i class="ph-bold ph-x"></i>
@@ -733,7 +777,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 </div>
 <div class="ligas-dropdown-panel" id="ligas-dropdown-panel">
 <div class="ligas-panel-inner">
-<div class="ligas-panel-label"><i class="ph-fill ph-flag" style="color:var(--accent-color);"></i> Seleccioná una liga</div>
+<div class="ligas-panel-label">Seleccioná una liga</div>
 
 <!-- ARGENTINA -->
 <div class="liga-country-group">
@@ -948,7 +992,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
         </summary>
         <div class="seo-info-container">
             <div class="seo-info-header">
-                <p>Estadios Virtuales es un juego web gratuito para poner a prueba cuánto conocés las canchas del fútbol argentino y mundial. Mirá los sobrevuelos aéreos, adiviná la ubicación en StadiumGuessr, jugá el Reto Diario y armá tu Once ideal con amigos.</p>
+                <p>Estadios Virtuales es un juego web gratuito para poner a prueba cuánto conocés las canchas del fútbol argentino y mundial. Mirá los sobrevuelos aéreos, adiviná la ubicación en StadiumGuessr, jugá el Reto Diario y armá tu once ideal con amigos.</p>
             </div>
 
             <div class="seo-faq-wrapper">
@@ -982,49 +1026,59 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <button class="close-btn" onclick="cerrarModalVideo()"><i class="ph-bold ph-x"></i></button>
 <div id="modal-video-container" class="video-container"></div>
 <div id="game-ui">
-<!-- 📍 DOCK TOP-LEFT (EXCLUSIVO MODO INDIVIDUAL Y RETO DIARIO) -->
+<!-- 🔴 MARCO DE PRESIÓN 15S (EXCLUSIVO 1v1 CUANDO EL RIVAL CLAVA PRIMERO) -->
+<div id="sg2-pressure-frame"></div>
+
+<!-- 📍 DOCK TOP-LEFT (EXCLUSIVO MODO INDIVIDUAL, RETO DIARIO Y DESAFÍO 24HS) -->
 <div id="guessr-solo-dock" class="guessr-solo-dock" style="display:none;">
     <div class="guessr-solo-pill" id="guessr-solo-pill">
-        <i class="ph-bold ph-flag" style="color:var(--accent-color);"></i>
-        <span class="solo-round-label" id="hud-round-label">Ronda 1/5</span>
-        <div class="solo-round-dots" id="hud-round-dots-bar">
-            <span class="hud-mini-dot current"></span>
-            <span class="hud-mini-dot"></span>
-            <span class="hud-mini-dot"></span>
-            <span class="hud-mini-dot"></span>
-            <span class="hud-mini-dot"></span>
+        <span class="sg2-mode-badge crack" id="sg2-solo-mode-tag"><i class="ph-bold ph-compass"></i> CRACK</span>
+        <span class="solo-round-label" id="hud-round-label" style="display:none;">Ronda 1/5</span>
+        <div class="sg2-round-stepper" id="hud-round-dots-bar">
+            <span class="sg2-r-chip active">R1</span>
+            <span class="sg2-r-chip">2</span>
+            <span class="sg2-r-chip">3</span>
+            <span class="sg2-r-chip">4</span>
+            <span class="sg2-r-chip">5</span>
         </div>
         <div class="solo-divider"></div>
         <div class="solo-score-badge">
-            <i class="ph-bold ph-trophy" style="color:#fbbf24;"></i>
             <strong id="hud-score-val">0</strong> <small>PTS</small>
         </div>
     </div>
-    <!-- 💡 BOTÓN DE PISTAS (MODO INDIVIDUAL FÁCIL) -->
+    <!-- 💡 BOTÓN DE PISTAS (EXCLUSIVO MODO PROMESA) -->
     <div id="guessr-hud-hints" class="guessr-hud-hints" style="display:none;"></div>
-    <!-- ⏱️ SEGUNDERO (MODO INDIVIDUAL DIFÍCIL) -->
-    <div class="guessr-solo-timer-pill" id="hud-timer-badge" style="display:none;">
+</div>
+
+<!-- ⏱️ CONTRARRELOJ 45s CENTRADO (EXCLUSIVO MODO LEYENDA INDIVIDUAL) -->
+<div class="guessr-solo-timer-pill" id="hud-timer-badge" style="display:none;">
+    <div class="sg2-timer-head">
         <i class="ph-bold ph-timer"></i>
         <strong id="hud-timer-val">45s</strong>
     </div>
+    <div class="sg2-timer-track"><div class="sg2-timer-fill" id="sg2-timer-fill"></div></div>
+</div>
+
+<!-- 🛰️ TELEMETRÍA AÉREA SUTIL (SOLO / DIARIO PC) -->
+<div id="sg2-drone-telemetry">
+    <span style="color:#34d399; font-weight:800; display:inline-flex; align-items:center; gap:5px;"><span class="sg2-live-dot emerald"></span> SOBREVUELO AÉREO</span>
+    <span id="sg2-telemetry-mode-txt">STADIUMGUESSR</span>
+</div>
+
+<!-- ⚔️ TAG DE MODALIDAD 1v1 (EXCLUSIVO 1v1 PC) -->
+<div id="sg2-vs-mode-corner">
+    <span class="sg2-live-dot"></span>
+    <span id="sg2-vs-corner-txt">1v1 EN VIVO</span>
 </div>
 
 <!-- ⚔️ CONTENEDOR CENTRADO EXCLUSIVO PARA MODO 1 VS 1 / SALA PRIVADA -->
 <div id="versus-center-hud" class="versus-center-hud" style="display:none;">
-    <!-- 1. Emojis taunts de chat (Centrado) -->
-    <div id="taunts-container" class="taunts-dock" style="display: none;">
-        <button type="button" onclick="mandarTaunt('🥶')" class="taunt-btn" title="¡Qué frío!">🥶</button>
-        <button type="button" onclick="mandarTaunt('🔥')" class="taunt-btn" title="¡On fire!">🔥</button>
-        <button type="button" onclick="mandarTaunt('👑')" class="taunt-btn" title="¡Soy el rey!">👑</button>
-        <button type="button" onclick="mandarTaunt('🤡')" class="taunt-btn" title="Payaso">🤡</button>
-    </div>
-
-    <!-- 2. Fila Centrada de Marcador 1v1 + Pistas (Fácil) o Reloj (Difícil) -->
+    <!-- Fila Centrada de Marcador 1v1 + Pistas (Promesa) o Reloj (Leyenda) -->
     <div class="versus-match-row" id="versus-match-row">
         <div id="versus-live-scoreboard" class="versus-scoreboard-box" style="display:none;"></div>
-        <!-- 💡 Pistas en 1v1 Fácil -->
+        <!-- 💡 Pistas en 1v1 Promesa -->
         <div id="versus-hud-hints" class="guessr-hud-hints" style="display:none;"></div>
-        <!-- ⏱️ Reloj 45s independiente en 1v1 Difícil -->
+        <!-- ⏱️ Reloj 45s independiente en 1v1 Leyenda -->
         <div class="guessr-solo-timer-pill versus-timer-pill" id="versus-timer-badge" style="display:none;">
             <i class="ph-bold ph-timer"></i>
             <strong id="versus-timer-val">45s</strong>
@@ -1032,22 +1086,42 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
     </div>
 </div>
 
+<!-- 🎭 EMOJIS TAUNTS DE CHAT (EXCLUSIVO 1v1 · HIJO DIRECTO DE #game-ui PARA CERO CLIPPING) -->
+<div id="taunts-container" class="taunts-dock" style="display: none;">
+    <button type="button" onclick="mandarTaunt('🥶')" class="taunt-btn" title="¡Qué frío!">🥶</button>
+    <button type="button" onclick="mandarTaunt('🔥')" class="taunt-btn" title="¡On fire!">🔥</button>
+    <button type="button" onclick="mandarTaunt('👑')" class="taunt-btn" title="¡Soy el rey!">👑</button>
+    <button type="button" onclick="mandarTaunt('🤡')" class="taunt-btn" title="Payaso">🤡</button>
+</div>
+
 <div class="rounds-progress" id="rounds-progress" style="display:none !important;"></div>
 <h3 id="game-title" style="display:none !important;">0 PTS &nbsp;·&nbsp; RONDA 1 DE 5</h3>
 <div class="guessr-floating-map-box" id="guessr-floating-map-box">
+    <div class="sg2-sheet-handle" onclick="toggleExpandirMapaGuessr(event)"></div>
     <div class="map-header-mini-bar" id="map-header-mini-bar" onclick="toggleExpandirMapaGuessr(event)" title="Expandir o contraer mapa">
-        <span><i class="ph-bold ph-map-trifold" style="color:var(--accent-color);"></i> MAPA</span>
-        <span class="map-expand-label"><i class="ph-bold ph-arrows-out-simple" id="guessr-map-expand-icon"></i> <span id="map-expand-text">Expandir</span></span>
+        <span><i class="ph-fill ph-map-trifold" style="color:#34d399;"></i> MAPA</span>
+        <div class="sg2-map-hdr-actions">
+            <button type="button" class="sg2-map-theme-btn" id="sg2-map-theme-btn" onclick="toggleTemaMapaGuessr(event)" title="Cambiar a mapa oscuro" aria-label="Cambiar estilo del mapa">
+                <i class="ph-bold ph-moon" id="sg2-map-theme-icon"></i>
+            </button>
+            <span class="map-expand-label"><i class="ph-bold ph-arrows-out-simple" id="guessr-map-expand-icon"></i> <span id="map-expand-text">Expandir</span></span>
+        </div>
     </div>
     <div id="map-guess-container">
         <div class="map-hint-overlay" id="map-hint-overlay">
-            <div class="map-hint-text"><i class="ph-bold ph-map-pin" style="color:var(--accent-color);"></i> Tocá el mapa</div>
+            <div class="map-hint-text"><i class="ph-bold ph-map-pin" style="color:#34d399;"></i> Tocá el mapa</div>
         </div>
     </div>
-    <button id="game-action-btn" class="btn-3d secondary">
-        <i class="ph-duotone ph-map-pin"></i> Clavá un pin en el mapa
-    </button>
+    <div class="sg2-map-footer">
+        <span class="sg2-coord-pill" id="sg2-coord-pill">Sin pin</span>
+        <button id="game-action-btn" class="btn-3d secondary">
+            <i class="ph-duotone ph-map-pin"></i> Clavá un pin en el mapa
+        </button>
+    </div>
 </div>
+
+<!-- 🏁 PLACA BROADCAST DE RESOLUCIÓN DE RONDA (SOLO / DIARIO vs 1v1) -->
+<div id="sg2-round-reveal-deck"></div>
 </div>
 </div>
 </div>
@@ -1081,10 +1155,10 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
         </div>
         <div class="trivia-mobile-actions">
             <button type="button" id="trivia-mobile-btn-mapa" class="btn-trivia-action btn-mapa">
-                <i class="ph-bold ph-map-trifold"></i> <span>Ver en Mapa</span>
+                <span>Ver en Mapa</span>
             </button>
             <button type="button" id="trivia-mobile-btn-video" class="btn-trivia-action btn-video">
-                <i class="ph-fill ph-play-circle"></i> <span>Ver Estadio</span>
+                <span>Ver Estadio</span>
             </button>
         </div>
     </div>
@@ -1095,270 +1169,284 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <div id="profile-modal-body" style="height: 100%;"></div>
 </div>
 </div>
-<div class="modal-overlay" id="guessr-modal" style="display:none;">
-    <div class="modal-content guessr-modal-arcade">
-        <!-- Botón de cerrar cruz -->
-        <div class="close-btn" onclick="cerrarModalGuessr()"><i class="ph-bold ph-x"></i></div>
-        
-        <!-- Header Arcade -->
-        <div class="guessr-arcade-header" id="guessr-arcade-header-box">
-            <h2 id="guessr-modal-title" class="guessr-arcade-title">
-                STADIUM<span class="text-accent">GUESSR</span>
-            </h2>
-            <p id="guessr-modal-sub" class="guessr-arcade-sub">
-                Ubicá los estadios más icónicos en el mapa. Elegí tu desafío:
-            </p>
-        </div>
-
-        <!-- VISTA 1: MENÚ PRINCIPAL DE MODOS ARCADE -->
-        <div class="guessr-modes-arcade-grid" id="guessr-view-modos">
-            
-            <!-- Card 1: 1v1 Versus Global -->
-            <button type="button" onclick="mostrarPasoDificultad('versus_global')" class="arcade-mode-card card-versus">
-                <div class="arcade-card-icon-box icon-versus">
-                    <img src="icono-1v1.webp" alt="1v1">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Duelo 1 vs 1</strong>
-                        <span class="arcade-card-badge badge-versus">
-                            <span class="live-dot-pulse"></span> EN VIVO
-                        </span>
-                    </div>
-                    <span class="arcade-card-desc">Partida rápida multijugador en tiempo real. El pin más cercano gana la serie.</span>
-                    <div class="arcade-card-footer footer-versus">
-                        Suma victorias al ranking DT
+<div class="modal-overlay" id="guessr-modal" style="display:none;" onclick="if(event.target===this)cerrarModalGuessr()">
+    <div class="modal-content sg2-hub-modal-content">
+        <div class="sg2-hub-inner">
+            <!-- TOPBAR STADIUMGUESSR 2.0 -->
+            <div class="sg2-topbar">
+                <div class="sg2-brand">
+                    <button type="button" class="sg2-back-btn" onclick="cerrarModalGuessr()" title="Cerrar"><i class="ph-bold ph-arrow-left"></i></button>
+                    <img src="mundo.webp" class="sg2-brand-logo" alt="StadiumGuessr">
+                    <div class="sg2-brand-text" id="guessr-arcade-header-box">
+                        <h2 id="guessr-modal-title">STADIUM<span>GUESSR</span></h2>
+                        <p id="guessr-modal-sub">Sobrevuelos aéreos · Estadios del mundo</p>
                     </div>
                 </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-            <!-- Card 2: Modo Individual -->
-            <button type="button" onclick="mostrarPasoDificultad('solo')" class="arcade-mode-card card-solo">
-                <div class="arcade-card-icon-box icon-solo">
-                    <img src="icono-individual.webp" alt="Individual">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Modo Individual</strong>
-                        <span class="arcade-card-badge badge-solo">CLÁSICO</span>
-                    </div>
-                    <span class="arcade-card-desc">5 estadios al azar a tu propio ritmo. Poné a prueba tu puntería geográfica y sumá XP.</span>
-                    <div class="arcade-card-footer footer-solo">
-                        Hasta 25.000 pts en juego
-                    </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-            <!-- Card 3: Sala Privada / Duelo con Amigos -->
-            <button type="button" onclick="mostrarPasoTipoSala()" class="arcade-mode-card card-privada">
-                <div class="arcade-card-icon-box icon-privada">
-                    <img src="icono-privada.webp" alt="Sala Privada">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Duelo con Amigos</strong>
-                        <span class="arcade-card-badge badge-privada">POR LINK</span>
-                    </div>
-                    <span class="arcade-card-desc">Crea una sala y compartí el link para jugar con amigos.</span>
-                    <div class="arcade-card-footer footer-privada">
-                        En vivo o asincrónico por 24hs
-                    </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-            <!-- Card 4: Tabla de Posiciones -->
-            <button type="button" onclick="cerrarModalGuessr(); abrirModalRanking()" class="arcade-mode-card card-ranking">
-                <div class="arcade-card-icon-box icon-ranking">
-                    <img src="icono-ranking.webp" alt="Ranking">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Tabla de Posiciones</strong>
-                        <span class="arcade-card-badge badge-ranking">TOP 50</span>
-                    </div>
-                    <span class="arcade-card-desc">Mirá quiénes son los mejores exploradores del mundo y tu posición en el ranking general.</span>
-                    <div class="arcade-card-footer footer-ranking">
-                        Récords y estadísticas en vivo
-                    </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
-
-        </div>
-
-        <!-- VISTA INTERMEDIA: ELEGIR FORMATO DE SALA (EN VIVO O DESAFÍO 24HS) -->
-        <div id="guessr-view-tipo-sala" style="display:none; flex-direction:column; gap:12px;">
-            <div class="guessr-modes-arcade-grid" style="grid-template-columns: 1fr; gap: 10px;">
-                
-                <!-- Opción 1: En Vivo Simultáneo -->
-                <button type="button" onclick="mostrarPasoDificultad('sala_privada')" class="arcade-mode-card card-versus">
-                    <div class="arcade-card-icon-box icon-versus">
-                        <img src="icono-1v1.webp" alt="En Vivo">
-                    </div>
-                    <div class="arcade-card-body">
-                        <div class="arcade-card-top-row">
-                            <strong class="arcade-card-title">1 vs 1 En Vivo</strong>
-                            <span class="arcade-card-badge badge-versus"><span class="live-dot-pulse"></span> SIMULTÁNEO</span>
-                        </div>
-                        <span class="arcade-card-desc">Conectate al mismo tiempo con tu amigo a través de un link.</span>
-                        <div class="arcade-card-footer footer-versus">
-                            Duelo en tiempo real
+                <div class="sg2-player-strip">
+                    <div class="sg2-stat-chip streak" id="sg2-hub-chip-wins"><span>0V 1v1</span></div>
+                    <div class="sg2-user-pill" onclick="cerrarModalGuessr(); if(typeof abrirModalPerfil==='function') abrirModalPerfil();" title="Ver mi perfil">
+                        <div class="sg2-uav" id="sg2-hub-avatar"><img src="1.webp" alt="Avatar"></div>
+                        <div class="sg2-uinfo">
+                            <strong id="sg2-hub-nick">Jugador</strong>
+                            <span id="sg2-hub-level">NIVEL 1</span>
                         </div>
                     </div>
-                    <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-                </button>
-
-                <!-- Opción 2: Desafío 24 Horas (Asincrónico) -->
-                <button type="button" onclick="mostrarPasoDificultad('desafio_asincronico')" class="arcade-mode-card card-privada">
-                    <div class="arcade-card-icon-box icon-privada" style="background: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(147, 51, 234, 0.06) 70%); border: 1px solid rgba(168, 85, 247, 0.35);">
-                        <img src="icono-desafio-24h.webp" alt="Desafío 24 Horas" style="height:38px; width:auto; max-width:38px; object-fit:contain; filter:drop-shadow(0 0 8px rgba(168, 85, 247, 0.65));">
-                    </div>
-                    <div class="arcade-card-body">
-                        <div class="arcade-card-top-row">
-                            <strong class="arcade-card-title">Desafío 24 Horas</strong>
-                            <span class="arcade-card-badge" style="background:rgba(168, 85, 247, 0.18); color:#c084fc; border:1px solid rgba(168, 85, 247, 0.4);"><img src="icono-desafio-24h.webp" style="width:13px;height:13px;object-fit:contain;vertical-align:middle;margin-right:3px;">JUGÁ CUANDO PUEDAS</span>
-                        </div>
-                        <span class="arcade-card-desc">Jugá tus 5 canchas ahora a tu ritmo y mandale el link a tu amigo para que juegue cuando pueda hoy. Al final se comparan los puntos.</span>
-                        <div class="arcade-card-footer" style="color:#c084fc;">
-                            Ideal para cuando no pueden jugar al mismo tiempo
-                        </div>
-                    </div>
-                    <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-                </button>
-
+                </div>
             </div>
 
-            <button type="button" class="btn-3d secondary" onclick="volverAModosGuessr()" style="width:100%; padding:10px; font-size:0.85rem; margin-top:4px;">
-                <i class="ph-bold ph-arrow-left"></i> Volver a los modos
-            </button>
-        </div>
+            <!-- QUICK STATS MÓVIL -->
+            <div class="sg2-mobile-quick-stats">
+                <div class="sg2-mq-pill" style="border-color:rgba(245,158,11,0.32); color:#fde68a;" id="sg2-mob-wins">0V 1v1</div>
+                <div class="sg2-mq-pill" style="border-color:rgba(56,189,248,0.32); color:#7dd3fc;" id="sg2-mob-best" onclick="abrirRankingDesdeGuessr()">Top 50</div>
+            </div>
 
-        <!-- VISTA 2: SELECCIÓN DE DIFICULTAD (PASO 2) -->
-        <div id="guessr-view-dificultad" style="display:none; flex-direction:column; gap:10px;">
-            <div class="guessr-diff-cards-container">
-                <button type="button" class="guessr-big-diff-btn diff-btn-facil" onclick="confirmarDificultadYEliminarModal('facil')">
-                    <div class="diff-header-row">
-                        <span class="diff-pill-tag">0.8x XP</span>
-                        <strong style="color:#00e676;">Promesa</strong>
+            <!-- VISTA 1: BENTO COMMAND DECK 2.0 -->
+            <div class="sg2-bento-grid" id="guessr-view-modos">
+                <!-- CARD 1: DUELO 1 vs 1 -->
+                <div class="sg2-mode-card sg2-card-1v1 sg2-vs-theme-medio" id="sg2-card-1v1">
+                    <img src="icono-1v1.webp" class="sg2-bg-art" alt="1v1">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-red"><span class="sg2-live-dot"></span> EN VIVO</span>
+                        </div>
+                        <h3 class="sg2-card-title">DUELO 1 vs 1</h3>
+                        <p class="sg2-card-desc">5 estadios mano a mano en tiempo real. Si arriesgás primero, tu rival tiene 15s para responder.</p>
+                        <div class="sg2-mini-diff-strip" id="sg2-vs-diff-strip">
+                            <button type="button" class="sg2-md-pill vs-diff-facil" data-diff="facil" onclick="seleccionarDiffInlineHub('vs','facil')">Promesa · Pistas</button>
+                            <button type="button" class="sg2-md-pill vs-diff-medio active" data-diff="medio" onclick="seleccionarDiffInlineHub('vs','medio')">Crack · Libre</button>
+                            <button type="button" class="sg2-md-pill vs-diff-dificil" data-diff="dificil" onclick="seleccionarDiffInlineHub('vs','dificil')">Leyenda · 45s</button>
+                        </div>
                     </div>
-                    <p>Sobrevuelo aéreo con pistas de país y capacidad.</p>
-                </button>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac amber" id="sg2-btn-vs-go" onclick="lanzarDesdeHubV2('versus_global')">
+                            BUSCAR RIVAL
+                        </button>
+                        <span class="sg2-meta-kpi" id="sg2-hub-1v1-record">Tu récord: <strong>0V</strong></span>
+                    </div>
+                </div>
 
-                <button type="button" class="guessr-big-diff-btn diff-btn-medio" onclick="confirmarDificultadYEliminarModal('medio')">
-                    <div class="diff-header-row">
-                        <span class="diff-pill-tag">1.0x XP</span>
-                        <strong style="color:#eab308;">Crack</strong>
+                <!-- CARD 2: RETO DIARIO -->
+                <div class="sg2-mode-card sg2-card-daily">
+                    <div>
+                        <h3 class="sg2-card-title">RETO DIARIO</h3>
+                        <p class="sg2-card-desc" style="max-width:100%;">5 estadios iguales hoy para todo el mundo. Sin pistas ni reloj; compartí tu resultado.</p>
+                        <div class="sg2-daily-boxes" id="sg2-daily-boxes">
+                            <div class="sg2-daily-box">R1</div><div class="sg2-daily-box">R2</div><div class="sg2-daily-box">R3</div><div class="sg2-daily-box">R4</div><div class="sg2-daily-box">R5</div>
+                        </div>
+                        <div class="sg2-daily-timer-bar">
+                            <span>Próximo reto</span>
+                            <strong id="sg2-hub-daily-clock">--:--:--</strong>
+                        </div>
                     </div>
-                    <p>Sobrevuelo aéreo puro sin ayudas ni límite de tiempo.</p>
-                </button>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac emerald" id="sg2-btn-jugar-diario" style="width:100%;" onclick="cerrarModalGuessr(); iniciarRetoDiario();">
+                            JUGAR RETO DE HOY
+                        </button>
+                    </div>
+                </div>
 
-                <button type="button" class="guessr-big-diff-btn diff-btn-dificil" onclick="confirmarDificultadYEliminarModal('dificil')">
-                    <div class="diff-header-row">
-                        <span class="diff-pill-tag">1.5x XP</span>
-                        <strong style="color:#ff4757;">Leyenda</strong>
+                <!-- CARD 3: MODO INDIVIDUAL + DIFF INLINE -->
+                <div class="sg2-mode-card sg2-card-solo">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-cyan">INDIVIDUAL · 5 RONDAS</span>
+                        </div>
+                        <h3 class="sg2-card-title">MODO INDIVIDUAL</h3>
+                        <div class="sg2-diff-row" id="sg2-solo-diff-strip">
+                            <button type="button" class="sg2-diff-chip diff-facil" data-diff="facil" onclick="seleccionarDiffInlineHub('solo','facil')">
+                                <div class="dtop"><span style="color:#34d399;">Promesa</span><span class="dxp">0.8x</span></div>
+                            </button>
+                            <button type="button" class="sg2-diff-chip diff-medio active" data-diff="medio" onclick="seleccionarDiffInlineHub('solo','medio')">
+                                <div class="dtop"><span style="color:#fbbf24;">Crack</span><span class="dxp">1.0x</span></div>
+                            </button>
+                            <button type="button" class="sg2-diff-chip diff-dificil" data-diff="dificil" onclick="seleccionarDiffInlineHub('solo','dificil')">
+                                <div class="dtop"><span style="color:#fb7185;">Leyenda</span><span class="dxp">1.5x</span></div>
+                            </button>
+                        </div>
                     </div>
-                    <p>Contrarreloj estricto de 45 segundos sin pistas.</p>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac amber" id="sg2-btn-solo-go" onclick="lanzarDesdeHubV2('solo')">
+                            <span id="sg2-btn-solo-label">DESPEGAR EN CRACK</span>
+                        </button>
+                        <span class="sg2-meta-kpi" id="sg2-hub-solo-record">Récord: <strong>--</strong></span>
+                    </div>
+                </div>
+
+                <!-- CARD 4: DUELO CON AMIGOS -->
+                <div class="sg2-mode-card sg2-card-friends">
+                    <div>
+                        <div class="sg2-badge-row">
+                            <span class="sg2-pill-tag sg2-pill-purple">SALAS PRIVADAS</span>
+                        </div>
+                        <h3 class="sg2-card-title">DUELO CON AMIGOS</h3>
+                        <div class="sg2-friends-split" id="sg2-friends-mode-strip">
+                            <button type="button" class="sg2-friend-opt live active" data-fmode="sala_privada" onclick="seleccionarModoAmigosHubV2('sala_privada')">
+                                <strong><span class="sg2-live-dot"></span> 1v1 En Vivo</strong>
+                            </button>
+                            <button type="button" class="sg2-friend-opt async" data-fmode="desafio_asincronico" onclick="seleccionarModoAmigosHubV2('desafio_asincronico')">
+                                <strong>Desafío 24hs</strong>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sg2-cta-row">
+                        <button type="button" class="sg2-btn-tac violet" id="sg2-btn-amigos-go" style="width:100%;" onclick="lanzarDesdeHubV2('amigos')">
+                            <span id="sg2-btn-amigos-label">CREAR SALA 1v1 EN VIVO</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 5: SALÓN DE LA FAMA & LIGA -->
+                <div class="sg2-mode-card sg2-card-rank">
+                    <div>
+                        <div class="sg2-badge-row" style="justify-content:space-between;">
+                            <span class="sg2-pill-tag sg2-pill-gold">TOP MUNDIAL</span>
+                            <button type="button" style="background:none;border:none;color:#34d399;font-size:0.72rem;font-weight:800;cursor:pointer;" onclick="abrirRankingDesdeGuessr()">Ver Top 50 →</button>
+                        </div>
+                        <h3 class="sg2-card-title" style="font-size:1.25rem;">SALÓN DE LA FAMA</h3>
+                        <div class="sg2-rank-tabs" id="sg2-hub-rank-tabs">
+                            <button type="button" class="sg2-rank-tab active" data-tab="diario" onclick="cargarMiniRankingHubV2('diario', this)">DIARIO</button>
+                            <button type="button" class="sg2-rank-tab" data-tab="v_historico" onclick="cargarMiniRankingHubV2('v_historico', this)">1v1</button>
+                            <button type="button" class="sg2-rank-tab" data-tab="solo_dificil" onclick="cargarMiniRankingHubV2('solo_dificil', this)">LEYENDA</button>
+                        </div>
+                    </div>
+                    <div class="sg2-rank-list" id="sg2-hub-rank-list">
+                        <div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:0.78rem;">
+                            Cargando podio...
+                        </div>
+                    </div>
+                    <button type="button" class="sg2-liga-banner" onclick="cerrarModalGuessr(); abrirModalLigaAmigosPrivada();">
+                        <div>
+                            <strong id="sg2-hub-liga-name"><img src="icono-liga.webp" class="sg2-liga-3d-ic" alt=""> Liga Privada de Amigos</strong>
+                            <span id="sg2-hub-liga-sub">Creá tu liga o retá a tus amigos</span>
+                        </div>
+                        <i class="ph-bold ph-caret-right" style="color:#fbbf24; font-size:17px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- VISTA INTERMEDIA: ELEGIR FORMATO DE SALA (EN VIVO O DESAFÍO 24HS) -->
+            <div id="guessr-view-tipo-sala" class="sg2-subview-wrap" style="display:none;">
+                <div class="sg2-sala-choices-list">
+                    <button type="button" onclick="mostrarPasoDificultad('sala_privada', null, true)" class="sg2-sala-choice live">
+                        <div class="sg2-sala-choice-body">
+                            <div class="sg2-badge-row"><span class="sg2-pill-tag sg2-pill-red"><span class="sg2-live-dot"></span> SIMULTÁNEO</span></div>
+                            <h3>1 vs 1 En Vivo</h3>
+                            <p>Conectate al mismo tiempo con tu amigo a través de un link y disputen 5 canchas en vivo.</p>
+                        </div>
+                        <i class="ph-bold ph-caret-right sg2-sala-arrow" style="color:#fb7185;"></i>
+                    </button>
+
+                    <button type="button" onclick="mostrarPasoDificultad('desafio_asincronico', null, true)" class="sg2-sala-choice async">
+                        <div class="sg2-sala-choice-body">
+                            <div class="sg2-badge-row"><span class="sg2-pill-tag sg2-pill-purple">JUGÁ CUANDO PUEDAS</span></div>
+                            <h3>Desafío 24 Horas</h3>
+                            <p>Jugá tus 5 canchas ahora a tu ritmo y mandale el link para que intente superarte hoy.</p>
+                        </div>
+                        <i class="ph-bold ph-caret-right sg2-sala-arrow" style="color:#c084fc;"></i>
+                    </button>
+                </div>
+
+                <button type="button" class="sg2-btn-tac slate" onclick="volverAModosGuessr()" style="width:100%;">
+                    Volver al Hub
                 </button>
             </div>
 
-            <button type="button" class="btn-3d secondary" onclick="volverAModosGuessr()" style="width:100%; padding:10px; font-size:0.85rem; margin-top:4px;">
-                <i class="ph-bold ph-arrow-left"></i> Volver a los modos
-            </button>
+            <!-- VISTA 2: SELECCIÓN DE DIFICULTAD (USADA POR SALA PRIVADA, DESAFÍO 24HS Y RETO DIRECTO DE LIGA) -->
+            <div id="guessr-view-dificultad" class="sg2-subview-wrap" style="display:none;">
+                <div class="sg2-diff-row" style="grid-template-columns:1fr; gap:10px; margin-top:0;">
+                    <button type="button" class="sg2-diff-chip diff-facil active" style="padding:14px 16px;" onclick="confirmarDificultadYEliminarModal('facil')">
+                        <div class="dtop"><strong style="color:#34d399; font-size:1rem;">Promesa</strong><span class="dxp">0.8x XP · Con Pistas</span></div>
+                        <p style="display:block; font-size:0.78rem; margin-top:4px;">Sobrevuelo aéreo con ayuda desplegable de país, capacidad y trivia.</p>
+                    </button>
+
+                    <button type="button" class="sg2-diff-chip diff-medio active" style="padding:14px 16px;" onclick="confirmarDificultadYEliminarModal('medio')">
+                        <div class="dtop"><strong style="color:#fbbf24; font-size:1rem;">Crack</strong><span class="dxp">1.0x XP · Estándar</span></div>
+                        <p style="display:block; font-size:0.78rem; margin-top:4px;">Sobrevuelo aéreo puro sin ayudas ni límite de tiempo.</p>
+                    </button>
+
+                    <button type="button" class="sg2-diff-chip diff-dificil active" style="padding:14px 16px;" onclick="confirmarDificultadYEliminarModal('dificil')">
+                        <div class="dtop"><strong style="color:#fb7185; font-size:1rem;">Leyenda</strong><span class="dxp">1.5x XP · Hardcore 45s</span></div>
+                        <p style="display:block; font-size:0.78rem; margin-top:4px;">Contrarreloj estricto de 45 segundos por ronda sin pistas.</p>
+                    </button>
+                </div>
+
+                <button type="button" class="sg2-btn-tac slate" onclick="volverAModosGuessr()" style="width:100%;">
+                    Volver
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- 🎮 MODAL HUB MODO CARRERA -->
-<div class="modal-overlay" id="carrera-modal" style="display:none;">
-    <div class="modal-content guessr-modal-arcade carrera-modal-arcade">
-        <div class="close-btn" onclick="cerrarModalModoCarrera()"><i class="ph-bold ph-x"></i></div>
-
-        <!-- Header Arcade -->
-        <div class="guessr-arcade-header">
-            <h2 class="guessr-arcade-title">
-                MODO<span class="text-accent"> CARRERA</span>
-            </h2>
-            <div class="carrera-hub-stats-pill" id="carrera-hub-sub">
-                GRL Equipo: <b style="color:#38bdf8;">--</b> · Habilidad: <b style="color:#00ff77;">0 SP</b> · Títulos: <b style="color:#fbbf24;">0</b>
+<!-- 🎮 MODAL HUB MODO CARRERA 2.0 (DARK-TACTICAL BENTO — MISMA LÍNEA QUE STADIUMGUESSR 2.0) -->
+<div class="modal-overlay" id="carrera-modal" style="display:none;" onclick="if(event.target===this)cerrarModalModoCarrera()">
+    <div class="modal-content cr2-hub-modal-content" onclick="event.stopPropagation()">
+        <div class="cr2-hub-inner">
+            <!-- TOPBAR MODO CARRERA 2.0 -->
+            <div class="cr2-topbar">
+                <div class="sg2-brand">
+                    <button type="button" class="sg2-back-btn" onclick="cerrarModalModoCarrera()" title="Volver al inicio" aria-label="Cerrar Modo Carrera">
+                        <i class="ph-bold ph-arrow-left"></i>
+                    </button>
+                    <img src="posicion.webp" alt="Modo Carrera" class="cr2-brand-logo">
+                    <div class="sg2-brand-text">
+                        <h2>MODO <span>CARRERA</span></h2>
+                        <p>Armá tu once ideal · Ligas y Copas</p>
+                    </div>
+                </div>
+                <div class="cr2-player-strip" id="carrera-hub-sub"></div>
             </div>
-        </div>
 
-        <!-- VISTA: 4 TARJETAS ARCADE -->
-        <div class="guessr-modes-arcade-grid" id="carrera-view-modos">
-            <!-- Card 1: Pizarra Táctica -->
-            <button type="button" onclick="cerrarModalModoCarrera(); abrirModalOnceInicial();" class="arcade-mode-card card-solo">
-                <div class="arcade-card-icon-box icon-solo">
-                    <img src="posicion.webp" alt="Pizarra Táctica">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Pizarra Táctica</strong>
-                        <span class="arcade-card-badge badge-solo">PLANTEL</span>
+            <!-- GRILLA BENTO 2x2 -->
+            <div class="cr2-bento-grid" id="carrera-view-modos">
+                <!-- Card 1: Pizarra Táctica -->
+                <button type="button" onclick="cerrarModalModoCarrera(); abrirModalOnceInicial();" class="cr2-mode-card cr2-card-pizarra">
+                    <img src="posicion.webp" alt="" class="cr2-bg-art cr2-art-pizarra">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">PIZARRA TÁCTICA</h3>
+                        <p class="cr2-card-desc" id="carrera-hub-once-desc">Alineá titulares, elegí DT y entrená el GRL de tu equipo.</p>
                     </div>
-                    <span class="arcade-card-desc" id="carrera-hub-once-desc">Alineá titulares, elegí DT y entrená el GRL de tu equipo.</span>
-                    <div class="arcade-card-footer footer-solo">
-                        Formación y sinergias
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac emerald cr2-card-cta">ABRIR PIZARRA</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
 
-            <!-- Card 2: Jugar Liga -->
-            <button type="button" onclick="clickJugarLigaDesdeCarrera()" class="arcade-mode-card card-versus">
-                <div class="arcade-card-icon-box icon-versus">
-                    <img src="catalogo.webp" alt="Jugar Liga">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Jugar Liga</strong>
-                        <span class="arcade-card-badge badge-versus">TEMPORADA</span>
+                <!-- Card 2: Jugar Liga -->
+                <button type="button" onclick="clickJugarLigaDesdeCarrera()" class="cr2-mode-card cr2-card-liga" id="carrera-card-liga">
+                    <img src="catalogo.webp" alt="" class="cr2-bg-art cr2-art-liga">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">JUGAR LIGA</h3>
+                        <p class="cr2-card-desc" id="carrera-hub-liga-desc">Disputá el torneo fecha tras fecha y peleá por el campeonato.</p>
                     </div>
-                    <span class="arcade-card-desc" id="carrera-hub-liga-desc">Disputá el torneo fecha tras fecha y peleá por el campeonato.</span>
-                    <div class="arcade-card-footer footer-versus">
-                        Fixture y tabla en vivo
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac cyan cr2-card-cta" id="carrera-hub-liga-cta">JUGAR LIGA</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
 
-            <!-- Card 3: Jugar Copas -->
-            <button type="button" onclick="clickJugarCopaDesdeCarrera()" class="arcade-mode-card card-ranking">
-                <div class="arcade-card-icon-box icon-ranking">
-                    <img src="trofeo.webp" alt="Jugar Copas">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Jugar Copas</strong>
-                        <span class="arcade-card-badge badge-ranking">COPAS</span>
+                <!-- Card 3: Jugar Copas -->
+                <button type="button" onclick="clickJugarCopaDesdeCarrera()" class="cr2-mode-card cr2-card-copas" id="carrera-card-copas">
+                    <img src="trofeo.webp" alt="" class="cr2-bg-art cr2-art-copas">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">JUGAR COPAS</h3>
+                        <p class="cr2-card-desc" id="carrera-hub-copas-desc">Competí en eliminación directa desde Copa Desafío a Mundial.</p>
                     </div>
-                    <span class="arcade-card-desc" id="carrera-hub-copas-desc">Competí en eliminación directa desde Copa Desafío a Mundial.</span>
-                    <div class="arcade-card-footer footer-ranking">
-                        Trofeos y recompensas
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac amber cr2-card-cta" id="carrera-hub-copas-cta">DISPUTAR COPAS</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
 
-            <!-- Card 4: Salón de Campeones -->
-            <button type="button" onclick="cerrarModalModoCarrera(); abrirModalRankingCarrera();" class="arcade-mode-card card-privada">
-                <div class="arcade-card-icon-box icon-privada">
-                    <img src="icono-ranking.webp" alt="Salón de Campeones">
-                </div>
-                <div class="arcade-card-body">
-                    <div class="arcade-card-top-row">
-                        <strong class="arcade-card-title">Salón de Campeones</strong>
-                        <span class="arcade-card-badge badge-privada">RANKING</span>
+                <!-- Card 4: Salón de Campeones -->
+                <button type="button" onclick="cerrarModalModoCarrera(); abrirModalRankingCarrera();" class="cr2-mode-card cr2-card-campeones">
+                    <img src="icono-ranking.webp" alt="" class="cr2-bg-art cr2-art-campeones">
+                    <div class="cr2-card-head">
+                        <h3 class="cr2-card-title">SALÓN DE CAMPEONES</h3>
+                        <p class="cr2-card-desc">Ranking de títulos de la comunidad y desafíos a otros DTs.</p>
                     </div>
-                    <span class="arcade-card-desc">Ranking de títulos de la comunidad y desafíos a otros DTs.</span>
-                    <div class="arcade-card-footer footer-privada">
-                        Desafíos y récord de títulos
+                    <div class="cr2-cta-row">
+                        <span class="sg2-btn-tac violet cr2-card-cta">VER CAMPEONES</span>
                     </div>
-                </div>
-                <i class="ph-bold ph-caret-right arcade-card-chevron"></i>
-            </button>
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -1509,18 +1597,18 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-<script src="js/supabase.js?v=20261121_1"></script>
-<script src="js/progreso.js?v=20261121_1"></script>
+<script src="js/supabase.js?v=20261203_1"></script>
+<script src="js/progreso.js?v=20261203_1"></script>
 <script src="js/sponsors.js?v=20261121_1"></script>
-<script src="js/audio.js"></script>
-<script src="js/catalogo.js?v=20261126_trivia"></script>
+<script src="js/audio.js?v=20261202_1"></script>
+<script src="js/catalogo.js?v=20261127_2"></script>
 <script src="js/escudos.js"></script>
-<script src="js/perfil.js?v=20261121_1"></script>
-<script src="js/guessr.js?v=20261106_1"></script>
+<script src="js/perfil.js?v=20261203_1"></script>
+<script src="js/guessr.js?v=20261203_3"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
-<script src="js/carrera.js?v=20261120_3"></script>
-<script src="juego.js"></script>
-<script src="js/orden.js?v=20261105_4"></script>
+<script src="js/carrera.js?v=20261202_1"></script>
+<script src="juego.js?v=20261203_1"></script>
+<script src="js/orden.js?v=20261203_1"></script>
 
 
 
@@ -1534,7 +1622,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
             <!-- Columna 1: Identidad del Club -->
             <div class="opt3-brand-col">
                 <div class="once-team-shield-box" onclick="abrirSelectorEscudoParaOnce()" title="Elegir escudo de tu equipo">
-                    <img id="opt3-shield-img" src="clubes/ev.webp" alt="Escudo" class="opt3-shield">
+                    <img id="opt3-shield-img" src="escudos/Logo.webp" alt="Escudo" class="opt3-shield">
                     <span class="once-shield-edit-tag"><i class="ph-bold ph-pencil-simple"></i></span>
                 </div>
                 <div class="opt3-title-wrap">
@@ -1581,10 +1669,10 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                     </select>
                 </div>
                 <button type="button" class="btn-3d opt3-btn primary" onclick="autocompletarOnceInicial()" title="Autocompletar con tus mejores jugadores">
-                    <i class="ph-bold ph-magic-wand"></i> <span>Auto</span>
+                    <span>Auto</span>
                 </button>
                 <button type="button" class="btn-3d opt3-btn" onclick="cerrarModalOnceInicial(false); abrirModalPerfil();" title="Personalizar mi carta">
-                    <i class="ph-bold ph-identification-card"></i> <span>Mi Carta</span>
+                    <span>Mi Carta</span>
                 </button>
                 <button type="button" class="btn-3d opt3-btn danger" onclick="limpiarOnceInicial()" title="Vaciar cancha">
                     <i class="ph-bold ph-trash"></i>
@@ -1606,10 +1694,10 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                 <div class="pitch-formations-bar" id="once-formation-tabs"></div>
                 <div class="once-quick-btns">
                     <button type="button" class="btn-3d once-quick-btn once-btn-micarta" onclick="cerrarModalOnceInicial(false); abrirModalPerfil();" title="Personalizar mi carta">
-                        <i class="ph-bold ph-identification-card"></i> <span>Mi Carta</span>
+                        <span>Mi Carta</span>
                     </button>
                     <button type="button" class="btn-3d once-quick-btn once-btn-auto" onclick="autocompletarOnceInicial()" title="Autocompletar con tus mejores jugadores">
-                        <i class="ph-bold ph-magic-wand"></i> <span>Auto</span>
+                        <span>Auto</span>
                     </button>
                     <button type="button" class="btn-3d once-quick-btn once-btn-trash" onclick="limpiarOnceInicial()" title="Vaciar cancha">
                         <i class="ph-bold ph-trash"></i>
@@ -1678,7 +1766,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                     <i class="ph-bold ph-trophy"></i> Trofeo + 6 SP
                 </div>
                 <button type="button" class="btn-3d primary tier-action-btn">
-                    <span>Disputar Copa</span> <i class="ph-bold ph-play"></i>
+                    <span>Disputar Copa</span>
                 </button>
             </div>
 
@@ -1697,7 +1785,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                     <i class="ph-bold ph-trophy"></i> Trofeo + 12 SP
                 </div>
                 <button type="button" class="btn-3d secondary tier-action-btn" disabled>
-                    <i class="ph-bold ph-lock-key"></i> Bloqueado
+                    Bloqueado
                 </button>
             </div>
 
@@ -1716,7 +1804,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                     <i class="ph-bold ph-trophy"></i> Trofeo + 15 SP
                 </div>
                 <button type="button" class="btn-3d secondary tier-action-btn" disabled>
-                    <i class="ph-bold ph-lock-key"></i> Bloqueado
+                    Bloqueado
                 </button>
             </div>
 
@@ -1735,7 +1823,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                     <i class="ph-bold ph-crown"></i> Trofeo Mundial + 15 SP
                 </div>
                 <button type="button" class="btn-3d secondary tier-action-btn" disabled>
-                    <i class="ph-bold ph-lock-key"></i> Bloqueado
+                    Bloqueado
                 </button>
             </div>
         </div>
@@ -2092,7 +2180,7 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
             </div>
 
             <button type="button" id="sim-btn-play" class="btn-3d primary sim-main-btn" onclick="iniciarSimulacionEnVivo()">
-                <span>Rodar la Pelota</span> <i class="ph-bold ph-play"></i>
+                <span>Rodar la Pelota</span>
             </button>
         </div>
     </div>
@@ -2130,13 +2218,24 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
         <div class="ev-pack-container">
             <!-- FASE 1: COFRE CERRADO -->
             <div id="ev-cofre-cerrado" class="ev-pack-card">
-                <div class="ev-pack-glow"></div>
-                <div class="ev-pack-badge" id="cofre-badge-tag">FIN DE TEMPORADA</div>
-                <div class="ev-pack-emblem">
-                    <img src="https://estadiosvirtuales.github.io/estadiosvirt/escudos/baul.webp" alt="Cofre de Temporada" class="ev-pack-vault-img" onerror="this.src='sobre-icono.webp';">
+                <div class="ev-pack-badge" id="cofre-badge-tag">FIN DE TEMPORADA · LIGA</div>
+                <div class="ev2-ceremony-stage emerald">
+                    <div class="ev-pack-emblem">
+                        <img src="https://estadiosvirtuales.github.io/estadiosvirt/escudos/baul.webp" alt="Cofre de Temporada" class="ev-pack-vault-img" onerror="this.src='sobre-icono.webp';">
+                    </div>
                 </div>
                 <h3 class="ev-pack-title" id="cofre-titulo-liga">COFRE DE LIGA</h3>
-                <p class="ev-pack-sub" id="cofre-sub-desc">¡Temporada completada! Abrí el baúl para reclamar el botín de tu club.</p>
+                <p class="ev-pack-sub" id="cofre-sub-desc">Temporada completada. Abrí el cofre oficial para reclamar el botín de tu club.</p>
+                <div class="ev2-stat-capsules">
+                    <div class="ev2-stat-cap">
+                        <small>CAMPAÑA</small>
+                        <strong>COMPLETA</strong>
+                    </div>
+                    <div class="ev2-stat-cap">
+                        <small>BOTÍN</small>
+                        <strong class="au">SP + XP</strong>
+                    </div>
+                </div>
                 <button type="button" class="ev-btn-abrir-pack" onclick="animarAperturaCofreTemporada()">
                     ABRIR COFRE
                 </button>
@@ -2174,75 +2273,124 @@ Aceptar y Continuar <i class="ph-bold ph-arrow-right"></i>
                     <div class="cofre-loot-row" id="cofre-loot-row"></div>
                 </div>
 
-                <!-- Botón de cobro estilo 3D Gamer Dorado -->
+                <!-- Botón de cobro estilo Dark-Tactical 2.0 (sin íconos planos) -->
                 <div class="cofre-actions-wrap">
-                    <button type="button" class="btn-3d primary btn-cofre-claim" id="btn-cofre-claim-btn" onclick="reclamarRecompensaCofreTemporada()">
-                        <span id="btn-cofre-claim-text">RECOGER RECOMPENSA</span> <i class="ph-bold ph-trophy"></i>
+                    <button type="button" class="btn-cofre-claim" id="btn-cofre-claim-btn" onclick="reclamarRecompensaCofreTemporada()">
+                        <span id="btn-cofre-claim-text">RECOGER RECOMPENSA</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 🎁 MODAL 1: SOBRE DE BIENVENIDA (PACK OPENING INICIAL) -->
+    <!-- 🎁 MODAL 1: SOBRE DE BIENVENIDA (PACK OPENING INICIAL 2.0) -->
     <div id="modal-pack-bienvenida" class="ev-pack-overlay" style="display: none;">
         <div class="ev-pack-container">
-            <!-- FASE 1: SOBRE CERRADO -->
+            <!-- FASE 1: SOBRE METÁLICO CERRADO -->
             <div id="ev-pack-cerrado" class="ev-pack-card">
-                <div class="ev-pack-glow"></div>
                 <div class="ev-pack-badge">PACK INICIAL</div>
-                <div class="ev-pack-emblem">
-                    <img src="sobre-icono.webp" alt="Sobre EV" class="ev-pack-vault-img">
+                <div id="ev-welcome-foil-stage" class="ev2-foil-stage ev2-tier-bienvenida" onclick="animarAperturaSobre()">
+                    <div class="ev2-foil-aura"></div>
+                    <div class="ev2-foil-rays"></div>
+                    <div class="ev2-foil-pack">
+                        <div class="ev2-foil-top-cap">
+                            <div class="ev2-foil-crimp top"></div>
+                            <div class="ev2-foil-tear"></div>
+                        </div>
+                        <div class="ev2-foil-sheen"></div>
+                        <div class="ev2-foil-geo"></div>
+                        <div class="ev2-foil-body">
+                            <span class="ev2-foil-kicker">EDICIÓN INICIAL</span>
+                            <div class="ev2-foil-medallion">
+                                <img src="logo-cartas.webp" alt="Estadios Virtuales">
+                            </div>
+                            <div class="ev2-foil-title">SOBRE DE<br>BIENVENIDA</div>
+                            <span class="ev2-foil-foot">7 TITULARES + DT INICIAL</span>
+                        </div>
+                        <div class="ev2-foil-crimp bottom"></div>
+                    </div>
                 </div>
-                <h3 class="ev-pack-title">SOBRE DE BIENVENIDA</h3>
-                <p class="ev-pack-sub">Contiene tus 6 primeros futbolistas</p>
-                <button type="button" class="ev-btn-abrir-pack" onclick="animarAperturaSobre()">
+                <button type="button" class="ev2-cta-btn emerald" onclick="animarAperturaSobre()">
                     ABRIR SOBRE
                 </button>
             </div>
 
             <!-- FASE 2: REVELACIÓN DE CARTAS (OCULTO AL INICIO) -->
-                    <div id="ev-pack-revelado" class="ev-pack-reveal-box" style="display: none;">
-                        <h3 class="ev-reveal-title">¡REVELÁ TUS CARTAS!</h3>
-                        <p class="ev-reveal-sub">Tocá cada carta para darla vuelta y elegí a tu capitán inicial:</p>
-                        <div id="ev-pack-grilla-iniciales" class="ev-pack-grid"></div>
-                        <button type="button" class="ev-btn-elegir-luego" onclick="cerrarSobreBienvenida()">
-                            Elegir luego
-                        </button>
-                    </div>
+            <div id="ev-pack-revelado" class="ev-pack-reveal-box" style="display: none;">
+                <div class="ev2-welcome-head">
+                    <h3 class="ev-reveal-title">¡REVELÁ TUS PRIMEROS TITULARES!</h3>
+                    <p class="ev-reveal-sub">Tocá cada carta para darla vuelta y elegí a tu capitán inicial:</p>
+                </div>
+                <div id="ev-pack-grilla-iniciales" class="ev-pack-grid"></div>
+                <button type="button" class="ev-btn-elegir-luego" onclick="cerrarSobreBienvenida()">
+                    ELEGIR LUEGO
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- 🏆 MODAL 2: ALERTA DE NUEVO FICHAJE (DESBLOQUEO POR NIVEL) -->
+    <!-- 🏆 MODAL 2: SOBRE EVOLUTIVO DE NUEVO FICHAJE (DESBLOQUEO POR NIVEL 2.0) -->
     <div id="modal-recompensa-avatar" class="ev-pack-overlay" style="display: none;">
-        <div class="ev-reward-container">
-            <div class="ev-reward-glow"></div>
-            <div class="ev-reward-level-badge" id="ev-reward-level-tag">¡NIVEL ALCANZADO!</div>
-            <h2 class="ev-reward-headline">¡NUEVO FICHAJE DESBLOQUEADO!</h2>
-            
-            <div class="ev-reward-card" id="ev-reward-card-box" onclick="voltearCartaPremio(this)">
-                <div class="ev-reward-card-inner">
-                    <!-- DORSO (TOCAR PARA REVELAR) -->
-                    <div class="ev-reward-card-back">
-                        <div class="ev-card-back-pattern"></div>
-                        <img src="logo-cartas.webp" class="ev-card-back-logo reward-back-logo" alt="EV">
-                        <span class="ev-card-back-text">TOCÁ PARA REVELAR</span>
-                    </div>
-                    <!-- FRENTE (JUGADOR REVELADO) -->
-                    <div class="ev-reward-card-front">
-                        <img id="ev-reward-img" src="" alt="Avatar Desbloqueado">
-                        <span id="ev-reward-name" class="ev-reward-name">Apodo</span>
+        <div class="ev-reward-container ev2-tier-bronce" id="ev-reward-container-box">
+            <div class="ev-reward-level-badge" id="ev-reward-level-tag">NIVEL ALCANZADO</div>
+            <h2 class="ev-reward-headline" id="ev-reward-headline">¡NUEVO SOBRE DESBLOQUEADO!</h2>
+
+            <!-- FASE 1: SOBRE METÁLICO EVOLUTIVO CERRADO -->
+            <div id="ev-reward-pack-stage" class="ev2-reward-phase">
+                <div id="ev-reward-foil-stage" class="ev2-foil-stage ev2-tier-bronce" onclick="abrirSobreRecompensa()">
+                    <div class="ev2-foil-aura"></div>
+                    <div class="ev2-foil-rays"></div>
+                    <div class="ev2-foil-pack">
+                        <div class="ev2-foil-top-cap">
+                            <div class="ev2-foil-crimp top"></div>
+                            <div class="ev2-foil-tear"></div>
+                        </div>
+                        <div class="ev2-foil-sheen"></div>
+                        <div class="ev2-foil-geo"></div>
+                        <div class="ev2-foil-body">
+                            <img src="coronaoro.webp" alt="Ícono" class="ev2-foil-crown">
+                            <span class="ev2-foil-kicker" id="ev-reward-foil-kicker">PROMESA · NV. 1</span>
+                            <div class="ev2-foil-medallion">
+                                <img src="logo-cartas.webp" alt="Estadios Virtuales">
+                            </div>
+                            <div class="ev2-foil-title" id="ev-reward-foil-title">SOBRE<br>BRONCE</div>
+                            <span class="ev2-foil-foot" id="ev-reward-foil-foot">EV · FICHAJE</span>
+                        </div>
+                        <div class="ev2-foil-crimp bottom"></div>
                     </div>
                 </div>
+                <button type="button" id="ev-btn-abrir-recompensa" class="ev2-cta-btn bronze" onclick="abrirSobreRecompensa()">
+                    ABRIR SOBRE
+                </button>
             </div>
 
-            <div class="ev-reward-actions" id="ev-reward-actions-box" style="display: none;">
-                <button type="button" id="ev-btn-equipar-premio" class="ev-btn-equipar">
-                    EQUIPAR EN MI CARTA
-                </button>
-                <button type="button" class="ev-btn-cerrar-premio" onclick="cerrarModalRecompensa()">
-                    SEGUIR JUGANDO
-                </button>
+            <!-- FASE 2: CARTA REVELADA CON GRL Y TIER -->
+            <div id="ev-reward-card-stage" class="ev2-reward-phase" style="display: none;">
+                <div class="ev2-rev-card" id="ev-reward-card-box">
+                    <div class="ev2-rev-top">
+                        <div class="ev2-rev-ovr">
+                            <strong id="ev-reward-ovr">65</strong>
+                            <small>GRL</small>
+                        </div>
+                        <span class="ev2-rev-tier-pill" id="ev-reward-tier-pill">BRONCE · NV. 1</span>
+                    </div>
+                    <div class="ev2-rev-portrait">
+                        <img id="ev-reward-img" src="" alt="Avatar Desbloqueado">
+                    </div>
+                    <div class="ev2-rev-nameplate">
+                        <span id="ev-reward-name" class="ev-reward-name">Apodo</span>
+                        <span id="ev-reward-sub" class="ev2-rev-sub">NUEVO FICHAJE DESBLOQUEADO</span>
+                    </div>
+                </div>
+
+                <div class="ev-reward-actions" id="ev-reward-actions-box">
+                    <button type="button" id="ev-btn-equipar-premio" class="ev2-cta-btn bronze">
+                        EQUIPAR EN MI CARTA
+                    </button>
+                    <button type="button" class="ev2-cta-btn ghost" onclick="cerrarModalRecompensa()">
+                        GUARDAR EN MI PLANTEL
+                    </button>
+                </div>
             </div>
         </div>
     </div>
