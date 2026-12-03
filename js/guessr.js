@@ -2622,7 +2622,7 @@ async function finalizarJuegoGuessr(){
         const id = getUserId();
         const idNube1v1 = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : ((id && id !== 'guest') ? id : obtenerIdRedVersus());
         const u = obtenerUsuarioLogueado();
-        const nombreLocal = obtenerNombreDisplay().trim();
+        const nombreLocal = asegurarNickJugadorRegistrable();
         userStats.partidasJugadas = (userStats.partidasJugadas || 0) + 1;
         userStats.partidasVersus = (userStats.partidasVersus || 0) + 1;
 
@@ -2852,16 +2852,9 @@ async function finalizarJuegoGuessr(){
     // 🚀 AUTO-GUARDADO SILENCIOSO EN SERVIDOR
     const esAutomatizado = typeof navigator !== 'undefined' && (navigator.webdriver || window.__TIKTOK_RECORDER__);
     const u = obtenerUsuarioLogueado();
-    let nombreParaGuardar = getPref('ev_custom_nick', '');
-    if (!nombreParaGuardar && u && u.name) {
-        nombreParaGuardar = u.name.split(' ')[0];
-    }
-    if (!nombreParaGuardar) {
-        const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
-        const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
-        nombreParaGuardar = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
-        setPref('ev_custom_nick', nombreParaGuardar);
-        renderizarBotonLogin();
+    const nickAntesAuto = getPref('ev_custom_nick', '').trim();
+    const nombreParaGuardar = asegurarNickJugadorRegistrable();
+    if (!nickAntesAuto && getPref('ev_custom_nick', '').trim()) {
         guardarStats();
     }
 
@@ -3112,26 +3105,40 @@ function compartirRetoDiarioWordle() {
     }
 }
 
-// 🛡️ FILTRO DE INTEGRIDAD: Descarta registros de bots y pruebas históricas
+// 🛡️ Garantiza un apodo único registrable para invitados sin nick (evita colisiones bajo "Jugador" genérico)
+function asegurarNickJugadorRegistrable() {
+    const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
+    let nick = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '').trim();
+    const esGenerico = (val) => !val || ['jugador', 'invitado', 'anónimo', 'anonimo'].includes(val.toLowerCase());
+    if (esGenerico(nick) && u && u.name) {
+        nick = String(u.name).trim().split(' ')[0] || '';
+    }
+    if (esGenerico(nick)) {
+        const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
+        const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
+        nick = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
+        if (typeof setPref === 'function') setPref('ev_custom_nick', nick);
+        if (typeof renderizarBotonLogin === 'function') renderizarBotonLogin();
+    }
+    return nick;
+}
+window.asegurarNickJugadorRegistrable = asegurarNickJugadorRegistrable;
+
+// 🛡️ FILTRO DE INTEGRIDAD: Descarta registros de bots históricos y genéricos sin identificar
+// (Permite 100% a jugadores reales con apodo automático como DT_726, Hincha_412, Jugador_AB12 o Invitado_I7GB)
 function esRegistroBot(nombre, puntaje) {
     if (!nombre) return true;
     const n = String(nombre).trim();
     if (!n) return true;
-    const p = Number(puntaje) || 0;
     const nLower = n.toLowerCase();
 
-    // 0. Cualquier nick anónimo, genérico, sin nombre o de prueba
+    // 0. Solo genéricos exactos sin identificador (evita mezclar cuentas anónimas sin apodo) o tests
     if (nLower === 'anónimo' || nLower === 'anonimo' || nLower === 'jugador' || nLower === 'invitado') return true;
     if (nLower.includes('test') || nLower.includes('prueba')) return true;
 
-    // 1. Bots explícitos reportados y archivo histórico de pruebas
+    // 1. Bots históricos explícitos de grabadores automáticos antiguos (los nuevos ya se frenan por webdriver)
     const botsExcluidos = ['pibe_241', 'capitan_174', 'capitan_494', 'dt_668', 'hincha_652', 'hincha_333', 'dt_744', 'capitan_739'];
     if (botsExcluidos.includes(nLower)) return true;
-
-    // 2. Patrón de nicks autogenerados de bots con puntajes anómalos o irreales
-    if (/^(Capitan|Pibe|DT|Hincha|Goleador)_\d{3}$/i.test(n)) {
-        if (p === 25000 || p === 23648 || p >= 21000) return true;
-    }
 
     return false;
 }
@@ -3841,7 +3848,7 @@ async function manejarAbandonoRival() {
     showToast("🏆 ¡Victoria por abandono! Tu oponente se retiró de la cancha.", "ph-trophy", "success");
     
     const id = getUserId();
-    const nombreLocal = obtenerNombreDisplay().trim();
+    const nombreLocal = asegurarNickJugadorRegistrable();
     
     // 🏅 COMPUTACIÓN REGLAMENTARIA: Sumamos victoria al perfil local, +2 SP y +1000 XP en una sola escritura atómica
     userStats.partidasGanadas = (userStats.partidasGanadas || 0) + 1;
@@ -5432,7 +5439,7 @@ function iniciarDesafioAsincronico(diff = 'medio') {
     guessrDificultad = diff;
 
     const idDesafio = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const miNombre = obtenerNombreDisplay().trim();
+    const miNombre = asegurarNickJugadorRegistrable();
     const hairDesaf = getPref('ev_avatar_hair', '1.webp');
     const avatarDesafioSeguro = (!hairDesaf || hairDesaf === 'short') ? '1.webp' : hairDesaf;
 
@@ -5461,7 +5468,7 @@ function iniciarDesafioAsincronico(diff = 'medio') {
 
 async function manejarFinPartidaDesafioAsincronico(container, histHTML) {
     esModoDesafioAsincronico = false;
-    const miNombre = obtenerNombreDisplay().trim();
+    const miNombre = asegurarNickJugadorRegistrable();
     const hairFin = getPref('ev_avatar_hair', '1.webp');
     const miAvatar = (!hairFin || hairFin === 'short') ? '1.webp' : hairFin;
 
