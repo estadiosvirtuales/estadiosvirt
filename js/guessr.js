@@ -2027,6 +2027,15 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
     const txt = document.getElementById('map-expand-text');
     if (!box) return;
 
+    if (window._sg2HoverLabelTimer) {
+        clearTimeout(window._sg2HoverLabelTimer);
+        window._sg2HoverLabelTimer = null;
+    }
+
+    const esEscritorioHover = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').matches;
+    const cursorEncima = esEscritorioHover && box.matches(':hover');
+
     let quedoExpandido = false;
     if (forzarEstado !== null) {
         if (forzarEstado) {
@@ -2035,17 +2044,22 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
             quedoExpandido = true;
         } else {
             box.classList.remove('pinned', 'expanded');
-            box.classList.add('collapsed');
+            // Al resetear a chico, solo bloqueamos :hover con .collapsed si el cursor ya está encima en PC
+            if (cursorEncima) box.classList.add('collapsed');
+            else box.classList.remove('collapsed');
             quedoExpandido = false;
         }
     } else {
-        const esVisualmenteGrande = box.offsetWidth > 390 || box.offsetHeight > 300;
-        const estaActualmenteExpandido = box.classList.contains('expanded') ||
-                                         box.classList.contains('pinned') ||
-                                         (!box.classList.contains('collapsed') && esVisualmenteGrande);
+        const expandidoPorClase = box.classList.contains('expanded') || box.classList.contains('pinned');
+        // En PC solo consideramos que el hover ya lo expandió si realmente superó la mitad del despliegue (o ya dice Contraer)
+        const expandidoPorHoverPC = cursorEncima && !box.classList.contains('collapsed') &&
+            (box.offsetWidth >= 420 || box.offsetHeight >= 310);
+        const estaActualmenteExpandido = expandidoPorClase || expandidoPorHoverPC;
+
         if (estaActualmenteExpandido) {
             box.classList.remove('pinned', 'expanded');
-            box.classList.add('collapsed');
+            if (esEscritorioHover) box.classList.add('collapsed');
+            else box.classList.remove('collapsed');
             quedoExpandido = false;
         } else {
             box.classList.remove('collapsed');
@@ -2053,6 +2067,8 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
             quedoExpandido = true;
         }
     }
+    // Forzar recálculo inmediato para iniciar la transición CSS sin demora en Chrome/Blink
+    void box.offsetWidth;
 
     const gameUiMap = document.getElementById('game-ui');
     const modalCardMap = document.getElementById('modal-card');
@@ -2306,15 +2322,29 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         const mapBox = document.getElementById('guessr-floating-map-box');
         if (mapBox && !mapBox.dataset.leaveBound) {
             mapBox.dataset.leaveBound = "true";
+            const soportaHoverPC = () => typeof window.matchMedia === 'function' &&
+                window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').matches;
             mapBox.addEventListener('mouseenter', () => {
+                if (!soportaHoverPC()) return;
+                if (window._sg2HoverLabelTimer) clearTimeout(window._sg2HoverLabelTimer);
                 if (!mapBox.classList.contains('collapsed')) {
-                    const icon = document.getElementById('guessr-map-expand-icon');
-                    const txt = document.getElementById('map-expand-text');
-                    if (icon) icon.className = 'ph-bold ph-arrows-in-simple';
-                    if (txt) txt.textContent = 'Contraer';
+                    window._sg2HoverLabelTimer = setTimeout(() => {
+                        window._sg2HoverLabelTimer = null;
+                        if (!mapBox.classList.contains('collapsed') && mapBox.matches(':hover')) {
+                            const icon = document.getElementById('guessr-map-expand-icon');
+                            const txt = document.getElementById('map-expand-text');
+                            if (icon) icon.className = 'ph-bold ph-arrows-in-simple';
+                            if (txt) txt.textContent = 'Contraer';
+                        }
+                    }, 140);
                 }
             });
             mapBox.addEventListener('mouseleave', () => {
+                if (!soportaHoverPC()) return;
+                if (window._sg2HoverLabelTimer) {
+                    clearTimeout(window._sg2HoverLabelTimer);
+                    window._sg2HoverLabelTimer = null;
+                }
                 mapBox.classList.remove('collapsed');
                 if (!mapBox.classList.contains('pinned') && !mapBox.classList.contains('expanded')) {
                     const icon = document.getElementById('guessr-map-expand-icon');
