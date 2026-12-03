@@ -1241,10 +1241,10 @@ function prepararVistaPartidoCopa() {
     }
 
     const limpiarNombreDT = (dt) => {
-        if (!dt) return 'DT Oficial';
+        if (!dt) return 'Director Técnico';
         return String(dt)
             .replace(/\s*\((?:interino|int\.?|post[^)]*)\)/gi, '')
-            .replace(/^interino\s*(?:\(post\s*([^)]+)\))?/i, (m, p1) => p1 ? p1.trim() : 'DT Oficial')
+            .replace(/^interino\s*(?:\(post\s*([^)]+)\))?/i, (m, p1) => p1 ? p1.trim() : 'Director Técnico')
             .replace(/\s*-\s*interino/gi, '')
             .replace(/\s+interino/gi, '')
             .trim();
@@ -1269,7 +1269,7 @@ function prepararVistaPartidoCopa() {
     if (!userDelanteros.length) userDelanteros.push('La Delantera');
 
     const rivalTactica = rivalData ? rivalData.tactica : '4-3-3';
-    const rivalDT = limpiarNombreDT(rivalData ? rivalData.dt : 'DT Oficial');
+    const rivalDT = limpiarNombreDT(rivalData ? rivalData.dt : 'Director Técnico');
     const rivalFigura = rivalData ? rivalData.figura : rival.nombre;
     let rivalArquero = rivalData ? rivalData.arquero : 'Arquero Rival';
     const rivalDef = [];
@@ -3905,7 +3905,7 @@ function finalizarPartidoCopa(golesUser, golesRival) {
                     btn.onclick = () => {
                         const datosCopa = {
                             torneo: torneoEstado.config.nombre,
-                            subtitulo: 'Circuito Oficial de Copas',
+                            subtitulo: 'Circuito de Copas',
                             campana: 'Campaña Invicta'
                         };
                         cerrarModalSimuladorPartido();
@@ -5664,7 +5664,7 @@ window.abrirPalmaresDesdeCarrera = function() {
                     <img src="medalla-oro.webp" style="width:34px; height:34px; object-fit:contain;" alt="Palmarés">
                     <div style="text-align:left;">
                         <h3 style="margin:0; font-size:1.2rem; font-weight:900; text-transform:uppercase;">Palmarés del Club</h3>
-                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Vitrina Oficial de Trofeos</span>
+                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Vitrina de Trofeos</span>
                     </div>
                 </div>
                 <button type="button" class="btn-close-modal" onclick="document.getElementById('carrera-palmares-modal').style.display='none'; abrirModalModoCarrera();">✕</button>
@@ -6858,7 +6858,7 @@ function renderizarSelectorLigasDisponibles() {
             <img src="catalogo.webp" alt="Ligas" class="lt-header-img">
             <div class="lt-header-info">
                 <h2>Elegí tu Liga</h2>
-                <p>Tu Once Inicial competirá en la liga oficial disputando el fixture fecha a fecha.</p>
+                <p>Tu Once Inicial competirá en la liga disputando el fixture fecha a fecha.</p>
             </div>
         </div>
         <div class="lt-leagues-grid">
@@ -7967,7 +7967,7 @@ window.mostrarCofreTemporada = function(liga) {
             btnShareStory.onclick = () => {
                 compartirPosterCampeon({
                     torneo: liga.nombre,
-                    subtitulo: `Temporada Oficial · ${filaUser ? filaUser.pts : ''} Pts (${filaUser ? filaUser.pj : ''} PJ)`,
+                    subtitulo: `Temporada · ${filaUser ? filaUser.pts : ''} Pts (${filaUser ? filaUser.pj : ''} PJ)`,
                     campana: filaUser && filaUser.pp === 0 ? 'Campeón Invicto' : 'Campeón de Liga',
                     tabla: liga.tabla,
                     filaUser: filaUser
@@ -8122,7 +8122,7 @@ async function compartirPosterCampeon(datosCampeon) {
     const capNombre = obtenerNombreAvatar(capId);
 
     const torneoNombre = (datosCampeon.torneo || 'CAMPEÓN').toUpperCase();
-    const subtituloTorneo = datosCampeon.subtitulo || 'Temporada Oficial';
+    const subtituloTorneo = datosCampeon.subtitulo || 'Temporada';
     const campanaTexto = datosCampeon.campana || 'Consagración Histórica';
     const tieneTabla = Array.isArray(datosCampeon.tabla) && datosCampeon.tabla.length > 0;
 

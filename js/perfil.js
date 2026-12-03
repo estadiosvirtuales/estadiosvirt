@@ -506,7 +506,7 @@ function renderizarModalInspeccion(datosRival) {
                         <img src="${dtLimpio}" alt="DT">
                         <div style="flex:1; min-width:0;">
                             <div style="font-weight:900; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">DT: ${sanitizarHTML(nomDt)}</div>
-                            <div style="font-size:0.64rem; color:var(--text-muted); font-weight:700;">Director Técnico Oficial</div>
+                            <div style="font-size:0.64rem; color:var(--text-muted); font-weight:700;">Director Técnico</div>
                         </div>
                         <span style="font-size:0.68rem; font-weight:900; color:#fbbf24; background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.4); border-radius:6px; padding:2px 6px;">+1 GRL</span>
                     </div>
@@ -815,7 +815,7 @@ window.esAvatarDT = esAvatarDT;
    🎁 LÓGICA DE SOBRE DE BIENVENIDA Y DESBLOQUEOS EVOLUTIVOS POR NIVEL 2.0
    ========================================================================== */
 
-// 🎨 Clasificador Oficial de 6 Tiers Evolutivos de Sobres (Nivel 1 a 85+)
+// 🎨 Clasificador de 6 Tiers Evolutivos de Sobres (Nivel 1 a 85+)
 function obtenerTierSobrePorNivel(nivel) {
     const n = Number(nivel) || 0;
     if (n >= 70) {
@@ -828,7 +828,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ÍCONO',
             packName: 'SOBRE ÍCONO',
             tierShort: 'ÍCONO',
-            footLabel: 'EV · INMORTAL',
+            footLabel: 'ESTADIOS VIRTUALES',
             btnOpenText: 'ABRIR SOBRE ÍCONO',
             subRevealed: 'LEYENDA DESBLOQUEADA',
             accentHex: '#fde047',
@@ -847,7 +847,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ZAFIRO',
             packName: 'SOBRE ZAFIRO',
             tierShort: 'ZAFIRO',
-            footLabel: 'EV · HOLOGRÁFICO',
+            footLabel: 'ESTADIOS VIRTUALES',
             btnOpenText: 'ABRIR SOBRE ZAFIRO',
             subRevealed: 'ÍDOLO DESBLOQUEADO',
             accentHex: '#a78bfa',
@@ -866,7 +866,7 @@ function obtenerTierSobrePorNivel(nivel) {
             titleHtml: 'SOBRE<br>ESMERALDA',
             packName: 'SOBRE ESMERALDA',
             tierShort: 'ESMERALDA',
-            footLabel: 'EV · NOCHE DE COPA',
+            footLabel: 'ESTADIOS VIRTUALES',
             btnOpenText: 'ABRIR SOBRE',
             subRevealed: 'ESTRELLA DESBLOQUEADA',
             accentHex: '#34d399',
@@ -882,10 +882,10 @@ function obtenerTierSobrePorNivel(nivel) {
             tierClass: 'ev2-tier-oro',
             btnClass: 'gold',
             kicker: 'CRACK',
-            titleHtml: 'SOBRE<br>ORO 24K',
-            packName: 'SOBRE ORO 24K',
-            tierShort: 'ORO 24K',
-            footLabel: 'EV · ÉLITE',
+            titleHtml: 'SOBRE DE<br>ORO',
+            packName: 'SOBRE DE ORO',
+            tierShort: 'ORO',
+            footLabel: 'ESTADIOS VIRTUALES',
             btnOpenText: 'ABRIR SOBRE',
             subRevealed: 'CRACK DESBLOQUEADO',
             accentHex: '#fbbf24',
@@ -901,10 +901,10 @@ function obtenerTierSobrePorNivel(nivel) {
             tierClass: 'ev2-tier-plata',
             btnClass: 'silver',
             kicker: 'TITULAR',
-            titleHtml: 'SOBRE<br>PLATA',
-            packName: 'SOBRE PLATA',
+            titleHtml: 'SOBRE DE<br>PLATA',
+            packName: 'SOBRE DE PLATA',
             tierShort: 'PLATA',
-            footLabel: 'EV · FICHAJE',
+            footLabel: 'ESTADIOS VIRTUALES',
             btnOpenText: 'ABRIR SOBRE',
             subRevealed: 'NUEVO FICHAJE DESBLOQUEADO',
             accentHex: '#cbd5e1',
@@ -919,10 +919,10 @@ function obtenerTierSobrePorNivel(nivel) {
         tierClass: 'ev2-tier-bronce',
         btnClass: 'bronze',
         kicker: 'PROMESA',
-        titleHtml: 'SOBRE<br>BRONCE',
-        packName: 'SOBRE BRONCE',
+        titleHtml: 'SOBRE DE<br>BRONCE',
+        packName: 'SOBRE DE BRONCE',
         tierShort: 'BRONCE',
-        footLabel: 'EV · FICHAJE',
+        footLabel: 'ESTADIOS VIRTUALES',
         btnOpenText: 'ABRIR SOBRE',
         subRevealed: 'NUEVO FICHAJE DESBLOQUEADO',
         accentHex: '#d99a66',
@@ -1267,7 +1267,7 @@ function comprobarRecompensaNivel(nivelActual, nivelAnterior = null) {
     if (titleEl) titleEl.innerHTML = tier.titleHtml;
 
     const footEl = document.getElementById('ev-reward-foil-foot');
-    if (footEl) footEl.textContent = esDt ? 'EV · DIRECTOR TÉCNICO' : tier.footLabel;
+    if (footEl) footEl.textContent = esDt ? 'DIRECTOR TÉCNICO' : tier.footLabel;
 
     const btnAbrir = document.getElementById('ev-btn-abrir-recompensa');
     if (btnAbrir) {
@@ -2264,7 +2264,7 @@ function compartirCarta() {
     const customNick = getPref('ev_custom_nick', '') || (obtenerUsuarioLogueado() ? obtenerUsuarioLogueado().name.split(' ')[0] : 'Jugador');
     const nivelIdx = calcularNivelIdx(userStats.xpTotal);
     const nivel = NIVELES[nivelIdx];
-    const texto = `¡Mirá mi carta oficial de Estadios Virtuales! 🏆⚽\n👤 Crack: ${customNick} (Nivel ${nivelIdx} - ${nivel.nombre})\n📍 ¿Podés superarme en el StadiumGuessr o ganarme un 1v1?\nJugá gratis acá: ${location.origin}`;
+    const texto = `¡Mirá mi carta de Estadios Virtuales! 🏆⚽\n👤 Crack: ${customNick} (Nivel ${nivelIdx} - ${nivel.nombre})\n📍 ¿Podés superarme en el StadiumGuessr o ganarme un 1v1?\nJugá gratis acá: ${location.origin}`;
     
     if (navigator.share) {
         navigator.share({ title: 'Mi Carta en Estadios Virtuales 🏆⚽', text: texto, url: location.origin }).catch(() => {});
@@ -2316,7 +2316,7 @@ function abrirModalOpcionesCompartir() {
                     <i class="ph-duotone ph-image" style="color:#38bdf8; font-size:1.4rem;"></i>
                     <div class="share-opt-text">
                         <strong>Guardar Carta</strong>
-                        <span>Descargá tu carta oficial con tus estadísticas y desafío</span>
+                        <span>Descargá tu carta con tus estadísticas y desafío</span>
                     </div>
                     <i class="ph-bold ph-caret-right" style="color:var(--text-muted); margin-left:auto;"></i>
                 </button>

@@ -474,7 +474,7 @@ window.mostrarModalPremio = function(data) {
 
     const topBadge = document.getElementById('reward-top-badge');
     if (topBadge) {
-        topBadge.textContent = data.badgeSuperior || 'PODIO OFICIAL · PUESTO #1';
+        topBadge.textContent = data.badgeSuperior || 'PUESTO #1';
     }
     const posLbl = document.getElementById('reward-cap-pos-lbl');
     if (posLbl) {
@@ -484,7 +484,7 @@ window.mostrarModalPremio = function(data) {
     document.getElementById('reward-icon').innerHTML = data.icono;
     document.getElementById('reward-title').textContent = data.titulo;
     document.getElementById('reward-sub').textContent = data.subtitulo;
-    document.getElementById('reward-pill-label').textContent = data.botinNombre || '#1 OFICIAL';
+    document.getElementById('reward-pill-label').textContent = data.botinNombre || '#1';
     document.getElementById('reward-pill-xp').textContent = `+${xpPremioEnPantalla.toLocaleString('es-AR')} XP`;
     
     const btn = document.getElementById('reward-claim-btn');
@@ -599,7 +599,7 @@ async function verificarPremiosPendientes() {
 
                     colaPremiosPendientes.push({
                         premioKey: premioDiarioKey,
-                        badgeSuperior: 'PODIO OFICIAL · PUESTO #1',
+                        badgeSuperior: 'RETO DIARIO · PUESTO #1',
                         icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla Oro">',
                         titulo: 'REY DEL RETO DIARIO',
                         subtitulo: `Ayer coronaste el puesto #1 con ${tablaAyer[0].puntaje.toLocaleString('es-AR')} puntos. Tu precisión aérea no tuvo rival.`,
