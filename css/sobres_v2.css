@@ -757,11 +757,12 @@ body:has(#reward-overlay.active) {
 .ev2-welcome-head {
     width: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
+    gap: 4px;
     margin-bottom: 16px;
-    text-align: left;
+    text-align: center;
 }
 #modal-pack-bienvenida .ev-reveal-title {
     font-family: 'Chakra Petch', 'Outfit', sans-serif !important;
