@@ -2861,28 +2861,24 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
     if (window._sg2MapSyncTimer) clearTimeout(window._sg2MapSyncTimer);
     window._sg2MapSyncTimer = setTimeout(() => {
         window._sg2MapSyncTimer = null;
-        if (typeof sincronizarEncuadreMapaGuessr === 'function') sincronizarEncuadreMapaGuessr(quedoExpandido);
-    }, 280);
+        if (typeof sincronizarEncuadreMapaGuessr === 'function') sincronizarEncuadreMapaGuessr();
+    }, 260);
 };
 
-function sincronizarEncuadreMapaGuessr(estaExpandido = null) {
+function sincronizarEncuadreMapaGuessr() {
     if (!guessrMapInstance || window._sg2FittingReveal) return;
-    const mc = document.getElementById('map-guess-container');
     const esMovil = window.innerWidth <= 768;
-    const expandido = (estaExpandido !== null) ? estaExpandido : Boolean(mc && mc.offsetHeight >= 260);
-    const prevCenter = guessrMapInstance.getCenter();
-    const prevZoom = guessrMapInstance.getZoom();
+    const targetCenter = (!window._sg2MapaMovidoPorUsuario && !guessrUserMarker)
+        ? (esMovil ? [14, -24] : [16, -12])
+        : (window._sg2AnchorCenter || guessrMapInstance.getCenter());
+    const curZoom = guessrMapInstance.getZoom();
 
-    guessrMapInstance.invalidateSize({ animate: false, pan: false });
-
-    if (!window._sg2MapaMovidoPorUsuario && !guessrUserMarker) {
-        // Sin interacción previa: encuadrar siempre los continentes habitados (cero Antártida, cero océano vacío)
-        const centroDefault = esMovil ? [14, -24] : [16, -12];
-        const zoomDefault = expandido ? 1.5 : 1.25;
-        guessrMapInstance.setView(centroDefault, zoomDefault, { animate: false, reset: true });
-    } else {
-        // Si el jugador ya movió o hizo zoom, conservar exactamente su centro geográfico sin deriva
-        guessrMapInstance.setView(prevCenter, prevZoom, { animate: false, reset: true });
+    window._sg2SyncingSize = true;
+    try {
+        guessrMapInstance.invalidateSize({ animate: false, pan: false });
+        guessrMapInstance.setView(targetCenter, curZoom, { animate: false });
+    } finally {
+        window._sg2SyncingSize = false;
     }
 }
 window.seleccionarDificultadGuessr = function(diff, btn) {
@@ -3083,7 +3079,9 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         if (!mapContainer) return;
 
         const esMovilInit = window.innerWidth <= 768;
+        const centroInicial = esMovilInit ? [14, -24] : [16, -12];
         window._sg2MapaMovidoPorUsuario = false;
+        window._sg2AnchorCenter = centroInicial;
         guessrMapInstance = L.map(mapContainer, {
             attributionControl: false,
             zoomControl: false,
@@ -3091,18 +3089,23 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
             zoomAnimation: true,
             zoomSnap: 0.25,
             zoomDelta: 0.75,
-            minZoom: 1.25,
+            minZoom: 1.5,
             worldCopyJump: true,
-            maxBounds: [[-62, -1800], [74, 1800]],
+            maxBounds: [[-64, -1800], [76, 1800]],
             maxBoundsViscosity: 0.9
-        }).setView([esMovilInit ? 14 : 16, esMovilInit ? -24 : -12], 1.25);
+        }).setView(centroInicial, 1.5);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
-            keepBuffer: 4,
+            keepBuffer: 6,
             updateWhenZooming: false
         }).addTo(guessrMapInstance);
 
         guessrMapInstance.on('dragstart', () => { window._sg2MapaMovidoPorUsuario = true; });
+        guessrMapInstance.on('moveend zoomend', () => {
+            if (!window._sg2SyncingSize && guessrMapInstance) {
+                window._sg2AnchorCenter = guessrMapInstance.getCenter();
+            }
+        });
         const marcarZoomUsuario = () => { window._sg2MapaMovidoPorUsuario = true; };
         mapContainer.addEventListener('wheel', marcarZoomUsuario, { passive: true });
         mapContainer.addEventListener('touchstart', (ev) => {
@@ -3130,16 +3133,16 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         });
 
         if (!window._guessrMapResizeObs) {
-            let _sg2ResizeDeb = null;
+            let _sg2ResizeRaf = 0;
             window._guessrMapResizeObs = new ResizeObserver(() => {
                 if (!guessrMapInstance || window._sg2FittingReveal) return;
-                if (_sg2ResizeDeb) clearTimeout(_sg2ResizeDeb);
-                _sg2ResizeDeb = setTimeout(() => {
-                    _sg2ResizeDeb = null;
+                if (_sg2ResizeRaf) cancelAnimationFrame(_sg2ResizeRaf);
+                _sg2ResizeRaf = requestAnimationFrame(() => {
+                    _sg2ResizeRaf = 0;
                     if (guessrMapInstance && !window._sg2FittingReveal) {
                         sincronizarEncuadreMapaGuessr();
                     }
-                }, 140);
+                });
             });
             window._guessrMapResizeObs.observe(mapContainer);
         }
@@ -6666,7 +6669,6 @@ async function abrirModalMisDesafios24h() {
     const popup = document.createElement('div');
     popup.id = 'desafio-inbox-modal';
     popup.className = 'desafio-welcome-overlay';
-    popup.onclick = (e) => { if (e.target === popup) popup.remove(); };
     popup.innerHTML = `
         <div class="desafio-welcome-card sg2-inbox-card">
             <div class="sg2-inbox-head">
