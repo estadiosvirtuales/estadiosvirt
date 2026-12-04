@@ -3740,13 +3740,7 @@ async function finalizarJuegoGuessr(){
     const dashOffV2 = circumfV2 - (circumfV2 * Math.min(guessrPuntosTotales, 25000) / 25000);
     const spDashOffV2 = spGanados > 0 ? (circumfV2 - (circumfV2 * Math.min(spGanados, 12) / 12)) : circumfV2;
     const pctGlobal = ((Math.min(guessrPuntosTotales, 25000) / 25000) * 100).toFixed(1);
-    const nivelActual = NIVELES[calcularNivelIdx(userStats.xpTotal)];
     const paramRanking = eraRetoDiario ? "'diario'" : `'solo', '${diffActualPartida}'`;
-
-    let rangoHeader = '🏃 VOLANTE CON DESPLIEGUE';
-    if (guessrPuntosTotales >= 22000) rangoHeader = '👑 GALÁCTICO ABSOLUTO';
-    else if (guessrPuntosTotales >= 18000) rangoHeader = '⭐ CRACK DE PRIMERA';
-    else if (guessrPuntosTotales < 10000) rangoHeader = '🗺️ EXPLORADOR EN ENTRENAMIENTO';
 
     let wordleBoxHTML = '';
     if (eraRetoDiario) {
@@ -3806,8 +3800,7 @@ async function finalizarJuegoGuessr(){
         <div class="sg2-end-grid">
             <div class="sg2-end-left">
                 <div>
-                    <span class="sg2-pill-tag sg2-pill-gold">${rangoHeader} · ${nivelActual.nombre.toUpperCase()}</span>
-                    <h2 class="sg2-end-title">${tituloEnd}</h2>
+                    <h2 class="sg2-end-title" style="margin-top:0;">${tituloEnd}</h2>
                     <div class="sg2-record-bar">
                         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                             <i class="ph-fill ph-check-circle" style="color:#34d399;"></i> Récord anotado: <strong id="lbl-apodo-guardado" style="color:#6ee7b7;">${sanitizarHTML(nombreParaGuardar)}</strong> · +${xpGanada.toLocaleString('es-AR')} XP
@@ -3920,16 +3913,9 @@ function compartirRetoDiarioWordle() {
         ? obtenerFechaVisualArgentina(0)
         : (() => { const hoy = new Date(); return String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0'); })();
     
-    // Calificación de rendimiento viral según el puntaje total
-    let rangoTexto = "¡Amateur total! 🥶";
-    if (guessrPuntosTotales >= 22000) rangoTexto = "👑 ¡GALÁCTICO ABSOLUTO! 👑";
-    else if (guessrPuntosTotales >= 18000) rangoTexto = "⭐ ¡Crack de Primera! ⭐";
-    else if (guessrPuntosTotales >= 12000) rangoTexto = "🏃 Volante con despliegue 🏃";
-
-    let texto = `🏟️ Misión StadiumGuessr Completada 🌍\n`;
-    texto += `📅 Reto del día: ${fechaText}\n`;
-    texto += `🏆 Puntaje: ${guessrPuntosTotales.toLocaleString('es-AR')} Pts\n`;
-    texto += `📊 Rendimiento: ${rangoTexto}\n\n`;
+    let texto = `🏟️ Reto Diario · StadiumGuessr 🌍\n`;
+    texto += `📅 ${fechaText}\n`;
+    texto += `🏆 Puntaje: ${guessrPuntosTotales.toLocaleString('es-AR')} / 25.000 pts\n\n`;
 
     let emojisRondas = '';
     guessrHistorialRondas.forEach(ronda => {
