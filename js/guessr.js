@@ -4120,8 +4120,8 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
                 pill2Label: 'TU PUESTO',
                 pill2Val: miPuesto,
                 pill2Icon: 'ph-trophy',
-                pill3Label: 'PREMIO',
-                pill3Val: '<b class="pill-val-desktop">Cofre de XP al #1 👑</b><b class="pill-val-mobile">Al #1 👑</b>',
+                pill3Label: 'PREMIO #1',
+                pill3Val: 'Cofre de XP',
                 pill3Icon: 'ph-crown'
             };
 

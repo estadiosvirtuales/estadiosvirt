@@ -484,7 +484,7 @@ window.mostrarModalPremio = function(data) {
     document.getElementById('reward-icon').innerHTML = data.icono;
     document.getElementById('reward-title').textContent = data.titulo;
     document.getElementById('reward-sub').textContent = data.subtitulo;
-    document.getElementById('reward-pill-label').textContent = data.botinNombre || '#1';
+    document.getElementById('reward-pill-label').textContent = data.botinNombre || 'Primer Puesto';
     document.getElementById('reward-pill-xp').textContent = `+${xpPremioEnPantalla.toLocaleString('es-AR')} XP`;
     
     const btn = document.getElementById('reward-claim-btn');
@@ -603,7 +603,7 @@ async function verificarPremiosPendientes() {
                         icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Medalla Oro">',
                         titulo: 'REY DEL RETO DIARIO',
                         subtitulo: `Ayer coronaste el puesto #1 con ${tablaAyer[0].puntaje.toLocaleString('es-AR')} puntos. Tu precisión aérea no tuvo rival.`,
-                        botinNombre: '#1 AYER',
+                        botinNombre: 'Primer Puesto',
                         xp: xpPremio
                     });
                 }
@@ -650,21 +650,21 @@ async function verificarPremiosPendientes() {
                             icono: '<img src="medalla-oro.webp" class="reward-medal-img" alt="Oro">',
                             titulo: 'CAMPEÓN DE LA SEMANA',
                             subtitulo: 'Te consagraste en el puesto #1 del 1 vs 1 semanal. La gloria es tuya.',
-                            botin: '#1 SEMANAL'
+                            botin: 'Primer Puesto'
                         },
                         {
                             badgeSuperior: 'PODIO SEMANAL · PUESTO #2',
                             icono: '<img src="medalla-plata.webp" class="reward-medal-img" alt="Plata">',
                             titulo: 'SUBCAMPEÓN SEMANAL',
                             subtitulo: 'Peleaste hasta el último minuto y conquistaste el puesto #2 del podio.',
-                            botin: '#2 SEMANAL'
+                            botin: 'Segundo Puesto'
                         },
                         {
                             badgeSuperior: 'PODIO SEMANAL · PUESTO #3',
                             icono: '<img src="medalla-bronce.webp" class="reward-medal-img" alt="Bronce">',
                             titulo: 'PODIO DE BRONCE',
                             subtitulo: 'Te metiste en el puesto #3 entre los mejores duelistas de la semana.',
-                            botin: '#3 SEMANAL'
+                            botin: 'Tercer Puesto'
                         }
                     ];
 
