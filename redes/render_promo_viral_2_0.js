@@ -17,8 +17,8 @@ const OUTPUT_DIR = fs.existsSync("E:\\Google earth studio\\videos para mostrar")
     : path.join(ROOT_DIR, 'videos_output', 'PROMOS 2.0', 'PROMO-01-DEVLOG-VICIOSO');
 
 const VIDEO_MONUMENTAL = "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Nuevo\\Estadio Mas Monumental_River Plate.mp4";
-const VIDEO_BAIXADA    = "E:\\Google earth studio\\Brasil\\Estadio Arena da Baixada_ Atlético Paranaense.mp4";
-const VIDEO_BEIRA_RIO  = "E:\\Google earth studio\\Brasil\\Estadio Beira-Rio_ Internacional.mp4";
+const VIDEO_ETIHAD     = "E:\\Google earth studio\\Inglaterra\\Bloque A\\Etihad Stadium_ Manchester City.mp4";
+const VIDEO_CAMP_NOU   = "E:\\Google earth studio\\España\\Spotify Camp Nou_ Barcelona.mp4";
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
@@ -369,19 +369,19 @@ async function capturarMapaMonumental(browser) {
 // 🎥 PASO 2: GENERAR BASE DE VIDEO CON CLIPS 3D REALES (30.0s · 1080x1920)
 // ============================================================================
 async function generarBaseVideos3D(tempBaseMp4, tempArenaBgPng) {
-    console.log('🎥 Preparando base de clips aéreos 3D (Monumental 2026 + Arena da Baixada + Beira-Rio)...');
+    console.log('🎥 Preparando base de clips aéreos 3D (Monumental 2026 + Etihad Stadium + Camp Nou)...');
 
-    // Verificamos que existan los 3 videos 3D
-    for (const v of [VIDEO_MONUMENTAL, VIDEO_BAIXADA, VIDEO_BEIRA_RIO]) {
-        if (!fs.existsSync(v)) throw new Error(`Falta video 3D requerido: ${v}`);
+    // Verificamos que existan los 3 videos aéreos icónicos
+    for (const v of [VIDEO_MONUMENTAL, VIDEO_ETIHAD, VIDEO_CAMP_NOU]) {
+        if (!fs.existsSync(v)) throw new Error(`Falta video aéreo requerido: ${v}`);
     }
 
     // Arquitectura de clips (30.0s exactos a 30fps):
     // 0.0 - 3.0s (3.0s): Monumental FULL-SCREEN 9:16 vertical crop nítido con leve oscurecimiento en bordes
     // 3.0 - 5.8s (2.8s): Monumental encuadrado en viewport superior (960x540 @ x=60,y=370) sobre fondo blur oscuro
-    // 5.8 - 8.5s (2.7s): Arena da Baixada 2026 encuadrado en viewport 1v1 (960x540 @ x=60,y=470) sobre fondo blur oscuro
-    // 8.5 - 24.5s (16.0s): Fondo radial oscuro pre-renderizado (tempArenaBgPng) -> evita recomprimir 2M px en cada PNG
-    // 24.5 - 30.0s (5.5s): Beira-Rio 3D cinemático en blur profundo detrás de Póster + Ranking
+    // 5.8 - 8.5s (2.7s): Etihad Stadium (Manchester City) encuadrado en viewport 1v1 (960x540 @ x=60,y=470) sobre fondo blur oscuro
+    // 8.5 - 24.5s (16.0s): Fondo radial oscuro pre-renderizado (tempArenaBgPng)
+    // 24.5 - 30.0s (5.5s): Spotify Camp Nou cinemático en blur profundo detrás de Póster + Ranking
     const filter = [
         // Clip 1A: 0.0-3.0s Monumental Full 9:16 (crop centrado vertical HD)
         `[0:v]trim=start=2.5:duration=3.0,setpts=PTS-STARTPTS,fps=30,scale=1920:1920:force_original_aspect_ratio=increase,crop=1080:1920,eq=contrast=1.06:saturation=1.10:brightness=-0.04,setsar=1[c1a]`,
@@ -392,8 +392,8 @@ async function generarBaseVideos3D(tempBaseMp4, tempArenaBgPng) {
         `[m_fg]scale=960:540:force_original_aspect_ratio=increase,crop=960:540,eq=contrast=1.06:saturation=1.08[m_fg_s]`,
         `[m_bg_b][m_fg_s]overlay=60:370,setsar=1[c1b]`,
 
-        // Clip 2B: 5.8-8.5s Arena da Baixada en viewport 1v1 + fondo bokeh
-        `[1:v]trim=start=5.0:duration=2.7,setpts=PTS-STARTPTS,fps=30,split=2[b_bg][b_fg]`,
+        // Clip 2B: 5.8-8.5s Etihad Stadium (Manchester City) en viewport 1v1 + fondo bokeh (crop sutil 6% inferior para ocultar watermark Google Earth)
+        `[1:v]trim=start=4.5:duration=2.7,setpts=PTS-STARTPTS,fps=30,crop=iw:ih*0.92:0:0,split=2[b_bg][b_fg]`,
         `[b_bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=26:5,eq=brightness=-0.40:saturation=0.85[b_bg_b]`,
         `[b_fg]scale=960:540:force_original_aspect_ratio=increase,crop=960:540,eq=contrast=1.06:saturation=1.08[b_fg_s]`,
         `[b_bg_b][b_fg_s]overlay=60:470,setsar=1[c2b]`,
@@ -401,8 +401,8 @@ async function generarBaseVideos3D(tempBaseMp4, tempArenaBgPng) {
         // Clip 3+4: 8.5-24.5s (16.0s) fondo radial oscuro de arena 2.0 (pre-renderizado 1 sola vez)
         `[3:v]loop=loop=-1:size=1:start=0,trim=duration=16.0,setpts=PTS-STARTPTS,fps=30,scale=1080:1920,setsar=1[c34]`,
 
-        // Clip 5: 24.5-30.0s (5.5s) Beira-Rio 3D blur cinemático oscuro
-        `[2:v]trim=start=4.0:duration=5.5,setpts=PTS-STARTPTS,fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=22:5,eq=brightness=-0.36:saturation=0.95,setsar=1[c5]`,
+        // Clip 5: 24.5-30.0s (5.5s) Spotify Camp Nou blur cinemático oscuro
+        `[2:v]trim=start=4.0:duration=5.5,setpts=PTS-STARTPTS,fps=30,crop=iw:ih*0.92:0:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=22:5,eq=brightness=-0.36:saturation=0.95,setsar=1[c5]`,
 
         // Concatenar exactamente 3.0 + 2.8 + 2.7 + 16.0 + 5.5 = 30.0s
         `[c1a][c1b][c2b][c34][c5]concat=n=5:v=1:a=0,format=yuv420p[vout]`
@@ -411,8 +411,8 @@ async function generarBaseVideos3D(tempBaseMp4, tempArenaBgPng) {
     await runFFmpeg([
         '-y',
         '-i', VIDEO_MONUMENTAL,
-        '-i', VIDEO_BAIXADA,
-        '-i', VIDEO_BEIRA_RIO,
+        '-i', VIDEO_ETIHAD,
+        '-i', VIDEO_CAMP_NOU,
         '-i', tempArenaBgPng,
         '-filter_complex', filter,
         '-map', '[vout]',
@@ -1301,7 +1301,7 @@ function buildTimelineHTML(assets) {
         </div>
 
         <div class="video-frame-border" style="top: 470px;">
-            <div class="live-aerial-tag">⚔️ SALA PRIVADA · ARENA DA BAIXADA</div>
+            <div class="live-aerial-tag">⚔️ SALA PRIVADA · ETIHAD STADIUM</div>
         </div>
 
         <div id="duelo-win-card" class="duelo-victory-card" style="opacity:0;">
@@ -1349,14 +1349,14 @@ function buildTimelineHTML(assets) {
         <!-- SOBRE CERRADO (8.5 - 10.2s) -->
         <div id="pack-box" class="pack-shell">
             <div id="pack-shine" class="pack-foil-shine"></div>
-            <div class="pack-top-tag">✨ NUEVO SOBRE · NIVEL 50</div>
+            <div class="pack-top-tag">✨ NUEVO SOBRE · NIVEL 22</div>
             <div class="pack-emblem-wrap">
                 <img src="${assets.logo}" alt="">
             </div>
             <div>
-                <div class="pack-title">SOBRE<br>ÍCONO</div>
+                <div class="pack-title">SOBRE<br>ÉLITE</div>
                 <div style="text-align:center; font-size:23px; font-weight:800; color:#fef3c7; margin-top:8px; letter-spacing:1px;">
-                    ★ JUGADOR LEGENDARIO GARANTIZADO ★
+                    ★ SUPERESTRELLA GARANTIZADA ★
                 </div>
             </div>
         </div>
@@ -1364,21 +1364,21 @@ function buildTimelineHTML(assets) {
         <!-- FLASH BLANCO/DORADO DE APERTURA (t=10.2s) -->
         <div id="pack-flash" style="position:absolute; inset:0; background:radial-gradient(circle, #ffffff 0%, #fef08a 55%, transparent 100%); opacity:0; z-index:40;"></div>
 
-        <!-- CARTA REVELADA DE MESSI (10.2 - 12.2s) + TRANSFORMACIÓN CARTA FUT (12.2 - 15.0s) -->
+        <!-- CARTA REVELADA DE MBAPPÉ (10.2 - 12.2s) + TRANSFORMACIÓN CARTA FUT (12.2 - 15.0s) -->
         <div id="card-holder" style="position:absolute; top:430px; left:50%; margin-left:-260px; opacity:0; z-index:15;">
             <div id="fut-card-el" class="fut-card">
                 <div class="fut-ovr-col">
-                    <div id="fc-ovr" class="fut-ovr-num">99</div>
-                    <div id="fc-pos" class="fut-pos-lbl">ED</div>
-                    <img id="fc-club" class="fut-club-img" src="${assets.logo}" alt="">
+                    <div id="fc-ovr" class="fut-ovr-num">96</div>
+                    <div id="fc-pos" class="fut-pos-lbl">DC</div>
+                    <img id="fc-club" class="fut-club-img" src="${assets.real}" alt="">
                 </div>
-                <img id="fc-avatar" class="fut-player-img" src="${assets.messi}" alt="">
-                <div id="fc-name" class="fut-name-plate">LA PULGA</div>
+                <img id="fc-avatar" class="fut-player-img" src="${assets.mbappe}" alt="">
+                <div id="fc-name" class="fut-name-plate">KIKI</div>
                 <div class="fut-stats-grid">
                     <div class="fut-stat-item"><span class="fut-stat-val" id="st1">99</span><span class="fut-stat-key" id="sk1">RIT</span></div>
-                    <div class="fut-stat-item"><span class="fut-stat-val" id="st2">98</span><span class="fut-stat-key" id="sk2">TIR</span></div>
-                    <div class="fut-stat-item"><span class="fut-stat-val" id="st3">99</span><span class="fut-stat-key" id="sk3">REG</span></div>
-                    <div class="fut-stat-item"><span class="fut-stat-val" id="st4">97</span><span class="fut-stat-key" id="sk4">PAS</span></div>
+                    <div class="fut-stat-item"><span class="fut-stat-val" id="st2">95</span><span class="fut-stat-key" id="sk2">TIR</span></div>
+                    <div class="fut-stat-item"><span class="fut-stat-val" id="st3">94</span><span class="fut-stat-key" id="sk3">REG</span></div>
+                    <div class="fut-stat-item"><span class="fut-stat-val" id="st4">90</span><span class="fut-stat-key" id="sk4">PAS</span></div>
                 </div>
             </div>
         </div>
@@ -1443,16 +1443,16 @@ function buildTimelineHTML(assets) {
             <div class="pitch-node" style="left:750px; top:485px;"><div class="pitch-node-ring"><img src="${assets.valverde}"></div><div class="pitch-node-tag">VALVERDE</div><div class="pitch-node-pos">MC · 90</div></div>
 
             <div class="pitch-node" style="left:195px; top:225px;"><div class="pitch-node-ring"><img src="${assets.vini}"></div><div class="pitch-node-tag">VINI JR</div><div class="pitch-node-pos">EI · 91</div></div>
-            <div class="pitch-node" style="left:480px; top:175px;"><div class="pitch-node-ring"><img src="${assets.julian}"></div><div class="pitch-node-tag">JULIÁN</div><div class="pitch-node-pos">DC · 90</div></div>
+            <div class="pitch-node" style="left:765px; top:225px;"><div class="pitch-node-ring"><img src="${assets.julian}"></div><div class="pitch-node-tag">JULIÁN</div><div class="pitch-node-pos">ED · 90</div></div>
 
-            <!-- Slot ED iluminado esperando a Messi -->
-            <div id="ed-slot-glow" style="position:absolute; left:765px; top:225px; width:130px; height:130px; margin-left:-65px; margin-top:-65px; border-radius:50%; border:4px dashed #fbbf24; background:rgba(251,191,36,0.16); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:#fde68a;">+ ED</div>
+            <!-- Slot DC iluminado esperando a Mbappé (Kiki) -->
+            <div id="ed-slot-glow" style="position:absolute; left:480px; top:175px; width:130px; height:130px; margin-left:-65px; margin-top:-65px; border-radius:50%; border:4px dashed #fbbf24; background:rgba(251,191,36,0.16); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:#fde68a;">+ DC</div>
 
-            <!-- Messi volando al slot ED -->
+            <!-- Mbappé (Kiki) volando al slot DC -->
             <div id="messi-pitch-node" class="pitch-node" style="left:820px; top:960px; z-index:20;">
-                <div class="pitch-node-ring gold"><img src="${assets.messi}"></div>
-                <div class="pitch-node-tag" style="border-color:#fbbf24; color:#fef08a;">LA PULGA ★</div>
-                <div class="pitch-node-pos" style="background:#fbbf24; color:#1c1917;">ED · 99</div>
+                <div class="pitch-node-ring gold"><img src="${assets.mbappe}"></div>
+                <div class="pitch-node-tag" style="border-color:#fbbf24; color:#fef08a;">KIKI ★</div>
+                <div class="pitch-node-pos" style="background:#fbbf24; color:#1c1917;">DC · 96</div>
             </div>
 
             <!-- DT Scaloni -->
@@ -1495,10 +1495,10 @@ function buildTimelineHTML(assets) {
                 <div id="sim-clock-txt" class="sim-clock">86'</div>
             </div>
             <div class="sim-team right">
-                <img src="${assets.real}" alt="">
+                <img src="${assets.city}" alt="">
                 <div>
-                    <div style="font-size:18px; font-weight:800; color:#fbbf24;">FINAL COPA</div>
-                    <div class="sim-team-name">MADRID</div>
+                    <div style="font-size:18px; font-weight:800; color:#38bdf8;">FINAL COPA</div>
+                    <div class="sim-team-name">MAN. CITY</div>
                 </div>
             </div>
         </div>
@@ -1508,21 +1508,21 @@ function buildTimelineHTML(assets) {
             <div id="sim-goal-overlay" class="sim-goal-banner">
                 <div style="font-size: 36px; font-weight: 900; color: #fde68a; letter-spacing: 3px;">⚡ MINUTO 89' · FINAL DE COPA ⚡</div>
                 <div style="font-size: 112px; font-weight: 900; color: #ffffff; text-shadow: 0 8px 36px rgba(245,158,11,0.9); line-height:1;">¡GOOOOL!</div>
-                <div style="font-size: 38px; font-weight: 900; color: #6ee7b7; margin-top: 12px;">⚽ LA PULGA AL ÁNGULO · 2 - 1</div>
+                <div style="font-size: 38px; font-weight: 900; color: #6ee7b7; margin-top: 12px;">⚽ KIKI AL ÁNGULO · 2 - 1</div>
             </div>
         </div>
 
         <div class="sim-ticker">
             <div style="font-size:21px; font-weight:800; color:#94a3b8; letter-spacing:1px;">🎙️ RELATO EN VIVO MINUTO A MINUTO</div>
             <div id="tk-1" class="ticker-row"><span class="ticker-min">87'</span><span>Enzo recupera en el medio y filtra pase quirúrgico...</span></div>
-            <div id="tk-2" class="ticker-row" style="opacity:0.25;"><span class="ticker-min">88'</span><span>Pared perfecta entre Julián y La Pulga en la medialuna...</span></div>
-            <div id="tk-3" class="ticker-row goal" style="opacity:0;"><span class="ticker-min">89'</span><span>🔥 ¡ZURDAZO AL ÁNGULO! ¡GOLAZO AGÓNICO DE LA PULGA!</span></div>
+            <div id="tk-2" class="ticker-row" style="opacity:0.25;"><span class="ticker-min">88'</span><span>Pared perfecta entre Julián y Kiki a pura velocidad...</span></div>
+            <div id="tk-3" class="ticker-row goal" style="opacity:0;"><span class="ticker-min">89'</span><span>🔥 ¡DERECHAZO AL ÁNGULO! ¡GOLAZO AGÓNICO DE KIKI!</span></div>
         </div>
 
         <!-- OVERLAY CAMPEÓN (23.0 - 24.5s) -->
         <div id="champ-overlay" style="position:absolute; inset:0; background:radial-gradient(circle at 50% 42%, rgba(251,191,36,0.34) 0%, rgba(15,23,42,0.0) 56%), #060b16; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; z-index:30;">
             <img src="${assets.trofeo}" style="width:360px; height:360px; object-fit:contain; filter:drop-shadow(0 0 60px rgba(251,191,36,0.85));" alt="">
-            <div style="font-size:32px; font-weight:900; color:#fde68a; letter-spacing:3px; margin-top:14px;">FINAL · MI CLUB FC 2 - 1 MADRID</div>
+            <div style="font-size:32px; font-weight:900; color:#fde68a; letter-spacing:3px; margin-top:14px;">FINAL · MI CLUB FC 2 - 1 MAN. CITY</div>
             <div style="font-size:82px; font-weight:900; color:#ffffff; text-shadow:0 6px 32px rgba(245,158,11,0.7); line-height:1.05; margin-top:8px;">🏆 ¡CAMPEÓN!</div>
             <div style="margin-top:26px; background:linear-gradient(135deg,#059669,#10b981); border:2.5px solid #a7f3d0; padding:16px 38px; border-radius:999px; font-size:31px; font-weight:900; color:#ffffff; box-shadow:0 14px 40px rgba(16,185,129,0.5);">
                 🎁 COFRE DE LIGA DESBLOQUEADO · +3.500 XP
@@ -1550,7 +1550,7 @@ function buildTimelineHTML(assets) {
             <div style="font-size:44px; font-weight:900; color:#ffffff; line-height:1.05;">🏆 CAMPEÓN<br><span style="color:#fbbf24;">MODO CARRERA</span></div>
             <div style="position:relative; width:240px; height:240px; display:flex; align-items:center; justify-content:center;">
                 <img src="${assets.trofeo}" style="position:absolute; right:-18px; bottom:0; width:150px; height:150px; object-fit:contain; filter:drop-shadow(0 8px 20px rgba(251,191,36,0.65));">
-                <img src="${assets.messi}" style="width:205px; height:235px; object-fit:cover; object-position:top; border-radius:26px; border:3px solid #fbbf24; box-shadow:0 16px 36px rgba(0,0,0,0.7);">
+                <img src="${assets.mbappe}" style="width:205px; height:235px; object-fit:cover; object-position:top; border-radius:26px; border:3px solid #fbbf24; box-shadow:0 16px 36px rgba(0,0,0,0.7);">
             </div>
             <div style="display:flex; align-items:center; gap:14px; background:rgba(15,23,42,0.86); border:1.5px solid rgba(251,191,36,0.45); border-radius:18px; padding:12px 22px; width:100%; justify-content:center;">
                 <img src="${assets.river}" style="width:52px; height:52px; object-fit:contain;">
@@ -1574,9 +1574,9 @@ function buildTimelineHTML(assets) {
 
             <div class="rank-row first">
                 <div class="rank-pos">#1</div>
-                <img class="rank-av" src="${assets.messi}" alt="">
+                <img class="rank-av" src="${assets.mbappe}" alt="">
                 <div style="flex:1; min-width:0;">
-                    <div style="font-size:24px; font-weight:900; color:#ffffff;">LA_PULGA_10</div>
+                    <div style="font-size:24px; font-weight:900; color:#ffffff;">KIKI_9</div>
                     <div class="premio-pill" style="white-space:nowrap;">🏆 PREMIO #1</div>
                 </div>
                 <div style="font-size:26px; font-weight:900; color:#fbbf24;">24.940</div>
@@ -1625,7 +1625,8 @@ const ASSETS = ${JSON.stringify({
     racing: assets.racing,
     barca: assets.barca,
     real: assets.real,
-    messi: assets.messi,
+    city: assets.city,
+    mbappe: assets.mbappe,
     julian: assets.julian,
     tevez: assets.tevez
 })};
@@ -1722,23 +1723,23 @@ function drawPitch2D(localT) {
         { x: 540 + localT*26, y: 455, name: 'VALVERDE' },
         { x: 690 + localT*30, y: 130, name: 'VINI JR' },
         { x: julianX, y: julianY, name: 'JULIÁN' },
-        { x: messiX, y: messiY, name: 'LA PULGA', star: true }
+        { x: messiX, y: messiY, name: 'KIKI', star: true }
     ];
 
-    // Equipo rival (Blanco)
+    // Equipo rival (Manchester City celeste)
     const gkY = localT < 2.4 ? 300 : lerp(300, 272, clamp01((localT - 2.4) / 0.7));
     const awayPlayers = [
-        { x: 924, y: gkY, name: 'COURTOIS' },
-        { x: 785 + p2*10, y: 155, name: 'CARVAJAL' },
-        { x: 805 + p2*8,  y: 265, name: 'RÜDIGER' },
-        { x: 800 + p2*12, y: 385, name: 'MILITÃO' },
-        { x: 760 + p2*15, y: 480, name: 'MENDY' },
-        { x: 615 + localT*12, y: 230, name: 'BELLINGHAM' },
-        { x: 590 + localT*16, y: 350, name: 'TCHOUAMÉNI' },
-        { x: 640 + localT*10, y: 465, name: 'CAMAVINGA' },
-        { x: 440 + localT*8,  y: 165, name: 'RODRYGO' },
-        { x: 430 + localT*10, y: 310, name: 'MBAPPÉ' },
-        { x: 450 + localT*8,  y: 455, name: 'BRAHIM' }
+        { x: 924, y: gkY, name: 'EDERSON' },
+        { x: 785 + p2*10, y: 155, name: 'WALKER' },
+        { x: 805 + p2*8,  y: 265, name: 'RÚBEN DIAS' },
+        { x: 800 + p2*12, y: 385, name: 'AKANJI' },
+        { x: 760 + p2*15, y: 480, name: 'GVARDIOL' },
+        { x: 615 + localT*12, y: 230, name: 'RODRI' },
+        { x: 590 + localT*16, y: 350, name: 'DE BRUYNE' },
+        { x: 640 + localT*10, y: 465, name: 'BERNARDO' },
+        { x: 440 + localT*8,  y: 165, name: 'FODEN' },
+        { x: 430 + localT*10, y: 310, name: 'HAALAND' },
+        { x: 450 + localT*8,  y: 455, name: 'DOKU' }
     ];
 
     function drawPlayer(p, fill, stroke, textCol) {
@@ -1748,7 +1749,7 @@ function drawPitch2D(localT) {
         pCtx.fillStyle = 'rgba(0,0,0,0.35)';
         pCtx.fill();
 
-        // Halo dorado si es Messi
+        // Halo dorado si es Kiki (Mbappé)
         if (p.star) {
             pCtx.beginPath();
             pCtx.arc(p.x, p.y, 25, 0, Math.PI * 2);
@@ -1775,7 +1776,7 @@ function drawPitch2D(localT) {
         pCtx.fillText(p.name, p.x, p.y + 32);
     }
 
-    awayPlayers.forEach(p => drawPlayer(p, '#f8fafc', '#94a3b8', '#e2e8f0'));
+    awayPlayers.forEach(p => drawPlayer(p, '#38bdf8', '#e0f2fe', '#e0f2fe'));
     homePlayers.forEach(p => drawPlayer(p, p.star ? '#fbbf24' : '#10b981', '#ffffff', p.star ? '#fef08a' : '#ffffff'));
 
     // Posición de la pelota (con comba realista en el remate al ángulo!)
@@ -1992,15 +1993,15 @@ window.setFrame = function(t) {
             cardHolder.style.transform = 'scale(' + lerp(0.55, 1.04, pop) + ') rotate(' + lerp(-5, 0, pop) + 'deg)';
 
             futCardEl.className = 'fut-card';
-            document.getElementById('fc-ovr').textContent = '99';
-            document.getElementById('fc-pos').textContent = 'ED';
-            document.getElementById('fc-club').src = ASSETS.logo;
-            document.getElementById('fc-avatar').src = ASSETS.messi;
-            document.getElementById('fc-name').textContent = 'LA PULGA';
+            document.getElementById('fc-ovr').textContent = '96';
+            document.getElementById('fc-pos').textContent = 'DC';
+            document.getElementById('fc-club').src = ASSETS.real;
+            document.getElementById('fc-avatar').src = ASSETS.mbappe;
+            document.getElementById('fc-name').textContent = 'KIKI';
             document.getElementById('st1').textContent = '99'; document.getElementById('sk1').textContent = 'RIT';
-            document.getElementById('st2').textContent = '98'; document.getElementById('sk2').textContent = 'TIR';
-            document.getElementById('st3').textContent = '99'; document.getElementById('sk3').textContent = 'REG';
-            document.getElementById('st4').textContent = '97'; document.getElementById('sk4').textContent = 'PAS';
+            document.getElementById('st2').textContent = '95'; document.getElementById('sk2').textContent = 'TIR';
+            document.getElementById('st3').textContent = '94'; document.getElementById('sk3').textContent = 'REG';
+            document.getElementById('st4').textContent = '90'; document.getElementById('sk4').textContent = 'PAS';
 
             const ub = easeOutBack((rt - 0.35) / 0.35);
             unlockBadge.style.opacity = String(clamp01((rt - 0.35) / 0.2));
@@ -2022,11 +2023,11 @@ window.setFrame = function(t) {
             cardHolder.style.top = '390px';
             cardHolder.style.transform = 'scale(0.96)';
 
-            // Cicla entre River (0-0.95s), Boca (0.95-1.9s) y Gold Galáctico (1.9-2.8s)
+            // Cicla entre River (0-0.95s), Boca (0.95-1.9s) y Real Madrid Gold con Mbappé (1.9-2.8s)
             const clubs = [
                 { cls: 'fut-card theme-river', ovr: '94', pos: 'DC', sh: ASSETS.river, av: ASSETS.julian, name: 'TU_CARTA #9', activeIdx: 0 },
                 { cls: 'fut-card theme-boca',  ovr: '95', pos: 'DC', sh: ASSETS.boca,  av: ASSETS.tevez,  name: 'TU_CARTA #10', activeIdx: 1 },
-                { cls: 'fut-card',             ovr: '99', pos: 'ED', sh: ASSETS.river, av: ASSETS.messi,  name: 'GALÁCTICO #10', activeIdx: 0 }
+                { cls: 'fut-card',             ovr: '96', pos: 'DC', sh: ASSETS.real,  av: ASSETS.mbappe, name: 'GALÁCTICO #9', activeIdx: 4 }
             ];
             const idx = ct < 0.95 ? 0 : ct < 1.90 ? 1 : 2;
             const c = clubs[idx];
@@ -2060,10 +2061,10 @@ window.setFrame = function(t) {
         const grlPill = document.getElementById('grl-pill');
         const toast = document.getElementById('grl-boost-toast');
 
-        // De 0.9s a 2.0s Messi viaja del banco al puesto ED (765, 225)
+        // De 0.9s a 2.0s Kiki (Mbappé) viaja del banco al puesto DC (480, 175)
         const moveP = easeOutCubic((lt - 0.85) / 1.15);
-        const mx = lerp(820, 765, moveP);
-        const my = lerp(960, 225, moveP);
+        const mx = lerp(820, 480, moveP);
+        const my = lerp(960, 175, moveP);
         const lift = (lt > 0.85 && lt < 2.0) ? (1 + 0.22 * Math.sin(moveP * Math.PI)) : 1.0;
 
         messiNode.style.left = mx + 'px';
@@ -2276,13 +2277,13 @@ async function generarPortada(browser, assets, outPath) {
 
                 <div class="mini-card">
                     <div style="position:absolute; top:30px; left:24px; text-align:center; color:#1e1b4b;">
-                        <div style="font-size:66px; font-weight:900; line-height:0.9;">99</div>
-                        <div style="font-size:24px; font-weight:900;">ED</div>
-                        <img src="${assets.logo}" style="width:52px; height:52px; object-fit:contain; margin-top:6px;">
+                        <div style="font-size:66px; font-weight:900; line-height:0.9;">96</div>
+                        <div style="font-size:24px; font-weight:900;">DC</div>
+                        <img src="${assets.real}" style="width:52px; height:52px; object-fit:contain; margin-top:6px;">
                     </div>
-                    <img class="av" src="${assets.messi}" alt="">
+                    <img class="av" src="${assets.mbappe}" alt="">
                     <div style="position:absolute; bottom:84px; left:22px; right:22px; background:rgba(15,23,42,0.90); border:2px solid #fef3c7; border-radius:14px; padding:7px; font-size:31px; font-weight:900; color:#fff;">
-                        LA PULGA
+                        KIKI
                     </div>
                     <div style="position:absolute; bottom:28px; left:0; right:0; font-size:20px; font-weight:900; color:#fef3c7;">
                         ESTADIOS VIRTUALES
@@ -2408,7 +2409,8 @@ async function main() {
         racing:   loadBase64(path.join(ESCUDOS_DIR, 'Racing.webp')),
         barca:    loadBase64(path.join(ESCUDOS_DIR, 'Barca.webp')),
         real:     loadBase64(path.join(ESCUDOS_DIR, 'Real.webp')),
-        messi:    loadBase64(path.join(ROOT_DIR, '1.webp')),
+        city:     loadBase64(path.join(ESCUDOS_DIR, 'manchestercity.webp')),
+        mbappe:   loadBase64(path.join(ROOT_DIR, '4.webp')),
         julian:   loadBase64(path.join(ROOT_DIR, '19.webp')),
         tevez:    loadBase64(path.join(ROOT_DIR, '27.webp')),
         dibu:     loadBase64(path.join(ROOT_DIR, '24.webp')),
