@@ -5030,6 +5030,49 @@ const TRIVIAS_DATABASE = [
       "paisHashtag": "#athleticoparanaense #arenadabaixada #liggaarena #curitiba #brasileirao #futbolbrasileño #estadios #stadiumguessr",
       "extraPista": "su histórico techo retráctil pionero en Sudamérica, su fachada renovada en Curitiba y la caldera del Furacão"
     }
+  },
+  {
+    "id": "mas_monumental_river_plate",
+    "folderName": "Argentina\\Primera División\\RIVER-PLATE-MAS-MONUMENTAL",
+    "nombreMostrar": "ESTADIO MÂS MONUMENTAL",
+    "clubMostrar": "CLUB ATLÉTICO RIVER PLATE",
+    "pais": "Argentina",
+    "videoFileName": "Estadio_Mas_Monumental_River_Plate.mp4",
+    "coverFileName": "Portada_Mas_Monumental_River_Plate.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Nuevo\\Estadio Mas Monumental_River Plate.mp4",
+    "targetLat": -34.5453,
+    "targetLng": -58.4497,
+    "userLat": -34.5443,
+    "userLng": -58.4487,
+    "distanciaTexto": "140 METROS",
+    "puntosTexto": "4.970 PUNTOS 🔥",
+    "ubicacionBadge": "📍 Núñez, Buenos Aires · MÂS MONUMENTAL",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "El estadio más grande de Sudamérica: supera los 85.000 hinchas.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 2:",
+        "text": "Inaugurado en 1938 y sede de la histórica final del Mundial 1978.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "🏟️",
+        "tag": "PISTA 3:",
+        "text": "Renovado recientemente sin pista de atletismo en el barrio de Núñez.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "85.000+ hinchas · Final Mundial 1978 · El más grande de Sudamérica",
+    "copys": {
+      "club": "River Plate",
+      "paisHashtag": "#riverplate #masmonumental #elmonumental #carp #futbolargentino #estadios #stadiumguessr",
+      "extraPista": "su capacidad récord en Sudamérica, su renovación histórica sin pista de atletismo y las noches épicas de Núñez"
+    }
   }
 ];
 
