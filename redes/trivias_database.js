@@ -5046,7 +5046,7 @@ const TRIVIAS_DATABASE = [
     "userLng": -58.4487,
     "distanciaTexto": "140 METROS",
     "puntosTexto": "4.970 PUNTOS 🔥",
-    "ubicacionBadge": "📍 Núñez, Buenos Aires · MÂS MONUMENTAL",
+    "ubicacionBadge": "📍 Belgrano, Buenos Aires · MÂS MONUMENTAL",
     "pistas": [
       {
         "icon": "💡",
@@ -5063,15 +5063,58 @@ const TRIVIAS_DATABASE = [
       {
         "icon": "🏟️",
         "tag": "PISTA 3:",
-        "text": "Renovado recientemente sin pista de atletismo en el barrio de Núñez.",
+        "text": "Renovado recientemente sin pista de atletismo en el barrio de Belgrano.",
         "color": "#ffd700"
       }
     ],
     "portadaClue": "85.000+ hinchas · Final Mundial 1978 · El más grande de Sudamérica",
     "copys": {
       "club": "River Plate",
-      "paisHashtag": "#riverplate #masmonumental #elmonumental #carp #futbolargentino #estadios #stadiumguessr",
-      "extraPista": "su capacidad récord en Sudamérica, su renovación histórica sin pista de atletismo y las noches épicas de Núñez"
+      "paisHashtag": "#riverplate #masmonumental #elmonumental #carp #belgrano #futbolargentino #estadios #stadiumguessr",
+      "extraPista": "su capacidad récord en Sudamérica, su renovación histórica sin pista de atletismo y las noches épicas en Belgrano"
+    }
+  },
+  {
+    "id": "unico_diego_maradona_la_plata",
+    "folderName": "Argentina\\Primera División\\UNICO-DIEGO-MARADONA-LA-PLATA",
+    "nombreMostrar": "ÚNICO DIEGO ARMANDO MARADONA",
+    "clubMostrar": "CIUDAD DE LA PLATA",
+    "pais": "Argentina",
+    "videoFileName": "Estadio_Unico_Diego_Armando_Maradona_La_Plata.mp4",
+    "coverFileName": "Portada_Unico_Diego_Armando_Maradona_La_Plata.jpg",
+    "inputVideoPath": "E:\\Google earth studio\\Argentina\\Subidos\\Techados\\unico de lp (listo)\\unico diegote.mp4",
+    "targetLat": -34.91375,
+    "targetLng": -57.98903,
+    "userLat": -34.9121,
+    "userLng": -57.9874,
+    "distanciaTexto": "235 METROS",
+    "puntosTexto": "4.945 PUNTOS 🔥",
+    "ubicacionBadge": "📍 La Plata, Buenos Aires · ÚNICO DIEGO MARADONA",
+    "pistas": [
+      {
+        "icon": "💡",
+        "tag": "PISTA 1:",
+        "text": "Capacidad para 53.000 hinchas y su icónico techo tensado de 2011.",
+        "color": "#00ff77"
+      },
+      {
+        "icon": "🏆",
+        "tag": "PISTA 2:",
+        "text": "Fue sede de la Copa América 2011 y de la final del Mundial Sub-20 2023.",
+        "color": "#38bdf8"
+      },
+      {
+        "icon": "👑",
+        "tag": "PISTA 3:",
+        "text": "Ubicado en Av. 25 y 32, lleva el nombre del '10' desde diciembre de 2020.",
+        "color": "#ffd700"
+      }
+    ],
+    "portadaClue": "53.000 hinchas · Techo icónico · Final Mundial Sub-20 2023",
+    "copys": {
+      "club": "Ciudad de La Plata",
+      "paisHashtag": "#estadiounico #laplata #maradona #diegoarmandomaradona #futbolargentino #copaamerica #estadios #stadiumguessr",
+      "extraPista": "su inconfundible techo de doble anillo, la inauguración de la Copa América 2011 y la final del Mundial Sub-20 2023 en La Plata"
     }
   }
 ];
