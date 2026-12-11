@@ -183,8 +183,7 @@ La Fortaleza vs El Lencho. ¿Cuál de las dos canchas del Clásico del Sur tiene
             capacidadTexto: '32.530 esp.',
             escudoFile: 'Estudiantes.webp',
             borderColor: '#d60000',
-            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\EDLPx2\\Estadio UNO Jorge Luis Hirschi.mp4",
-            customCrop: 'scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960:(in_w-out_w)/2:0',
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\EDLPx2\\Nuevo\\Estadio UNO Jorge Luis Hirschi.mp4",
             esGanador: true
         },
         team2: {
@@ -199,13 +198,41 @@ La Fortaleza vs El Lencho. ¿Cuál de las dos canchas del Clásico del Sur tiene
             videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Videos\\gelp.mp4",
             esGanador: false
         },
-        copy: `🥊 DUELO DE CAPACIDAD: ¿ESTUDIANTES O GIMNASIA? 🏟️🔥
-El nuevo Estadio UNO vs El mítico Bosque Platense. ¿Cuál de los dos alberga mayor cantidad de público?
+        copy: `=== VARIANTE 1 (Clásica / Retención) ===
+🥊 DUELO DE CAPACIDAD: ¿ESTUDIANTES O GIMNASIA? 🏟️🔥
+El Estadio UNO actualizado vs El Bosque platense desde el aire. ¡A pocas cuadras de distancia en La Plata, pero la diferencia es mínima! ¿Sabés cuál tiene más capacidad oficial? 😱
 
-👉 ¿Sabías la diferencia o te sorprendió? Dejá tu respuesta en los comentarios.
-🎮 Desafiá tu conocimiento futbolero en: estadiosvirtuales.com
+👉 Dejá tu voto en comentarios antes de que termine la cuenta regresiva.
+🎮 Poné a prueba cuánto sabés de estadios gratis en: estadiosvirtuales.com
 
-#Estudiantes #GELP #GimnasiaLP #ClasicoPlatense #EstadioUNO #ElBosque #LaPlata #FutbolArgentino #EstadiosVirtuales`
+#Estudiantes #GimnasiaLP #GELP #EDLP #ClasicoPlatense #EstadioUNO #ElBosque #LaPlata #FutbolArgentino #EstadiosVirtuales
+
+=== VARIANTE 2 (Debate / Polémica sana) ===
+🔴⚪ vs 🔵⚪ ¡CLÁSICO PLATENSE DESDE EL AIRE! 🚁⚽
+Están pegados en el Bosque, pero casi nadie acierta por cuántos lugares exactos se saca ventaja entre el Jorge Luis Hirschi (UNO) y el Juan Carmelo Zerillo 👀
+
+¿Acertaste o pensabas que era al revés? Comentá abajo 👇
+🔗 Jugá gratis al StadiumGuessr en el link del perfil: estadiosvirtuales.com
+
+#EstudiantesDeLaPlata #Gimnasia #ClasicoPlatense #LaPlata #FutbolArgentino #EstadiosDeFutbol #EstadiosVirtuales
+
+=== VARIANTE 3 (Corta / TikTok & Reels) ===
+🥊 Estadio UNO vs El Bosque: ¿Cuál es más grande? 🏟️🔥
+Una diferencia de apenas 1.557 lugares en pleno Bosque platense. Quedate hasta el final 👀
+
+🎮 Jugá gratis en estadiosvirtuales.com
+#Estudiantes #GimnasiaLP #ClasicoPlatense #EstadioUNO #ElBosque #TikTokFutbol #EstadiosVirtuales
+
+=== VARIANTE 4 (Comunidad / Desafío) ===
+🏟️ DUELO DE CAPACIDAD EN LA PLATA: ESTUDIANTES vs GIMNASIA 🔥
+Mirá UNO renovado frente al mítico Bosque desde las alturas. ¿Qué otro clásico argentino querés ver en el próximo duelo? 🗳️
+
+📲 Entrá a estadiosvirtuales.com y probá el Reto Diario.
+#Estudiantes #Gimnasia #LaPlata #Estadios #FutbolArgentino #LigaProfesional #EstadiosVirtuales
+
+=== COMENTARIOS FIJADOS SUGERIDOS ===
+1) 🗳️ ¿Sos del Pincha 🔴⚪ o del Lobo 🔵⚪? ¡Comentá qué otro clásico querés en el próximo Duelo de Capacidad! 🏟️🔥
+2) 🎮 ¿Cuánto sabés de estadios? Jugá gratis al StadiumGuessr en 👉 estadiosvirtuales.com (link en el perfil) ⚽`
     },
     'central-newells': {
         slug: 'CENTRAL-VS-NEWELLS',
@@ -300,7 +327,7 @@ El Eduardo Gallardón de Lomas de Zamora vs la República de Mataderos. ¿Cuál 
         subtituloVotacion: '¿Cuál es más grande? Votá en comentarios 🗳️',
         videoFileName: 'Duelo_Capacidad_River_vs_Maracana.mp4',
         portadaFileName: 'Portada_Duelo_River_Maracana.jpg',
-        bannerDiferencia: '¡EL MONUMENTAL POR +6.180 LUGARES!',
+        bannerDiferencia: '¡EL MONUMENTAL POR 6.180 LUGARES!',
         team1: {
             id: 'river',
             nombre: 'RIVER PLATE',
@@ -310,7 +337,7 @@ El Eduardo Gallardón de Lomas de Zamora vs la República de Mataderos. ¿Cuál 
             capacidadTexto: '85.018 esp.',
             escudoFile: 'River.webp',
             borderColor: '#ff2233',
-            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Sin título.mp4",
+            videoPath: "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Nuevo\\Estadio Mas Monumental_River Plate.mp4",
             esGanador: true
         },
         team2: {

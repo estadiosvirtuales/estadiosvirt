@@ -308,11 +308,11 @@ const TRIVIAS_DATABASE = [
     "pais": "Argentina",
     "videoFileName": "Estadio_UNO_Jorge_Luis_Hirschi_Estudiantes.mp4",
     "coverFileName": "Portada_UNO_Jorge_Luis_Hirschi_Estudiantes.jpg",
-    "inputVideoPath": "E:\\Google earth studio\\Argentina\\Subidos\\A\\EDLPx2\\Estadio UNO Jorge Luis Hirschi.mp4",
-    "targetLat": -34.9125,
+    "inputVideoPath": "E:\\Google earth studio\\Argentina\\Subidos\\A\\EDLPx2\\Nuevo\\Estadio UNO Jorge Luis Hirschi.mp4",
+    "targetLat": -34.9118,
     "targetLng": -57.9389,
-    "userLat": -34.9105,
-    "userLng": -57.9367,
+    "userLat": -34.9100,
+    "userLng": -57.9370,
     "distanciaTexto": "240 METROS",
     "puntosTexto": "4.940 PUNTOS 🔥",
     "ubicacionBadge": "📍 La Plata, Buenos Aires · ESTADIO UNO",
@@ -332,15 +332,15 @@ const TRIVIAS_DATABASE = [
       {
         "icon": "⭐",
         "tag": "PISTA 3:",
-        "text": "La mística copera del León y la familia Pincharata.",
+        "text": "La mística copera del León y la familia Pincharrata.",
         "color": "#ffd700"
       }
     ],
-    "portadaClue": "ESTADIO UNO · ESTUDIANTES DE LA PLATA",
+    "portadaClue": "32.530 hinchas · 1 y 57 · Tetracampeón de América",
     "copys": {
-      "club": "ESTUDIANTES DE LA PLATA",
-      "paisHashtag": "#estudiantesdelaplata #estadios #stadiumguessr #futbol #geoguessr",
-      "extraPista": "Tetracampeón de América y Campeón del Mundo 1968."
+      "club": "Estudiantes de La Plata",
+      "paisHashtag": "#estudiantesdelaplata #edlp #pincha #estadiouno #laplata #futbolargentino #estadios #stadiumguessr",
+      "extraPista": "la mística de 1 y 57, las 4 Copas Libertadores y la gloria mundial de 1968"
     }
   },
   {
