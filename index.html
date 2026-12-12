@@ -235,7 +235,7 @@
 <link rel="stylesheet" href="css/guessr_v2.css?v=20261203_6">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261203_1">
-<link rel="stylesheet" href="css/theme_v2.css?v=20261203_2">
+<link rel="stylesheet" href="css/theme_v2.css?v=20261212_1">
 <link rel="stylesheet" href="css/sobres_v2.css?v=20261203_1">
 <link rel="stylesheet" href="css/sponsors.css">
 
@@ -1404,10 +1404,14 @@ Aceptar y Continuar
             <div class="cr2-bento-grid" id="carrera-view-modos">
                 <!-- Card 1: Pizarra Táctica -->
                 <button type="button" onclick="cerrarModalModoCarrera(); abrirModalOnceInicial();" class="cr2-mode-card cr2-card-pizarra">
-                    <img src="posicion.webp" alt="" class="cr2-bg-art cr2-art-pizarra">
-                    <div class="cr2-card-head">
-                        <h3 class="cr2-card-title">PIZARRA TÁCTICA</h3>
-                        <p class="cr2-card-desc" id="carrera-hub-once-desc">Alineá titulares, elegí DT y entrená el GRL de tu equipo.</p>
+                    <div class="cr2-card-top">
+                        <div class="cr2-card-head">
+                            <h3 class="cr2-card-title">PIZARRA TÁCTICA</h3>
+                            <p class="cr2-card-desc" id="carrera-hub-once-desc">Alineá titulares, elegí DT y entrená el GRL de tu equipo.</p>
+                        </div>
+                        <div class="cr2-art-slot">
+                            <img src="posicion.webp" alt="" class="cr2-bg-art cr2-art-pizarra">
+                        </div>
                     </div>
                     <div class="cr2-cta-row">
                         <span class="sg2-btn-tac emerald cr2-card-cta">ABRIR PIZARRA</span>
@@ -1416,10 +1420,14 @@ Aceptar y Continuar
 
                 <!-- Card 2: Jugar Liga -->
                 <button type="button" onclick="clickJugarLigaDesdeCarrera()" class="cr2-mode-card cr2-card-liga" id="carrera-card-liga">
-                    <img src="catalogo.webp" alt="" class="cr2-bg-art cr2-art-liga">
-                    <div class="cr2-card-head">
-                        <h3 class="cr2-card-title">JUGAR LIGA</h3>
-                        <p class="cr2-card-desc" id="carrera-hub-liga-desc">Disputá el torneo fecha tras fecha y peleá por el campeonato.</p>
+                    <div class="cr2-card-top">
+                        <div class="cr2-card-head">
+                            <h3 class="cr2-card-title">JUGAR LIGA</h3>
+                            <p class="cr2-card-desc" id="carrera-hub-liga-desc">Disputá el torneo fecha tras fecha y peleá por el campeonato.</p>
+                        </div>
+                        <div class="cr2-art-slot">
+                            <img src="catalogo.webp" alt="" class="cr2-bg-art cr2-art-liga">
+                        </div>
                     </div>
                     <div class="cr2-cta-row">
                         <span class="sg2-btn-tac cyan cr2-card-cta" id="carrera-hub-liga-cta">JUGAR LIGA</span>
@@ -1428,10 +1436,14 @@ Aceptar y Continuar
 
                 <!-- Card 3: Jugar Copas -->
                 <button type="button" onclick="clickJugarCopaDesdeCarrera()" class="cr2-mode-card cr2-card-copas" id="carrera-card-copas">
-                    <img src="trofeo.webp" alt="" class="cr2-bg-art cr2-art-copas">
-                    <div class="cr2-card-head">
-                        <h3 class="cr2-card-title">JUGAR COPAS</h3>
-                        <p class="cr2-card-desc" id="carrera-hub-copas-desc">Competí en eliminación directa desde Copa Desafío a Mundial.</p>
+                    <div class="cr2-card-top">
+                        <div class="cr2-card-head">
+                            <h3 class="cr2-card-title">JUGAR COPAS</h3>
+                            <p class="cr2-card-desc" id="carrera-hub-copas-desc">Competí en eliminación directa desde Copa Desafío a Mundial.</p>
+                        </div>
+                        <div class="cr2-art-slot">
+                            <img src="trofeo.webp" alt="" class="cr2-bg-art cr2-art-copas">
+                        </div>
                     </div>
                     <div class="cr2-cta-row">
                         <span class="sg2-btn-tac amber cr2-card-cta" id="carrera-hub-copas-cta">DISPUTAR COPAS</span>
@@ -1440,10 +1452,14 @@ Aceptar y Continuar
 
                 <!-- Card 4: Salón de Campeones -->
                 <button type="button" onclick="cerrarModalModoCarrera(); abrirModalRankingCarrera();" class="cr2-mode-card cr2-card-campeones">
-                    <img src="icono-ranking.webp" alt="" class="cr2-bg-art cr2-art-campeones">
-                    <div class="cr2-card-head">
-                        <h3 class="cr2-card-title">SALÓN DE CAMPEONES</h3>
-                        <p class="cr2-card-desc">Ranking de títulos de la comunidad y desafíos a otros DTs.</p>
+                    <div class="cr2-card-top">
+                        <div class="cr2-card-head">
+                            <h3 class="cr2-card-title">SALÓN DE CAMPEONES</h3>
+                            <p class="cr2-card-desc">Ranking de títulos de la comunidad y desafíos a otros DTs.</p>
+                        </div>
+                        <div class="cr2-art-slot">
+                            <img src="icono-ranking.webp" alt="" class="cr2-bg-art cr2-art-campeones">
+                        </div>
                     </div>
                     <div class="cr2-cta-row">
                         <span class="sg2-btn-tac violet cr2-card-cta">VER CAMPEONES</span>
