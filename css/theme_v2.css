@@ -519,14 +519,14 @@ html:not([data-theme="light"]) .btn-trivia-action.btn-mapa {
 .cr2-mode-card {
   position: relative;
   border-radius: 20px;
-  padding: 20px 22px 20px;
-  min-height: 186px;
+  padding: 22px 22px 20px;
+  min-height: 196px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
   border: 1.5px solid rgba(255, 255, 255, 0.11);
   background: var(--ev2-surface);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
@@ -598,67 +598,54 @@ html:not([data-theme="light"]) .btn-trivia-action.btn-mapa {
 }
 
 .cr2-card-top {
-  position: relative;
-  z-index: 2;
+  position: static;
   width: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
+  display: block;
 }
 
 .cr2-art-slot {
-  width: 122px;
-  height: 86px;
-  flex-shrink: 0;
-  align-self: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+  position: static;
+  width: 0;
+  height: 0;
   pointer-events: none;
-  overflow: visible;
 }
 
 .cr2-bg-art {
-  --art-ox: 0px;
-  --art-oy: 0px;
-  position: relative;
-  display: block;
-  max-width: none;
-  flex-shrink: 0;
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   object-fit: contain;
   pointer-events: none;
   z-index: 1;
-  transform: translate(var(--art-ox), var(--art-oy));
   transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.25s ease;
 }
 .cr2-mode-card:hover .cr2-bg-art {
-  transform: translate(var(--art-ox), calc(var(--art-oy) - 3px)) scale(1.06);
+  transform: translateY(-54%) scale(1.06);
 }
 .cr2-art-pizarra {
-  width: 156px;
-  height: auto;
-  filter: drop-shadow(0 10px 20px rgba(16, 185, 129, 0.34));
+  width: 184px;
+  height: 134px;
+  right: 6px;
+  filter: drop-shadow(0 12px 24px rgba(16, 185, 129, 0.34));
 }
 .cr2-art-liga {
-  width: 162px;
-  height: auto;
-  --art-ox: -8px;
-  filter: drop-shadow(0 10px 20px rgba(56, 189, 248, 0.32));
+  width: 176px;
+  height: 132px;
+  right: 6px;
+  filter: drop-shadow(0 12px 24px rgba(56, 189, 248, 0.32));
 }
 .cr2-art-copas {
-  width: auto;
-  height: 98px;
-  --art-oy: -3px;
-  filter: drop-shadow(0 10px 20px rgba(245, 158, 11, 0.36));
+  width: 194px;
+  height: 152px;
+  right: -6px;
+  filter: drop-shadow(0 12px 24px rgba(245, 158, 11, 0.36));
 }
 .cr2-art-campeones {
-  width: auto;
-  height: 96px;
-  --art-ox: -4px;
-  --art-oy: -6px;
-  filter: drop-shadow(0 10px 20px rgba(168, 85, 247, 0.34));
+  width: 128px;
+  height: 130px;
+  right: 16px;
+  filter: drop-shadow(0 12px 24px rgba(168, 85, 247, 0.34));
 }
 .cr2-mode-card.is-locked .cr2-bg-art {
   opacity: 0.72;
@@ -667,8 +654,7 @@ html:not([data-theme="light"]) .btn-trivia-action.btn-mapa {
 .cr2-card-head {
   position: relative;
   z-index: 2;
-  flex: 1 1 auto;
-  min-width: 0;
+  max-width: 62%;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -2085,10 +2071,17 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
     gap: 12px !important;
   }
   .cr2-card-top {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    display: flex !important;
     align-items: center !important;
+    justify-content: space-between !important;
     gap: 10px !important;
   }
   .cr2-card-head {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
     max-width: none !important;
     gap: 4px !important;
   }
@@ -2100,8 +2093,28 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
     line-height: 1.32 !important;
   }
   .cr2-art-slot {
+    position: relative !important;
     width: 82px !important;
     height: 62px !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+  .cr2-bg-art {
+    --art-ox: 0px;
+    --art-oy: 0px;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    display: block !important;
+    max-width: none !important;
+    flex-shrink: 0 !important;
+    transform: translate(var(--art-ox), var(--art-oy)) !important;
+  }
+  .cr2-mode-card:hover .cr2-bg-art {
+    transform: translate(var(--art-ox), calc(var(--art-oy) - 2px)) scale(1.04) !important;
   }
   .cr2-art-pizarra { width: 104px !important; height: auto !important; --art-ox: 0px; --art-oy: 0px; }
   .cr2-art-liga { width: 108px !important; height: auto !important; --art-ox: -5px; --art-oy: 0px; }
