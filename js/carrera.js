@@ -5794,8 +5794,10 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
 
         const { data: perfilesRaw, error } = await supabaseClient
             .from('perfiles')
-            .select('id_usuario, experiencia, datos_juego')
-            .limit(300);
+            .select('id_usuario, experiencia, updated_at, datos_juego')
+            .order('experiencia', { ascending: false })
+            .order('updated_at', { ascending: false })
+            .limit(1000);
 
         if (error) throw error;
 
@@ -5845,6 +5847,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
 
         let yaEstaEnLista = false;
         const rankingProcesado = [];
+        const nicksCarreraProcesados = new Set();
 
         (perfilesRaw || []).forEach(p => {
             const dj = p.datos_juego || {};
@@ -5853,6 +5856,8 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
             if (!nick) return;
             const nickLower = nick.toLowerCase();
             if (nickLower.includes('test') || nickLower.includes('prueba')) return;
+            if (nicksCarreraProcesados.has(nickLower)) return;
+            nicksCarreraProcesados.add(nickLower);
 
             const exp = p.experiencia || dj.xpTotal || 0;
             const nivelDt = typeof calcularNivelIdx === 'function' ? calcularNivelIdx(exp) : 1;
@@ -5945,13 +5950,17 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
             const dJugados = esMio ? misDuelosJugados : (dj.duelosJugados || 0);
             const dEfectividad = dJugados > 0 ? Math.round((dGanados / dJugados) * 100) : 0;
 
-            const avatarRaw = esMio ? getPref('ev_avatar_hair', '1.webp') : (pref.avatar_hair || '1.webp');
-            let avatarLimpio = String(avatarRaw).replace(/\.png$/i, '.webp').trim();
-            if (!avatarLimpio.includes('.')) avatarLimpio += '.webp';
-            if (typeof AVATARES_LISTA !== 'undefined' && !AVATARES_LISTA.some(a => a.id === avatarLimpio)) {
-                avatarLimpio = '1.webp';
-            }
-            if (nick) cacheAvataresUsuarios[nick.toLowerCase()] = avatarLimpio;
+            const avatarRaw = esMio ? getPref('ev_avatar_hair', '1.webp') : pref.avatar_hair;
+            const avatarLimpio = (typeof normalizarAvatarId === 'function')
+                ? normalizarAvatarId(avatarRaw)
+                : (() => {
+                    let a = String(avatarRaw || '1.webp').replace(/\.png$/i, '.webp').trim();
+                    if (!a || a === 'short' || a === 'short.webp' || a === 'ponytail' || a === 'ponytail.webp') return '1.webp';
+                    if (!a.includes('.')) a += '.webp';
+                    return (typeof AVATARES_LISTA !== 'undefined' && !AVATARES_LISTA.some(x => x.id === a)) ? '1.webp' : a;
+                })();
+            const cacheAv = window.cacheAvataresUsuarios || (typeof cacheAvataresUsuarios !== 'undefined' ? cacheAvataresUsuarios : null);
+            if (nick && cacheAv) cacheAv[nick.toLowerCase()] = avatarLimpio;
 
             rankingProcesado.push({
                 nombre: esMio ? miNombreReal : nick,
@@ -6281,7 +6290,7 @@ window.renderizarRankingCarrera = function() {
                 <div class="carrera-col-pos">${rankBadge}</div>
 
                 <div class="carrera-col-dt" onclick="inspeccionarPerfilRival('${item.nombre.replace(/'/g, "\\'")}')" title="Ver carta de ${san(item.nombre)}">
-                    <div class="ranking-avatar-circle">
+                    <div class="ranking-avatar-circle" data-avatar-user="${san((item.nombre || '').trim().toLowerCase())}">
                         <div class="ranking-avatar-inner">${generarAvatarHTML(item.avatar, true)}</div>
                     </div>
                     <div class="carrera-user-info">
@@ -6641,33 +6650,56 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
 
     try {
         if (supabaseClient) {
-            const { data: perfiles } = await supabaseClient
-                .from('perfiles')
-                .select('id_usuario, experiencia, datos_juego');
-
-            if (perfiles) {
-                const encontrado = perfiles.find(p => {
-                    const dj = p.datos_juego || {};
-                    const pref = dj.preferencias || {};
-                    return (pref.custom_nick && pref.custom_nick.trim().toLowerCase() === nombreRival.trim().toLowerCase());
-                });
-
-                if (encontrado) {
-                    const dj = encontrado.datos_juego || {};
-                    const pref = dj.preferencias || {};
-                    datosRival.xpTotal = encontrado.experiencia || dj.xpTotal || 0;
-                    datosRival.nivelActual = calcularNivelIdx(datosRival.xpTotal);
-                    datosRival.ovr = NIVELES[datosRival.nivelActual]?.ovr || 60;
-                    datosRival.card_theme = pref.card_theme || 'arg';
-                    datosRival.avatar_hair = pref.avatar_hair || datosRival.avatar_hair;
-                    datosRival.user_pos = pref.user_pos || 'DC';
-                    datosRival.avatar_logo = pref.avatar_logo || 'ev';
-                    datosRival.onceInicial = dj.onceInicial || null;
-                    datosRival.onceCapitan = dj.onceCapitan || null;
-                    datosRival.onceEscudo = dj.onceEscudo || pref.avatar_logo || 'ev';
-                    datosRival.onceFormacion = dj.onceFormacion || pref.once_formacion || dj.formacionOnceActual || '4-3-3';
-                    datosRival.mejorasJugadores = dj.mejorasJugadores || {};
+            let encontrado = null;
+            try {
+                const { data: directos } = await supabaseClient
+                    .from('perfiles')
+                    .select('id_usuario, experiencia, updated_at, datos_juego')
+                    .filter('datos_juego->preferencias->>custom_nick', 'ilike', nombreRival.trim())
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
+                    .limit(10);
+                if (directos && directos.length > 0) {
+                    encontrado = directos.find(p => {
+                        const nickDb = (p.datos_juego?.preferencias?.custom_nick || '').trim().toLowerCase();
+                        return nickDb === nombreRival.trim().toLowerCase();
+                    }) || null;
                 }
+            } catch (_) {}
+
+            if (!encontrado) {
+                const { data: perfiles } = await supabaseClient
+                    .from('perfiles')
+                    .select('id_usuario, experiencia, updated_at, datos_juego')
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
+                    .limit(1000);
+                if (perfiles) {
+                    encontrado = perfiles.find(p => {
+                        const dj = p.datos_juego || {};
+                        const pref = dj.preferencias || {};
+                        return (pref.custom_nick && pref.custom_nick.trim().toLowerCase() === nombreRival.trim().toLowerCase());
+                    }) || null;
+                }
+            }
+
+            if (encontrado) {
+                const dj = encontrado.datos_juego || {};
+                const pref = dj.preferencias || {};
+                datosRival.xpTotal = encontrado.experiencia || dj.xpTotal || 0;
+                datosRival.nivelActual = calcularNivelIdx(datosRival.xpTotal);
+                datosRival.ovr = NIVELES[datosRival.nivelActual]?.ovr || 60;
+                datosRival.card_theme = pref.card_theme || 'arg';
+                datosRival.avatar_hair = (typeof normalizarAvatarId === 'function')
+                    ? normalizarAvatarId(pref.avatar_hair)
+                    : (pref.avatar_hair || datosRival.avatar_hair);
+                datosRival.user_pos = pref.user_pos || 'DC';
+                datosRival.avatar_logo = pref.avatar_logo || 'ev';
+                datosRival.onceInicial = dj.onceInicial || null;
+                datosRival.onceCapitan = dj.onceCapitan || null;
+                datosRival.onceEscudo = dj.onceEscudo || pref.avatar_logo || 'ev';
+                datosRival.onceFormacion = dj.onceFormacion || pref.once_formacion || dj.formacionOnceActual || '4-3-3';
+                datosRival.mejorasJugadores = dj.mejorasJugadores || {};
             }
         }
     } catch (e) {

@@ -88,7 +88,8 @@ var nombreLigaActivaCache = '';
 var miNombreRankingLiga = '';
 var timeoutRetoDirecto = null;
 var timerAbandono = null;
-var cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
+window.cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
+var cacheAvataresUsuarios = window.cacheAvataresUsuarios;
 
 
 // --- Modales de video y dificultad ---
@@ -367,27 +368,112 @@ window.confirmarDificultadYEliminarModal = function(diff) {
 
 // --- Motor Guessr, Versus 1v1 y Salón de la Fama ---
 
+function _normalizarAvatarRanking(raw) {
+    if (typeof normalizarAvatarId === 'function') return normalizarAvatarId(raw);
+    let av = String(raw || '').trim().replace(/\.png$/i, '.webp');
+    if (!av || av === 'short' || av === 'short.webp' || av === 'ponytail' || av === 'ponytail.webp') return '1.webp';
+    if (!av.includes('.')) av += '.webp';
+    if (typeof AVATARES_LISTA !== 'undefined' && Array.isArray(AVATARES_LISTA) && AVATARES_LISTA.length > 0) {
+        const hit = AVATARES_LISTA.find(a => a.id.toLowerCase() === av.toLowerCase());
+        return hit ? hit.id : '1.webp';
+    }
+    return av;
+}
+
 async function precargarAvataresComunidad() {
     if (!supabaseClient) return;
     try {
         const { data, error } = await supabaseClient
             .from('perfiles')
-            .select('datos_juego')
-            .limit(500);
-        if (!error && data) {
+            .select('experiencia, updated_at, nick:datos_juego->preferencias->>custom_nick, av:datos_juego->preferencias->>avatar_hair')
+            .order('experiencia', { ascending: false })
+            .order('updated_at', { ascending: false })
+            .limit(1000);
+        if (!error && Array.isArray(data)) {
+            const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+            const vistos = new Set();
             data.forEach(p => {
-                const nick = p.datos_juego?.preferencias?.custom_nick;
-                const avatar = p.datos_juego?.preferencias?.avatar_hair;
-                if (nick && avatar) {
-                    let av = String(avatar).replace(/\.png$/i, '.webp').trim();
-                    if (!av.includes('.')) av += '.webp';
-                    if (typeof AVATARES_LISTA === 'undefined' || AVATARES_LISTA.some(a => a.id === av)) {
-                        cacheAvataresUsuarios[nick.trim().toLowerCase()] = av;
-                    }
-                }
+                const nick = (p.nick || '').trim();
+                if (!nick) return;
+                const k = nick.toLowerCase();
+                if (vistos.has(k)) return; // Mayor XP / más reciente gana siempre
+                vistos.add(k);
+                cache[k] = _normalizarAvatarRanking(p.av);
             });
         }
     } catch(e) {}
+}
+
+async function cargarAvataresParaNombres(nombres) {
+    if (!supabaseClient || !Array.isArray(nombres) || nombres.length === 0) return;
+    const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+    const unicosMap = new Map();
+    nombres.forEach(raw => {
+        const n = String(raw || '').trim();
+        const k = n.toLowerCase();
+        if (!k || k === 'anónimo' || k === 'anonimo' || k === 'vos' || k === 'invitado') return;
+        if (!unicosMap.has(k)) unicosMap.set(k, n);
+    });
+    if (unicosMap.size === 0) return;
+
+    const listaSegura = [];
+    const listaEspecial = [];
+    unicosMap.forEach(n => {
+        if (/[,"()\\]/.test(n)) listaEspecial.push(n);
+        else listaSegura.push(n);
+    });
+
+    const procesarFilas = (filas, wantedSet) => {
+        const resueltos = {};
+        (filas || []).forEach(p => {
+            const k = (p.nick || '').trim().toLowerCase();
+            if (!k || !wantedSet.has(k) || resueltos[k]) return;
+            resueltos[k] = _normalizarAvatarRanking(p.av);
+        });
+        Object.keys(resueltos).forEach(k => {
+            cache[k] = resueltos[k];
+        });
+    };
+
+    try {
+        const CHUNK = 15;
+        const promesas = [];
+        for (let i = 0; i < listaSegura.length; i += CHUNK) {
+            const batch = listaSegura.slice(i, i + CHUNK);
+            const wantedSet = new Set(batch.map(n => n.toLowerCase()));
+            const orExpr = batch.map(n => `datos_juego->preferencias->>custom_nick.ilike."${n}"`).join(',');
+            promesas.push(
+                supabaseClient
+                    .from('perfiles')
+                    .select('experiencia, updated_at, nick:datos_juego->preferencias->>custom_nick, av:datos_juego->preferencias->>avatar_hair')
+                    .or(orExpr)
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
+                    .limit(200)
+                    .then(({ data, error }) => {
+                        if (!error && Array.isArray(data)) procesarFilas(data, wantedSet);
+                    })
+                    .catch(() => {})
+            );
+        }
+        listaEspecial.forEach(n => {
+            const wantedSet = new Set([n.toLowerCase()]);
+            promesas.push(
+                supabaseClient
+                    .from('perfiles')
+                    .select('experiencia, updated_at, nick:datos_juego->preferencias->>custom_nick, av:datos_juego->preferencias->>avatar_hair')
+                    .filter('datos_juego->preferencias->>custom_nick', 'ilike', n)
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
+                    .limit(10)
+                    .then(({ data, error }) => {
+                        if (!error && Array.isArray(data)) procesarFilas(data, wantedSet);
+                    })
+                    .catch(() => {})
+            );
+        });
+        await Promise.all(promesas);
+    } catch (e) {}
 }
 
 window.filtrarJugadoresRanking = function(term) {
@@ -4007,7 +4093,6 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
     if (window._evGuardadoPuntajePromesa) {
         try { await Promise.race([window._evGuardadoPuntajePromesa, new Promise(r => setTimeout(r, 2000))]); } catch (_) {}
     }
-    await precargarAvataresComunidad();
 
     let modo = modoEspecifico || 'solo';
     let diffActual = subDificultad;
@@ -4101,6 +4186,7 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
 
             const todosOrdenados = Object.values(mejorPorJugador).sort((a, b) => b.puntaje - a.puntaje);
             const ranking = todosOrdenados.slice(0, 50); // ⚡ TOP 50
+            await cargarAvataresParaNombres(ranking.map(f => f.nombre));
 
             const miPuestoIdx = todosOrdenados.findIndex(f => (f.nombre || '').toLowerCase() === miNombre.toLowerCase());
             const miFila = miPuestoIdx !== -1 ? todosOrdenados[miPuestoIdx] : null;
@@ -4200,6 +4286,7 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
 
             const todosOrdenados = Object.values(mejorPorJugador).sort((a, b) => b.puntaje - a.puntaje);
             const ranking = todosOrdenados.slice(0, 50); // ⚡ TOP 50
+            await cargarAvataresParaNombres(ranking.map(f => f.nombre));
 
             const miApodo = (miNombre || '').trim().toLowerCase();
             const miPuestoIdx = todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo);
@@ -4353,6 +4440,7 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
                 return nom && !esRegistroBot(nom, f.victorias_acumuladas);
             });
             const ranking = rankingCompleto.slice(0, 50); // ⚡ TOP 50
+            await cargarAvataresParaNombres(ranking.map(f => f.nombre_jugador));
             const miPuestoIdx = rankingCompleto.findIndex(f => (f.nombre_jugador || '').trim().toLowerCase() === miNombre.toLowerCase());
 
             // 🎯 Sincronización: si estás en el ranking, toma las victorias oficiales de la nube
@@ -4428,6 +4516,7 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
                 return nom && !esRegistroBot(nom, f.victorias_acumuladas);
             });
             const ranking = rankingCompleto.slice(0, 50); // ⚡ TOP 50
+            await cargarAvataresParaNombres(ranking.map(f => f.nombre_jugador));
             const miIdx = rankingCompleto.findIndex(f => (f.nombre_jugador || '').trim().toLowerCase() === miNombre.toLowerCase());
             const miPuestoSemanal = miIdx !== -1 ? `#${miIdx + 1}` : 'Sin clasif.';
 
@@ -5792,6 +5881,7 @@ window.cambiarVistaLiga = async function(vista) {
                 .sort((a, b) => b.triunfos - a.triunfos)
                 .slice(0, 50);
 
+            await cargarAvataresParaNombres(cacheTriunfosLiga.map(f => f.nombre));
             vistaLigaActual = 'triunfos';
             renderizarCuerpoLiga(cacheTriunfosLiga, nombreLigaActivaCache, miNombreRankingLiga, 'triunfos');
         } catch (e) {
@@ -5813,8 +5903,6 @@ window.cambiarVistaLiga = async function(vista) {
         if (body) body.innerHTML = `<div style="text-align:center; padding:50px 0;"><i class="ph-bold ph-circle-notch animate-spin" style="font-size:2rem; color:#ffd700;"></i><p style="margin-top:12px; font-size:0.85rem; font-weight:800; color:var(--text-main);">Cargando planteles de la liga...</p></div>`;
 
         try {
-            await precargarAvataresComunidad();
-
             // 1. Integrantes de la liga
             const nombresSet = new Set();
             (cacheTop15Ligas || []).forEach(m => {
@@ -5823,13 +5911,17 @@ window.cambiarVistaLiga = async function(vista) {
             });
             if (miNombreRankingLiga) nombresSet.add(miNombreRankingLiga.trim());
 
-            // 2. Traer perfiles de Supabase
+            await cargarAvataresParaNombres(Array.from(nombresSet));
+
+            // 2. Traer perfiles de Supabase ordenados por mayor XP / más reciente
             let perfilesNube = [];
             if (supabaseClient) {
                 const { data } = await supabaseClient
                     .from('perfiles')
-                    .select('id_usuario, experiencia, datos_juego')
-                    .limit(500);
+                    .select('id_usuario, experiencia, updated_at, datos_juego')
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
+                    .limit(1000);
                 perfilesNube = data || [];
             }
 
@@ -6109,7 +6201,6 @@ async function abrirModalLigaAmigosPrivada() {
     }
 
     try {
-        await precargarAvataresComunidad();
         const { data, error } = await supabaseClient
             .from('ranking')
             .select('nombre, puntaje')
@@ -6136,6 +6227,7 @@ async function abrirModalLigaAmigosPrivada() {
             .sort((a, b) => b.puntaje - a.puntaje)
             .slice(0, 50);
 
+        await cargarAvataresParaNombres(cacheTop15Ligas.map(f => f.nombre));
         renderizarCuerpoLiga(cacheTop15Ligas, nombreLiga, miNombreRankingLiga, 'puntaje');
     } catch (e) {
         console.error("Error al cargar la tabla de la liga:", e);
@@ -7558,6 +7650,7 @@ window.abrirModalRanking = abrirModalRanking;
 window.cerrarModalRanking = cerrarModalRanking;
 window.filtrarJugadoresRanking = filtrarJugadoresRanking;
 window.precargarAvataresComunidad = precargarAvataresComunidad;
+window.cargarAvataresParaNombres = cargarAvataresParaNombres;
 window.cancelarBusquedaVersus = cancelarBusquedaVersus;
 window.solicitarSiguienteRondaVersus = solicitarSiguienteRondaVersus;
 window.mandarTaunt = mandarTaunt;
@@ -7616,18 +7709,9 @@ function sg2AvatarUrl(nombre, esPropio = false) {
     if (esPropio) {
         raw = (typeof getPref === 'function' ? getPref('ev_avatar_hair', '1.webp') : '1.webp') || '1.webp';
     } else if (typeof obtenerAvatarParaUsuario === 'function') {
-        raw = obtenerAvatarParaUsuario(nombre || 'Rival') || '4.webp';
+        raw = obtenerAvatarParaUsuario(nombre || 'Rival') || '1.webp';
     }
-    raw = String(raw || '').trim().replace(/\.png$/i, '.webp');
-    if (!raw || raw === 'short' || raw === 'short.webp') {
-        if (esPropio) return '1.webp';
-        let h = 0;
-        const s = String(nombre || 'Rival');
-        for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-        return ((Math.abs(h) % 10) + 1) + '.webp';
-    }
-    if (!/\.(webp|png|jpe?g|svg)$/i.test(raw)) raw += '.webp';
-    return raw;
+    return _normalizarAvatarRanking(raw);
 }
 
 function seleccionarDiffInlineHub(tipo, diff) {
@@ -7962,13 +8046,15 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
             mostrarList[3] = { ...rows[miIdx], posReal: miIdx + 1, esMio: true };
         }
 
+        await cargarAvataresParaNombres(mostrarList.map(item => item.nombre));
+
         let html = '';
         mostrarList.forEach((item, idx) => {
             const pos = item.posReal || (idx + 1);
             const posCls = pos === 1 ? 'g1' : pos === 2 ? 'g2' : pos === 3 ? 'g3' : '';
             const esPropio = item.esMio || (miNick && item.nombre.toLowerCase() === miNick);
             const avUrl = sg2AvatarUrl(item.nombre, esPropio);
-            const avHTML = `<div class="sg2-rank-av"><img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'"></div>`;
+            const avHTML = `<div class="sg2-rank-av" data-avatar-user="${sanitizarHTML(item.nombre.toLowerCase())}"><img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'"></div>`;
             const valFmt = item.sufijo ? `${item.valor}${item.sufijo}` : item.valor.toLocaleString('es-AR');
             const safeN = item.nombre.replace(/'/g, "\\'");
             html += `

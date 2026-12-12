@@ -23,7 +23,6 @@ function cerrarModalOrden() {
 }
 
 async function abrirModalRankingOrden(modo = 'capacidad') {
-    if (typeof precargarAvataresComunidad === 'function') precargarAvataresComunidad();
     const body = document.getElementById('ranking-modal-body');
     if (!body) return;
     body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted);"><i class="ph-duotone ph-circle-notch" style="font-size:2.5rem;color:var(--accent-color);animation:spinSlow 1s linear infinite;"></i><br><br>Conectando...</div>';
@@ -57,6 +56,11 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
 
         const todosOrdenados = Object.values(mejorPorJugador).sort((a, b) => b.puntaje - a.puntaje);
         const ranking = todosOrdenados.slice(0, 50);
+        if (typeof cargarAvataresParaNombres === 'function') {
+            await cargarAvataresParaNombres(ranking.map(f => f.nombre));
+        } else if (typeof precargarAvataresComunidad === 'function') {
+            await precargarAvataresComunidad();
+        }
 
         let recordReal = 0;
         const miApodo = (miNombre || '').trim().toLowerCase();
@@ -140,7 +144,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                 htmlContenido += `
                 <div class="liga-row-item ${esPropio ? 'es-propio' : ''}">
                     <span class="inspect-clickable-user" onclick="inspeccionarPerfilRival('${nombreJugador.replace(/'/g, "\\'")}')" title="Ver carta de ${sanitizarHTML(nombreJugador)}">
-                        ${med} ${obtenerAvatarCirculoHTML(nombreJugador)} ${sanitizarHTML(nombreJugador)}
+                        ${med} ${obtenerAvatarCirculoHTML(nombreJugador)} <span class="ranking-user-name">${sanitizarHTML(nombreJugador)}</span>
                     </span>
                     <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem;">
                         ${(f.puntaje || 0).toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>
@@ -154,7 +158,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
             htmlContenido += `
             <div class="liga-row-item sticky-user-row es-propio">
                 <span class="inspect-clickable-user" onclick="inspeccionarPerfilRival('${miNombre.replace(/'/g, "\\'")}')" title="Tu posición">
-                    ${renderRankSlot(0, true, miPuestoIdx + 1)} ${obtenerAvatarCirculoHTML(miNombre)} <b>${sanitizarHTML(miNombre)} (Vos)</b>
+                    ${renderRankSlot(0, true, miPuestoIdx + 1)} ${obtenerAvatarCirculoHTML(miNombre)} <span class="ranking-user-name"><b>${sanitizarHTML(miNombre)} (Vos)</b></span>
                 </span>
                 <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem;">
                     ${recordReal.toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>

@@ -14,16 +14,28 @@
 
 var formacionTacticaActual = '4-3-3';
 var nodoPosicionSeleccionadoIdx = null;
-var cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
+window.cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
+var cacheAvataresUsuarios = window.cacheAvataresUsuarios;
 
 
 // --- Generador de Avatares HTML ---
 
-function generarAvatarHTML(avatarImg, forzarDesbloqueado = false) {
-    // Blindaje: si el usuario o la base tenían guardado .png o el viejo default 'short', lo migra a .webp válido
-    let imgNombre = String(avatarImg || '1.webp').trim().replace(/\.png$/i, '.webp');
-    if (!imgNombre || imgNombre === 'short' || imgNombre === 'short.webp') imgNombre = '1.webp';
+function normalizarAvatarId(raw) {
+    let imgNombre = String(raw || '').trim().replace(/\.png$/i, '.webp');
+    if (!imgNombre || imgNombre === 'short' || imgNombre === 'short.webp' || imgNombre === 'ponytail' || imgNombre === 'ponytail.webp') {
+        return '1.webp';
+    }
     if (!imgNombre.includes('.')) imgNombre += '.webp';
+    if (typeof AVATARES_LISTA !== 'undefined' && Array.isArray(AVATARES_LISTA) && AVATARES_LISTA.length > 0) {
+        const encontrado = AVATARES_LISTA.find(a => a.id.toLowerCase() === imgNombre.toLowerCase());
+        return encontrado ? encontrado.id : '1.webp';
+    }
+    return imgNombre;
+}
+
+function generarAvatarHTML(avatarImg, forzarDesbloqueado = false) {
+    // Blindaje: migra .png o defaults viejos ('short', 'ponytail', vacíos) a un .webp válido
+    const imgNombre = normalizarAvatarId(avatarImg);
     
     const nivelReq = obtenerNivelAvatar(imgNombre);
     const nivelUser = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
@@ -57,20 +69,16 @@ function obtenerAvatarParaUsuario(nombre) {
     const nLower = n.toLowerCase();
 
     const u = obtenerUsuarioLogueado();
-    const miNombre = (getPref('ev_custom_nick', '') || (u ? u.name.split(' ')[0] : '')).trim().toLowerCase();
-    if (nLower === miNombre || nLower === 'vos' || nLower === 'invitado') {
-        let miAv = String(getPref('ev_avatar_hair', '1.webp') || '1.webp').trim().replace(/\.png$/i, '.webp');
-        if (!miAv || miAv === 'short' || miAv === 'short.webp') miAv = '1.webp';
-        if (!miAv.includes('.')) miAv += '.webp';
-        return miAv;
+    const miNickPref = (getPref('ev_custom_nick', '') || '').trim().toLowerCase();
+    const miNombreGoogle = (u && u.name ? u.name.split(' ')[0] : '').trim().toLowerCase();
+    const miNombre = miNickPref || miNombreGoogle;
+    if ((miNombre && nLower === miNombre) || (miNickPref && nLower === miNickPref) || nLower === 'vos' || nLower === 'invitado') {
+        return normalizarAvatarId(getPref('ev_avatar_hair', '1.webp'));
     }
 
-    if (cacheAvataresUsuarios[nLower]) {
-        let av = String(cacheAvataresUsuarios[nLower]).replace(/\.png$/i, '.webp').trim();
-        if (!av.includes('.')) av += '.webp';
-        if (typeof AVATARES_LISTA === 'undefined' || AVATARES_LISTA.some(a => a.id === av)) {
-            return av;
-        }
+    const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+    if (cache && cache[nLower]) {
+        return normalizarAvatarId(cache[nLower]);
     }
 
     let hash = 0;
@@ -87,8 +95,10 @@ function obtenerAvatarParaUsuario(nombre) {
 }
 
 function obtenerAvatarCirculoHTML(nombreJugador, avatarDirecto = null) {
-    const avatarImg = avatarDirecto || obtenerAvatarParaUsuario(nombreJugador);
-    return `<div class="ranking-avatar-circle" title="${sanitizarHTML(nombreJugador)}"><div class="ranking-avatar-inner">${generarAvatarHTML(avatarImg, true)}</div></div>`;
+    const n = (nombreJugador || '').trim();
+    const avatarImg = avatarDirecto ? normalizarAvatarId(avatarDirecto) : obtenerAvatarParaUsuario(n);
+    const dataKey = sanitizarHTML(n.toLowerCase());
+    return `<div class="ranking-avatar-circle" data-avatar-user="${dataKey}" title="${sanitizarHTML(nombreJugador)}"><div class="ranking-avatar-inner">${generarAvatarHTML(avatarImg, true)}</div></div>`;
 }
 
 window.cerrarModalInspeccionarRival = function() {
@@ -155,15 +165,20 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
         try {
             let encontrado = null;
 
-            // 1. ⚡ Búsqueda directa en base de datos por apodo (rápida y sin límites)
+            // 1. ⚡ Búsqueda directa en base de datos por apodo (ordenada por mayor XP / más reciente para consistencia con rankings)
             try {
                 const { data: directos } = await supabaseClient
                     .from('perfiles')
-                    .select('experiencia, datos_juego')
+                    .select('experiencia, updated_at, datos_juego')
                     .filter('datos_juego->preferencias->>custom_nick', 'ilike', n.trim())
-                    .limit(1);
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
+                    .limit(10);
                 if (directos && directos.length > 0) {
-                    encontrado = directos[0];
+                    encontrado = directos.find(p => {
+                        const nickDb = (p.datos_juego?.preferencias?.custom_nick || '').trim().toLowerCase();
+                        return nickDb === n.toLowerCase();
+                    }) || null;
                 }
             } catch (eDir) {}
 
@@ -171,7 +186,9 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
             if (!encontrado) {
                 const { data: perfiles } = await supabaseClient
                     .from('perfiles')
-                    .select('experiencia, datos_juego')
+                    .select('experiencia, updated_at, datos_juego')
+                    .order('experiencia', { ascending: false })
+                    .order('updated_at', { ascending: false })
                     .limit(1000);
 
                 if (perfiles && perfiles.length > 0) {
@@ -189,9 +206,20 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
                 datosRival.nivelActual = calcularNivelIdx(datosRival.xpTotal);
                 datosRival.ovr = NIVELES[datosRival.nivelActual]?.ovr || 60;
                 datosRival.card_theme = pref.card_theme || 'arg';
-                datosRival.avatar_hair = pref.avatar_hair || datosRival.avatar_hair;
+                datosRival.avatar_hair = normalizarAvatarId(pref.avatar_hair);
                 datosRival.user_pos = pref.user_pos || 'DC';
                 datosRival.avatar_logo = pref.avatar_logo || 'ev';
+                // Sincronizar caché y cualquier avatar visible en rankings abiertos
+                const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+                if (cache) cache[n.toLowerCase()] = datosRival.avatar_hair;
+                try {
+                    document.querySelectorAll('.ranking-avatar-circle[data-avatar-user], .sg2-rank-av[data-avatar-user]').forEach(el => {
+                        if ((el.getAttribute('data-avatar-user') || '').toLowerCase() === n.toLowerCase()) {
+                            const img = el.querySelector('img');
+                            if (img) img.setAttribute('src', datosRival.avatar_hair);
+                        }
+                    });
+                } catch (_) {}
                 datosRival.rachaActual = dj.rachaActual || 1;
                 datosRival.partidasGanadas = dj.partidasGanadas || 0;
                 datosRival.partidasVersus = dj.partidasVersus || dj.partidasJugadas1v1 || 0;
@@ -248,6 +276,10 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
                 if (huboCambioStats) {
                     guardarStats();
                 }
+                datosRival.avatar_hair = normalizarAvatarId(getPref('ev_avatar_hair', datosRival.avatar_hair || '1.webp'));
+                datosRival.card_theme = getPref('ev_card_theme', datosRival.card_theme || 'arg');
+                datosRival.user_pos = getPref('ev_user_pos', datosRival.user_pos || 'DC');
+                datosRival.avatar_logo = getPref('ev_avatar_logo', datosRival.avatar_logo || 'ev');
                 datosRival.puntajeMaxGuessr = userStats.maxScore || datosRival.puntajeMaxGuessr;
                 datosRival.partidasJugadas = userStats.partidasJugadas || datosRival.partidasJugadas;
                 datosRival.partidasVersus = Math.max(userStats.partidasVersus || 0, datosRival.partidasGanadas || 0);
@@ -1678,10 +1710,11 @@ async function guardarPersonalizacion(){
         localStorage.setItem('ev_avatar_seleccionado_' + getUserId(), hairInput.value);
     }
 
-    if (nickNuevo) {
-        let avVal = (hairInput?.value || document.getElementById('avatar-hair-input')?.value || '1.webp').replace(/\.png$/i, '.webp');
-        if (!avVal.includes('.')) avVal += '.webp';
-        cacheAvataresUsuarios[nickNuevo.toLowerCase()] = avVal;
+    {
+        const avVal = normalizarAvatarId(hairInput?.value || document.getElementById('avatar-hair-input')?.value || getPref('ev_avatar_hair', '1.webp'));
+        const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+        const nickCache = (nickNuevo || (u && u.name ? u.name.split(' ')[0] : '') || '').trim().toLowerCase();
+        if (cache && nickCache) cache[nickCache] = avVal;
     }
 
     const logoInput = document.getElementById('avatar-logo-input');
@@ -2856,6 +2889,7 @@ async function generarYDescargarPosterFUT() {
 // =============================================================================
 window.AVATARES_LISTA = AVATARES_LISTA;
 window.TEMAS_LISTA = TEMAS_LISTA;
+window.normalizarAvatarId = normalizarAvatarId;
 window.generarAvatarHTML = generarAvatarHTML;
 window.obtenerAvatarParaUsuario = obtenerAvatarParaUsuario;
 window.obtenerAvatarCirculoHTML = obtenerAvatarCirculoHTML;
