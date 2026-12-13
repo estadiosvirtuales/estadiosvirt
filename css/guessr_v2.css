@@ -302,6 +302,31 @@
 }
 .sg2-stat-chip.sp { border-color: rgba(16, 185, 129, 0.34); color: #6ee7b7; }
 .sg2-stat-chip.streak { border-color: rgba(245, 158, 11, 0.34); color: #fde68a; }
+.sg2-stat-chip.live-activity {
+  border-color: rgba(16, 185, 129, 0.36);
+  color: #a7f3d0;
+  gap: 7px;
+  white-space: nowrap;
+}
+.sg2-stat-chip.live-activity.is-live {
+  background: rgba(6, 36, 25, 0.88);
+  border-color: rgba(52, 211, 153, 0.58);
+  color: #d1fae5;
+}
+.ev-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
+  flex-shrink: 0;
+  animation: evLivePulse 2.2s ease-out infinite;
+}
+@keyframes evLivePulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+  70% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
 
 .sg2-user-pill {
   display: inline-flex;
@@ -801,27 +826,6 @@
 }
 .sg2-rank-diff-opt.active .sg2-rd-meta {
   color: #fcd34d;
-}
-
-/* Chip dinámico de actividad / jugadores en línea dentro de Duelo 1v1 */
-.sg2-live-activity-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.25px;
-  color: #a7f3d0;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.32);
-  white-space: nowrap;
-}
-.sg2-live-activity-chip.is-live {
-  color: #d1fae5;
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(52, 211, 153, 0.52);
 }
 .sg2-rank-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; flex: 1; }
 .sg2-rank-row {
@@ -2160,17 +2164,31 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+  .sg2-mobile-quick-stats.has-live {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr);
+    gap: 6px;
+  }
   .sg2-mq-pill {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 7px 8px;
+    padding: 7px 6px;
     border-radius: 10px;
     font-size: 0.72rem;
     font-weight: 800;
     background: rgba(12, 20, 36, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
+  }
+  .sg2-mq-pill.sg2-mq-live {
+    border-color: rgba(16, 185, 129, 0.36);
+    color: #a7f3d0;
+  }
+  .sg2-mq-pill.sg2-mq-live.is-live {
+    background: rgba(6, 36, 25, 0.88);
+    border-color: rgba(52, 211, 153, 0.56);
+    color: #d1fae5;
   }
   [data-theme="light"] .sg2-mq-pill {
     background: #ffffff !important;
@@ -2183,6 +2201,16 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   [data-theme="light"] #sg2-mob-best {
     border-color: rgba(2, 132, 199, 0.42) !important;
     color: #0369a1 !important;
+  }
+  [data-theme="light"] .sg2-mq-pill.sg2-mq-live {
+    background: #ecfdf5 !important;
+    border-color: rgba(16, 185, 129, 0.48) !important;
+    color: #065f46 !important;
+  }
+  [data-theme="light"] .sg2-mq-pill.sg2-mq-live.is-live {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #064e3b !important;
   }
 
   .sg2-bento-grid {
@@ -2626,15 +2654,18 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
 [data-theme="light"] .sg2-rank-diff-opt.active .sg2-rd-meta {
   color: #b45309 !important;
 }
-[data-theme="light"] .sg2-live-activity-chip {
+[data-theme="light"] .sg2-stat-chip.live-activity {
   background: #ecfdf5 !important;
   border-color: #6ee7b7 !important;
   color: #065f46 !important;
 }
-[data-theme="light"] .sg2-live-activity-chip.is-live {
+[data-theme="light"] .sg2-stat-chip.live-activity.is-live {
   background: #d1fae5 !important;
   border-color: #10b981 !important;
   color: #064e3b !important;
+}
+[data-theme="light"] .ev-live-dot {
+  background: #10b981 !important;
 }
 [data-theme="light"] .sg2-liga-banner {
   background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;

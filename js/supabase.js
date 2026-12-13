@@ -429,33 +429,51 @@ function renderizarIndicadorActividadVivo() {
     const activosHoy = Number(st.activosHoy || 0);
     const activosSemana = Number(st.activosSemana || 0);
 
-    let texto = '';
+    let textoPc = '';
+    let textoMob = '';
     let esOnlineVivo = false;
 
     if (online >= EV_ONLINE_UMBRAL_MIN) {
-        texto = `${online.toLocaleString('es-AR')} en línea ahora`;
+        const n = online.toLocaleString('es-AR');
+        textoPc = `${n} en línea ahora`;
+        textoMob = `${n} en línea`;
         esOnlineVivo = true;
     } else if (activosHoy >= EV_ONLINE_UMBRAL_MIN) {
-        texto = `${activosHoy.toLocaleString('es-AR')} jugadores hoy`;
+        const n = activosHoy.toLocaleString('es-AR');
+        textoPc = `${n} jugadores hoy`;
+        textoMob = `${n} hoy`;
     } else if (activosSemana >= 10) {
-        texto = `${activosSemana.toLocaleString('es-AR')} jugadores esta semana`;
+        const n = activosSemana.toLocaleString('es-AR');
+        textoPc = `${n} jugadores esta semana`;
+        textoMob = `${n} esta sem.`;
     }
 
-    const targets = [
-        { wrap: document.getElementById('ev-live-activity-pill'), txt: document.getElementById('ev-live-activity-text') },
-        { wrap: document.getElementById('sg2-hub-live-activity'), txt: document.getElementById('sg2-hub-live-activity-txt') }
-    ];
-
-    targets.forEach(({ wrap, txt }) => {
-        if (!wrap || !txt) return;
-        if (!texto) {
-            wrap.style.display = 'none';
-            return;
+    const pcWrap = document.getElementById('sg2-hub-live-activity');
+    const pcTxt = document.getElementById('sg2-hub-live-activity-txt');
+    if (pcWrap && pcTxt) {
+        if (!textoPc) {
+            pcWrap.style.display = 'none';
+        } else {
+            pcTxt.textContent = textoPc;
+            pcWrap.classList.toggle('is-live', esOnlineVivo);
+            pcWrap.style.display = 'inline-flex';
         }
-        txt.textContent = texto;
-        wrap.classList.toggle('is-live', esOnlineVivo);
-        wrap.style.display = 'inline-flex';
-    });
+    }
+
+    const mobWrap = document.getElementById('sg2-mob-live-activity');
+    const mobTxt = document.getElementById('sg2-mob-live-activity-txt');
+    const mobBar = document.getElementById('sg2-mobile-quick-stats');
+    if (mobWrap && mobTxt) {
+        if (!textoMob) {
+            mobWrap.style.display = 'none';
+            if (mobBar) mobBar.classList.remove('has-live');
+        } else {
+            mobTxt.textContent = textoMob;
+            mobWrap.classList.toggle('is-live', esOnlineVivo);
+            mobWrap.style.display = 'flex';
+            if (mobBar) mobBar.classList.add('has-live');
+        }
+    }
 }
 
 async function actualizarContadoresActividadSupabase() {
