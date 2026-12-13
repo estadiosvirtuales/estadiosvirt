@@ -3344,3 +3344,184 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
   [data-theme="light"] .lt-mob-rival-meta span { color: #475569 !important; }
   [data-theme="light"] .lt-mob-vs { color: #b45309 !important; }
 }
+
+/* =============================================================================
+   🏆 CIRCUITO DE COPAS: PRESERVAR ESCRITORIO Y COMPACTAR TARJETAS EN MÓVIL
+   ============================================================================= */
+#torneo-copas-modal .torneo-modal-header .trophy-glow-backdrop {
+  width: 160px;
+  height: 110px;
+}
+#torneo-copas-modal .torneo-modal-header .trophy-main-img-box {
+  width: 170px !important;
+  height: 170px !important;
+}
+
+@media (max-width: 768px) {
+  #torneo-copas-modal .torneo-copas-box {
+    width: 94% !important;
+    max-height: 92vh !important;
+    padding: 13px 12px 14px !important;
+    border-radius: 20px !important;
+  }
+  #torneo-copas-modal .close-btn {
+    top: 10px !important;
+    right: 10px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  #torneo-copas-modal .torneo-modal-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 10px !important;
+    padding: 0 38px 0 2px !important;
+    margin-bottom: 11px !important;
+  }
+  #torneo-copas-modal .torneo-modal-header .trophy-glow-backdrop {
+    width: 58px !important;
+    height: 46px !important;
+  }
+  #torneo-copas-modal .torneo-modal-header .trophy-main-img-box {
+    width: 52px !important;
+    height: 52px !important;
+  }
+  #torneo-copas-modal .torneo-header-text {
+    align-items: flex-start !important;
+    text-align: left !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #torneo-copas-modal .torneo-modal-title {
+    font-size: 1.05rem !important;
+    margin: 0 0 2px !important;
+    line-height: 1.12 !important;
+  }
+  #torneo-copas-modal .torneo-modal-sub {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+  }
+  #torneo-copas-modal .torneo-tiers-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    margin-top: 0 !important;
+  }
+  #torneo-copas-modal .torneo-tier-card {
+    display: grid !important;
+    grid-template-columns: 46px minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "head head head"
+      "icon title title"
+      "icon desc desc"
+      "reward reward btn" !important;
+    column-gap: 10px !important;
+    row-gap: 2px !important;
+    padding: 9px 11px 10px !important;
+    border-radius: 15px !important;
+    text-align: left !important;
+    align-items: center !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-card-header {
+    grid-area: head !important;
+    margin-bottom: 4px !important;
+    gap: 6px !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-badge {
+    font-size: 0.56rem !important;
+    padding: 2px 6px !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-status {
+    font-size: 0.62rem !important;
+    white-space: nowrap !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-icon-wrap {
+    grid-area: icon !important;
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    overflow: visible !important;
+  }
+  #torneo-copas-modal #tier-card-mundial .tier-cup-img {
+    transform: scale(1.65) !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-title {
+    grid-area: title !important;
+    font-size: 0.88rem !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    align-self: end !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-desc {
+    grid-area: desc !important;
+    font-size: 0.68rem !important;
+    line-height: 1.26 !important;
+    margin: 0 !important;
+    align-self: start !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-reward-pill {
+    grid-area: reward !important;
+    justify-self: start !important;
+    margin: 6px 0 0 !important;
+    font-size: 0.61rem !important;
+    padding: 3px 7px !important;
+    border-radius: 7px !important;
+    white-space: nowrap !important;
+  }
+  #torneo-copas-modal .torneo-tier-card .tier-action-btn {
+    grid-area: btn !important;
+    justify-self: end !important;
+    width: auto !important;
+    min-width: 104px !important;
+    height: 29px !important;
+    min-height: 29px !important;
+    padding: 0 11px !important;
+    margin-top: 6px !important;
+    font-size: 0.62rem !important;
+    border-radius: 9px !important;
+  }
+
+  /* Modo Claro Circuito de Copas Móvil */
+  [data-theme="light"] #torneo-copas-modal .torneo-modal-sub b {
+    color: #0284c7 !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .torneo-tier-card {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .torneo-tier-card.tier-unlocked {
+    border-color: #10b981 !important;
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 62%) !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .tier-status.ready {
+    color: #059669 !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .tier-reward-pill {
+    background: #fef3c7 !important;
+    border-color: #fcd34d !important;
+    color: #92400e !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .tier-badge.tier-1 {
+    background: #ffedd5 !important;
+    color: #9a3412 !important;
+    border-color: #fdba74 !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .tier-badge.tier-2 {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+    border-color: #94a3b8 !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .tier-badge.tier-3 {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    border-color: #f59e0b !important;
+  }
+  [data-theme="light"] #torneo-copas-modal .tier-badge.tier-4 {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border-color: #10b981 !important;
+    text-shadow: none !important;
+  }
+}
