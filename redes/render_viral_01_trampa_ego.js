@@ -454,7 +454,7 @@ function buildHTML(assets) {
         <!-- Mapa Leaflet compacto al revelar cada estadio -->
         <div id="map-pop" class="map-pop" style="opacity:0;">
             <img id="map-img" src="${assets.map1}" alt="">
-            <svg viewBox="0 0 952 388" style="position:absolute; inset:0; width:100%; height:100%;">
+            <svg id="map-svg" viewBox="0 0 952 388" style="position:absolute; inset:0; width:100%; height:100%;">
                 <circle cx="476" cy="194" r="46" fill="rgba(34,197,94,0.24)" stroke="#22c55e" stroke-width="3.5"/>
                 <circle cx="476" cy="194" r="9" fill="#22c55e" stroke="#ffffff" stroke-width="3"/>
                 <line id="m-line" x1="504" y1="176" x2="476" y2="194" stroke="#ef4444" stroke-width="4" stroke-dasharray="8 6"/>
@@ -464,6 +464,9 @@ function buildHTML(assets) {
                     <circle cx="0" cy="-42" r="8" fill="#ffffff"/>
                 </g>
             </svg>
+            <div id="map-mystery" style="display:none; position:absolute; inset:0; background:radial-gradient(circle, rgba(220,38,38,0.26) 0%, rgba(9,9,11,0.72) 100%); align-items:center; justify-content:center;">
+                <div style="font-size:158px; font-weight:900; line-height:1; color:#fde047; -webkit-text-stroke:5px #000000; paint-order:stroke fill; text-shadow:0 12px 34px rgba(0,0,0,0.95); transform:translateY(-4px);">¿?</div>
+            </div>
             <div id="map-top" class="map-top-badge">🎯 ¡A 75 METROS! · +4.980 PTS</div>
             <div id="map-bot" class="map-bot-badge">📍 La Boca, Argentina · LA BOMBONERA</div>
         </div>
@@ -596,8 +599,9 @@ const ROUNDS = [
         hookHtml: '<div class="tt-sticker-red">⚠️ EL #3 QUE NADIE SACA ⚠️</div>',
         promptTxt: 'NO es en Europa ni Qatar… 👀',
         map: 'm3', pinX: 528, pinY: 162,
-        topTxt: '🎯 ¡A 540 METROS! · +4.600 PTS',
-        botTxt: '📍 Porto Alegre, Brasil · ESTADIO BEIRA-RIO'
+        isMystery: true,
+        topTxt: '🔒 ¿LO SACASTE SIN GOOGLEAR?',
+        botTxt: '❓ ¿CUÁL ES EL #3? · COMENTALO 👇'
     }
 ];
 
@@ -642,13 +646,33 @@ window.setFrame = function(t) {
             cdEl.style.opacity = '0';
             prEl.style.opacity = '0';
 
-            document.getElementById('map-img').src = MAPS[rd.map];
-            document.getElementById('map-top').textContent = rd.topTxt;
+            const mapImg = document.getElementById('map-img');
+            const mapSvg = document.getElementById('map-svg');
+            const mapMyst = document.getElementById('map-mystery');
+            const mapTop = document.getElementById('map-top');
+            mapImg.src = MAPS[rd.map];
+            mapTop.textContent = rd.topTxt;
             document.getElementById('map-bot').textContent = rd.botTxt;
-            const lineEl = document.getElementById('m-line');
-            lineEl.setAttribute('x1', String(rd.pinX)); lineEl.setAttribute('y1', String(rd.pinY));
-            const pinY = lerp(rd.pinY - 60, rd.pinY, easeOutCubic(rt / 0.24));
-            document.getElementById('m-pin').setAttribute('transform', 'translate(' + rd.pinX + ',' + pinY.toFixed(1) + ')');
+
+            if (rd.isMystery) {
+                mapEl.style.borderColor = '#ef4444';
+                mapImg.style.filter = 'blur(18px) brightness(0.45)';
+                mapSvg.style.display = 'none';
+                mapMyst.style.display = 'flex';
+                mapTop.style.background = '#dc2626';
+                mapTop.style.borderColor = '#fecaca';
+            } else {
+                mapEl.style.borderColor = '#22c55e';
+                mapImg.style.filter = 'none';
+                mapSvg.style.display = 'block';
+                mapMyst.style.display = 'none';
+                mapTop.style.background = '#16a34a';
+                mapTop.style.borderColor = '#bbf7d0';
+                const lineEl = document.getElementById('m-line');
+                lineEl.setAttribute('x1', String(rd.pinX)); lineEl.setAttribute('y1', String(rd.pinY));
+                const pinY = lerp(rd.pinY - 60, rd.pinY, easeOutCubic(rt / 0.24));
+                document.getElementById('m-pin').setAttribute('transform', 'translate(' + rd.pinX + ',' + pinY.toFixed(1) + ')');
+            }
 
             mapEl.style.opacity = String(clamp01(rt / 0.18));
             mapEl.style.transform = 'translateY(' + lerp(48, 0, easeOutCubic(rt / 0.30)).toFixed(1) + 'px) scale(' + lerp(0.94, 1.0, p).toFixed(3) + ')';
@@ -792,7 +816,7 @@ No me esperaba lo que me tiró el sobre después de sacar los 3 💀🃏 ¿Adivi
 [05-08s] "Vamos con el segundo, nivel medio, si sabés de fútbol lo sacás al toque…"
 [08-10s] "Old Trafford del United, bien."
 [10-14s] "Ahora el tercero… pista: NO es en Europa ni en Qatar, mirá ese techo…"
-[14-16s] "¡El Beira-Rio de Porto Alegre, hermano!"
+[14-16s] "No te lo voy a decir, si lo sacaste sin googlear dejalo en los comentarios."
 [16-20s] "Y mirá la locura: por pasar los 14 mil puntos me tiró un sobre y me salió Mbappé 96…"
 [20-22s] "Directo al once titular. ¿Cuántos de tres sacaste sin mentir?"
 `;
@@ -819,7 +843,7 @@ async function main() {
         mbappe:     loadBase64(path.join(ROOT_DIR, '4.webp')),
         dibu:       loadBase64(path.join(ROOT_DIR, '24.webp')),
         marcelo:    loadBase64(path.join(ROOT_DIR, 'Marcelo.webp')),
-        cuti:       loadBase64(path.join(ROOT_DIR, '21.webp')),
+        cuti:       loadBase64(path.join(ROOT_DIR, '16.webp')),
         vandijk:    loadBase64(path.join(ROOT_DIR, 'Virgil Van Dijk.webp')),
         zanetti:    loadBase64(path.join(ROOT_DIR, 'Javier Zanetti.webp')),
         bellingham: loadBase64(path.join(ROOT_DIR, '11.webp')),
