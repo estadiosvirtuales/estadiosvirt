@@ -872,14 +872,28 @@
 .sg2-mode-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 4px 9px;
+  height: 25px;
+  padding: 1px 9px 0;
   border-radius: 8px;
+  font-family: 'Outfit', system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 800;
+  line-height: 1;
   letter-spacing: 0.65px;
   text-transform: uppercase;
   white-space: nowrap;
+  box-sizing: border-box;
+}
+.sg2-mode-badge i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transform: translateY(0.8px);
 }
 .sg2-mode-badge.promesa { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; }
 .sg2-mode-badge.crack { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; }
