@@ -680,6 +680,7 @@
 
 /* Mini Salón de la Fama */
 .sg2-rank-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
@@ -687,6 +688,7 @@
   background: rgba(0, 0, 0, 0.35);
   border-radius: 10px;
   margin-top: 10px;
+  z-index: 6;
 }
 .sg2-rank-tab {
   text-align: center;
@@ -698,11 +700,128 @@
   cursor: pointer;
   border: 1px solid transparent;
   background: transparent;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 .sg2-rank-tab.active {
   background: rgba(245, 158, 11, 0.18);
   color: var(--sg2-gold-bright);
   border-color: rgba(245, 158, 11, 0.38);
+}
+.sg2-rank-diff-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.sg2-rank-diff-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sg2-rank-diff-caret {
+  font-size: 0.62rem;
+  opacity: 0.85;
+  transition: transform 0.18s ease;
+}
+.sg2-rank-diff-trigger[aria-expanded="true"] .sg2-rank-diff-caret {
+  transform: rotate(180deg);
+}
+.sg2-rank-diff-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 148px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(11, 17, 30, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 40;
+}
+.sg2-rank-diff-menu.open {
+  display: flex;
+  animation: sg2DiffMenuPop 0.14s ease-out;
+}
+@keyframes sg2DiffMenuPop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sg2-rank-diff-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.sg2-rank-diff-opt:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+.sg2-rank-diff-opt .sg2-rd-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.sg2-rank-diff-opt.diff-dificil .sg2-rd-dot { background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.65); }
+.sg2-rank-diff-opt.diff-medio .sg2-rd-dot { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.65); }
+.sg2-rank-diff-opt.diff-facil .sg2-rd-dot { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+.sg2-rank-diff-opt .sg2-rd-name {
+  flex: 1;
+}
+.sg2-rank-diff-opt .sg2-rd-meta {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.2px;
+}
+.sg2-rank-diff-opt.active {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.36);
+  color: #fef3c7;
+}
+.sg2-rank-diff-opt.active .sg2-rd-meta {
+  color: #fcd34d;
+}
+
+/* Chip dinámico de actividad / jugadores en línea dentro de Duelo 1v1 */
+.sg2-live-activity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.25px;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  white-space: nowrap;
+}
+.sg2-live-activity-chip.is-live {
+  color: #d1fae5;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.52);
 }
 .sg2-rank-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; flex: 1; }
 .sg2-rank-row {
@@ -2486,6 +2605,36 @@ body.sg2-map-dark #sg2-endgame-map .leaflet-tile-pane {
   background: #fef3c7 !important;
   border-color: #f59e0b !important;
   color: #92400e !important;
+}
+[data-theme="light"] .sg2-rank-diff-menu {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16) !important;
+}
+[data-theme="light"] .sg2-rank-diff-opt {
+  color: #334155 !important;
+}
+[data-theme="light"] .sg2-rank-diff-opt:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .sg2-rank-diff-opt.active {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+[data-theme="light"] .sg2-rank-diff-opt.active .sg2-rd-meta {
+  color: #b45309 !important;
+}
+[data-theme="light"] .sg2-live-activity-chip {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+[data-theme="light"] .sg2-live-activity-chip.is-live {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #064e3b !important;
 }
 [data-theme="light"] .sg2-liga-banner {
   background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;

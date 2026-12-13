@@ -232,10 +232,10 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="estilos.css?v=20261203_1">
 <link rel="stylesheet" href="css/guessr.css?v=20261104_4">
-<link rel="stylesheet" href="css/guessr_v2.css?v=20261213_1">
+<link rel="stylesheet" href="css/guessr_v2.css?v=20261213_2">
 <link rel="stylesheet" href="css/perfil.css?v=20261121_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261203_1">
-<link rel="stylesheet" href="css/theme_v2.css?v=20261212_2">
+<link rel="stylesheet" href="css/theme_v2.css?v=20261213_1">
 <link rel="stylesheet" href="css/sobres_v2.css?v=20261203_1">
 <link rel="stylesheet" href="css/sponsors.css">
 
@@ -650,6 +650,10 @@ Aceptar y Continuar
 <div class="hero-content">
 <img src="estadios_virtuales1.webp" alt="Estadios Virtuales" class="welcome-heading-img" fetchpriority="high" decoding="sync">
 <p class="welcome-sub">Recorré los templos del fútbol mundial desde el aire. Votá, jugá, competí y descubrí datos que no sabías.</p>
+<div class="ev-live-activity-pill" id="ev-live-activity-pill" style="display:none;" aria-live="polite">
+    <span class="ev-live-dot" aria-hidden="true"></span>
+    <span id="ev-live-activity-text"></span>
+</div>
 <div class="search-container">
 <i class="ph-bold ph-magnifying-glass search-icon"></i>
 <input type="text" class="search-bar" id="global-search" placeholder="Buscá estadios, clubes o países...">
@@ -1208,6 +1212,7 @@ Aceptar y Continuar
                     <div>
                         <div class="sg2-badge-row">
                             <span class="sg2-pill-tag sg2-pill-red"><span class="sg2-live-dot"></span> EN VIVO</span>
+                            <span class="sg2-live-activity-chip" id="sg2-hub-live-activity" style="display:none;"><span class="ev-live-dot" aria-hidden="true"></span><span id="sg2-hub-live-activity-txt"></span></span>
                         </div>
                         <h3 class="sg2-card-title">DUELO 1 vs 1</h3>
                         <p class="sg2-card-desc">5 estadios mano a mano en tiempo real. Si arriesgás primero, tu rival tiene 15s para responder.</p>
@@ -1303,13 +1308,35 @@ Aceptar y Continuar
                     <div>
                         <div class="sg2-badge-row" style="justify-content:space-between;">
                             <span class="sg2-pill-tag sg2-pill-gold">TOP MUNDIAL</span>
-                            <button type="button" style="background:none;border:none;color:#34d399;font-size:0.72rem;font-weight:800;cursor:pointer;" onclick="abrirRankingDesdeGuessr()">Ver Top 50 →</button>
+                            <button type="button" style="background:none;border:none;color:#34d399;font-size:0.72rem;font-weight:800;cursor:pointer;" onclick="abrirRankingDesdeHubMiniV2()">Ver Top 50 →</button>
                         </div>
                         <h3 class="sg2-card-title" style="font-size:1.25rem;">SALÓN DE LA FAMA</h3>
                         <div class="sg2-rank-tabs" id="sg2-hub-rank-tabs">
                             <button type="button" class="sg2-rank-tab active" data-tab="diario" onclick="cargarMiniRankingHubV2('diario', this)">DIARIO</button>
                             <button type="button" class="sg2-rank-tab" data-tab="v_historico" onclick="cargarMiniRankingHubV2('v_historico', this)">1v1</button>
-                            <button type="button" class="sg2-rank-tab" data-tab="solo_dificil" onclick="cargarMiniRankingHubV2('solo_dificil', this)">LEYENDA</button>
+                            <div class="sg2-rank-diff-wrap" id="sg2-hub-rank-diff-wrap">
+                                <button type="button" class="sg2-rank-tab sg2-rank-diff-trigger" id="sg2-hub-rank-diff-btn" data-tab="solo_dificil" onclick="toggleMenuDiffMiniRanking(event)" aria-haspopup="listbox" aria-expanded="false">
+                                    <span id="sg2-hub-rank-diff-lbl">LEYENDA</span>
+                                    <i class="ph-bold ph-caret-down sg2-rank-diff-caret" aria-hidden="true"></i>
+                                </button>
+                                <div class="sg2-rank-diff-menu" id="sg2-hub-rank-diff-menu" role="listbox" aria-label="Elegir dificultad del ranking">
+                                    <button type="button" class="sg2-rank-diff-opt diff-dificil active" data-diff="dificil" onclick="seleccionarDiffMiniRanking('dificil', event)">
+                                        <span class="sg2-rd-dot"></span>
+                                        <span class="sg2-rd-name">Leyenda</span>
+                                        <span class="sg2-rd-meta">45s</span>
+                                    </button>
+                                    <button type="button" class="sg2-rank-diff-opt diff-medio" data-diff="medio" onclick="seleccionarDiffMiniRanking('medio', event)">
+                                        <span class="sg2-rd-dot"></span>
+                                        <span class="sg2-rd-name">Crack</span>
+                                        <span class="sg2-rd-meta">Libre</span>
+                                    </button>
+                                    <button type="button" class="sg2-rank-diff-opt diff-facil" data-diff="facil" onclick="seleccionarDiffMiniRanking('facil', event)">
+                                        <span class="sg2-rd-dot"></span>
+                                        <span class="sg2-rd-name">Promesa</span>
+                                        <span class="sg2-rd-meta">Pistas</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="sg2-rank-list" id="sg2-hub-rank-list">
@@ -1616,14 +1643,14 @@ Aceptar y Continuar
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-<script src="js/supabase.js?v=20261203_2"></script>
+<script src="js/supabase.js?v=20261213_1"></script>
 <script src="js/progreso.js?v=20261210_1"></script>
 <script src="js/sponsors.js?v=20261121_1"></script>
 <script src="js/audio.js?v=20261202_1"></script>
 <script src="js/catalogo.js?v=20261127_2"></script>
 <script src="js/escudos.js"></script>
 <script src="js/perfil.js?v=20261212_1"></script>
-<script src="js/guessr.js?v=20261212_1"></script>
+<script src="js/guessr.js?v=20261213_1"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261212_1"></script>
 <script src="juego.js?v=20261203_2"></script>

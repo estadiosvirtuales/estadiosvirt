@@ -7976,6 +7976,9 @@ function actualizarHubGuessrV2() {
         if (window._sg2HubClockInterval) clearInterval(window._sg2HubClockInterval);
         window._sg2HubClockInterval = setInterval(actualizarRelojDiarioHubV2, 1000);
 
+        // Sincronizar indicador en vivo de jugadores / actividad del día
+        if (typeof renderizarIndicadorActividadVivo === 'function') renderizarIndicadorActividadVivo();
+
         // Cargar mini podio Salón de la Fama
         const activeTab = document.querySelector('#sg2-hub-rank-tabs .sg2-rank-tab.active');
         cargarMiniRankingHubV2(activeTab ? activeTab.dataset.tab : 'diario', activeTab);
@@ -7990,9 +7993,95 @@ function actualizarHubGuessrV2() {
     }
 }
 
-async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
+window.sg2HubRankTabActual = 'diario';
+window.sg2HubRankSoloDiff = 'dificil';
+var _sg2MiniRankSeq = 0;
+
+function cerrarMenuDiffMiniRanking() {
+    const menu = document.getElementById('sg2-hub-rank-diff-menu');
+    const btn = document.getElementById('sg2-hub-rank-diff-btn');
+    if (menu) menu.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleMenuDiffMiniRanking(ev) {
+    if (ev) ev.stopPropagation();
+    const menu = document.getElementById('sg2-hub-rank-diff-menu');
+    const btn = document.getElementById('sg2-hub-rank-diff-btn');
+    if (!menu || !btn) return;
+    const estabaAbierto = menu.classList.contains('open');
+    const estabaActivo = btn.classList.contains('active');
+
+    if (estabaAbierto) {
+        cerrarMenuDiffMiniRanking();
+        return;
+    }
+
+    menu.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch (_) {}
+    }
+
+    if (!estabaActivo) {
+        const diff = window.sg2HubRankSoloDiff || 'dificil';
+        cargarMiniRankingHubV2('solo_' + diff, btn, true);
+    }
+}
+
+function seleccionarDiffMiniRanking(diff, ev) {
+    if (ev) ev.stopPropagation();
+    const diffVal = (diff === 'facil' || diff === 'medio') ? diff : 'dificil';
+    window.sg2HubRankSoloDiff = diffVal;
+
+    const labels = { dificil: 'LEYENDA', medio: 'CRACK', facil: 'PROMESA' };
+    const lblEl = document.getElementById('sg2-hub-rank-diff-lbl');
+    const btn = document.getElementById('sg2-hub-rank-diff-btn');
+    if (lblEl) lblEl.textContent = labels[diffVal];
+    if (btn) btn.dataset.tab = 'solo_' + diffVal;
+
+    document.querySelectorAll('#sg2-hub-rank-diff-menu .sg2-rank-diff-opt').forEach(opt => {
+        opt.classList.toggle('active', opt.dataset.diff === diffVal);
+    });
+
+    cerrarMenuDiffMiniRanking();
+    if (typeof reproducirSonido === 'function') {
+        try { reproducirSonido('click'); } catch (_) {}
+    }
+    cargarMiniRankingHubV2('solo_' + diffVal, btn);
+}
+
+function abrirRankingDesdeHubMiniV2() {
+    cerrarMenuDiffMiniRanking();
+    const tab = window.sg2HubRankTabActual || 'diario';
+    if (tab === 'diario') {
+        abrirRankingDesdeGuessr('diario');
+    } else if (tab === 'v_historico') {
+        abrirRankingDesdeGuessr('v_historico');
+    } else if (tab.startsWith('solo_')) {
+        abrirRankingDesdeGuessr('solo', tab.replace('solo_', ''));
+    } else {
+        abrirRankingDesdeGuessr('solo', window.sg2HubRankSoloDiff || 'medio');
+    }
+}
+
+document.addEventListener('click', (ev) => {
+    const wrap = document.getElementById('sg2-hub-rank-diff-wrap');
+    if (wrap && !wrap.contains(ev.target)) cerrarMenuDiffMiniRanking();
+});
+document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') cerrarMenuDiffMiniRanking();
+});
+
+async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null, mantenerMenuAbierto = false) {
+    if (!mantenerMenuAbierto) cerrarMenuDiffMiniRanking();
+    window.sg2HubRankTabActual = tab;
+    const reqId = ++_sg2MiniRankSeq;
+
     document.querySelectorAll('#sg2-hub-rank-tabs .sg2-rank-tab').forEach(b => {
-        b.classList.toggle('active', b === btnEl || b.dataset.tab === tab);
+        const esSoloBtn = b.id === 'sg2-hub-rank-diff-btn';
+        const coincide = b === btnEl || b.dataset.tab === tab || (esSoloBtn && tab.startsWith('solo_'));
+        b.classList.toggle('active', coincide);
     });
     const listEl = document.getElementById('sg2-hub-rank-list');
     if (!listEl) return;
@@ -8008,21 +8097,43 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
         const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
         const miNick = ((typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u && u.name ? u.name.split(' ')[0] : '')).trim().toLowerCase();
         let rows = [];
+        let subTexto = 'Modo Leyenda';
 
         if (tab === 'v_historico') {
+            subTexto = 'Victorias 1v1';
             const { data } = await supabaseClient.rpc('obtener_ranking_versus_global', { p_tipo: 'historico' });
             rows = (data || [])
                 .filter(f => f.nombre_jugador && !esRegistroBot(f.nombre_jugador, f.victorias_acumuladas))
                 .map(f => ({ nombre: f.nombre_jugador.trim(), valor: Number(f.victorias_acumuladas || 0), sufijo: 'V' }));
+        } else if (tab === 'diario') {
+            subTexto = 'Reto de hoy';
+            const fechaHoyMini = (typeof obtenerFechaArgentina === 'function')
+                ? obtenerFechaArgentina(0)
+                : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+            const clave = 'diario_' + fechaHoyMini;
+            const { data } = await supabaseClient.from('ranking').select('nombre, puntaje').eq('juego', clave).order('puntaje', { ascending: false }).limit(120);
+            const map = {};
+            (data || []).forEach(r => {
+                const n = (r.nombre || '').trim();
+                const p = Number(r.puntaje || 0);
+                if (!n || esRegistroBot(n, p)) return;
+                const k = n.toLowerCase();
+                if (!map[k] || p > map[k].valor) map[k] = { nombre: n, valor: p, sufijo: '' };
+            });
+            rows = Object.values(map).sort((a, b) => b.valor - a.valor);
         } else {
-            let clave = 'guessr_dificil';
-            if (tab === 'diario') {
-                const fechaHoyMini = (typeof obtenerFechaArgentina === 'function')
-                    ? obtenerFechaArgentina(0)
-                    : (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
-                clave = 'diario_' + fechaHoyMini;
+            let query = supabaseClient.from('ranking').select('nombre, puntaje').order('puntaje', { ascending: false }).limit(300);
+            if (tab === 'solo_facil') {
+                subTexto = 'Modo Promesa';
+                query = query.eq('juego', 'guessr_facil');
+            } else if (tab === 'solo_medio') {
+                subTexto = 'Modo Crack';
+                query = query.in('juego', ['guessr_medio', 'guessr']);
+            } else {
+                subTexto = 'Modo Leyenda';
+                query = query.eq('juego', 'guessr_dificil');
             }
-            const { data } = await supabaseClient.from('ranking').select('nombre, puntaje').eq('juego', clave).order('puntaje', { ascending: false }).limit(80);
+            const { data } = await query;
             const map = {};
             (data || []).forEach(r => {
                 const n = (r.nombre || '').trim();
@@ -8034,8 +8145,13 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
             rows = Object.values(map).sort((a, b) => b.valor - a.valor);
         }
 
+        if (reqId !== _sg2MiniRankSeq) return;
+
         if (!rows.length) {
-            listEl.innerHTML = `<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:0.76rem;">Todavía no hay marcas hoy.<br><b style="color:#6ee7b7;">¡Inaugurá el podio!</b></div>`;
+            const vacioMsg = tab === 'diario'
+                ? 'Todavía no hay marcas hoy.<br><b style="color:#6ee7b7;">¡Inaugurá el podio!</b>'
+                : 'Todavía no hay marcas en este modo.<br><b style="color:#6ee7b7;">¡Inaugurá el podio!</b>';
+            listEl.innerHTML = `<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:0.76rem;">${vacioMsg}</div>`;
             return;
         }
 
@@ -8047,6 +8163,7 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
         }
 
         await cargarAvataresParaNombres(mostrarList.map(item => item.nombre));
+        if (reqId !== _sg2MiniRankSeq) return;
 
         let html = '';
         mostrarList.forEach((item, idx) => {
@@ -8063,13 +8180,14 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null) {
                 ${avHTML}
                 <div class="sg2-rank-name">
                     <strong>${sanitizarHTML(item.nombre)}${esPropio ? ' (Vos)' : ''}</strong>
-                    <span>${tab === 'v_historico' ? 'Victorias 1v1' : tab === 'diario' ? 'Reto de hoy' : 'Modo Leyenda'}</span>
+                    <span>${subTexto}</span>
                 </div>
                 <span class="sg2-rank-pts">${valFmt}</span>
             </div>`;
         });
         listEl.innerHTML = html;
     } catch(e) {
+        if (reqId !== _sg2MiniRankSeq) return;
         listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:#94a3b8; font-size:0.76rem;">No se pudo cargar el podio ahora.</div>`;
     }
 }
@@ -8241,6 +8359,10 @@ window.lanzarDesdeHubV2 = lanzarDesdeHubV2;
 window.actualizarHubGuessrV2 = actualizarHubGuessrV2;
 window.renderizarCajasRetoDiarioHubV2 = renderizarCajasRetoDiarioHubV2;
 window.cargarMiniRankingHubV2 = cargarMiniRankingHubV2;
+window.toggleMenuDiffMiniRanking = toggleMenuDiffMiniRanking;
+window.seleccionarDiffMiniRanking = seleccionarDiffMiniRanking;
+window.cerrarMenuDiffMiniRanking = cerrarMenuDiffMiniRanking;
+window.abrirRankingDesdeHubMiniV2 = abrirRankingDesdeHubMiniV2;
 window.renderizarRevealRondaV2 = renderizarRevealRondaV2;
 window.ocultarRevealRondaV2 = ocultarRevealRondaV2;
 window.inicializarMapaResumenFinalV2 = inicializarMapaResumenFinalV2;

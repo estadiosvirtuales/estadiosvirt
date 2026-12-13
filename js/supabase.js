@@ -400,6 +400,134 @@ async function registrarUsuarioEnSupabase(user) {
     }
 }
 
+// ========================================================
+// 🟢 PRESENCIA GLOBAL Y ACTIVIDAD DINÁMICA (UMBRAL INTELIGENTE)
+// ========================================================
+const EV_ONLINE_UMBRAL_MIN = 5;
+var _evPresenceGlobalChannel = null;
+var _evActividadRefreshTimer = null;
+window._evActividadEstado = {
+    online: 0,
+    activosHoy: 0,
+    activosSemana: 0,
+    inicializado: false
+};
+
+function _obtenerClaveSesionPresencia() {
+    let k = '';
+    try { k = sessionStorage.getItem('ev_global_pres_key') || ''; } catch (_) {}
+    if (!k) {
+        k = 'tab_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        try { sessionStorage.setItem('ev_global_pres_key', k); } catch (_) {}
+    }
+    return k;
+}
+
+function renderizarIndicadorActividadVivo() {
+    const st = window._evActividadEstado || {};
+    const online = Number(st.online || 0);
+    const activosHoy = Number(st.activosHoy || 0);
+    const activosSemana = Number(st.activosSemana || 0);
+
+    let texto = '';
+    let esOnlineVivo = false;
+
+    if (online >= EV_ONLINE_UMBRAL_MIN) {
+        texto = `${online.toLocaleString('es-AR')} en línea ahora`;
+        esOnlineVivo = true;
+    } else if (activosHoy >= EV_ONLINE_UMBRAL_MIN) {
+        texto = `${activosHoy.toLocaleString('es-AR')} jugadores hoy`;
+    } else if (activosSemana >= 10) {
+        texto = `${activosSemana.toLocaleString('es-AR')} jugadores esta semana`;
+    }
+
+    const targets = [
+        { wrap: document.getElementById('ev-live-activity-pill'), txt: document.getElementById('ev-live-activity-text') },
+        { wrap: document.getElementById('sg2-hub-live-activity'), txt: document.getElementById('sg2-hub-live-activity-txt') }
+    ];
+
+    targets.forEach(({ wrap, txt }) => {
+        if (!wrap || !txt) return;
+        if (!texto) {
+            wrap.style.display = 'none';
+            return;
+        }
+        txt.textContent = texto;
+        wrap.classList.toggle('is-live', esOnlineVivo);
+        wrap.style.display = 'inline-flex';
+    });
+}
+
+async function actualizarContadoresActividadSupabase() {
+    if (!supabaseClient) return;
+    try {
+        const argDate = (typeof obtenerFechaArgentina === 'function')
+            ? obtenerFechaArgentina(0)
+            : new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+        const startTodayIso = new Date(argDate + 'T00:00:00-03:00').toISOString();
+        const weekAgoIso = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+
+        const [resHoy, resSem] = await Promise.all([
+            supabaseClient
+                .from('perfiles')
+                .select('id_usuario', { count: 'exact', head: true })
+                .gte('updated_at', startTodayIso),
+            supabaseClient
+                .from('perfiles')
+                .select('id_usuario', { count: 'exact', head: true })
+                .gte('updated_at', weekAgoIso)
+        ]);
+
+        if (!resHoy.error && typeof resHoy.count === 'number') {
+            window._evActividadEstado.activosHoy = resHoy.count;
+        }
+        if (!resSem.error && typeof resSem.count === 'number') {
+            window._evActividadEstado.activosSemana = resSem.count;
+        }
+        renderizarIndicadorActividadVivo();
+    } catch (_) {}
+}
+
+function iniciarPresenciaGlobalActividad() {
+    if (!supabaseClient || window._evActividadEstado.inicializado) return;
+    window._evActividadEstado.inicializado = true;
+
+    actualizarContadoresActividadSupabase();
+    if (_evActividadRefreshTimer) clearInterval(_evActividadRefreshTimer);
+    _evActividadRefreshTimer = setInterval(() => {
+        if (!document.hidden) actualizarContadoresActividadSupabase();
+    }, 180000);
+
+    try {
+        const tabKey = _obtenerClaveSesionPresencia();
+        _evPresenceGlobalChannel = supabaseClient.channel('ev_global_presence_v1', {
+            config: { presence: { key: tabKey } }
+        });
+
+        _evPresenceGlobalChannel
+            .on('presence', { event: 'sync' }, () => {
+                try {
+                    const state = _evPresenceGlobalChannel.presenceState() || {};
+                    window._evActividadEstado.online = Object.keys(state).length;
+                    renderizarIndicadorActividadVivo();
+                } catch (_) {}
+            })
+            .subscribe(async (status) => {
+                if (status === 'SUBSCRIBED') {
+                    try {
+                        await _evPresenceGlobalChannel.track({ t: Date.now() });
+                    } catch (_) {}
+                }
+            });
+
+        window.addEventListener('pagehide', () => {
+            try {
+                if (_evPresenceGlobalChannel) _evPresenceGlobalChannel.untrack();
+            } catch (_) {}
+        });
+    } catch (_) {}
+}
+
 async function inicializarSupabaseSeguro() {
     let intentos = 0;
     while (!window.supabase && intentos < 15) {
@@ -411,6 +539,7 @@ async function inicializarSupabaseSeguro() {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         window.supabaseClient = supabaseClient;
         console.log("¡Supabase inicializado de forma segura y listo!");
+        iniciarPresenciaGlobalActividad();
     } else {
         console.warn("Supabase no cargó después de 3 segundos. El juego seguirá en modo offline.");
     }
@@ -426,3 +555,5 @@ window.cargarProgresoDesdeSupabase = cargarProgresoDesdeSupabase;
 window.enviarPuntaje = enviarPuntaje;
 window.registrarUsuarioEnSupabase = registrarUsuarioEnSupabase;
 window.inicializarSupabaseSeguro = inicializarSupabaseSeguro;
+window.renderizarIndicadorActividadVivo = renderizarIndicadorActividadVivo;
+window.iniciarPresenciaGlobalActividad = iniciarPresenciaGlobalActividad;
