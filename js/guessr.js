@@ -90,6 +90,8 @@ var timeoutRetoDirecto = null;
 var timerAbandono = null;
 window.cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
 var cacheAvataresUsuarios = window.cacheAvataresUsuarios;
+window.cacheAvataresNivel = window.cacheAvataresNivel || {};
+var cacheAvataresNivel = window.cacheAvataresNivel;
 
 
 // --- Modales de video y dificultad ---
@@ -391,6 +393,7 @@ async function precargarAvataresComunidad() {
             .limit(1000);
         if (!error && Array.isArray(data)) {
             const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+            const cacheNiv = window.cacheAvataresNivel || cacheAvataresNivel;
             const vistos = new Set();
             data.forEach(p => {
                 const nick = (p.nick || '').trim();
@@ -399,6 +402,7 @@ async function precargarAvataresComunidad() {
                 if (vistos.has(k)) return; // Mayor XP / más reciente gana siempre
                 vistos.add(k);
                 cache[k] = _normalizarAvatarRanking(p.av);
+                cacheNiv[k] = (typeof calcularNivelIdx === 'function') ? calcularNivelIdx(p.experiencia || 0) : 0;
             });
         }
     } catch(e) {}
@@ -425,13 +429,17 @@ async function cargarAvataresParaNombres(nombres) {
 
     const procesarFilas = (filas, wantedSet) => {
         const resueltos = {};
+        const niveles = {};
         (filas || []).forEach(p => {
             const k = (p.nick || '').trim().toLowerCase();
             if (!k || !wantedSet.has(k) || resueltos[k]) return;
             resueltos[k] = _normalizarAvatarRanking(p.av);
+            niveles[k] = (typeof calcularNivelIdx === 'function') ? calcularNivelIdx(p.experiencia || 0) : 0;
         });
+        const cacheNiv = window.cacheAvataresNivel || cacheAvataresNivel;
         Object.keys(resueltos).forEach(k => {
             cache[k] = resueltos[k];
+            if (cacheNiv) cacheNiv[k] = niveles[k];
         });
     };
 
@@ -7910,7 +7918,9 @@ function actualizarHubGuessrV2() {
         }
         if (avBox) {
             const avUrl = sg2AvatarUrl(nick, true);
-            avBox.innerHTML = `<img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'">`;
+            const avBloq = (typeof esAvatarBloqueado === 'function') && esAvatarBloqueado(avUrl);
+            avBox.classList.toggle('is-avatar-locked', avBloq);
+            avBox.innerHTML = `<img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'">${avBloq ? '<span class="mini-avatar-lock-overlay" aria-hidden="true"><i class="ph-fill ph-lock-key"></i></span>' : ''}`;
         }
 
         // Estado Reto Diario hoy + cajitas R1..R5 conectadas al resultado real del día (horario Argentina)
@@ -8171,7 +8181,8 @@ async function cargarMiniRankingHubV2(tab = 'diario', btnEl = null, mantenerMenu
             const posCls = pos === 1 ? 'g1' : pos === 2 ? 'g2' : pos === 3 ? 'g3' : '';
             const esPropio = item.esMio || (miNick && item.nombre.toLowerCase() === miNick);
             const avUrl = sg2AvatarUrl(item.nombre, esPropio);
-            const avHTML = `<div class="sg2-rank-av" data-avatar-user="${sanitizarHTML(item.nombre.toLowerCase())}"><img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'"></div>`;
+            const avBloq = (typeof esAvatarBloqueadoParaUsuario === 'function') && esAvatarBloqueadoParaUsuario(item.nombre, avUrl);
+            const avHTML = `<div class="sg2-rank-av${avBloq ? ' is-avatar-locked' : ''}" data-avatar-user="${sanitizarHTML(item.nombre.toLowerCase())}"><img src="${avUrl}" alt="" class="sg2-clean-av-img" onerror="this.onerror=null;this.src='1.webp'">${avBloq ? '<span class="mini-avatar-lock-overlay" aria-hidden="true"><i class="ph-fill ph-lock-key"></i></span>' : ''}</div>`;
             const valFmt = item.sufijo ? `${item.valor}${item.sufijo}` : item.valor.toLocaleString('es-AR');
             const safeN = item.nombre.replace(/'/g, "\\'");
             html += `

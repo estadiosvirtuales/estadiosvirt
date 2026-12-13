@@ -2728,3 +2728,49 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
     border-radius: 10px !important;
   }
 }
+
+/* =============================================================================
+   🔒 SILUETA BORROSA + CANDADO PARA AVATARES BLOQUEADOS EN CÍRCULOS (RANKINGS,
+      HUB STADIUMGUESSR Y HEADER)
+   ============================================================================= */
+.ranking-avatar-circle.is-avatar-locked,
+.sg2-rank-av.is-avatar-locked,
+#sg2-hub-avatar.is-avatar-locked,
+.hero-profile-avatar-circle.is-avatar-locked {
+  position: relative !important;
+  overflow: hidden !important;
+  background: radial-gradient(circle at 50% 40%, #1e293b 0%, #090e1a 100%) !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+}
+.ranking-avatar-circle.is-avatar-locked img,
+.sg2-rank-av.is-avatar-locked img,
+#sg2-hub-avatar.is-avatar-locked img,
+.hero-profile-avatar-circle.is-avatar-locked img {
+  filter: grayscale(92%) blur(2.2px) brightness(0.42) contrast(1.12) !important;
+  opacity: 0.92;
+}
+.mini-avatar-lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(6, 10, 20, 0.34) 0%, rgba(6, 10, 20, 0.14) 70%);
+}
+.mini-avatar-lock-overlay i {
+  font-size: 13px;
+  line-height: 1;
+  color: #fde047;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.95));
+}
+.hero-profile-avatar-circle.is-avatar-locked .mini-avatar-lock-overlay i,
+#sg2-hub-avatar.is-avatar-locked .mini-avatar-lock-overlay i {
+  font-size: 14px;
+}
+@media (max-width: 768px) {
+  .mini-avatar-lock-overlay i {
+    font-size: 11.5px;
+  }
+}

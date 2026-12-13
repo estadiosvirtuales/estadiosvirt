@@ -225,8 +225,11 @@ function renderizarBotonLogin(){
     const container=document.getElementById('hero-google-profile');
     if(!container) return;
     const u=obtenerUsuarioLogueado();
-    const avatarImg = getPref('ev_avatar_hair', '1.webp').replace(/\.png$/i, '.webp');
-    const avatarHTML=`<div class="hero-profile-avatar-circle"><div class="hero-profile-avatar-inner">${generarAvatarHTML(avatarImg, true)}</div></div>`;
+    const avatarImg = (typeof normalizarAvatarId === 'function')
+        ? normalizarAvatarId(getPref('ev_avatar_hair', '1.webp'))
+        : getPref('ev_avatar_hair', '1.webp').replace(/\.png$/i, '.webp');
+    const avBloq = (typeof esAvatarBloqueado === 'function') && esAvatarBloqueado(avatarImg);
+    const avatarHTML=`<div class="hero-profile-avatar-circle${avBloq ? ' is-avatar-locked' : ''}"><div class="hero-profile-avatar-inner">${generarAvatarHTML(avatarImg, true)}</div>${avBloq ? '<span class="mini-avatar-lock-overlay" aria-hidden="true"><i class="ph-fill ph-lock-key"></i></span>' : ''}</div>`;
     const nivel=NIVELES[calcularNivelIdx(userStats.xpTotal)];
     const nombre = obtenerNombreDisplay();
     const pos = getPref('ev_user_pos', 'DT');

@@ -5960,11 +5960,14 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                     return (typeof AVATARES_LISTA !== 'undefined' && !AVATARES_LISTA.some(x => x.id === a)) ? '1.webp' : a;
                 })();
             const cacheAv = window.cacheAvataresUsuarios || (typeof cacheAvataresUsuarios !== 'undefined' ? cacheAvataresUsuarios : null);
+            const cacheNiv = window.cacheAvataresNivel || (typeof cacheAvataresNivel !== 'undefined' ? cacheAvataresNivel : null);
             if (nick && cacheAv) cacheAv[nick.toLowerCase()] = avatarLimpio;
+            if (nick && cacheNiv) cacheNiv[nick.toLowerCase()] = esMio ? miNivelActual : nivelDt;
 
             rankingProcesado.push({
                 nombre: esMio ? miNombreReal : nick,
                 avatar: avatarLimpio,
+                nivel: esMio ? miNivelActual : nivelDt,
                 escudo: esMio ? (userStats.onceEscudo || getPref('ev_avatar_logo', 'ev')) : (dj.onceEscudo || pref.avatar_logo || 'ev'),
                 ovr: ovr,
                 esUsuario: esMio,
@@ -5997,6 +6000,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
             rankingProcesado.push({
                 nombre: miNombreReal,
                 avatar: getPref('ev_avatar_hair', '1.webp'),
+                nivel: miNivelActual,
                 escudo: userStats.onceEscudo || getPref('ev_avatar_logo', 'ev'),
                 ovr: miOvrLive,
                 esUsuario: true,
@@ -6290,9 +6294,13 @@ window.renderizarRankingCarrera = function() {
                 <div class="carrera-col-pos">${rankBadge}</div>
 
                 <div class="carrera-col-dt" onclick="inspeccionarPerfilRival('${item.nombre.replace(/'/g, "\\'")}')" title="Ver carta de ${san(item.nombre)}">
-                    <div class="ranking-avatar-circle" data-avatar-user="${san((item.nombre || '').trim().toLowerCase())}">
-                        <div class="ranking-avatar-inner">${generarAvatarHTML(item.avatar, true)}</div>
-                    </div>
+                    ${(() => {
+                        const avBloq = (typeof esAvatarBloqueado === 'function') && esAvatarBloqueado(item.avatar, item.nivel);
+                        return `<div class="ranking-avatar-circle${avBloq ? ' is-avatar-locked' : ''}" data-avatar-user="${san((item.nombre || '').trim().toLowerCase())}">
+                            <div class="ranking-avatar-inner">${generarAvatarHTML(item.avatar, true)}</div>
+                            ${avBloq ? '<span class="mini-avatar-lock-overlay" aria-hidden="true"><i class="ph-fill ph-lock-key"></i></span>' : ''}
+                        </div>`;
+                    })()}
                     <div class="carrera-user-info">
                         <span class="carrera-user-name">${san(item.nombre)} ${esMio ? '<b class="carrera-tag-vos">(Vos)</b>' : ''}</span>
                         <span class="carrera-user-meta">GRL ${item.ovr} · <img src="${obtenerUrlEscudo(item.escudo)}" class="carrera-mini-shield"></span>

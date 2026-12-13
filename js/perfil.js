@@ -16,6 +16,8 @@ var formacionTacticaActual = '4-3-3';
 var nodoPosicionSeleccionadoIdx = null;
 window.cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
 var cacheAvataresUsuarios = window.cacheAvataresUsuarios;
+window.cacheAvataresNivel = window.cacheAvataresNivel || {};
+var cacheAvataresNivel = window.cacheAvataresNivel;
 
 
 // --- Generador de Avatares HTML ---
@@ -33,18 +35,25 @@ function normalizarAvatarId(raw) {
     return imgNombre;
 }
 
-function generarAvatarHTML(avatarImg, forzarDesbloqueado = false) {
+function esAvatarBloqueado(avatarImg, nivelOverride = null) {
+    const imgNombre = normalizarAvatarId(avatarImg);
+    const nivelReq = obtenerNivelAvatar(imgNombre);
+    const nivelReal = (nivelOverride !== null && nivelOverride !== undefined && !isNaN(Number(nivelOverride)))
+        ? Number(nivelOverride)
+        : ((typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0);
+    return nivelReal < nivelReq;
+}
+
+function generarAvatarHTML(avatarImg, forzarDesbloqueado = false, nivelOverride = null) {
     // Blindaje: migra .png o defaults viejos ('short', 'ponytail', vacíos) a un .webp válido
     const imgNombre = normalizarAvatarId(avatarImg);
-    
     const nivelReq = obtenerNivelAvatar(imgNombre);
-    const nivelUser = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
-    const estaBloqueado = !forzarDesbloqueado && (nivelUser < nivelReq);
+    const estaBloqueado = !forzarDesbloqueado && esAvatarBloqueado(imgNombre, nivelOverride);
 
     if (estaBloqueado) {
         return `
         <div class="ac-avatar-full is-locked">
-            <img src="${imgNombre}" class="ac-avatar-img-full avatar-locked-blur" alt="Avatar">
+            <img src="${imgNombre}" class="ac-avatar-img-full avatar-locked-blur" alt="Avatar bloqueado">
             <div class="avatar-card-lock-badge">
                 <i class="ph-fill ph-lock-key"></i>
                 <span>NIVEL ${nivelReq}</span>
@@ -81,24 +90,45 @@ function obtenerAvatarParaUsuario(nombre) {
         return normalizarAvatarId(cache[nLower]);
     }
 
-    let hash = 0;
-    for (let i = 0; i < n.length; i++) {
-        hash = (hash << 5) - hash + n.charCodeAt(i);
-        hash |= 0;
-    }
-    const listaAvatares = (typeof AVATARES_LISTA !== 'undefined' && AVATARES_LISTA.length) ? AVATARES_LISTA : [];
-    if (listaAvatares.length) {
-        const idx = Math.abs(hash) % listaAvatares.length;
-        return listaAvatares[idx].id;
-    }
+    // Sin perfil personalizado en la nube -> silueta bloqueada de Messi (1.webp)
     return '1.webp';
 }
 
-function obtenerAvatarCirculoHTML(nombreJugador, avatarDirecto = null) {
+function esAvatarBloqueadoParaUsuario(nombre, avatarDirecto = null, nivelDirecto = null) {
+    const n = (nombre || '').trim();
+    const nLower = n.toLowerCase();
+    const avatarImg = avatarDirecto ? normalizarAvatarId(avatarDirecto) : obtenerAvatarParaUsuario(n);
+
+    if (nivelDirecto !== null && nivelDirecto !== undefined && !isNaN(Number(nivelDirecto))) {
+        return esAvatarBloqueado(avatarImg, Number(nivelDirecto));
+    }
+
+    const u = obtenerUsuarioLogueado();
+    const miNickPref = (getPref('ev_custom_nick', '') || '').trim().toLowerCase();
+    const miNombreGoogle = (u && u.name ? u.name.split(' ')[0] : '').trim().toLowerCase();
+    const miNombre = miNickPref || miNombreGoogle;
+    if ((miNombre && nLower === miNombre) || (miNickPref && nLower === miNickPref) || nLower === 'vos' || nLower === 'invitado') {
+        return esAvatarBloqueado(avatarImg);
+    }
+
+    const cacheNiv = window.cacheAvataresNivel || cacheAvataresNivel;
+    if (cacheNiv && cacheNiv[nLower] !== undefined) {
+        return esAvatarBloqueado(avatarImg, cacheNiv[nLower]);
+    }
+
+    // Si no tiene nivel en caché (sin perfil en la nube), validar contra nivel 0 -> 1.webp queda bloqueado con candado
+    return esAvatarBloqueado(avatarImg, 0);
+}
+
+function obtenerAvatarCirculoHTML(nombreJugador, avatarDirecto = null, nivelDirecto = null) {
     const n = (nombreJugador || '').trim();
     const avatarImg = avatarDirecto ? normalizarAvatarId(avatarDirecto) : obtenerAvatarParaUsuario(n);
+    const bloqueado = esAvatarBloqueadoParaUsuario(n, avatarImg, nivelDirecto);
     const dataKey = sanitizarHTML(n.toLowerCase());
-    return `<div class="ranking-avatar-circle" data-avatar-user="${dataKey}" title="${sanitizarHTML(nombreJugador)}"><div class="ranking-avatar-inner">${generarAvatarHTML(avatarImg, true)}</div></div>`;
+    const lockHTML = bloqueado
+        ? '<span class="mini-avatar-lock-overlay" aria-hidden="true"><i class="ph-fill ph-lock-key"></i></span>'
+        : '';
+    return `<div class="ranking-avatar-circle${bloqueado ? ' is-avatar-locked' : ''}" data-avatar-user="${dataKey}" title="${sanitizarHTML(nombreJugador)}"><div class="ranking-avatar-inner">${generarAvatarHTML(avatarImg, true)}</div>${lockHTML}</div>`;
 }
 
 window.cerrarModalInspeccionarRival = function() {
@@ -212,11 +242,25 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
                 // Sincronizar caché y cualquier avatar visible en rankings abiertos
                 const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
                 if (cache) cache[n.toLowerCase()] = datosRival.avatar_hair;
+                const cacheNiv = window.cacheAvataresNivel || cacheAvataresNivel;
+                if (cacheNiv) cacheNiv[n.toLowerCase()] = datosRival.nivelActual;
+                const estaBloqRival = esAvatarBloqueado(datosRival.avatar_hair, datosRival.nivelActual);
                 try {
                     document.querySelectorAll('.ranking-avatar-circle[data-avatar-user], .sg2-rank-av[data-avatar-user]').forEach(el => {
                         if ((el.getAttribute('data-avatar-user') || '').toLowerCase() === n.toLowerCase()) {
                             const img = el.querySelector('img');
                             if (img) img.setAttribute('src', datosRival.avatar_hair);
+                            el.classList.toggle('is-avatar-locked', estaBloqRival);
+                            let ov = el.querySelector('.mini-avatar-lock-overlay');
+                            if (estaBloqRival && !ov) {
+                                ov = document.createElement('span');
+                                ov.className = 'mini-avatar-lock-overlay';
+                                ov.setAttribute('aria-hidden', 'true');
+                                ov.innerHTML = '<i class="ph-fill ph-lock-key"></i>';
+                                el.appendChild(ov);
+                            } else if (!estaBloqRival && ov) {
+                                ov.remove();
+                            }
                         }
                     });
                 } catch (_) {}
@@ -393,7 +437,7 @@ function renderizarModalInspeccion(datosRival) {
                             <div class="fut-pos">${datosRival.user_pos}</div>
                             <img src="${obtenerUrlEscudo(datosRival.avatar_logo)}" class="fut-club-icon" referrerpolicy="no-referrer" onerror="this.src='${ESCUDOS_MAP['ev']}';">
                         </div>
-                        <div class="fut-avatar-container">${generarAvatarHTML(datosRival.avatar_hair, true)}</div>
+                        <div class="fut-avatar-container">${generarAvatarHTML(datosRival.avatar_hair, false, datosRival.nivelActual)}</div>
                     </div>
                     <div class="fut-name">${sanitizarHTML(datosRival.custom_nick)}</div>
                     <div class="fut-stats-row">
@@ -1550,15 +1594,19 @@ window.actualizarAvatarLive = function() {
     const hLabel = document.getElementById('avatar-hair-label');
 
     if (hInput) {
-        const imgId = hInput.value || '1.webp';
+        const imgId = normalizarAvatarId(hInput.value || '1.webp');
         const container = document.getElementById('fut-avatar-live-container');
         if (container) { container.innerHTML = generarAvatarHTML(imgId); }
 
+        const bloq = esAvatarBloqueado(imgId);
         if (hLabel) {
-            hLabel.textContent = obtenerNombreAvatar(imgId);
+            hLabel.textContent = bloq ? 'Elegir jugador' : obtenerNombreAvatar(imgId);
         }
         const avThumb = document.getElementById('evc-avatar-thumb');
-        if (avThumb) avThumb.src = String(imgId).replace(/\.png$/i, '.webp');
+        if (avThumb) {
+            avThumb.src = imgId;
+            avThumb.classList.toggle('avatar-locked-blur', bloq);
+        }
     }
 
     const posInput = document.getElementById('avatar-pos-input');
@@ -1713,8 +1761,10 @@ async function guardarPersonalizacion(){
     {
         const avVal = normalizarAvatarId(hairInput?.value || document.getElementById('avatar-hair-input')?.value || getPref('ev_avatar_hair', '1.webp'));
         const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+        const cacheNiv = window.cacheAvataresNivel || cacheAvataresNivel;
         const nickCache = (nickNuevo || (u && u.name ? u.name.split(' ')[0] : '') || '').trim().toLowerCase();
         if (cache && nickCache) cache[nickCache] = avVal;
+        if (cacheNiv && nickCache) cacheNiv[nickCache] = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
     }
 
     const logoInput = document.getElementById('avatar-logo-input');
@@ -2113,11 +2163,11 @@ document.getElementById('profile-modal-body').innerHTML=`
                         <div class="evc-dual-grid">
                             <button type="button" class="evc-pick-tile" onclick="abrirModalSelectorAvatar()" title="Elegir futbolista">
                                 <div class="evc-tile-thumb">
-                                    <img src="${String(savedHair || '1.webp').replace(/\.png$/i, '.webp')}" id="evc-avatar-thumb" class="evc-av-img" alt="" onerror="this.src='1.webp'">
+                                    <img src="${normalizarAvatarId(savedHair)}" id="evc-avatar-thumb" class="evc-av-img${esAvatarBloqueado(savedHair) ? ' avatar-locked-blur' : ''}" alt="" onerror="this.src='1.webp'">
                                 </div>
                                 <div class="evc-tile-info">
                                     <span class="evc-tile-kicker">Jugador</span>
-                                    <span class="evc-tile-val" id="avatar-hair-label">${obtenerNombreAvatar(savedHair)}</span>
+                                    <span class="evc-tile-val" id="avatar-hair-label">${esAvatarBloqueado(savedHair) ? 'Elegir jugador' : obtenerNombreAvatar(savedHair)}</span>
                                 </div>
                                 <input type="hidden" id="avatar-hair-input" value="${savedHair}">
                             </button>
@@ -2890,6 +2940,8 @@ async function generarYDescargarPosterFUT() {
 window.AVATARES_LISTA = AVATARES_LISTA;
 window.TEMAS_LISTA = TEMAS_LISTA;
 window.normalizarAvatarId = normalizarAvatarId;
+window.esAvatarBloqueado = esAvatarBloqueado;
+window.esAvatarBloqueadoParaUsuario = esAvatarBloqueadoParaUsuario;
 window.generarAvatarHTML = generarAvatarHTML;
 window.obtenerAvatarParaUsuario = obtenerAvatarParaUsuario;
 window.obtenerAvatarCirculoHTML = obtenerAvatarCirculoHTML;
