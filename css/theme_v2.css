@@ -2774,3 +2774,573 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
     font-size: 11.5px;
   }
 }
+
+/* =============================================================================
+   📱 MODO CARRERA MÓVIL: PREVIA DE PARTIDO (OPCIÓN 1) Y TABLA DE LIGA (OPCIÓN B)
+   (100% oculto / sin impacto en escritorio > 768px)
+   ============================================================================= */
+.sim-previa-cancha-meta,
+.lt-match-banner-mob,
+.lt-header-sub-mob {
+  display: none;
+}
+.lt-match-banner-desk {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+@media (max-width: 768px) {
+  /* --- 1. PREVIA DE PARTIDO (LIGA, COPAS Y DUELOS) --- */
+  #simulador-partido-modal .simulador-modal-box {
+    padding: 14px 12px 14px !important;
+  }
+  #simulador-partido-modal .close-btn {
+    top: 10px !important;
+    right: 10px !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+  #simulador-partido-modal .sim-header {
+    padding: 0 42px !important;
+    text-align: center !important;
+    gap: 5px !important;
+    margin-bottom: 10px !important;
+  }
+  #simulador-partido-modal #sim-tournament-title {
+    font-size: 0.88rem !important;
+    line-height: 1.18 !important;
+    letter-spacing: 0.45px !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+  #simulador-partido-modal .sim-scoreboard-card {
+    padding: 11px 10px !important;
+    margin-bottom: 10px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Ocultar barra de estadísticas en cero durante PREVIA (aparece en vivo al iniciar) */
+  #simulador-partido-modal .sim-match-layout.is-previa-state #sim-stats-live-bar {
+    display: none !important;
+  }
+
+  /* Contenedor de pestañas limpio en PREVIA */
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-events-wrapper.has-lineups-previa {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 0 10px !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state #sim-events-timeline.has-lineups-previa {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-lineups-previa {
+    padding: 0 !important;
+    gap: 10px !important;
+  }
+  #simulador-partido-modal .sim-lineup-tabs-mobile {
+    display: grid !important;
+    grid-template-columns: 0.92fr 1.04fr 1.04fr !important;
+    gap: 5px !important;
+    padding: 4px !important;
+    background: rgba(8, 14, 26, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-radius: 12px !important;
+    margin-bottom: 0 !important;
+  }
+  #simulador-partido-modal .sim-mobile-tab-btn {
+    padding: 8px 4px !important;
+    border-radius: 9px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: #94a3b8 !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+  }
+  #simulador-partido-modal .sim-mobile-tab-btn .tab-tactica-pill {
+    font-size: 0.62rem !important;
+    padding: 1px 5px !important;
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #cbd5e1 !important;
+  }
+  #simulador-partido-modal .sim-mobile-tab-btn.active {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(52, 211, 153, 0.52) !important;
+    color: #ecfdf5 !important;
+  }
+  #simulador-partido-modal .sim-mobile-tab-btn#tab-btn-rival.active {
+    background: rgba(244, 63, 94, 0.16) !important;
+    border-color: rgba(251, 113, 133, 0.54) !important;
+    color: #ffe4e6 !important;
+  }
+  #simulador-partido-modal .sim-mobile-tab-btn.active .tab-tactica-pill {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+  }
+
+  /* Pestaña CANCHA activa: mostrar cancha + mini resumen DT/Figura, ocultar columnas de nombres */
+  #simulador-partido-modal .sim-match-layout.is-previa-state.previa-tab-cancha #col-previa-user,
+  #simulador-partido-modal .sim-match-layout.is-previa-state.previa-tab-cancha #col-previa-rival,
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-lineup-divider {
+    display: none !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state.previa-tab-cancha .sim-right-column {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin-top: 0 !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state.previa-tab-cancha .sim-previa-cancha-meta {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-bottom: 4px !important;
+  }
+  .sim-pcm-card {
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sim-pcm-card.user {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    text-align: left;
+  }
+  .sim-pcm-card.rival {
+    background: rgba(244, 63, 94, 0.08);
+    border: 1px solid rgba(244, 63, 94, 0.28);
+    text-align: right;
+  }
+  .sim-pcm-kicker {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sim-pcm-card.user .sim-pcm-kicker { color: #6ee7b7; }
+  .sim-pcm-card.rival .sim-pcm-kicker { color: #fda4af; }
+  .sim-pcm-val {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sim-pcm-val.is-star { color: #fcd34d; }
+
+  /* Pestañas RIVAL / TU ONCE activas: ocultar cancha para que la formación respire sin amontonarse */
+  #simulador-partido-modal .sim-match-layout.is-previa-state.previa-tab-rival .sim-right-column,
+  #simulador-partido-modal .sim-match-layout.is-previa-state.previa-tab-user .sim-right-column {
+    display: none !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-lineup-col.mobile-active {
+    padding: 12px 12px 13px !important;
+    border-radius: 15px !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-lineup-head {
+    margin-bottom: 10px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-lineup-rows {
+    gap: 9px !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-lineup-group {
+    display: grid !important;
+    grid-template-columns: 38px 1fr !important;
+    align-items: start !important;
+    gap: 8px !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-pos-label {
+    margin-top: 3px !important;
+    text-align: center !important;
+    font-size: 0.63rem !important;
+    padding: 3px 0 !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-player-names {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #simulador-partido-modal .sim-match-layout.is-previa-state .sim-player-token {
+    font-size: 0.74rem !important;
+    padding: 5px 9px !important;
+    border-radius: 8px !important;
+  }
+
+  /* Modo Claro Previa Móvil */
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-tabs-mobile {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-mobile-tab-btn {
+    color: #475569 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-mobile-tab-btn .tab-tactica-pill {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-mobile-tab-btn.active {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-mobile-tab-btn#tab-btn-rival.active {
+    background: #ffe4e6 !important;
+    border-color: #f43f5e !important;
+    color: #9f1239 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-mobile-tab-btn.active .tab-tactica-pill {
+    background: rgba(15, 23, 42, 0.1) !important;
+    color: inherit !important;
+  }
+  [data-theme="light"] .sim-pcm-card.user {
+    background: #ecfdf5 !important;
+    border-color: #6ee7b7 !important;
+  }
+  [data-theme="light"] .sim-pcm-card.user .sim-pcm-kicker { color: #047857 !important; }
+  [data-theme="light"] .sim-pcm-card.rival {
+    background: #fff1f2 !important;
+    border-color: #fda4af !important;
+  }
+  [data-theme="light"] .sim-pcm-card.rival .sim-pcm-kicker { color: #be123c !important; }
+  [data-theme="light"] .sim-pcm-val { color: #0f172a !important; }
+  [data-theme="light"] .sim-pcm-val.is-star { color: #b45309 !important; }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-col.user-col {
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%) !important;
+    border-top: 1px solid #bbf7d0 !important;
+    border-right: 1px solid #bbf7d0 !important;
+    border-bottom: 1px solid #bbf7d0 !important;
+    border-left: 3px solid #10b981 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-col.rival-col {
+    background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%) !important;
+    border-top: 1px solid #fecdd3 !important;
+    border-right: 1px solid #fecdd3 !important;
+    border-bottom: 1px solid #fecdd3 !important;
+    border-left: 3px solid #f43f5e !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-head {
+    border-bottom-color: #e2e8f0 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-badge-team {
+    color: #0f172a !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-col.user-col .sim-lineup-badge-team i {
+    color: #059669 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-col.rival-col .sim-lineup-badge-team i {
+    color: #e11d48 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-tactica-tag {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border-color: #6ee7b7 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-tactica-tag.rival-tactica-tag {
+    background: #ffe4e6 !important;
+    color: #9f1239 !important;
+    border-color: #fda4af !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-dt-tag {
+    color: #475569 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-lineup-star-banner {
+    background: #fef3c7 !important;
+    border-color: #fcd34d !important;
+    color: #92400e !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-pos-label {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-player-token {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  [data-theme="light"] #simulador-partido-modal .sim-player-token.is-star {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #92400e !important;
+  }
+
+  /* --- 2. TABLA DE LA LIGA MÓVIL (OPCIÓN B: FRANJA COMPACTA + TABLA COMPLETA SIN SCROLL HORIZONTAL) --- */
+  #liga-temporada-modal .liga-temporada-box {
+    padding: 14px 12px 14px !important;
+    border-radius: 22px !important;
+  }
+  #liga-temporada-modal .close-btn {
+    top: 12px !important;
+    right: 12px !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+  #liga-temporada-modal .lt-header {
+    padding: 0 42px 0 2px !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #liga-temporada-modal .lt-header-info-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #liga-temporada-modal .lt-header-info {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #liga-temporada-modal .lt-header-info h2 {
+    font-size: 0.94rem !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    margin: 0 !important;
+  }
+  #liga-temporada-modal .lt-header-info p {
+    font-size: 0.69rem !important;
+    margin: 3px 0 0 !important;
+  }
+  #liga-temporada-modal .lt-header-sub-desk { display: none !important; }
+  #liga-temporada-modal .lt-header-sub-mob { display: inline !important; }
+  #liga-temporada-modal .lt-btn-reiniciar-header {
+    padding: 5px 8px !important;
+    font-size: 0.64rem !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Franja compacta de Próximo Partido */
+  #liga-temporada-modal .lt-match-banner {
+    padding: 10px 11px !important;
+    border-radius: 15px !important;
+    margin-bottom: 10px !important;
+  }
+  #liga-temporada-modal .lt-match-banner-desk { display: none !important; }
+  #liga-temporada-modal .lt-match-banner-mob {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .lt-mob-match-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lt-mob-fecha-txt {
+    font-size: 0.63rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lt-mob-sim-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #94a3b8;
+    font-family: inherit;
+    font-size: 0.66rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .lt-mob-sim-link.disabled {
+    opacity: 0.45;
+  }
+  .lt-mob-match-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lt-mob-match-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .lt-mob-shields {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .lt-mob-shield {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #08101e;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 1.5px solid rgba(56, 189, 248, 0.72);
+  }
+  .lt-mob-shield.is-user {
+    border-color: rgba(52, 211, 153, 0.85);
+  }
+  .lt-mob-vs {
+    font-size: 0.65rem;
+    font-weight: 900;
+    color: #fbbf24;
+    text-transform: lowercase;
+  }
+  .lt-mob-rival-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .lt-mob-rival-meta strong {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.18;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lt-mob-rival-meta span {
+    font-size: 0.63rem;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-top: 1px;
+    white-space: nowrap;
+  }
+  #liga-temporada-modal .lt-mob-play-cta {
+    flex: none !important;
+    width: auto !important;
+    min-width: 86px !important;
+    padding: 9px 15px !important;
+    font-size: 0.74rem !important;
+    border-radius: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Tabla 100% visible sin scroll horizontal: POS | CLUB | PJ | DIF | PTS */
+  #liga-temporada-modal .lt-table-container {
+    overflow-x: hidden !important;
+    border-radius: 14px !important;
+  }
+  #liga-temporada-modal table.lt-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+  #liga-temporada-modal table.lt-table th:nth-child(4),
+  #liga-temporada-modal table.lt-table td:nth-child(4),
+  #liga-temporada-modal table.lt-table th:nth-child(5),
+  #liga-temporada-modal table.lt-table td:nth-child(5),
+  #liga-temporada-modal table.lt-table th:nth-child(6),
+  #liga-temporada-modal table.lt-table td:nth-child(6),
+  #liga-temporada-modal table.lt-table th:nth-child(7),
+  #liga-temporada-modal table.lt-table td:nth-child(7),
+  #liga-temporada-modal table.lt-table th:nth-child(8),
+  #liga-temporada-modal table.lt-table td:nth-child(8) {
+    display: none !important;
+  }
+  #liga-temporada-modal table.lt-table th {
+    font-size: 0.64rem !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  #liga-temporada-modal table.lt-table th:nth-child(1),
+  #liga-temporada-modal table.lt-table td:nth-child(1) {
+    width: 36px !important;
+    padding: 7px 3px 7px 8px !important;
+  }
+  #liga-temporada-modal table.lt-table th:nth-child(2),
+  #liga-temporada-modal table.lt-table td:nth-child(2) {
+    width: auto !important;
+    padding: 7px 4px 7px 6px !important;
+    overflow: hidden !important;
+  }
+  #liga-temporada-modal table.lt-table th:nth-child(3),
+  #liga-temporada-modal table.lt-table td:nth-child(3) {
+    width: 32px !important;
+    text-align: center !important;
+    padding: 7px 2px !important;
+    font-size: 0.76rem !important;
+  }
+  #liga-temporada-modal table.lt-table th:nth-child(9),
+  #liga-temporada-modal table.lt-table td:nth-child(9) {
+    width: 38px !important;
+    text-align: center !important;
+    padding: 7px 2px !important;
+    font-size: 0.76rem !important;
+  }
+  #liga-temporada-modal table.lt-table th:nth-child(10),
+  #liga-temporada-modal table.lt-table td:nth-child(10) {
+    width: 42px !important;
+    text-align: center !important;
+    padding: 7px 8px 7px 2px !important;
+    font-size: 0.82rem !important;
+    font-weight: 900 !important;
+  }
+  #liga-temporada-modal .lt-club-col {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  #liga-temporada-modal .lt-club-col img {
+    width: 20px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+  }
+  #liga-temporada-modal .lt-club-col span {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.78rem !important;
+    min-width: 0 !important;
+  }
+  #liga-temporada-modal .lt-pos-badge {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 0.7rem !important;
+    border-radius: 6px !important;
+  }
+
+  /* Modo Claro Tabla de Liga Móvil */
+  [data-theme="light"] .lt-mob-fecha-txt { color: #0369a1 !important; }
+  [data-theme="light"] .lt-mob-sim-link { color: #475569 !important; }
+  [data-theme="light"] .lt-mob-shield { background: #ffffff !important; }
+  [data-theme="light"] .lt-mob-rival-meta strong { color: #0f172a !important; }
+  [data-theme="light"] .lt-mob-rival-meta span { color: #475569 !important; }
+  [data-theme="light"] .lt-mob-vs { color: #b45309 !important; }
+}

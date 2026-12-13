@@ -1133,7 +1133,11 @@ function prepararVistaPartidoCopa() {
         }
     }
     document.querySelector('.sim-scoreboard-card')?.classList.remove('campeon-glory');
-    document.querySelector('.sim-match-layout')?.classList.remove('campeon-view');
+    const matchLayoutEl = document.querySelector('.sim-match-layout');
+    if (matchLayoutEl) {
+        matchLayoutEl.classList.remove('campeon-view', 'previa-tab-rival', 'previa-tab-user');
+        matchLayoutEl.classList.add('is-previa-state', 'previa-tab-cancha');
+    }
     document.getElementById('sim-tournament-title').textContent = torneoEstado.config.nombre.toUpperCase();
 
     // 🏟 Ambientación arquitectónica de la arena horizontal
@@ -1293,6 +1297,25 @@ function prepararVistaPartidoCopa() {
     if (!rivalMed.length) rivalMed.push('Mediocampo Rival');
     if (!rivalDel.length) rivalDel.push('Delantera Rival');
 
+    const userTacticaTxt = fActual.nombre || formacionOnceActual || '4-3-3';
+    const dtUserLabel = /^DT\b/i.test(nombreDTUser) ? nombreDTUser : `DT ${nombreDTUser}`;
+    const dtRivalLabel = /^DT\b/i.test(rivalDT) ? rivalDT : `DT ${rivalDT}`;
+    const previaMetaEl = document.getElementById('sim-previa-cancha-meta');
+    if (previaMetaEl) {
+        const tieneFiguraRival = !!(rivalFigura && rivalFigura !== rival.nombre);
+        const rivalMetaVal = tieneFiguraRival ? `★ ${rivalFigura}` : dtRivalLabel;
+        previaMetaEl.innerHTML = `
+            <div class="sim-pcm-card user">
+                <span class="sim-pcm-kicker">${nombreUsuario.toUpperCase()} · ${userTacticaTxt}</span>
+                <span class="sim-pcm-val">${dtUserLabel}</span>
+            </div>
+            <div class="sim-pcm-card rival">
+                <span class="sim-pcm-kicker">${rival.nombre.toUpperCase()} · ${rivalTactica}</span>
+                <span class="sim-pcm-val${tieneFiguraRival ? ' is-star' : ''}">${rivalMetaVal}</span>
+            </div>
+        `;
+    }
+
     const timeline = document.getElementById('sim-events-timeline');
     if (timeline) {
         timeline.classList.add('has-lineups-previa');
@@ -1305,18 +1328,21 @@ function prepararVistaPartidoCopa() {
         timeline.innerHTML = `
             <div class="sim-lineups-previa">
                 <div class="sim-lineup-tabs-mobile">
-                    <button type="button" class="sim-mobile-tab-btn active" onclick="simCambiarTabPreviaMobile('rival')" id="tab-btn-rival">
-                        <span class="tab-team-label">🔴 ${rival.nombre}</span> <span class="tab-tactica-pill">${rivalTactica}</span>
+                    <button type="button" class="sim-mobile-tab-btn active" onclick="simCambiarTabPreviaMobile('cancha')" id="tab-btn-cancha">
+                        <i class="ph-bold ph-soccer-ball"></i> <span class="tab-team-label">Cancha</span>
+                    </button>
+                    <button type="button" class="sim-mobile-tab-btn" onclick="simCambiarTabPreviaMobile('rival')" id="tab-btn-rival">
+                        <span class="tab-team-label">Rival</span> <span class="tab-tactica-pill">${rivalTactica}</span>
                     </button>
                     <button type="button" class="sim-mobile-tab-btn" onclick="simCambiarTabPreviaMobile('user')" id="tab-btn-user">
-                        <span class="tab-team-label">🟢 ${nombreUsuario}</span> <span class="tab-tactica-pill">${fActual.nombre || formacionOnceActual}</span>
+                        <span class="tab-team-label">Tu Once</span> <span class="tab-tactica-pill">${userTacticaTxt}</span>
                     </button>
                 </div>
                 <div class="sim-lineup-col user-col" id="col-previa-user">
                     <div class="sim-lineup-head">
                         <div class="sim-lineup-badge-team"><i class="ph-bold ph-shield-check"></i> <span>${nombreUsuario}</span></div>
                         <div class="sim-lineup-meta">
-                            <span class="sim-tactica-tag">${fActual.nombre || formacionOnceActual}</span>
+                            <span class="sim-tactica-tag">${userTacticaTxt}</span>
                             <span class="sim-dt-tag"><i class="ph-bold ph-strategy"></i> ${nombreDTUser}</span>
                         </div>
                     </div>
@@ -1330,7 +1356,7 @@ function prepararVistaPartidoCopa() {
                 <div class="sim-lineup-divider">
                     <span class="sim-vs-pill">VS</span>
                 </div>
-                <div class="sim-lineup-col rival-col mobile-active" id="col-previa-rival">
+                <div class="sim-lineup-col rival-col" id="col-previa-rival">
                     <div class="sim-lineup-head">
                         <div class="sim-lineup-badge-team"><i class="ph-bold ph-shield-warning"></i> <span>${rival.nombre}</span></div>
                         <div class="sim-lineup-meta">
@@ -1370,21 +1396,30 @@ function prepararVistaPartidoCopa() {
     simVelocidadMult = 1;
 
     window.simCambiarTabPreviaMobile = function(tab) {
+        const layout = document.querySelector('.sim-match-layout');
         const colUser = document.getElementById('col-previa-user');
         const colRival = document.getElementById('col-previa-rival');
+        const btnCancha = document.getElementById('tab-btn-cancha');
         const btnUser = document.getElementById('tab-btn-user');
         const btnRival = document.getElementById('tab-btn-rival');
-        if (!colUser || !colRival) return;
+        if (layout) {
+            layout.classList.remove('previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
+        }
+        [btnCancha, btnRival, btnUser].forEach(b => b && b.classList.remove('active'));
+        if (colUser) colUser.classList.remove('mobile-active');
+        if (colRival) colRival.classList.remove('mobile-active');
+
         if (tab === 'user') {
-            colUser.classList.add('mobile-active');
-            colRival.classList.remove('mobile-active');
+            if (layout) layout.classList.add('previa-tab-user');
+            if (colUser) colUser.classList.add('mobile-active');
             if (btnUser) btnUser.classList.add('active');
-            if (btnRival) btnRival.classList.remove('active');
-        } else {
-            colRival.classList.add('mobile-active');
-            colUser.classList.remove('mobile-active');
+        } else if (tab === 'rival') {
+            if (layout) layout.classList.add('previa-tab-rival');
+            if (colRival) colRival.classList.add('mobile-active');
             if (btnRival) btnRival.classList.add('active');
-            if (btnUser) btnUser.classList.remove('active');
+        } else {
+            if (layout) layout.classList.add('previa-tab-cancha');
+            if (btnCancha) btnCancha.classList.add('active');
         }
     };
     if (simOnResize) {
@@ -2061,6 +2096,7 @@ window.iniciarSimulacionEnVivo = function() {
         }
     };
 
+    document.querySelector('.sim-match-layout')?.classList.remove('is-previa-state', 'previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
     const timeline = document.getElementById('sim-events-timeline');
     if (timeline) {
         timeline.innerHTML = '';
@@ -2476,6 +2512,7 @@ window.iniciarSimulacionEnVivo = function() {
             timeline.classList.remove('has-lineups-previa');
             const wrapper = timeline.closest('.sim-events-wrapper');
             if (wrapper) wrapper.classList.remove('has-lineups-previa');
+            document.querySelector('.sim-match-layout')?.classList.remove('is-previa-state', 'previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
         }
         const row = document.createElement('div');
         row.className = `sim-event-row ${tipo}`;
@@ -3739,25 +3776,7 @@ function finalizarPartidoCopa(golesUser, golesRival) {
     }
     simSaltadorActivo = null;
     simVelocidadMult = 1;
-
-    window.simCambiarTabPreviaMobile = function(tab) {
-        const colUser = document.getElementById('col-previa-user');
-        const colRival = document.getElementById('col-previa-rival');
-        const btnUser = document.getElementById('tab-btn-user');
-        const btnRival = document.getElementById('tab-btn-rival');
-        if (!colUser || !colRival) return;
-        if (tab === 'user') {
-            colUser.classList.add('mobile-active');
-            colRival.classList.remove('mobile-active');
-            if (btnUser) btnUser.classList.add('active');
-            if (btnRival) btnRival.classList.remove('active');
-        } else {
-            colRival.classList.add('mobile-active');
-            colUser.classList.remove('mobile-active');
-            if (btnRival) btnRival.classList.add('active');
-            if (btnUser) btnUser.classList.remove('active');
-        }
-    };
+    document.querySelector('.sim-match-layout')?.classList.remove('is-previa-state', 'previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
     if (simOnResize) {
         window.removeEventListener('resize', simOnResize);
         simOnResize = null;
@@ -7126,44 +7145,77 @@ function renderizarHubLigaTemporada(liga) {
             const eqLocal = esLocal ? userData : rivalData;
             const eqVis = esLocal ? rivalData : userData;
 
+            const yaSimuloHoy = localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10);
+            const simTodoTitle = yaSimuloHoy
+                ? 'Ya usaste tu simulación rápida diaria de hoy (1 liga por día)'
+                : 'Simular las fechas restantes automáticamente (1 vez al día · Máx 5 SP)';
+            const userOvrBanner = userData ? userData.ovr : calcularOvrEquipoOnce();
+
             bannerPartidoHTML = `
                 <div class="lt-match-banner">
-                    <div class="lt-match-top-row">
-                        <span class="lt-fecha-pill"><i class="ph-bold ph-calendar-blank"></i> FECHA ${liga.fechaActual} DE ${liga.totalFechas}</span>
-                        <span class="lt-match-status-tag">PRÓXIMO PARTIDO</span>
-                    </div>
+                    <div class="lt-match-banner-desk">
+                        <div class="lt-match-top-row">
+                            <span class="lt-fecha-pill"><i class="ph-bold ph-calendar-blank"></i> FECHA ${liga.fechaActual} DE ${liga.totalFechas}</span>
+                            <span class="lt-match-status-tag">PRÓXIMO PARTIDO</span>
+                        </div>
 
-                    <div class="lt-match-clash">
-                        <div class="lt-match-team">
-                            <div class="lt-team-shield-box ${eqLocal.esUsuario ? 'local' : 'rival'}">
-                                <img src="${obtenerUrlEscudo(eqLocal.escudo)}" class="sim-team-shield" alt="${eqLocal.nombre}">
+                        <div class="lt-match-clash">
+                            <div class="lt-match-team">
+                                <div class="lt-team-shield-box ${eqLocal.esUsuario ? 'local' : 'rival'}">
+                                    <img src="${obtenerUrlEscudo(eqLocal.escudo)}" class="sim-team-shield" alt="${eqLocal.nombre}">
+                                </div>
+                                <div class="lt-match-team-text">
+                                    <strong>${eqLocal.nombre}</strong>
+                                    <span>${eqLocal.esUsuario ? 'TU EQUIPO' : 'LOCAL'} · GRL ${eqLocal.ovr}</span>
+                                </div>
                             </div>
-                            <div class="lt-match-team-text">
-                                <strong>${eqLocal.nombre}</strong>
-                                <span>${eqLocal.esUsuario ? 'TU EQUIPO' : 'LOCAL'} · GRL ${eqLocal.ovr}</span>
+
+                            <div class="lt-match-vs-badge">VS</div>
+
+                            <div class="lt-match-team">
+                                <div class="lt-team-shield-box ${eqVis.esUsuario ? 'local' : 'rival'}">
+                                    <img src="${obtenerUrlEscudo(eqVis.escudo)}" class="sim-team-shield" alt="${eqVis.nombre}">
+                                </div>
+                                <div class="lt-match-team-text">
+                                    <strong>${eqVis.nombre}</strong>
+                                    <span>${eqVis.esUsuario ? 'TU EQUIPO' : 'VISITANTE'} · GRL ${eqVis.ovr}</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="lt-match-vs-badge">VS</div>
-
-                        <div class="lt-match-team">
-                            <div class="lt-team-shield-box ${eqVis.esUsuario ? 'local' : 'rival'}">
-                                <img src="${obtenerUrlEscudo(eqVis.escudo)}" class="sim-team-shield" alt="${eqVis.nombre}">
-                            </div>
-                            <div class="lt-match-team-text">
-                                <strong>${eqVis.nombre}</strong>
-                                <span>${eqVis.esUsuario ? 'TU EQUIPO' : 'VISITANTE'} · GRL ${eqVis.ovr}</span>
-                            </div>
+                        <div class="lt-match-actions-bar">
+                            <button type="button" class="lt-btn-play-match" onclick="jugarPartidoFechaLiga()">
+                                JUGAR FECHA
+                            </button>
+                            <button type="button" class="lt-btn-sim-all ${yaSimuloHoy ? 'disabled' : ''}" onclick="simularTemporadaCompleta()" title="${simTodoTitle}" style="${yaSimuloHoy ? 'opacity:0.5; filter:grayscale(0.6);' : ''}">
+                                Simular Todo
+                            </button>
                         </div>
                     </div>
 
-                    <div class="lt-match-actions-bar">
-                        <button type="button" class="lt-btn-play-match" onclick="jugarPartidoFechaLiga()">
-                            JUGAR FECHA
-                        </button>
-                        <button type="button" class="lt-btn-sim-all ${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'disabled' : ''}" onclick="simularTemporadaCompleta()" title="${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'Ya usaste tu simulación rápida diaria de hoy (1 liga por día)' : 'Simular las fechas restantes automáticamente (1 vez al día · Máx 5 SP)'}" style="${(localStorage.getItem('ev_simular_todo_diario_' + getUserId()) === new Date().toISOString().slice(0, 10)) ? 'opacity:0.5; filter:grayscale(0.6);' : ''}">
-                            Simular Todo
-                        </button>
+                    <div class="lt-match-banner-mob">
+                        <div class="lt-mob-match-top">
+                            <span class="lt-mob-fecha-txt">FECHA ${liga.fechaActual} DE ${liga.totalFechas} · PRÓXIMO PARTIDO</span>
+                            <button type="button" class="lt-mob-sim-link ${yaSimuloHoy ? 'disabled' : ''}" onclick="simularTemporadaCompleta()" title="${simTodoTitle}">
+                                Simular todo <i class="ph-bold ph-caret-right"></i>
+                            </button>
+                        </div>
+                        <div class="lt-mob-match-main">
+                            <div class="lt-mob-match-info">
+                                <div class="lt-mob-shields">
+                                    <img src="${obtenerUrlEscudo(eqLocal.escudo)}" class="lt-mob-shield ${eqLocal.esUsuario ? 'is-user' : ''}" alt="${eqLocal.nombre}">
+                                    <span class="lt-mob-vs">vs</span>
+                                    <img src="${obtenerUrlEscudo(eqVis.escudo)}" class="lt-mob-shield ${eqVis.esUsuario ? 'is-user' : ''}" alt="${eqVis.nombre}">
+                                </div>
+                                <div class="lt-mob-rival-meta">
+                                    <strong>${rivalData.nombre}</strong>
+                                    <span>Tu GRL ${userOvrBanner} · Rival GRL ${rivalData.ovr}</span>
+                                </div>
+                            </div>
+                            <button type="button" class="lt-btn-play-match lt-mob-play-cta" onclick="jugarPartidoFechaLiga()">
+                                JUGAR
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -7290,7 +7342,10 @@ function renderizarHubLigaTemporada(liga) {
                 <img src="${flagUrl}" alt="${liga.nombre}" class="lt-header-img">
                 <div class="lt-header-info">
                     <h2>${liga.nombre}</h2>
-                    <p>Fecha <b style="color:#38bdf8;">${Math.min(liga.fechaActual, liga.totalFechas)} de ${liga.totalFechas}</b> · Todos contra todos</p>
+                    <p>
+                        <span class="lt-header-sub-desk">Fecha <b style="color:#38bdf8;">${Math.min(liga.fechaActual, liga.totalFechas)} de ${liga.totalFechas}</b> · Todos contra todos</span>
+                        <span class="lt-header-sub-mob">${liga.tabla.length} Clubes · Todos contra todos</span>
+                    </p>
                 </div>
             </div>
             <button type="button" class="lt-btn-reiniciar-header" onclick="abandonarLigaTemporada()" title="Reiniciar temporada o elegir otra liga">
@@ -7350,7 +7405,7 @@ window.jugarPartidoFechaLiga = function() {
     torneoEstado = {
         tier: 'liga_temporada',
         config: {
-            nombre: `${liga.nombre} · Fecha ${liga.fechaActual}`,
+            nombre: liga.nombre,
             premioSP: 2
         },
         rondaIdx: 0,
@@ -7472,25 +7527,7 @@ function procesarFinDePartidoLiga(golesUser, golesRival) {
     }
     simSaltadorActivo = null;
     simVelocidadMult = 1;
-
-    window.simCambiarTabPreviaMobile = function(tab) {
-        const colUser = document.getElementById('col-previa-user');
-        const colRival = document.getElementById('col-previa-rival');
-        const btnUser = document.getElementById('tab-btn-user');
-        const btnRival = document.getElementById('tab-btn-rival');
-        if (!colUser || !colRival) return;
-        if (tab === 'user') {
-            colUser.classList.add('mobile-active');
-            colRival.classList.remove('mobile-active');
-            if (btnUser) btnUser.classList.add('active');
-            if (btnRival) btnRival.classList.remove('active');
-        } else {
-            colRival.classList.add('mobile-active');
-            colUser.classList.remove('mobile-active');
-            if (btnRival) btnRival.classList.add('active');
-            if (btnUser) btnUser.classList.remove('active');
-        }
-    };
+    document.querySelector('.sim-match-layout')?.classList.remove('is-previa-state', 'previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
     if (simOnResize) {
         window.removeEventListener('resize', simOnResize);
         simOnResize = null;
