@@ -433,7 +433,7 @@ function renderizarIndicadorActividadVivo() {
             pcWrap.style.display = 'none';
             pcWrap.classList.remove('is-live');
         } else {
-            pcTxt.textContent = `${n} en línea ahora`;
+            pcTxt.textContent = `${n} en línea`;
             pcWrap.classList.add('is-live');
             pcWrap.style.display = 'inline-flex';
         }
