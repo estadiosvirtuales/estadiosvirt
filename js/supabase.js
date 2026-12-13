@@ -401,15 +401,12 @@ async function registrarUsuarioEnSupabase(user) {
 }
 
 // ========================================================
-// 🟢 PRESENCIA GLOBAL Y ACTIVIDAD DINÁMICA (UMBRAL INTELIGENTE)
+// 🟢 PRESENCIA GLOBAL EN LÍNEA (VISIBLE SOLO CON MÁS DE 5 EN LÍNEA)
 // ========================================================
-const EV_ONLINE_UMBRAL_MIN = 5;
+const EV_ONLINE_UMBRAL_MIN = 6; // Más de 5 jugadores simultáneos en línea
 var _evPresenceGlobalChannel = null;
-var _evActividadRefreshTimer = null;
 window._evActividadEstado = {
     online: 0,
-    activosHoy: 0,
-    activosSemana: 0,
     inicializado: false
 };
 
@@ -426,36 +423,18 @@ function _obtenerClaveSesionPresencia() {
 function renderizarIndicadorActividadVivo() {
     const st = window._evActividadEstado || {};
     const online = Number(st.online || 0);
-    const activosHoy = Number(st.activosHoy || 0);
-    const activosSemana = Number(st.activosSemana || 0);
-
-    let textoPc = '';
-    let textoMob = '';
-    let esOnlineVivo = false;
-
-    if (online >= EV_ONLINE_UMBRAL_MIN) {
-        const n = online.toLocaleString('es-AR');
-        textoPc = `${n} en línea ahora`;
-        textoMob = `${n} en línea`;
-        esOnlineVivo = true;
-    } else if (activosHoy >= EV_ONLINE_UMBRAL_MIN) {
-        const n = activosHoy.toLocaleString('es-AR');
-        textoPc = `${n} jugadores hoy`;
-        textoMob = `${n} hoy`;
-    } else if (activosSemana >= 10) {
-        const n = activosSemana.toLocaleString('es-AR');
-        textoPc = `${n} jugadores esta semana`;
-        textoMob = `${n} esta sem.`;
-    }
+    const mostrar = online >= EV_ONLINE_UMBRAL_MIN;
+    const n = mostrar ? online.toLocaleString('es-AR') : '';
 
     const pcWrap = document.getElementById('sg2-hub-live-activity');
     const pcTxt = document.getElementById('sg2-hub-live-activity-txt');
     if (pcWrap && pcTxt) {
-        if (!textoPc) {
+        if (!mostrar) {
             pcWrap.style.display = 'none';
+            pcWrap.classList.remove('is-live');
         } else {
-            pcTxt.textContent = textoPc;
-            pcWrap.classList.toggle('is-live', esOnlineVivo);
+            pcTxt.textContent = `${n} en línea ahora`;
+            pcWrap.classList.add('is-live');
             pcWrap.style.display = 'inline-flex';
         }
     }
@@ -464,57 +443,22 @@ function renderizarIndicadorActividadVivo() {
     const mobTxt = document.getElementById('sg2-mob-live-activity-txt');
     const mobBar = document.getElementById('sg2-mobile-quick-stats');
     if (mobWrap && mobTxt) {
-        if (!textoMob) {
+        if (!mostrar) {
             mobWrap.style.display = 'none';
+            mobWrap.classList.remove('is-live');
             if (mobBar) mobBar.classList.remove('has-live');
         } else {
-            mobTxt.textContent = textoMob;
-            mobWrap.classList.toggle('is-live', esOnlineVivo);
+            mobTxt.textContent = `${n} en línea`;
+            mobWrap.classList.add('is-live');
             mobWrap.style.display = 'flex';
             if (mobBar) mobBar.classList.add('has-live');
         }
     }
 }
 
-async function actualizarContadoresActividadSupabase() {
-    if (!supabaseClient) return;
-    try {
-        const argDate = (typeof obtenerFechaArgentina === 'function')
-            ? obtenerFechaArgentina(0)
-            : new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
-        const startTodayIso = new Date(argDate + 'T00:00:00-03:00').toISOString();
-        const weekAgoIso = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-
-        const [resHoy, resSem] = await Promise.all([
-            supabaseClient
-                .from('perfiles')
-                .select('id_usuario', { count: 'exact', head: true })
-                .gte('updated_at', startTodayIso),
-            supabaseClient
-                .from('perfiles')
-                .select('id_usuario', { count: 'exact', head: true })
-                .gte('updated_at', weekAgoIso)
-        ]);
-
-        if (!resHoy.error && typeof resHoy.count === 'number') {
-            window._evActividadEstado.activosHoy = resHoy.count;
-        }
-        if (!resSem.error && typeof resSem.count === 'number') {
-            window._evActividadEstado.activosSemana = resSem.count;
-        }
-        renderizarIndicadorActividadVivo();
-    } catch (_) {}
-}
-
 function iniciarPresenciaGlobalActividad() {
     if (!supabaseClient || window._evActividadEstado.inicializado) return;
     window._evActividadEstado.inicializado = true;
-
-    actualizarContadoresActividadSupabase();
-    if (_evActividadRefreshTimer) clearInterval(_evActividadRefreshTimer);
-    _evActividadRefreshTimer = setInterval(() => {
-        if (!document.hidden) actualizarContadoresActividadSupabase();
-    }, 180000);
 
     try {
         const tabKey = _obtenerClaveSesionPresencia();
