@@ -16,9 +16,9 @@ const OUTPUT_DIR = fs.existsSync("E:\\Google earth studio\\videos para mostrar")
     ? "E:\\Google earth studio\\videos para mostrar\\PROMOS 2.0\\VIRAL-01-TRAMPA-EGO"
     : path.join(ROOT_DIR, 'videos_output', 'PROMOS 2.0', 'VIRAL-01-TRAMPA-EGO');
 
-const VIDEO_1_MONUMENTAL = "E:\\Google earth studio\\Argentina\\Subidos\\A\\Monumental(listo)\\Nuevo\\Estadio Mas Monumental_River Plate.mp4";
-const VIDEO_2_ETIHAD     = "E:\\Google earth studio\\Inglaterra\\Bloque A\\Etihad Stadium_ Manchester City.mp4";
-const VIDEO_3_BEIRA_RIO  = "E:\\Google earth studio\\Brasil\\Estadio Beira-Rio_ Internacional.mp4";
+const VIDEO_1_BOMBONERA   = "E:\\Google earth studio\\Argentina\\Subidos\\A\\Bombonera(listo)\\Bombonera(listo)\\bombonera.mp4";
+const VIDEO_2_OLD_TRAFFORD = "E:\\Google earth studio\\Inglaterra\\Bloque A\\Old Trafford_ Manchester United.mp4";
+const VIDEO_3_BEIRA_RIO    = "E:\\Google earth studio\\Brasil\\Estadio Beira-Rio_ Internacional.mp4";
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
@@ -181,46 +181,45 @@ async function capturarMapaLeaflet(browser, lat, lng, zoom = 14) {
 //   - 16.4 - 22.0s (5.6s): Fondo arena oscuro con bokeh del Beira-Rio para el giro Sobre Élite + 4-3-3
 // ============================================================================
 async function generarBaseVideos3D(tempBaseMp4) {
-    console.log('🎥 Preparando base cinemática 9:16 (Monumental 2026 + Etihad + Beira-Rio 3D)...');
-    for (const v of [VIDEO_1_MONUMENTAL, VIDEO_2_ETIHAD, VIDEO_3_BEIRA_RIO]) {
+    console.log('🎥 Preparando base cinemática 9:16 (La Bombonera + Old Trafford + Beira-Rio 3D)...');
+    for (const v of [VIDEO_1_BOMBONERA, VIDEO_2_OLD_TRAFFORD, VIDEO_3_BEIRA_RIO]) {
         if (!fs.existsSync(v)) throw new Error(`Falta video aéreo: ${v}`);
     }
 
-    // Cada estadio ocupa 1080x760 centrado en y=450 (enorme, inmersivo, 100% del estadio visible sin cortar bordes!)
-    // sobre un fondo blur cinemático del mismo clip en movimiento (0 barras negras!)
     const filter = [
-        // Clip 1 (0.0 - 5.2s): Monumental 2026 (bokeh rápido 270x480 -> idéntico y 10x más rápido!)
-        `[0:v]trim=start=8.5:duration=5.2,setpts=PTS-STARTPTS,fps=30,split=2[m1_bg][m1_fg]`,
+        // Clip 1 (0.0 - 5.2s): La Bombonera (t=7.0..12.2s, ángulo aéreo abierto perfecto sin watermark Google Earth)
+        `[0:v]fps=30,crop=iw*0.84:ih*0.80:iw*0.08:ih*0.04,split=2[m1_bg][m1_fg]`,
         `[m1_bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale=1080:1920:flags=bilinear,eq=brightness=-0.26:saturation=0.95[m1_b]`,
         `[m1_fg]scale=1080:760:force_original_aspect_ratio=increase,crop=1080:760,eq=contrast=1.06:saturation=1.10[m1_f]`,
-        `[m1_b][m1_f]overlay=0:450,setsar=1[c1]`,
+        `[m1_b][m1_f]overlay=0:450,setsar=1,trim=duration=5.2,setpts=PTS-STARTPTS[c1]`,
 
-        // Clip 2 (5.2 - 10.4s): Etihad Stadium (crop limpio sin watermark Google Earth!)
-        `[1:v]trim=start=4.0:duration=5.2,setpts=PTS-STARTPTS,fps=30,crop=iw*0.84:ih*0.80:iw*0.04:ih*0.04,split=2[m2_bg][m2_fg]`,
+        // Clip 2 (5.2 - 10.4s): Old Trafford (t=12.0..17.2s, toma aérea épica sin watermark ni spoiler frontal)
+        `[1:v]fps=30,crop=iw*0.84:ih*0.80:iw*0.08:ih*0.04,split=2[m2_bg][m2_fg]`,
         `[m2_bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale=1080:1920:flags=bilinear,eq=brightness=-0.28:saturation=0.95[m2_b]`,
         `[m2_fg]scale=1080:760:force_original_aspect_ratio=increase,crop=1080:760,eq=contrast=1.06:saturation=1.10[m2_f]`,
-        `[m2_b][m2_f]overlay=0:450,setsar=1[c2]`,
+        `[m2_b][m2_f]overlay=0:450,setsar=1,trim=duration=5.2,setpts=PTS-STARTPTS[c2]`,
 
         // Clip 3 (10.4 - 16.4s): Beira-Rio 3D (LA TRAMPA — techo blanco futurista junto al lago!)
-        `[2:v]trim=start=3.0:duration=6.0,setpts=PTS-STARTPTS,fps=30,split=2[m3_bg][m3_fg]`,
+        `[2:v]fps=30,split=2[m3_bg][m3_fg]`,
         `[m3_bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale=1080:1920:flags=bilinear,eq=brightness=-0.26:saturation=0.95[m3_b]`,
         `[m3_fg]scale=1080:760:force_original_aspect_ratio=increase,crop=1080:760,eq=contrast=1.06:saturation=1.10[m3_f]`,
-        `[m3_b][m3_f]overlay=0:450,setsar=1[c3]`,
+        `[m3_b][m3_f]overlay=0:450,setsar=1,trim=duration=6.0,setpts=PTS-STARTPTS[c3]`,
 
-        // Clip 4 (16.4 - 22.0s): Fondo bokeh oscuro cinemático del Monumental para el giro Sobre Élite + 4-3-3
-        `[0:v]trim=start=18.5:duration=5.6,setpts=PTS-STARTPTS,fps=30,scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=7:2,scale=1080:1920:flags=bilinear,eq=brightness=-0.42:saturation=0.80,setsar=1[c4]`,
+        // Clip 4 (16.4 - 22.0s): Fondo bokeh oscuro cinemático de Old Trafford para el giro Sobre Élite + 4-3-3
+        `[3:v]fps=30,crop=iw*0.84:ih*0.80:iw*0.08:ih*0.04,scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=7:2,scale=1080:1920:flags=bilinear,eq=brightness=-0.42:saturation=0.80,setsar=1,trim=duration=5.6,setpts=PTS-STARTPTS[c4]`,
 
         `[c1][c2][c3][c4]concat=n=4:v=1:a=0,format=yuv420p[vout]`
     ].join(';');
 
     await runFFmpeg([
         '-y',
-        '-i', VIDEO_1_MONUMENTAL,
-        '-i', VIDEO_2_ETIHAD,
-        '-i', VIDEO_3_BEIRA_RIO,
+        '-ss', '7.0',  '-t', '5.5', '-i', VIDEO_1_BOMBONERA,
+        '-ss', '12.0', '-t', '5.5', '-i', VIDEO_2_OLD_TRAFFORD,
+        '-ss', '3.0',  '-t', '6.3', '-i', VIDEO_3_BEIRA_RIO,
+        '-ss', '18.0', '-t', '5.9', '-i', VIDEO_2_OLD_TRAFFORD,
         '-filter_complex', filter,
         '-map', '[vout]',
-        '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
+        '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16',
         '-pix_fmt', 'yuv420p',
         tempBaseMp4
     ], 'Base 3D Viral 01');
@@ -466,7 +465,7 @@ function buildHTML(assets) {
                 </g>
             </svg>
             <div id="map-top" class="map-top-badge">🎯 ¡A 75 METROS! · +4.980 PTS</div>
-            <div id="map-bot" class="map-bot-badge">📍 Belgrano, Buenos Aires · MÂS MONUMENTAL</div>
+            <div id="map-bot" class="map-bot-badge">📍 La Boca, Argentina · LA BOMBONERA</div>
         </div>
     </div>
 
@@ -578,7 +577,7 @@ const ROUNDS = [
         promptTxt: '¿Arrancamos fácil? 👀',
         map: 'm1', pinX: 496, pinY: 180,
         topTxt: '🎯 ¡A 75 METROS! · +4.980 PTS',
-        botTxt: '📍 Belgrano, Argentina · MÂS MONUMENTAL'
+        botTxt: '📍 La Boca, Argentina · LA BOMBONERA'
     },
     {
         t0: 5.2, tRev: 8.2, t1: 10.4,
@@ -588,7 +587,7 @@ const ROUNDS = [
         promptTxt: '3 segundos para sacarlo… ⏱️',
         map: 'm2', pinX: 512, pinY: 174,
         topTxt: '🎯 ¡A 170 METROS! · +4.940 PTS',
-        botTxt: '📍 Mánchester, Inglaterra · ETIHAD STADIUM'
+        botTxt: '📍 Mánchester, Inglaterra · OLD TRAFFORD'
     },
     {
         t0: 10.4, tRev: 13.8, t1: 16.4,
@@ -789,9 +788,9 @@ No me esperaba lo que me tiró el sobre después de sacar los 3 💀🃏 ¿Adivi
 
 🎙️ GUION NATURAL DE 22 SEGUNDOS (POR SI GRABÁS TU VOZ REAL EN TIKTOK / CAPCUT):
 [00-03s] "Te apuesto a que fallás el tercer estadio. Arrancamos fácil, tenés tres segundos…"
-[03-05s] "Sí, obvio, el Monumental, 75 metros."
+[03-05s] "Sí, obvio, La Bombonera, 75 metros."
 [05-08s] "Vamos con el segundo, nivel medio, si sabés de fútbol lo sacás al toque…"
-[08-10s] "Etihad Stadium del City, bien."
+[08-10s] "Old Trafford del United, bien."
 [10-14s] "Ahora el tercero… pista: NO es en Europa ni en Qatar, mirá ese techo…"
 [14-16s] "¡El Beira-Rio de Porto Alegre, hermano!"
 [16-20s] "Y mirá la locura: por pasar los 14 mil puntos me tiró un sobre y me salió Mbappé 96…"
@@ -840,9 +839,9 @@ async function main() {
 
     try {
         await generarBaseVideos3D(tempBaseMp4);
-        console.log('🗺️  Capturando 3 mapas Leaflet reales (Monumental, Etihad, Beira-Rio)...');
-        assets.map1 = await capturarMapaLeaflet(browser, -34.5453, -58.4497, 15);
-        assets.map2 = await capturarMapaLeaflet(browser, 53.4831, -2.2004, 15);
+        console.log('🗺️  Capturando 3 mapas Leaflet reales (La Bombonera, Old Trafford, Beira-Rio)...');
+        assets.map1 = await capturarMapaLeaflet(browser, -34.6356, -58.3647, 15);
+        assets.map2 = await capturarMapaLeaflet(browser, 53.4631, -2.2913, 15);
         assets.map3 = await capturarMapaLeaflet(browser, -30.0656, -51.2358, 14);
         console.log('   ✅ Los 3 mapas Leaflet listos.');
 
@@ -922,14 +921,15 @@ async function main() {
                 try {
                     const cdp = await page.createCDPSession();
                     await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-                    const getHoldKey = (t) => {
-                        // Durante los 3 segundos de adivinanza solo rebota 0.28s en cada cambio de número (el resto del segundo el overlay es 100% estático mientras el video 3D sigue a 30fps!)
-                        if (t < 3.00) { const s = t % 1.0; if (s > 0.28) return 'r1_cd_' + Math.floor(t); }
+                    const getHoldKey = (t, f) => {
+                        // El video aéreo 3D de fondo SIEMPRE va a 30fps fluidos; optimizamos la capa PNG de texto/UI:
+                        if (t < 3.00) { const s = t % 1.0; return s > 0.24 ? 'r1_cd_' + Math.floor(t) : 'r1_p_' + (f >> 1); }
                         if (t >= 3.55 && t < 5.20)  return 'r1_hold';
-                        if (t >= 5.20 && t < 8.20) { const lt = t - 5.20; if ((lt % 1.0) > 0.28) return 'r2_cd_' + Math.floor(lt); }
+                        if (t >= 5.20 && t < 8.20) { const lt = t - 5.20; return (lt % 1.0) > 0.24 ? 'r2_cd_' + Math.floor(lt) : 'r2_p_' + (f >> 1); }
                         if (t >= 8.75 && t < 10.40) return 'r2_hold';
-                        if (t >= 10.40 && t < 13.80) { const lt = t - 10.40; const step = 3.4 / 3; if ((lt % step) > 0.28) return 'r3_cd_' + Math.floor(lt / step); }
+                        if (t >= 10.40 && t < 13.80) { const lt = t - 10.40; const step = 3.4 / 3; return (lt % step) > 0.24 ? 'r3_cd_' + Math.floor(lt / step) : 'r3_p_' + (f >> 1); }
                         if (t >= 14.35 && t < 16.40) return 'r3_hold';
+                        if (t >= 16.40 && t < 17.90) return 'pack_s_' + (f >> 1);
                         if (t >= 18.40 && t < 19.70) return 'card_hold';
                         if (t >= 20.55 && t <= 22.00) return 'pitch_hold';
                         return null;
@@ -937,7 +937,7 @@ async function main() {
                     let lastKey = null, lastBuf = null;
                     for (let f = 0; f < TOTAL_FRAMES; f++) {
                         const t = f / FPS;
-                        const hk = getHoldKey(t);
+                        const hk = getHoldKey(t, f);
                         let pngBuf;
                         if (hk && hk === lastKey && lastBuf) {
                             pngBuf = lastBuf;
