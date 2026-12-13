@@ -4000,16 +4000,13 @@ window.cambiarApodoDesdePantallaFinal = async function() {
     showToast(`¡Récord actualizado a nombre de ${nuevo}! 🎉`, 'ph-check-circle', 'success');
 };
 function calcularDistanciaHaversine(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-function compartirResultado(){const msg=`⚽ ¡Hice ${guessrPuntosTotales} puntos en StadiumGuessr | Estadios Virtuales! 🌍✈️ ¿Podés superarme?`;if(navigator.share)navigator.share({title:'StadiumGuessr',text:msg,url:location.href}).catch(()=>{});else{navigator.clipboard.writeText(`${msg} ${location.href}`).then(()=>showToast('¡Resultado copiado!')).catch(()=>showToast(`Puntaje: ${guessrPuntosTotales} pts`));}}
+function compartirResultado(){const esEn=typeof window.evIsEn==='function'&&window.evIsEn();const msg=esEn?`⚽ I scored ${guessrPuntosTotales.toLocaleString('en-US')} points in StadiumGuessr | Estadios Virtuales! 🌍✈️ Can you beat me?`:`⚽ ¡Hice ${guessrPuntosTotales} puntos en StadiumGuessr | Estadios Virtuales! 🌍✈️ ¿Podés superarme?`;const urlShare=esEn?'https://www.estadiosvirtuales.com/?lang=en':location.href;if(navigator.share)navigator.share({title:'StadiumGuessr',text:msg,url:urlShare}).catch(()=>{});else{navigator.clipboard.writeText(`${msg} ${urlShare}`).then(()=>showToast('¡Resultado copiado!')).catch(()=>showToast(`${esEn?'Score':'Puntaje'}: ${guessrPuntosTotales} pts`));}}
 
 function compartirRetoDiarioWordle() {
+    const esEn = typeof window.evIsEn === 'function' && window.evIsEn();
     const fechaText = (typeof obtenerFechaVisualArgentina === 'function')
         ? obtenerFechaVisualArgentina(0)
         : (() => { const hoy = new Date(); return String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0'); })();
-    
-    let texto = `🏟️ Reto Diario · StadiumGuessr 🌍\n`;
-    texto += `📅 ${fechaText}\n`;
-    texto += `🏆 Puntaje: ${guessrPuntosTotales.toLocaleString('es-AR')} / 25.000 pts\n\n`;
 
     let emojisRondas = '';
     guessrHistorialRondas.forEach(ronda => {
@@ -4019,13 +4016,24 @@ function compartirRetoDiarioWordle() {
         else emojisRondas += '🟥 ';                           // Fuera del estadio
     });
 
-    texto += emojisRondas.trim() + `\n\n👀 ¿Te da para ganarme o vas a arrugar?\n⚽ Desafiame acá: estadiosvirtuales.com`;
+    let texto;
+    if (esEn) {
+        texto = `🏟️ Daily Challenge · StadiumGuessr 🌍\n`;
+        texto += `📅 ${fechaText}\n`;
+        texto += `🏆 Score: ${guessrPuntosTotales.toLocaleString('en-US')} / 25,000 pts\n\n`;
+        texto += emojisRondas.trim() + `\n\n👀 Can you beat my score today?\n⚽ Play free: estadiosvirtuales.com/?lang=en`;
+    } else {
+        texto = `🏟️ Reto Diario · StadiumGuessr 🌍\n`;
+        texto += `📅 ${fechaText}\n`;
+        texto += `🏆 Puntaje: ${guessrPuntosTotales.toLocaleString('es-AR')} / 25.000 pts\n\n`;
+        texto += emojisRondas.trim() + `\n\n👀 ¿Te da para ganarme o vas a arrugar?\n⚽ Desafiame acá: estadiosvirtuales.com`;
+    }
 
     if (navigator.share) {
         navigator.share({
-            title: 'StadiumGuessr - Reto Diario',
+            title: esEn ? 'StadiumGuessr - Daily Challenge' : 'StadiumGuessr - Reto Diario',
             text: texto,
-            url: 'https://www.estadiosvirtuales.com'
+            url: esEn ? 'https://www.estadiosvirtuales.com/?lang=en' : 'https://www.estadiosvirtuales.com'
         }).then(() => {
             showToast("¡Reto compartido exitosamente! 🚀", "ph-share-network", "success");
         }).catch(err => {
