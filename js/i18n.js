@@ -651,7 +651,385 @@
         '🎯 ¡Desafío 24hs iniciado! Jugá tus 5 canchas para generar el link.':
             '🎯 24h Challenge started! Play 5 stadiums to generate your link.',
         'Video de este estadio no disponible.': 'Video for this stadium is unavailable.',
-        'Error de conexión.': 'Connection error.'
+        'Error de conexión.': 'Connection error.',
+
+        // =====================================================================
+        // FASE 2: MODO CARRERA COMPLETO (PIZARRA, LIGAS, COPAS, SIMULADOR, CAMPEONES)
+        // =====================================================================
+        'MODO': 'CAREER',
+        'CARRERA': 'MODE',
+        'PIZARRA': 'TACTICS',
+        'TÁCTICA': 'BOARD',
+        'Tu Once Inicial': 'Your Starting XI',
+        'Tu Once': 'Your XI',
+        'GRL': 'OVR',
+        'GRL EQUIPO': 'TEAM OVR',
+        'QUÍMICA': 'CHEMISTRY',
+        'SP DISP.': 'AVAIL. SP',
+        'TÍTULOS': 'TITLES',
+        'Elegir escudo de tu equipo': 'Choose your club crest',
+        'GRL Promedio de tu Once Titular (con bonus de química global)': 'Average OVR of your Starting XI (with chemistry bonus)',
+        'Promedio por líneas tácticas': 'Average rating by tactical line',
+        'Defensa y Arquero': 'Defense & Goalkeeper',
+        'Mediocampo': 'Midfield',
+        'Delantera': 'Attack',
+        'Química de Equipo (Líneas tácticas y rombos por jugador)': 'Team Chemistry (tactical links & player diamonds)',
+        'Puntos de Habilidad disponibles para entrenar jugadores': 'Skill Points available to train players',
+        'Cambiar formación táctica': 'Switch tactical formation',
+        'Autocompletar con tus mejores jugadores': 'Auto-fill with your highest-rated players',
+        'Personalizar mi carta': 'Customize my card',
+        'Mi Carta': 'My Card',
+        'Vaciar cancha': 'Clear pitch',
+        'Vacante': 'Empty',
+        'Elegir Director Técnico': 'Choose Manager',
+        'Quitar titular': 'Remove starter',
+        'Quitar DT': 'Remove Manager',
+        'Quitar capitanía': 'Remove captaincy',
+        'Nombrar Capitán (C)': 'Make Captain (C)',
+        'Elegí un futbolista para': 'Choose a player for',
+        'Tocá un titular para': 'Tap a starter to',
+        'Es Director Técnico (solo asignable en slot DT)': 'Manager card (only assignable in the Manager slot)',
+        'NIVEL 4 REQUERIDO': 'LEVEL 4 REQUIRED',
+        'Subí al Nivel 4 para desbloquear este modo': 'Reach Level 4 to unlock this mode',
+        '¡Este futbolista ya alcanzó el tope de 99 GRL! 👑': 'This player has reached the 99 OVR cap! 👑',
+        'El Director Técnico no puede ser el Capitán del equipo. 📋': 'The Manager cannot be the Team Captain. 📋',
+        'Un Director Técnico no puede ser el Capitán de campo. 📋': 'A Manager cannot be the on-pitch Captain. 📋',
+        'Capitán desmarcado.': 'Captain removed.',
+        'Tocá primero una posición en la cancha o el DT para ubicarlo.': 'Tap a pitch position or the Manager slot first.',
+        'Puesto liberado.': 'Position cleared.',
+        'No tenés futbolistas desbloqueados suficientes.': 'You don\'t have enough unlocked players yet.',
+        '¡Equipo completado con tus mejores futbolistas! 🔥': 'Squad auto-filled with your best players! 🔥',
+        'Tu formación ya está completa.': 'Your lineup is already full.',
+        'Formación vaciada.': 'Lineup cleared.',
+        '¡Un Director Técnico no puede ingresar como futbolista de campo! 📋': 'A Manager cannot play as an outfield player! 📋',
+        '¡Posición actualizada en la cancha! 🔄': 'Pitch position updated! 🔄',
+
+        // --- CIRCUITO DE COPAS ---
+        'Tu equipo está clasificado para competir': 'Your squad is qualified to compete',
+        'Tu equipo promedia': 'Your squad averages',
+        '· Elegí una copa para competir:': '· Pick a cup to compete:',
+        'Torneo de ascenso y clubes de menor presupuesto (GRL 58 - 66).':
+            'Lower-tier tournament against rising clubs (OVR 58 - 66).',
+        'Duelos contra clubes de 1ra división de América y Europa (GRL 72 - 80).':
+            'Clashes against top-flight clubs from the Americas & Europe (OVR 72 - 80).',
+        'Enfrentá a los gigantes de élite mundial (Real Madrid, City, Bayern, PSG) (GRL 83 - 88).':
+            'Face the world\'s elite giants (Real Madrid, City, Bayern, PSG) (OVR 83 - 88).',
+        'La cumbre absoluta contra las selecciones nacionales del planeta (GRL 78 - 88).':
+            'The ultimate stage against the world\'s national teams (OVR 78 - 88).',
+        'Trofeo + 6 SP': 'Trophy + 6 SP',
+        'Trofeo + 12 SP': 'Trophy + 12 SP',
+        'Trofeo + 15 SP': 'Trophy + 15 SP',
+        'Trofeo Mundial + 15 SP': 'World Trophy + 15 SP',
+        'Continuar': 'Continue',
+        'Octavos de Final': 'Round of 16',
+        'OCTAVOS DE FINAL': 'ROUND OF 16',
+        'Cuartos de Final': 'Quarterfinals',
+        'CUARTOS DE FINAL': 'QUARTERFINALS',
+        'Semifinal': 'Semifinal',
+        'SEMIFINAL': 'SEMIFINAL',
+        'Gran Final': 'Grand Final',
+        'GRAN FINAL': 'GRAND FINAL',
+        'Partido de Copa': 'Cup Match',
+        'Mundial de Clubes': 'Club World Cup',
+        'Tu equipo necesita al menos 70 GRL o ganar la Copa Desafío para clasificar':
+            'Your team needs at least 70 OVR or to win the Challenge Cup to qualify',
+        'El Mundial de Clubes requiere al menos 80 GRL o ganar la Copa Continental':
+            'The Club World Cup requires at least 80 OVR or winning the Continental Cup',
+        'La Copa del Mundo requiere un Once Galáctico de 85+ GRL o ganar el Mundial de Clubes':
+            'The World Cup requires an 85+ OVR squad or winning the Club World Cup',
+
+        // --- TEMPORADA DE LIGA ---
+        'Elegí tu Liga': 'Choose Your League',
+        'Tu Once Inicial competirá en la liga disputando el fixture fecha a fecha.':
+            'Your Starting XI will compete matchday by matchday across the full season.',
+        'Competir': 'Compete',
+        'Reiniciar': 'Reset',
+        'Reiniciar temporada o elegir otra liga': 'Reset season or pick another league',
+        'PRÓXIMO PARTIDO': 'NEXT MATCH',
+        'JUGAR FECHA': 'PLAY MATCHDAY',
+        'Simular Todo': 'Sim All',
+        'Simular todo': 'Sim all',
+        'Simular las fechas restantes automáticamente (1 vez al día · Máx 5 SP)':
+            'Auto-simulate remaining matchdays (once per day · Max 5 SP)',
+        'Ya usaste tu simulación rápida diaria de hoy (1 liga por día)':
+            'You already used today\'s quick sim (1 league per day)',
+        'FECHA LIBRE': 'BYE WEEK',
+        'Tu Once tiene fecha libre esta jornada.': 'Your Starting XI has a bye week this matchday.',
+        'Simular Fecha': 'Sim Matchday',
+        'Fecha': 'Matchday',
+        '· Todos contra todos': '· Round-robin',
+        'Zona de Copas (1º a 4º)': 'Cup Qualification (1st - 4th)',
+        'DIF': 'GD',
+        'GC': 'GA',
+        'Máximo Goleador': 'Top Scorer',
+        'Máximo Asistidor': 'Top Assister',
+        'Sin goles aún': 'No goals yet',
+        'Sin asistencias': 'No assists yet',
+        '¡TEMPORADA FINALIZADA!': 'SEASON COMPLETE!',
+        'ABRIR COFRE DE TEMPORADA': 'OPEN SEASON VAULT',
+        '¡Tu Once Inicial dominó la temporada y levantó el trofeo!':
+            'Your Starting XI dominated the season and lifted the trophy!',
+        'Temporada Finalizada · Reclamar Botín': 'Season Complete · Claim Reward',
+        'Esta temporada ya fue completada.': 'This season is already completed.',
+        'Temporada reiniciada. Podés elegir una nueva liga.': 'Season reset. You can pick a new league.',
+        'Ya utilizaste tu simulación rápida diaria de hoy (1 sola liga por día). ¡Disputá los partidos fecha a fecha para ganar el botín completo de 15 SP! ⚽':
+            'You already used today\'s quick sim (1 league per day). Play matchday by matchday to earn the full 15 SP reward! ⚽',
+        'Primera División Argentina': 'Argentine Primera División',
+        'PRIMERA DIVISIÓN ARGENTINA': 'ARGENTINE PRIMERA DIVISIÓN',
+        'Liga Argentina': 'Argentine League',
+        'Liga de Chile': 'Chilean Primera División',
+        'Liga Chile': 'Chilean League',
+        'Primera Nacional': 'Primera Nacional',
+
+        // --- COFRE DE TEMPORADA ---
+        'FIN DE TEMPORADA · LIGA': 'END OF SEASON · LEAGUE',
+        'COFRE DE LIGA': 'LEAGUE VAULT',
+        'Temporada completada. Abrí el cofre para reclamar el botín de tu club.':
+            'Season completed. Open the vault to claim your club\'s reward.',
+        'CAMPAÑA': 'CAMPAIGN',
+        'COMPLETA': 'COMPLETE',
+        'BOTÍN': 'LOOT',
+        'ABRIR COFRE': 'OPEN VAULT',
+        'CAMPEÓN DE LA LIGA': 'LEAGUE CHAMPION',
+        'CAMPEÓN INVICTO': 'UNBEATEN CHAMPION',
+        'SUBCAMPEÓN DE LIGA': 'LEAGUE RUNNER-UP',
+        'PODIO DE LIGA · #3': 'LEAGUE PODIUM · #3',
+        'ZONA DE COPAS': 'CUP QUALIFICATION',
+        'ZONA COPAS': 'CUP ZONE',
+        'MITAD DE TABLA': 'MID-TABLE FINISH',
+        'PERMANENCIA ASEGURADA': 'SURVIVAL SECURED',
+        'ZONA DE DESCENSO': 'RELEGATION ZONE',
+        '#1 INVICTO HISTÓRICO': '#1 HISTORIC INVINCIBLES',
+        '#1 CAMPEÓN': '#1 CHAMPION',
+        '#2 CLASIFICADO CONTINENTAL': '#2 CONTINENTAL QUALIFIER',
+        '#3 CLASIFICADO CONTINENTAL': '#3 CONTINENTAL QUALIFIER',
+        '#4 CLASIFICADO A COPA': '#4 CUP QUALIFIER',
+        'CAMPEÓN': 'CHAMPION',
+        'SUBCAMPEÓN': 'RUNNER-UP',
+        'INVICTO': 'UNBEATEN',
+        'RECOGER RECOMPENSA': 'CLAIM REWARD',
+        'COMPARTIR CAMPAÑA': 'SHARE CAMPAIGN',
+        'SIMULACIÓN RÁPIDA (MÁX 5 SP)': 'QUICK SIM (MAX 5 SP)',
+        'TOPE DIARIO DE CAMPEONATOS (+2 HOY: 5 SP)': 'DAILY TITLE CAP (2+ TODAY: 5 SP)',
+        'Habilidad Plantel': 'Squad Skill',
+        'Experiencia DT': 'Manager XP',
+        'TABLA DE POSICIONES': 'STANDINGS',
+        'POSICIONES FINALES': 'FINAL STANDINGS',
+        'Puntos': 'Points',
+        'Goles': 'Goals',
+        'Récord': 'Record',
+        'CAPITÁN': 'CAPTAIN',
+        '¿Te animás a superarme?': 'Think you can top this?',
+        'Escaneá el código y desafiá a mi Once.': 'Scan the QR and challenge my Starting XI.',
+        'Generando póster de campaña...': 'Generating campaign poster...',
+        '¡Póster de Campaña descargado! 🏆': 'Campaign poster downloaded! 🏆',
+        'Error al exportar el póster.': 'Error exporting poster.',
+        'PACK INICIAL': 'STARTER PACK',
+        'SOBRE DE BIENVENIDA': 'WELCOME PACK',
+        '7 TITULARES + DT INICIAL': '7 STARTERS + STARTER MANAGER',
+
+        // --- SIMULADOR DE PARTIDO ---
+        'PREVIA': 'PRE-MATCH',
+        'Cancha': 'Pitch',
+        'Iniciar Partido': 'Kick Off',
+        'INICIAR PARTIDO': 'KICK OFF',
+        'Rodar la Pelota': 'Kick Off',
+        'POR': 'GK',
+        'MED': 'MID',
+        'DEL': 'FWD',
+        'FIGURA:': 'STAR PLAYER:',
+        'Tiros (Arco)': 'Shots (On Target)',
+        'Córners': 'Corners',
+        'Faltas': 'Fouls',
+        'Defensiva': 'Defensive',
+        'Equilibrada': 'Balanced',
+        'Ofensiva': 'Attacking',
+        'Saltar': 'Skip',
+        'Mentalidad Defensiva: Bloque bajo y repliegue ordenado': 'Defensive Mentality: Low block and tight marking',
+        'Mentalidad Equilibrada: Posesión y equilibrio táctico': 'Balanced Mentality: Possession and tactical balance',
+        'Mentalidad Ofensiva: Bloque alto y presión ofensiva': 'Attacking Mentality: High press and forward push',
+        'Acelerar partido (1x / 2x / 3x)': 'Match speed (1x / 2x / 3x)',
+        'Simular resultado directo': 'Skip straight to full-time',
+        'Velocidad 2x activada ⚡': '2x Speed enabled ⚡',
+        'Velocidad 3x Turbo activada 🚀': '3x Turbo speed enabled 🚀',
+        'Velocidad normal (1x)': 'Normal speed (1x)',
+        '🛡️ MENTALIDAD DEFENSIVA': '🛡️ DEFENSIVE MENTALITY',
+        '⚖️ MENTALIDAD EQUILIBRADA': '⚖️ BALANCED MENTALITY',
+        '⚔️ MENTALIDAD OFENSIVA': '⚔️ ATTACKING MENTALITY',
+        'ENTRETIEMPO · 45\'': 'HALF-TIME · 45\'',
+        'Energía del Once:': 'Squad Stamina:',
+        '78% · Buenas Condiciones': '78% · Good Condition',
+        '65% · Desgaste Alto (Presión)': '65% · High Fatigue (High Press)',
+        '86% · Desgaste Leve (Frescura)': '86% · Low Fatigue (Fresh Legs)',
+        'Opcional: elegí una indicación o salí directo sin cambios': 'Optional: pick a tactical boost or kick off unchanged',
+        'Piernas Frescas': 'Fresh Legs',
+        '+25% Energía · Más velocidad y sprint': '+25% Stamina · Faster pace & sprint',
+        'Arenga del DT': 'Team Talk',
+        '+Potencia de tiro y quites defensivos': '+Shot power & defensive tackles',
+        'Salir a Jugar el 2T (Sin Cambios)': 'Start 2nd Half (No Changes)',
+        'Aplicar Cambios y Jugar el 2T': 'Apply Subs & Start 2nd Half',
+        'Aplicar Arenga y Jugar el 2T': 'Give Team Talk & Start 2nd Half',
+        'MOMENTO CLAVE': 'KEY MOMENT',
+        'PENAL A FAVOR': 'PENALTY FOR YOU',
+        '¡PENAL A FAVOR!': 'PENALTY FOR YOU!',
+        'PENAL EN CONTRA': 'PENALTY AGAINST YOU',
+        '¡PENAL EN CONTRA!': 'PENALTY AGAINST YOU!',
+        'TIRO LIBRE PELIGROSO': 'DANGEROUS FREE KICK',
+        '¡TIRO LIBRE AL BORDE DEL ÁREA!': 'FREE KICK ON THE EDGE OF THE BOX!',
+        'TANDA DE PENALES': 'PENALTY SHOOTOUT',
+        '¡EL 5º PENAL DECISIVO!': 'THE DECISIVE 5TH PENALTY!',
+        'Elegí a qué palo rematar': 'Pick a target corner to shoot',
+        'Ángulo Superior Izquierdo': 'Top Left Corner',
+        'Arriba al Centro': 'Top Center',
+        'Ángulo Superior Derecho': 'Top Right Corner',
+        'Raso al Palo Izquierdo': 'Bottom Left Corner',
+        'Raso al Centro': 'Bottom Center',
+        'Raso al Palo Derecho': 'Bottom Right Corner',
+        '¡ATAJADÓN! 🧤': 'WHAT A SAVE! 🧤',
+        '¡GOLAZO! ⚽': 'GOAL!! ⚽',
+        '¡LO ERRÓ! ❌': 'MISSED! ❌',
+        '¡GOL!': 'GOAL!',
+        'GOL RIVAL': 'RIVAL GOAL',
+        '¡ATAJADA!': 'SAVE!',
+        '¡PALO!': 'WOODWORK!',
+        'LATERAL': 'THROW-IN',
+        'CÓRNER': 'CORNER',
+        'CÓRNER RIVAL': 'RIVAL CORNER',
+        '¡PENAL!': 'PENALTY!',
+        'TIRO LIBRE': 'FREE KICK',
+        'TIRO LIBRE RIVAL': 'RIVAL FREE KICK',
+        'FALTA': 'FOUL',
+        'SACA TU ONCE': 'YOUR XI KICKS OFF',
+        'SACA EL RIVAL': 'RIVAL KICKS OFF',
+        'INICIA EL 2T': '2ND HALF KICK-OFF',
+        '90\' · FIN': '90\' · FT',
+        '90\' · PENALES': '90\' · PENS',
+        'FIN': 'FT',
+        '¡CAMPEÓN DEL TORNEO!': 'TOURNAMENT CHAMPION!',
+        'Eliminado · Volver a Entrenar': 'Eliminated · Back to Training',
+        'Quedaste fuera de la Copa. ¡Entrená a tus jugadores y volvé a intentarlo! ⚽':
+            'You\'re out of the Cup. Train your squad and try again! ⚽',
+        'DUELO RECREATIVO · AMISTOSO (3/3 SP ALCANZADO)': 'FRIENDLY DUEL (3/3 DAILY SP REACHED)',
+
+        // --- SALÓN DE CAMPEONES & PALMARÉS ---
+        'Salón de Campeones': 'Hall of Champions',
+        'Abriendo Salón de Campeones...': 'Opening Hall of Champions...',
+        'No se pudo conectar con el servidor.': 'Could not connect to server.',
+        'Palmarés del Club': 'Club Trophy Cabinet',
+        'Vitrina de Trofeos': 'Trophy Showcase',
+        'Ligas Conquistadas': 'League Titles Won',
+        'Copas': 'Cups',
+        'Torneos & Vitrina': 'Tournaments & Trophies',
+        'Ligas': 'Leagues',
+        'Temporadas Nacionales': 'Domestic Seasons',
+        'Duelos Directos': 'Head-to-Head Duels',
+        'DT / CLUB': 'MANAGER / CLUB',
+        'MUNDIAL': 'WORLD',
+        'CLUBES': 'CLUB WC',
+        'CONTINENTAL': 'CONT.',
+        'DESAFÍO': 'CHALL.',
+        'LIGAS TOT.': 'TOTAL LEAGUES',
+        'EFECTIVIDAD': 'WIN RATE',
+        'DISPUTADOS': 'PLAYED',
+        'TU CLUB': 'YOUR CLUB',
+        'Tu Club': 'Your Club',
+        'entrenarlo (+1 GRL)': 'train (+1 OVR)',
+        'o cambiarlo:': 'or swap them:',
+        'Serie A Italiana': 'Italian Serie A',
+        'Ligue 1 de Francia': 'French Ligue 1',
+        'La Liga de España': 'Spanish La Liga',
+        'Premier League Inglesa': 'English Premier League',
+        'Bundesliga Alemana': 'German Bundesliga',
+        'Liga Profesional': 'Argentine League',
+        'Histórico Global': 'All-Time Global',
+        'Histórico': 'All-Time',
+        'Vitrina Histórica': 'All-Time Showcase',
+        'TU TOTAL COPAS': 'YOUR TOTAL CUPS',
+        'TU PUESTO DEL MES': 'MONTHLY RANK',
+        'CIERRE TEMPORADA': 'SEASON ENDS',
+        'REY DE COPAS': 'CUP KING',
+        'Ligas Nacionales': 'Domestic Leagues',
+        'TU TOTAL LIGAS': 'YOUR TOTAL LEAGUES',
+        'TUS TÍTULOS': 'YOUR TITLES',
+        'LÍDER EN LIGAS': 'LEAGUE LEADER',
+        'CAMPEÓN RECORD': 'RECORD CHAMPION',
+        'DUELOS GANADOS': 'DUELS WON',
+        'Ranking competitivo del mes actual': 'Current month competitive rankings',
+        'Vitrina acumulada de todos los tiempos': 'Cumulative all-time trophy rankings',
+        'Buscar DT o Club...': 'Search manager or club...',
+        'Aún no hay registros en esta categoría.': 'No records in this category yet.',
+        'Historial mutuo:': 'Head-to-head:',
+
+        // --- CATÁLOGO MUNDIAL (UI Y PAÍSES) ---
+        'EXPLORÁ EL CATÁLOGO': 'EXPLORE THE CATALOG',
+        'Cargando catálogo...': 'Loading catalog...',
+        '🔥 ESTADIOS MÁS POPULARES': '🔥 MOST POPULAR STADIUMS',
+        '🏆 SEDES MUNDIALISTAS': '🏆 WORLD CUP VENUES',
+        '🏟️ ESTADIOS GIGANTES (+70.000 CAP.)': '🏟️ GIANT STADIUMS (70,000+ CAP.)',
+        'Sin resultados': 'No results',
+        'No se encontraron estadios que coincidan.': 'No matching stadiums found.',
+        'TRIVIA · MAPA': 'TRIVIA · MAP',
+        'Mapa': 'Map',
+        'Ya fui': 'Visited',
+        'Quiero ir': 'Wishlist',
+        'Calificar 1 estrella': 'Rate 1 star',
+        'Calificar 2 estrellas': 'Rate 2 stars',
+        'Calificar 3 estrellas': 'Rate 3 stars',
+        'Calificar 4 estrellas': 'Rate 4 stars',
+        'Calificar 5 estrellas': 'Rate 5 stars',
+        'Coordenadas no disponibles.': 'Coordinates unavailable.',
+        'Error al cargar los estadios.': 'Error loading stadiums.',
+        'No hay videos disponibles.': 'No videos available.',
+        'Escocia': 'Scotland',
+        'Gales': 'Wales',
+        'Irlanda': 'Ireland',
+        'Bélgica': 'Belgium',
+        'Suiza': 'Switzerland',
+        'Suecia': 'Sweden',
+        'Dinamarca': 'Denmark',
+        'Noruega': 'Norway',
+        'Polonia': 'Poland',
+        'Grecia': 'Greece',
+        'Turquía': 'Turkey',
+        'Rusia': 'Russia',
+        'Croacia': 'Croatia',
+        'Japón': 'Japan',
+        'Corea del Sur': 'South Korea',
+        'Arabia Saudita': 'Saudi Arabia',
+        'Egipto': 'Egypt',
+        'Marruecos': 'Morocco',
+        'Argelia': 'Algeria',
+        'Camerún': 'Cameroon',
+        'Costa de Marfil': 'Ivory Coast',
+        'Canadá': 'Canada',
+        'Perú': 'Peru',
+        'Panamá': 'Panama',
+        'Nueva Zelanda': 'New Zealand',
+        'Irán': 'Iran',
+        'Malí': 'Mali',
+
+        // --- MODALES LEGALES / PUBLICIDAD / VERSIÓN ---
+        'Última actualización: 19 de octubre de 2026': 'Last updated: October 19, 2026',
+        'Cookies y Publicidad (Google AdSense)': 'Cookies & Advertising (Google AdSense)',
+        'Derechos del Usuario': 'User Rights',
+        'Ver Política de Privacidad completa →': 'View full Privacy Policy →',
+        'Condiciones generales, marco de propiedad intelectual y exención de responsabilidad.':
+            'General terms, intellectual property framework, and legal disclaimer.',
+        '1. Aceptación y Naturaleza del Servicio': '1. Acceptance & Nature of the Service',
+        '2. Descargo de Marcas, Afiliación y Propiedad Intelectual (Disclaimer)':
+            '2. Trademarks, Non-Affiliation & Intellectual Property Disclaimer',
+        '3. Contenido Multimedia Embebido y Enlaces de Terceros': '3. Embedded Media & Third-Party Links',
+        '4. Procedimiento de Notificación y Retiro Inmediato (Notice and Takedown)': '4. Notice and Takedown Procedure',
+        '5. Limitación de Responsabilidad y Exclusión de Garantías (As-Is)': '5. Limitation of Liability & Disclaimer of Warranties (As-Is)',
+        '6. Reglas de Conducta, Juego Limpio y Moderación': '6. Code of Conduct, Fair Play & Moderation',
+        '7. Modificaciones a los Términos': '7. Changes to These Terms',
+        'Ver documento legal completo e imprimible →': 'View full printable legal document →',
+        'Información sobre patrocinios y financiamiento del sitio.': 'Information on sponsorships and site funding.',
+        'Financiamiento del Sitio': 'Site Funding',
+        'Redes Publicitarias de Terceros': 'Third-Party Ad Networks',
+        'Anúnciate con Nosotros': 'Advertise With Us',
+        'Contacto Comercial': 'Business Contact',
+        'Novedades, desarrollo y evolución de la plataforma.': 'Latest features, updates, and platform evolution.'
     };
 
     // Traducción de posiciones tácticas y nombres de logros/rangos reutilizados en regex
@@ -725,6 +1103,34 @@
         'ESMERALDA': 'EMERALD', 'ZAFIRO': 'SAPPHIRE', 'ÍCONO': 'ICON'
     };
 
+    const MESES_EN = {
+        'Enero': 'January', 'Febrero': 'February', 'Marzo': 'March', 'Abril': 'April',
+        'Mayo': 'May', 'Junio': 'June', 'Julio': 'July', 'Agosto': 'August',
+        'Septiembre': 'September', 'Octubre': 'October', 'Noviembre': 'November', 'Diciembre': 'December',
+        'ENERO': 'JANUARY', 'FEBRERO': 'FEBRUARY', 'MARZO': 'MARCH', 'ABRIL': 'APRIL',
+        'MAYO': 'MAY', 'JUNIO': 'JUNE', 'JULIO': 'JULY', 'AGOSTO': 'AUGUST',
+        'SEPTIEMBRE': 'SEPTEMBER', 'OCTUBRE': 'OCTOBER', 'NOVIEMBRE': 'NOVEMBER', 'DICIEMBRE': 'DECEMBER'
+    };
+
+    const RONDAS_COPA_EN = {
+        'Octavos de Final': 'Round of 16',
+        'Cuartos de Final': 'Quarterfinals',
+        'Semifinal': 'Semifinal',
+        'Gran Final': 'Grand Final',
+        'En curso': 'In progress'
+    };
+
+    const PAISES_EN = {
+        'Inglaterra': 'England', 'España': 'Spain', 'Italia': 'Italy', 'Francia': 'France',
+        'Alemania': 'Germany', 'Brasil': 'Brazil', 'México': 'Mexico', 'Estados Unidos': 'United States',
+        'Países Bajos': 'Netherlands', 'Escocia': 'Scotland', 'Gales': 'Wales', 'Irlanda': 'Ireland',
+        'Bélgica': 'Belgium', 'Suiza': 'Switzerland', 'Suecia': 'Sweden', 'Dinamarca': 'Denmark',
+        'Noruega': 'Norway', 'Polonia': 'Poland', 'Grecia': 'Greece', 'Turquía': 'Turkey',
+        'Rusia': 'Russia', 'Croacia': 'Croatia', 'Japón': 'Japan', 'Corea del Sur': 'South Korea',
+        'Arabia Saudita': 'Saudi Arabia', 'Egipto': 'Egypt', 'Marruecos': 'Morocco', 'Canadá': 'Canada',
+        'Perú': 'Peru', 'Internacional': 'International'
+    };
+
     // =========================================================================
     // 2. REGLAS REGEX PARAMETRIZADAS (DINÁMICOS)
     // =========================================================================
@@ -752,6 +1158,7 @@
         [/^RETO DIARIO\s*·\s*PUESTO #(\d+)$/, 'DAILY CHALLENGE · RANK #$1'],
         // GRL / OVR
         [/^GRL\s+(\d+)$/, 'OVR $1'],
+        [/^(\d+)\s+GRL$/, '$1 OVR'],
         [/^\+1\s+GRL$/, '+1 OVR'],
         [/^(\d+)\/(\d+)\s+GRL$/, '$1/$2 OVR'],
         [/^(🚀\s*)?EN ASCENSO\s*·\s*GRL\s*(\d+)$/i, '$1RISING · OVR $2'],
@@ -809,6 +1216,13 @@
         [/^Formaci[oó]n\s+([0-9-]+)\s*·\s*(.+)$/, 'Formation $1 · $2'],
         [/^Desafiar al Once de\s+(.+)$/, 'Challenge $1\'s Starting XI'],
         [/^([A-Z]{2,3})\s*—\s*(.+)$/, (_, code, name) => `${code} — ${POS_EN[name.trim()] || name.trim()}`],
+        [/^(POR|DFC|LD|LI|MCD|MC|MCO|MI|MD|EI|ED|SD|DC|DT)\s*·\s*(\d+)$/, (_, code, ovr) => {
+            const m = { POR: 'GK', DFC: 'CB', LD: 'RB', LI: 'LB', MCD: 'CDM', MC: 'CM', MCO: 'CAM', MI: 'LM', MD: 'RM', EI: 'LW', ED: 'RW', SD: 'CF', DC: 'ST', DT: 'MGR' };
+            return `${m[code] || code} · ${ovr}`;
+        }],
+        [/^DT\s+(\d+)$/, 'MGR $1'],
+        [/^DT:\s*(.+)$/, 'Mgr: $1'],
+        [/^DT\s+([A-Za-zÁÉÍÓÚáéíóú].+)$/, 'Mgr. $1'],
         // Logros dinámicos
         [/^(Catador|Trotamundos|Piloto|Explorador|Aventurero|Constante|Récord|Acumulador|Dominante)\s+(\d+)$/, (_, b, n) => `${LOGRO_BASE_EN[b] || b} ${n}`],
         [/^Lleg[aá] a\s+([\d.,]+)\s+([a-zA-ZáéíóúñÁÉÍÓÚÑ]+)$/, (_, n, u) => `Reach ${n} ${UNIT_EN[u] || u}`],
@@ -843,8 +1257,181 @@
         [/^¡Mano a mano contra (.+)! Objetivo:\s*([\d.,]+)\s*pts\.$/, 'Head-to-head vs $1! Target: $2 pts.'],
         [/^Tu equipo promedia\s*(\d+\s*GRL)\s*·\s*Eleg[ií] una copa para competir:$/, (_, ovr) => `Your squad averages ${ovr.replace('GRL', 'OVR')} · Pick a cup to compete:`],
         [/^Acertaste (\d+) de 5 estadios$/, 'You got $1 out of 5 stadiums right'],
-        [/^(\d+) de 5 aciertos/, '$1 of 5 correct']
+        [/^(\d+) de 5 aciertos/, '$1 of 5 correct'],
+
+        // --- FASE 2 PATTERNS: MODO CARRERA & CATÁLOGO ---
+        [/^En curso \(([^)]+)\)$/, (_, r) => `In progress (${RONDAS_COPA_EN[r.trim()] || r.trim()})`],
+        [/^Continuar \(([^)]+)\)$/, (_, r) => `Continue (${RONDAS_COPA_EN[r.trim()] || r.trim()})`],
+        [/^Avanzar a (.+)$/, (_, r) => `Advance to ${RONDAS_COPA_EN[r.trim()] || r.trim()}`],
+        [/^¡Retomando (.+) en (.+)! 🏆$/, (_, c, r) => `Resuming ${traducirTexto(c)} in ${RONDAS_COPA_EN[r.trim()] || r.trim()}! 🏆`],
+        [/^Desbloquea en Nivel 4 \(Actual:\s*(\d+)\/4\)$/, 'Unlocks at Level 4 (Current: $1/4)'],
+        [/^Química individual:\s*(\d+)\/3$/, 'Individual chemistry: $1/3'],
+        [/^(\d+) Clubes · (\d+) Fechas$/, '$1 Clubs · $2 Matchdays'],
+        [/^(\d+) Clubes · Todos contra todos$/, '$1 Clubs · Round-robin'],
+        [/^FECHA (\d+) DE (\d+)$/, 'MATCHDAY $1 OF $2'],
+        [/^FECHA (\d+) DE (\d+) · PRÓXIMO PARTIDO$/, 'MATCHDAY $1 OF $2 · NEXT MATCH'],
+        [/^(\d+) de (\d+)$/, '$1 of $2'],
+        [/^(TU EQUIPO|LOCAL|VISITANTE)\s*·\s*GRL\s*(\d+)$/, (_, rol, ovr) => {
+            const m = { 'TU EQUIPO': 'YOUR TEAM', 'LOCAL': 'HOME', 'VISITANTE': 'AWAY' };
+            return `${m[rol] || rol} · OVR ${ovr}`;
+        }],
+        [/^¡Temporada iniciada en (.+)! ⚽$/, (_, l) => `Season started in ${traducirTexto(l)}! ⚽`],
+        [/^Fecha (\d+) simulada\. ¡Turno de la siguiente fecha!$/, 'Matchday $1 simulated. Ready for the next round!'],
+        [/^Tu equipo cerró la liga en el puesto #(\d+)\. ¡Reclamá tu botín!$/, 'Your club finished #$1 in the league. Claim your reward!'],
+        [/^Tu equipo finalizó en la posición #(\d+)\. Botín de temporada reclamado\.$/, 'Your club finished #$1. Season reward claimed.'],
+        [/^Botín de Campeón Reclamado \(\+(\d+) SP\)$/, 'Champion Loot Claimed (+$1 SP)'],
+        [/^🏆 CAMPEÓN:\s*(.+)$/, '🏆 CHAMPION: $1'],
+        [/^¡CAMPEÓN DE (.+)!$/, (_, l) => `${traducirTexto(l).toUpperCase()} CHAMPION!`],
+        [/^COFRE DE (.+)$/, (_, l) => `${traducirTexto(l).toUpperCase()} VAULT`],
+        [/^#(\d+)º PUESTO$/, '#$1 PLACE'],
+        [/^¡Victoria! \+3 Puntos · Ver Tabla$/, 'Victory! +3 Points · View Table'],
+        [/^¡Empate! \+1 Punto · Ver Tabla$/, 'Draw! +1 Point · View Table'],
+        [/^Derrota\. Sin puntos esta fecha · Ver Tabla$/, 'Defeat. No points this round · View Table'],
+        [/^(\d+) Goles?$/, (_, n) => `${n} ${Number(n) === 1 ? 'Goal' : 'Goals'}`],
+        [/^(\d+) Gol anotados?$/i, '$1 Goal scored'],
+        [/^Goles anotados$/, 'Goals scored'],
+        [/^Gol anotado$/, 'Goal scored'],
+        [/^Asistencias$/, 'Assists'],
+        [/^Asistencia$/, 'Assist'],
+        [/^(\d+) Asist\.$/, '$1 Ast'],
+        [/^DIF ([+\-]?\d+)$/, 'GD $1'],
+        [/^(\d+) GC en (\d+) PJ$/, '$1 GA in $2 MP'],
+        [/^(\d+) Goles Rec\.$/, '$1 Goals Against'],
+        [/^En (\d+) Partidos$/, 'In $1 Matches'],
+        [/^(\d+)G · (\d+)E · (\d+)P$/, '$1W · $2D · $3L'],
+        [/^(\d+)G (\d+)E (\d+)P$/, '$1W $2D $3L'],
+        [/^Partidos del Once:\s*(\d+)G · (\d+)E · (\d+)P$/, 'Starting XI Record: $1W · $2D · $3L'],
+        [/^Tus partidos del Once:\s*(\d+)G · (\d+)E · (\d+)P$/, 'Your Starting XI Record: $1W · $2D · $3L'],
+        [/^(\d+) PJ$/, '$1 MP'],
+        [/^(\d+)% · (\d+) PJ$/, '$1% · $2 MP'],
+        [/^(\d+) Copas$/, '$1 Cups'],
+        [/^(\d+) Ligas$/, '$1 Leagues'],
+        [/^Mes de ([A-Za-zÁÉÍÓÚáéíóú]+)$/, (_, m) => `${MESES_EN[m] || m}`],
+        [/^Temporada ([A-Za-zÁÉÍÓÚáéíóú]+)$/, (_, m) => `${MESES_EN[m] || m} Season`],
+        [/^Top 50 ([A-Za-zÁÉÍÓÚáéíóú]+)$/, (_, m) => `Top 50 ${MESES_EN[m] || m}`],
+        [/^Ligas ([A-Za-zÁÉÍÓÚáéíóú]+)$/, (_, m) => `${MESES_EN[m] || m} Leagues`],
+        [/^TUS COPAS \(([A-ZÁÉÍÓÚ]+)\)$/, (_, m) => `YOUR CUPS (${MESES_EN[m] || m})`],
+        [/^LIGAS EN ([A-ZÁÉÍÓÚ]+)$/, (_, m) => `LEAGUES IN ${MESES_EN[m] || m}`],
+        [/^45'\+(\d+) · ET$/, '45\'+$1 · HT'],
+        [/^90'\+(\d+)'? · FIN$/, '90\'+$1 · FT'],
+        [/^COMIENZA EN (\d+)\.\.\.$/, 'KICK-OFF IN $1...'],
+        [/^TANDA DE PENALES · TIRO (\d+)$/, 'PENALTY SHOOTOUT · KICK $1'],
+        [/^TANDA DE PENALES · ATAJADA (\d+)$/, 'PENALTY SHOOTOUT · SAVE $1'],
+        [/^⚽ ¡TE TOCA PATEAR! \(([^)]+)\)$/, '⚽ YOUR TURN TO SHOOT! ($1)'],
+        [/^🧤 ¡TE TOCA ATAJAR! \(([^)]+)\)$/, '🧤 YOUR TURN TO SAVE! ($1)'],
+        [/^DUELO DE COMUNIDAD · BOTÍN: 2 SP \((\d+)\/3 HOY\)$/, 'COMMUNITY DUEL · LOOT: 2 SP ($1/3 TODAY)'],
+        [/^¡Campeón de la (.+)! Sumaste \+(\d+) SP 🏆👑$/, (_, c, s) => `${traducirTexto(c)} Champion! Earned +${s} SP 🏆👑`],
+        [/^¡Derrotaste al equipo de (.+)! Sumaste \+(\d+) SP 🔥 \((\d+)\/3 diarios con premio\)$/, 'You defeated $1\'s squad! Earned +$2 SP 🔥 ($3/3 daily rewards)'],
+        [/^¡Derrotaste al equipo de (.+)! Victoria amistosa registrada ⚔️ \(Límite diario de 3 duelos con SP completado\)$/, 'You defeated $1\'s squad! Friendly win recorded ⚔️ (3/3 daily SP limit reached)'],
+        [/^Caíste frente al equipo de (.+)\. ¡A entrenar a tus titulares! ⚽$/, 'Defeated by $1\'s squad. Time to train your Starting XI! ⚽'],
+        [/^¡(.+) subió a (\d+) GRL! \((-\d+ SP)\) 🔥$/, '$1 upgraded to $2 OVR! ($3) 🔥'],
+        [/^Necesitás (\d+) SP para entrenar a este futbolista \(GRL (\d+)\)\. ¡Jugá StadiumGuessr o torneos para sumar más! ⚽$/, 'You need $1 SP to train this player (OVR $2). Play StadiumGuessr or cups to earn more! ⚽'],
+        [/^(.+) todavía no tiene los 11 titulares desbloqueados \(Requiere Nivel 4\)$/, '$1 hasn\'t unlocked a Starting XI yet (Requires Level 4)'],
+        [/^¡Acreditaste \+(\d+) SP y \+([\d.,]+) XP a tu club! ⚡🏆$/, '+$1 SP and +$2 XP credited to your club! ⚡🏆'],
+        [/^¡(.+) es tu Capitán! 👑$/, '$1 is now your Captain! 👑'],
+        [/^¡(.+) es Director Técnico y no puede jugar en la cancha! 📋$/, '$1 is a Manager and can\'t play on the pitch! 📋'],
+        // Catálogo dinámicos
+        [/^Ya votaste (\d+)★$/, 'You rated $1★'],
+        [/^Ya calificaste este estadio anteriormente con (\d+)★$/, 'You already rated this stadium $1★'],
+        [/^¡Calificaste (.+) con (\d+)★! \(\+50 XP\)$/, 'You rated $1 $2★! (+50 XP)'],
+        [/^Removido de visitados:\s*(.+)$/, 'Removed from visited: $1'],
+        [/^Removido de deseados:\s*(.+)$/, 'Removed from wishlist: $1'],
+        [/^📍 ¡Marcaste (.+) como visitado!$/, '📍 Marked $1 as visited!'],
+        [/^⭐ ¡Agregaste (.+) a tu lista de deseos!$/, '⭐ Added $1 to your wishlist!'],
+        [/^✈️ Volando a:\s*(.+)$/, '✈️ Flying to: $1'],
+        [/^BÚSQUEDA:\s*"(.+)"$/, 'SEARCH: "$1"'],
+        [/^(.+) · (Inglaterra|España|Italia|Francia|Alemania|Brasil|México|Estados Unidos|Países Bajos|Escocia|Gales|Irlanda|Bélgica|Suiza|Suecia|Dinamarca|Noruega|Polonia|Grecia|Turquía|Rusia|Croacia|Japón|Corea del Sur|Arabia Saudita|Egipto|Marruecos|Canadá|Perú|Internacional)$/,
+            (_, club, pais) => `${club} · ${PAISES_EN[pais] || pais}`]
     ];
+
+    // =========================================================================
+    // 2B. TRADUCTOR DE RELATOS EN VIVO Y SUBTÍTULOS CON HTML INTERNO (<b>...</b>)
+    // =========================================================================
+    const ACC_EN = { 'cabezazo': 'header', 'tiro libre': 'free kick', 'penal': 'penalty', 'remate': 'shot', 'Cabezazo': 'Header', 'Tiro libre': 'Free kick', 'Penal': 'Penalty', 'Remate': 'Shot' };
+    const RELATOS_PATTERNS = [
+        [/^El DT ordena mentalidad defensiva: cerrojo en bloque bajo y repliegue ordenado\.$/,
+            'The manager switches to Defensive: low block and disciplined shape.'],
+        [/^El DT dispone mentalidad equilibrada: bloque medio y posesión controlada\.$/,
+            'The manager sets a Balanced approach: mid-block and controlled possession.'],
+        [/^¡El DT ordena mentalidad ofensiva! Adelantar líneas y presión en campo rival\.$/,
+            'Attacking mentality ordered! Pushing lines high and pressing in the opponent\'s half.'],
+        [/^¡GOLAZO! Pase de (<b>.+?<\/b>) y definición de (<b>.+?<\/b>)\.$/,
+            'WHAT A GOAL! Pass by $1 and clinical finish from $2!'],
+        [/^¡GOLAZO de (<b>.+?<\/b>)! Se la sacó a todos de encima y la mandó adentro\.$/,
+            'STUNNER by $1! Beats everyone and smashes it home!'],
+        [/^Gol de (<b>.+?<\/b>): pase de (<b>.+?<\/b>) y remate de (<b>.+?<\/b>)\.$/,
+            'Goal for $1: pass by $2 and finish from $3.'],
+        [/^Gol de (<b>.+?<\/b>): (<b>.+?<\/b>) define con categoría\.$/,
+            'Goal for $1: $2 finishes with class.'],
+        [/^¡Atajadón de (<b>.+?<\/b>)! Le saca el remate a (<b>.+?<\/b>) y lo manda al córner\.$/,
+            'Brilliant save by $1! Denies $2 and tips it out for a corner.'],
+        [/^(<b>.+?<\/b>) se queda con el remate de (<b>.+?<\/b>)\. Seguro bajo los tres palos\.$/,
+            '$1 collects the shot from $2 comfortably between the sticks.'],
+        [/^Remate de (<b>.+?<\/b>) y (<b>.+?<\/b>) la rechaza al medio del área\. ¡Peligro!$/,
+            'Strike by $1 and $2 parries it back into the box — danger!'],
+        [/^¡Al palo! El (cabezazo|tiro libre|penal|remate) de (<b>.+?<\/b>) se estrella en el poste\.$/,
+            (_, acc, p) => `Off the woodwork! The ${ACC_EN[acc] || 'shot'} from ${p} rattles the post!`],
+        [/^(Cabezazo|Tiro libre|Penal|Remate) de (<b>.+?<\/b>) que se va desviado\.$/,
+            (_, acc, p) => `${ACC_EN[acc] || 'Shot'} by ${p} drifts wide of the target.`],
+        [/^¡(<b>.+?<\/b>) avanza con peligro hacia el área rival!$/,
+            '$1 drives dangerously toward the box!'],
+        [/^(<b>.+?<\/b>) comanda la ofensiva de Tu Once\.$/,
+            '$1 leads the attack for Your XI.'],
+        [/^Ataque profundo de Tu Once: (<b>.+?<\/b>) busca la habilitación\.$/,
+            'Deep attack by Your XI: $1 looks for the through ball.'],
+        [/^(<b>.+?<\/b>) adelanta sus líneas y busca abrir la cancha\.$/,
+            '$1 pushes forward and stretches the pitch.'],
+        [/^Peligro en el fondo: (<b>.+?<\/b>) encara hacia el área\.$/,
+            'Danger at the back: $1 drives straight at the defense!'],
+        [/^(<b>.+?<\/b>) presiona en tres cuartos de campo rival\.$/,
+            '$1 presses high in the attacking third.'],
+        [/^Buena recuperación de (<b>.+?<\/b>) en la marca\.$/,
+            'Sharp ball recovery by $1.'],
+        [/^(<b>.+?<\/b>) presiona y recupera el balón para (.+)\.$/,
+            '$1 presses and wins the ball back for $2.'],
+        [/^(<b>.+?<\/b>) se eleva más alto que todos y despeja el centro\.$/,
+            '$1 rises highest to clear the cross.'],
+        [/^Córner para tu equipo\. Va a ejecutarlo (<b>.+?<\/b>)\.$/,
+            'Corner kick for your team. $1 steps up to take it.'],
+        [/^Tiro de esquina para (<b>.+?<\/b>)\. Cuidado en el área\.$/,
+            'Corner kick for $1. Danger in the box.'],
+        [/^¡PENAL! (<b>.+?<\/b>) se prepara para patear desde los doce pasos\.$/,
+            'PENALTY! $1 steps up to the spot.'],
+        [/^¡Derribó (<b>.+?<\/b>) a (<b>.+?<\/b>) dentro del área! El árbitro no duda\.$/,
+            '$1 brings down $2 inside the box! The referee points to the spot immediately.'],
+        [/^Falta de (<b>.+?<\/b>) sobre (<b>.+?<\/b>) al borde del área\. Tiro libre peligroso\.$/,
+            'Foul by $1 on $2 on the edge of the box. Dangerous free kick!'],
+        [/^Falta táctica de (<b>.+?<\/b>) sobre (<b>.+?<\/b>) para frenar la transición\.$/,
+            'Tactical foul by $1 on $2 to stop the counter-attack.'],
+        [/^🔄 <b>Cambios tácticos:<\/b> Ingresan piernas frescas del banco para oxigenar el mediocampo y el ataque\.$/,
+            '🔄 <b>Tactical Subs:</b> Fresh legs come off the bench to energize midfield and attack.'],
+        [/^🗣️ <b>Charla de vestuario:<\/b> ¡Fuerte arenga del DT! El Once sale con el cuchillo entre los dientes para el segundo tiempo\.$/,
+            '🗣️ <b>Team Talk:</b> Fiery speech from the manager! Your XI comes out fired up for the 2nd half.'],
+        [/^📋 <b>Mismo plan:<\/b> El DT mantiene el esquema táctico sin cambios y el equipo sale a disputar el segundo tiempo\.$/,
+            '📋 <b>Same Plan:</b> The manager sticks with the game plan for the 2nd half.'],
+        [/^Tu Once domina la posesión y rota la pelota en el mediocampo\.$/,
+            'Your XI controls possession and moves the ball cleanly through midfield.'],
+        [/^(.+) cuida la tenencia del balón buscando los espacios\.$/,
+            '$1 keeps possession patiently probing for space.'],
+        [/^Duelo muy parejo y disputado con dientes apretados en la mitad\.$/,
+            'Tightly contested battle in the middle of the park.'],
+        [/^Elegí la zona del arco para colocar el remate con (<b>.+?<\/b>)$/,
+            'Pick a target zone in the goal to shoot with $1'],
+        [/^¡Elegí a qué zona tirarte para atajar con (<b>.+?<\/b>)!$/,
+            'Pick a zone to dive and make the save with $1!'],
+        [/^Elegí la zona del disparo con (<b>.+?<\/b>)$/,
+            'Pick where to aim the free kick with $1']
+    ];
+
+    function traducirRelato(html) {
+        if (currentLang !== 'en' || !html || typeof html !== 'string') return html;
+        const s = html.trim();
+        for (let i = 0; i < RELATOS_PATTERNS.length; i++) {
+            const [re, rep] = RELATOS_PATTERNS[i];
+            if (re.test(s)) return s.replace(re, rep);
+        }
+        return traducirTexto(html);
+    }
 
     function traducirTexto(raw) {
         if (!raw || typeof raw !== 'string') return raw;
@@ -913,6 +1500,8 @@
         }
     }
 
+    const LT_TH_EN = { 'G': 'W', 'E': 'D', 'P': 'L', 'GC': 'GA', 'DIF': 'GD', 'PJ': 'MP' };
+
     function procesarNodoTexto(node, toEn) {
         if (!node || node.nodeType !== 3) return;
         const parent = node.parentElement;
@@ -922,15 +1511,20 @@
         if (toEn) {
             if (!cur || !cur.trim()) return;
             let orig = origTextMap.get(node);
-            // Si el JS reemplazó dinámicamente el texto español del nodo, actualizamos orig
+            const trFn = (txt) => {
+                if (parent.tagName === 'TH' && parent.closest('.lt-table') && Object.prototype.hasOwnProperty.call(LT_TH_EN, txt.trim())) {
+                    return LT_TH_EN[txt.trim()];
+                }
+                return traducirTexto(txt);
+            };
             if (orig === undefined) {
                 orig = cur;
                 origTextMap.set(node, orig);
-            } else if (traducirTexto(orig) !== cur) {
+            } else if (trFn(orig) !== cur) {
                 orig = cur;
                 origTextMap.set(node, orig);
             }
-            const tr = traducirTexto(orig);
+            const tr = trFn(orig);
             if (tr !== cur) {
                 node.nodeValue = tr;
             }
@@ -1086,6 +1680,7 @@
     window.evIsEn = function () { return currentLang === 'en'; };
     window.evGetLang = function () { return currentLang; };
     window.evTr = function (esText) { return currentLang === 'en' ? traducirTexto(esText) : esText; };
+    window.evTrRelato = traducirRelato;
     window.setIdiomaEV = function (lang) { aplicarIdioma(lang, true); };
     window.toggleIdiomaEV = function () {
         aplicarIdioma(currentLang === 'en' ? 'es' : 'en', true);
