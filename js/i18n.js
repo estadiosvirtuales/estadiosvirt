@@ -1,7 +1,7 @@
 // =============================================================================
 // 🌐 ESTADIOS VIRTUALES — MOTOR TRILINGÜE (ESPAÑOL / ENGLISH / PORTUGUÊS)
 // =============================================================================
-// - Autodetección de idioma (?lang=es|en|pt -> localStorage -> navigator.language)
+// - Idioma por defecto: Español ('es'). Respeta ?lang=es|en|pt y la elección guardada en localStorage
 // - Cero impacto en español (0% overhead cuando EV_LANG === 'es')
 // - Cambio en vivo sin pérdida ES <-> EN <-> PT (WeakMap de originales + último valor)
 // - Carga modular de paquetes extra (ej. js/i18n_pt.js -> window.__EV_I18N_PACKS.pt)
@@ -25,12 +25,6 @@
         try {
             const saved = (localStorage.getItem(STORAGE_KEY) || '').trim().toLowerCase();
             if (SUPPORTED.has(saved)) return saved;
-        } catch (_) {}
-        try {
-            const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || 'es').toLowerCase();
-            if (/^es\b/.test(nav)) return 'es';
-            if (/^pt\b/.test(nav)) return 'pt';
-            return 'en';
         } catch (_) {}
         return 'es';
     }
