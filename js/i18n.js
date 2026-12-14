@@ -1,35 +1,36 @@
 // =============================================================================
-// 🌐 ESTADIOS VIRTUALES — MOTOR BILINGÜE (ESPAÑOL / ENGLISH) · FASE 1
+// 🌐 ESTADIOS VIRTUALES — MOTOR TRILINGÜE (ESPAÑOL / ENGLISH / PORTUGUÊS)
 // =============================================================================
-// - Autodetección de idioma (?lang=en|es -> localStorage -> navigator.language)
+// - Autodetección de idioma (?lang=es|en|pt -> localStorage -> navigator.language)
 // - Cero impacto en español (0% overhead cuando EV_LANG === 'es')
-// - Reversión exacta byte-a-byte al volver a Español (WeakMap de originales)
-// - Cobertura completa Fase 1: Home, StadiumGuessr, Reto Diario, 1v1, Salas
-//   Privadas, Rankings, Liga de Amigos, Desafío de Capacidad, Perfil/Carta FUT,
-//   Sobres, Logros, Catálogo (navegación) y Hub Modo Carrera.
+// - Cambio en vivo sin pérdida ES <-> EN <-> PT (WeakMap de originales + último valor)
+// - Carga modular de paquetes extra (ej. js/i18n_pt.js -> window.__EV_I18N_PACKS.pt)
 // =============================================================================
 
 (function () {
     'use strict';
 
     const STORAGE_KEY = 'ev_lang';
+    const SUPPORTED = new Set(['es', 'en', 'pt']);
 
     function detectarIdiomaInicial() {
         try {
             const params = new URLSearchParams(window.location.search);
             const q = (params.get('lang') || '').trim().toLowerCase();
-            if (q === 'en' || q === 'es') {
+            if (SUPPORTED.has(q)) {
                 localStorage.setItem(STORAGE_KEY, q);
                 return q;
             }
         } catch (_) {}
         try {
             const saved = (localStorage.getItem(STORAGE_KEY) || '').trim().toLowerCase();
-            if (saved === 'en' || saved === 'es') return saved;
+            if (SUPPORTED.has(saved)) return saved;
         } catch (_) {}
         try {
             const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || 'es').toLowerCase();
-            return /^es\b/.test(nav) ? 'es' : 'en';
+            if (/^es\b/.test(nav)) return 'es';
+            if (/^pt\b/.test(nav)) return 'pt';
+            return 'en';
         } catch (_) {}
         return 'es';
     }
@@ -53,7 +54,10 @@
         'Cambiar tema': 'Switch theme',
         'Iniciar Sesión': 'Sign In',
         'Iniciar sesión': 'Sign in',
+        'Iniciá sesión': 'Sign in',
         'Iniciar sesión con Google': 'Sign in with Google',
+        'Si querés que tu progreso se sincronice en todos tus dispositivos, ¡iniciá sesión con Google!':
+            'Want to sync your progress across all your devices? Sign in with Google!',
         'Cerrar sesión': 'Sign out',
         'Ver mi perfil': 'View my profile',
         'Mi Perfil': 'My Profile',
@@ -1423,34 +1427,61 @@
             'Pick where to aim the free kick with $1']
     ];
 
-    function traducirRelato(html) {
-        if (currentLang !== 'en' || !html || typeof html !== 'string') return html;
-        const s = html.trim();
-        for (let i = 0; i < RELATOS_PATTERNS.length; i++) {
-            const [re, rep] = RELATOS_PATTERNS[i];
-            if (re.test(s)) return s.replace(re, rep);
+    function obtenerPack(lang) {
+        if (lang === 'en') {
+            return {
+                exact: EXACT_ES_TO_EN,
+                pos: POS_EN,
+                patterns: PATTERNS_ES_TO_EN,
+                relatos: RELATOS_PATTERNS,
+                ltTh: LT_TH_EN,
+                meta: {
+                    title: 'Estadios Virtuales | Guess the Football Stadium from the Sky',
+                    description: 'Can you recognize a football stadium from the sky? Play StadiumGuessr free, pinpoint world stadiums in aerial flyovers, and build your Starting XI in Career Mode.'
+                }
+            };
         }
-        return traducirTexto(html);
+        if (lang === 'pt' && window.__EV_I18N_PACKS && window.__EV_I18N_PACKS.pt) {
+            return window.__EV_I18N_PACKS.pt;
+        }
+        return null;
     }
 
-    function traducirTexto(raw) {
-        if (!raw || typeof raw !== 'string') return raw;
+    function traducirRelato(html, lang) {
+        const target = lang || currentLang;
+        if (target === 'es' || !html || typeof html !== 'string') return html;
+        const pack = obtenerPack(target);
+        if (!pack) return html;
+        const s = html.trim();
+        for (let i = 0; i < pack.relatos.length; i++) {
+            const [re, rep] = pack.relatos[i];
+            if (re.test(s)) return s.replace(re, rep);
+        }
+        return traducirTexto(html, target);
+    }
+
+    function traducirTexto(raw, lang) {
+        const target = lang || currentLang;
+        if (target === 'es' || !raw || typeof raw !== 'string') return raw;
+        const pack = obtenerPack(target);
+        if (!pack) return raw;
+
         const lead = raw.match(/^\s*/)[0];
         const trail = raw.match(/\s*$/)[0];
         const core = raw.trim();
         if (!core || core.length < 2) return raw;
 
         // 1. Coincidencia exacta
-        if (Object.prototype.hasOwnProperty.call(EXACT_ES_TO_EN, core)) {
-            return lead + EXACT_ES_TO_EN[core] + trail;
+        if (Object.prototype.hasOwnProperty.call(pack.exact, core)) {
+            return lead + pack.exact[core] + trail;
         }
-        // 2. Coincidencia exacta en POS_EN / RANK_NAME_EN
-        if (Object.prototype.hasOwnProperty.call(POS_EN, core)) {
-            return lead + POS_EN[core] + trail;
+        // 2. Coincidencia exacta en POS
+        if (pack.pos && Object.prototype.hasOwnProperty.call(pack.pos, core)) {
+            return lead + pack.pos[core] + trail;
         }
         // 3. Reglas regex
-        for (let i = 0; i < PATTERNS_ES_TO_EN.length; i++) {
-            const [re, rep] = PATTERNS_ES_TO_EN[i];
+        for (let i = 0; i < pack.patterns.length; i++) {
+            const [re, rep] = pack.patterns[i];
             if (re.test(core)) {
                 return lead + core.replace(re, rep) + trail;
             }
@@ -1459,10 +1490,12 @@
     }
 
     // =========================================================================
-    // 3. MOTOR DOM REVERSIBLE (WeakMap + MutationObserver)
+    // 3. MOTOR DOM REVERSIBLE TRILINGÜE (WeakMap + MutationObserver)
     // =========================================================================
     const origTextMap = new WeakMap();
+    const lastTextMap = new WeakMap();
     const origAttrMap = new WeakMap();
+    const lastAttrMap = new WeakMap();
     const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE']);
     const ATTRS_TO_TRANSLATE = ['placeholder', 'title', 'aria-label'];
     let observer = null;
@@ -1472,8 +1505,7 @@
         if (!el || el.nodeType !== 1) return false;
         if (SKIP_TAGS.has(el.tagName)) return true;
         if (el.dataset && el.dataset.noI18n === 'true') return true;
-        if (el.id === 'lang-toggle-btn' || el.closest?.('#lang-toggle-btn')) return true;
-        // Nunca traducir apodos de usuarios ni nombres propios de estadios/clubes en celdas específicas
+        if (el.id === 'lang-dropdown-wrap' || el.id === 'lang-toggle-btn' || el.closest?.('#lang-dropdown-wrap')) return true;
         if (el.classList) {
             if (el.classList.contains('fut-name') || el.id === 'sg2-hub-nick' || el.id === 'hero-profile-nick') {
                 return true;
@@ -1482,19 +1514,27 @@
         return false;
     }
 
-    function traducirAtributos(el, toEn) {
+    function traducirAtributos(el, targetLang) {
         if (!el || el.nodeType !== 1 || debeIgnorarElemento(el)) return;
         let saved = origAttrMap.get(el);
+        let last = lastAttrMap.get(el);
         for (let i = 0; i < ATTRS_TO_TRANSLATE.length; i++) {
             const attr = ATTRS_TO_TRANSLATE[i];
             if (!el.hasAttribute(attr)) continue;
             const cur = el.getAttribute(attr);
-            if (toEn) {
+            if (targetLang !== 'es') {
                 if (!saved) { saved = {}; origAttrMap.set(el, saved); }
-                if (!(attr in saved)) saved[attr] = cur;
-                const tr = traducirTexto(saved[attr]);
+                if (!last) { last = {}; lastAttrMap.set(el, last); }
+                if (!(attr in saved)) {
+                    saved[attr] = cur;
+                } else if (cur !== saved[attr] && cur !== last[attr]) {
+                    saved[attr] = cur;
+                }
+                const tr = traducirTexto(saved[attr], targetLang);
+                last[attr] = tr;
                 if (tr !== cur) el.setAttribute(attr, tr);
             } else if (saved && attr in saved) {
+                if (last) last[attr] = saved[attr];
                 if (cur !== saved[attr]) el.setAttribute(attr, saved[attr]);
             }
         }
@@ -1502,50 +1542,55 @@
 
     const LT_TH_EN = { 'G': 'W', 'E': 'D', 'P': 'L', 'GC': 'GA', 'DIF': 'GD', 'PJ': 'MP' };
 
-    function procesarNodoTexto(node, toEn) {
+    function procesarNodoTexto(node, targetLang) {
         if (!node || node.nodeType !== 3) return;
         const parent = node.parentElement;
         if (!parent || debeIgnorarElemento(parent)) return;
 
         const cur = node.nodeValue;
-        if (toEn) {
+        if (targetLang !== 'es') {
             if (!cur || !cur.trim()) return;
+            const pack = obtenerPack(targetLang);
+            if (!pack) return;
             let orig = origTextMap.get(node);
-            const trFn = (txt) => {
-                if (parent.tagName === 'TH' && parent.closest('.lt-table') && Object.prototype.hasOwnProperty.call(LT_TH_EN, txt.trim())) {
-                    return LT_TH_EN[txt.trim()];
-                }
-                return traducirTexto(txt);
-            };
+            const prevApplied = lastTextMap.get(node);
             if (orig === undefined) {
                 orig = cur;
                 origTextMap.set(node, orig);
-            } else if (trFn(orig) !== cur) {
+            } else if (cur !== orig && cur !== prevApplied) {
+                // El juego reescribió el nodo dinámicamente con un texto nuevo en español
                 orig = cur;
                 origTextMap.set(node, orig);
             }
-            const tr = trFn(orig);
+            let tr;
+            if (parent.tagName === 'TH' && parent.closest('.lt-table') && pack.ltTh && Object.prototype.hasOwnProperty.call(pack.ltTh, orig.trim())) {
+                tr = pack.ltTh[orig.trim()];
+            } else {
+                tr = traducirTexto(orig, targetLang);
+            }
+            lastTextMap.set(node, tr);
             if (tr !== cur) {
                 node.nodeValue = tr;
             }
         } else {
             const orig = origTextMap.get(node);
-            if (orig !== undefined && cur !== orig) {
-                node.nodeValue = orig;
+            if (orig !== undefined) {
+                lastTextMap.set(node, orig);
+                if (cur !== orig) node.nodeValue = orig;
             }
         }
     }
 
-    function traducirSubarbol(root, toEn) {
+    function traducirSubarbol(root, targetLang) {
         if (!root) return;
         if (root.nodeType === 3) {
-            procesarNodoTexto(root, toEn);
+            procesarNodoTexto(root, targetLang);
             return;
         }
         if (root.nodeType !== 1 && root.nodeType !== 9) return;
         if (root.nodeType === 1) {
             if (debeIgnorarElemento(root)) return;
-            traducirAtributos(root, toEn);
+            traducirAtributos(root, targetLang);
         }
 
         const walker = document.createTreeWalker(
@@ -1564,27 +1609,27 @@
         let n;
         while ((n = walker.nextNode())) {
             if (n.nodeType === 3) {
-                procesarNodoTexto(n, toEn);
+                procesarNodoTexto(n, targetLang);
             } else if (n.nodeType === 1) {
-                traducirAtributos(n, toEn);
+                traducirAtributos(n, targetLang);
             }
         }
     }
 
     function actualizarMetadatos(lang) {
         try {
-            document.documentElement.lang = lang;
+            document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
             document.documentElement.dataset.lang = lang;
-            if (lang === 'en') {
-                document.title = 'Estadios Virtuales | Guess the Football Stadium from the Sky';
-                const desc = document.querySelector('meta[name="description"]');
+            const pack = obtenerPack(lang);
+            const desc = document.querySelector('meta[name="description"]');
+            if (pack && pack.meta) {
+                document.title = pack.meta.title;
                 if (desc) {
                     if (!desc.dataset.origContent) desc.dataset.origContent = desc.getAttribute('content') || '';
-                    desc.setAttribute('content', 'Can you recognize a football stadium from the sky? Play StadiumGuessr free, pinpoint world stadiums in aerial flyovers, and build your Starting XI in Career Mode.');
+                    desc.setAttribute('content', pack.meta.description);
                 }
             } else {
                 document.title = 'Estadios Virtuales | Juego de Adivinar Estadios y Sobrevuelos Aéreos';
-                const desc = document.querySelector('meta[name="description"]');
                 if (desc && desc.dataset.origContent) {
                     desc.setAttribute('content', desc.dataset.origContent);
                 }
@@ -1592,37 +1637,45 @@
         } catch (_) {}
     }
 
+    function cerrarMenuIdiomaEV() {
+        const wrap = document.getElementById('lang-dropdown-wrap');
+        const btn = document.getElementById('lang-toggle-btn');
+        if (wrap) wrap.classList.remove('open');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
     function actualizarBotonIdioma() {
         const btn = document.getElementById('lang-toggle-btn');
-        if (!btn) return;
-        const isEn = currentLang === 'en';
-        btn.classList.toggle('is-en', isEn);
-        btn.setAttribute('aria-label', isEn ? 'Switch language to Spanish' : 'Cambiar idioma a Inglés');
-        btn.setAttribute('title', isEn ? 'Cambiar a Español' : 'Switch to English');
-        const esSpan = btn.querySelector('.lang-opt-es');
-        const enSpan = btn.querySelector('.lang-opt-en');
-        const mobSpan = btn.querySelector('.lang-mob-code');
-        if (esSpan) esSpan.classList.toggle('active', !isEn);
-        if (enSpan) enSpan.classList.toggle('active', isEn);
-        if (mobSpan) mobSpan.textContent = isEn ? 'EN' : 'ES';
+        const codeEl = document.getElementById('lang-active-code');
+        if (codeEl) codeEl.textContent = currentLang.toUpperCase();
+        if (btn) {
+            const titles = { es: 'Cambiar idioma', en: 'Switch language', pt: 'Mudar idioma' };
+            btn.setAttribute('title', titles[currentLang] || 'Language');
+            btn.setAttribute('aria-label', titles[currentLang] || 'Language');
+        }
+        document.querySelectorAll('#lang-dropdown-menu .lang-menu-opt').forEach(opt => {
+            const isAct = opt.dataset.lang === currentLang;
+            opt.classList.toggle('active', isAct);
+            opt.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
     }
 
     function iniciarObserver() {
         if (observer || !document.body) return;
         observer = new MutationObserver((mutations) => {
-            if (isApplying || currentLang !== 'en') return;
+            if (isApplying || currentLang === 'es') return;
             isApplying = true;
             try {
                 for (let i = 0; i < mutations.length; i++) {
                     const m = mutations[i];
                     if (m.type === 'characterData') {
-                        procesarNodoTexto(m.target, true);
+                        procesarNodoTexto(m.target, currentLang);
                     } else if (m.type === 'childList') {
                         for (let j = 0; j < m.addedNodes.length; j++) {
-                            traducirSubarbol(m.addedNodes[j], true);
+                            traducirSubarbol(m.addedNodes[j], currentLang);
                         }
                     } else if (m.type === 'attributes') {
-                        traducirAtributos(m.target, true);
+                        traducirAtributos(m.target, currentLang);
                     }
                 }
             } finally {
@@ -1646,7 +1699,7 @@
     }
 
     function aplicarIdioma(lang, persistir) {
-        const target = (lang === 'en') ? 'en' : 'es';
+        const target = SUPPORTED.has(lang) ? lang : 'es';
         currentLang = target;
         window.EV_LANG = target;
         if (persistir) {
@@ -1659,31 +1712,59 @@
 
         isApplying = true;
         try {
-            if (target === 'en') {
-                traducirSubarbol(document.body, true);
+            if (target !== 'es') {
+                traducirSubarbol(document.body, target);
                 iniciarObserver();
             } else {
                 detenerObserver();
-                traducirSubarbol(document.body, false);
+                traducirSubarbol(document.body, 'es');
             }
         } finally {
             isApplying = false;
         }
 
-        // Notificar a componentes que quieran refrescar labels dinámicos (online, timer, etc.)
         try {
             window.dispatchEvent(new CustomEvent('ev:langchange', { detail: { lang: target } }));
         } catch (_) {}
     }
 
+    // Controladores del menú desplegable de idiomas
+    window.toggleMenuIdiomaEV = function (ev) {
+        if (ev) ev.stopPropagation();
+        const wrap = document.getElementById('lang-dropdown-wrap');
+        const btn = document.getElementById('lang-toggle-btn');
+        if (!wrap) return;
+        const abierto = wrap.classList.toggle('open');
+        if (btn) btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    };
+
+    window.seleccionarIdiomaEV = function (lang, ev) {
+        if (ev) ev.stopPropagation();
+        cerrarMenuIdiomaEV();
+        aplicarIdioma(lang, true);
+    };
+
+    document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('lang-dropdown-wrap');
+        if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
+            cerrarMenuIdiomaEV();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrarMenuIdiomaEV();
+    });
+
     // API pública global
     window.evIsEn = function () { return currentLang === 'en'; };
+    window.evIsPt = function () { return currentLang === 'pt'; };
     window.evGetLang = function () { return currentLang; };
-    window.evTr = function (esText) { return currentLang === 'en' ? traducirTexto(esText) : esText; };
-    window.evTrRelato = traducirRelato;
+    window.evTr = function (esText) { return currentLang !== 'es' ? traducirTexto(esText, currentLang) : esText; };
+    window.evTrRelato = function (html) { return traducirRelato(html, currentLang); };
     window.setIdiomaEV = function (lang) { aplicarIdioma(lang, true); };
     window.toggleIdiomaEV = function () {
-        aplicarIdioma(currentLang === 'en' ? 'es' : 'en', true);
+        const order = ['es', 'en', 'pt'];
+        const next = order[(order.indexOf(currentLang) + 1) % order.length];
+        aplicarIdioma(next, true);
     };
 
     // Inicialización al cargar DOM

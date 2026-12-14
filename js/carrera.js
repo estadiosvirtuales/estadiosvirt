@@ -7584,9 +7584,11 @@ window.simularTemporadaCompleta = function() {
         return;
     }
 
-    const esEnSim = typeof window.evIsEn === 'function' && window.evIsEn();
-    const confirmSimMsg = esEnSim
+    const langSim = typeof window.evGetLang === 'function' ? window.evGetLang() : 'es';
+    const confirmSimMsg = langSim === 'en'
         ? "⚡ Use your daily quick-sim to automatically finish this league season?\n\n• Limit: 1 league per day.\n• Reduced champion reward: 5 SP (instead of 15 SP)."
+        : langSim === 'pt'
+        ? "⚡ Deseja usar sua simulação rápida diária para concluir esta liga automaticamente?\n\n• Limite: 1 liga por dia.\n• Prêmio de campeão reduzido: 5 SP (em vez de 15 SP)."
         : "⚡ ¿Querés usar tu simulación rápida diaria para completar esta liga automáticamente?\n\n• Límite: 1 sola liga por día en total.\n• Recompensa de campeón reducida: 5 SP (en vez de 15 SP).";
     if (!confirm(confirmSimMsg)) {
         return;

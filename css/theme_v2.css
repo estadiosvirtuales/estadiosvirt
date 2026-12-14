@@ -3527,68 +3527,138 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
 }
 
 /* =============================================================================
-   🌐 SELECTOR DE IDIOMA ES / EN EN CABECERA (OSCURO, CLARO, PC Y MÓVIL)
+   🌐 SELECTOR DESPLEGABLE DE IDIOMA ES / EN / PT EN CABECERA (OSCURO, CLARO, PC Y MÓVIL)
    ============================================================================= */
+.lang-dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 60;
+}
 .lang-toggle-btn {
   height: 42px;
   padding: 0 11px;
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #94a3b8;
+  color: #34d399;
   font-family: 'Chakra Petch', 'Outfit', sans-serif;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   cursor: pointer;
   flex-shrink: 0;
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.18s ease;
 }
-.lang-toggle-btn:hover {
+.lang-toggle-btn:hover,
+.lang-dropdown-wrap.open .lang-toggle-btn {
   background: rgba(16, 185, 129, 0.14);
   border-color: rgba(52, 211, 153, 0.55);
-  color: #f8fafc;
+  color: #6ee7b7;
 }
-.lang-toggle-btn .lang-desk-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.lang-toggle-btn .lang-caret {
+  font-size: 0.7rem;
+  opacity: 0.8;
+  transition: transform 0.18s ease;
 }
-.lang-toggle-btn .lang-opt-sep {
-  opacity: 0.38;
-  font-weight: 600;
+.lang-dropdown-wrap.open .lang-toggle-btn .lang-caret {
+  transform: rotate(180deg);
 }
-.lang-toggle-btn .lang-opt-es,
-.lang-toggle-btn .lang-opt-en {
-  opacity: 0.55;
-  transition: color 0.18s ease, opacity 0.18s ease;
-}
-.lang-toggle-btn .lang-opt-es.active,
-.lang-toggle-btn .lang-opt-en.active {
-  color: #34d399;
-  opacity: 1;
-}
-.lang-toggle-btn .lang-mob-code {
+.lang-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  min-width: 138px;
+  padding: 5px;
+  border-radius: 13px;
+  background: rgba(10, 16, 30, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 200;
+}
+.lang-dropdown-wrap.open .lang-dropdown-menu {
+  display: flex;
+}
+.lang-menu-opt {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.lang-menu-opt:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+.lang-menu-opt.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #ecfdf5;
+}
+.lang-menu-opt .lang-opt-code {
+  font-family: 'Chakra Petch', monospace;
+  font-size: 0.72rem;
+  font-weight: 900;
+  width: 22px;
+  color: #94a3b8;
+}
+.lang-menu-opt.active .lang-opt-code {
+  color: #34d399;
 }
 
 [data-theme="light"] .lang-toggle-btn {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  color: #64748b;
+  color: #059669;
 }
-[data-theme="light"] .lang-toggle-btn:hover {
+[data-theme="light"] .lang-toggle-btn:hover,
+[data-theme="light"] .lang-dropdown-wrap.open .lang-toggle-btn {
   background: #ecfdf5;
   border-color: #10b981;
+  color: #047857;
+}
+[data-theme="light"] .lang-dropdown-menu {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"] .lang-menu-opt {
+  color: #334155;
+}
+[data-theme="light"] .lang-menu-opt:hover {
+  background: #f1f5f9;
   color: #0f172a;
 }
-[data-theme="light"] .lang-toggle-btn .lang-opt-es.active,
-[data-theme="light"] .lang-toggle-btn .lang-opt-en.active {
+[data-theme="light"] .lang-menu-opt.active {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+[data-theme="light"] .lang-menu-opt .lang-opt-code {
+  color: #64748b;
+}
+[data-theme="light"] .lang-menu-opt.active .lang-opt-code {
   color: #059669;
-  opacity: 1;
 }
 
 @media (max-width: 768px) {
@@ -3630,7 +3700,6 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
     gap: 3px !important;
     flex-shrink: 0 !important;
   }
-  .lang-toggle-btn,
   .sound-toggle-btn,
   .theme-toggle-btn {
     width: 27px !important;
@@ -3641,20 +3710,21 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
     border-radius: 8px !important;
   }
   .lang-toggle-btn {
-    font-size: 0.64rem !important;
-    letter-spacing: 0.25px !important;
+    width: 34px !important;
+    height: 27px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    border-radius: 8px !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.2px !important;
   }
-  .lang-toggle-btn .lang-desk-pill {
-    display: none !important;
+  .lang-toggle-btn .lang-caret {
+    font-size: 0.52rem !important;
   }
-  .lang-toggle-btn .lang-mob-code {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    color: #34d399;
-    font-weight: 900;
-  }
-  [data-theme="light"] .lang-toggle-btn .lang-mob-code {
-    color: #059669;
+  .lang-dropdown-menu {
+    min-width: 128px;
+    right: -12px;
   }
 }
