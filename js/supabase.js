@@ -366,16 +366,67 @@ async function enviarPuntaje(nombreJugador, puntosLogrados, emailJugador, modoJu
         });
 
         if (error) {
-            console.warn("Aviso al registrar récord vía RPC, intentando fallback seguro:", error.message);
-            // Fallback directo sujeto a la restricción CHECK de Postgres
-            await supabaseClient.from('ranking').insert([
-                { nombre: nombreLimpio, puntaje: puntajeSeguro, email: emailLimpio || null, juego: modoJuego }
-            ]);
+            console.warn("Aviso al registrar récord vía RPC:", error.message);
         } else {
             console.log(`🏆 [${modoJuego}] Récord validado por el servidor (${puntajeSeguro} pts):`, data?.accion);
         }
     } catch (err) {
         console.error("Error inesperado al registrar puntaje:", err);
+    }
+}
+
+// Fichaje blindado de miembro en Liga de Amigos (0 pts, retrocompatible pre/post SQL)
+async function ficharMiembroLigaSeguro(nombreLiga, nombreJugador, emailJugador = '', limpiarHuerfanas = false) {
+    if (!supabaseClient || !nombreLiga || !nombreJugador) return false;
+    const ligaLimpia = String(nombreLiga).trim();
+    const nombreLimpio = String(nombreJugador).trim();
+    const emailLimpio = String(emailJugador || '').trim();
+    if (!ligaLimpia || !nombreLimpio) return false;
+
+    try {
+        const { error } = await supabaseClient.rpc('fichar_miembro_liga', {
+            p_liga: ligaLimpia,
+            p_nombre: nombreLimpio,
+            p_email: emailLimpio,
+            p_limpiar_huerfanas: Boolean(limpiarHuerfanas)
+        });
+        if (!error) return true;
+
+        const code = String(error.code || '').toUpperCase();
+        const msg = String(error.message || '').toLowerCase();
+        const esRpcFaltante = code === 'PGRST202' || code === '42883' ||
+            msg.includes('could not find the function') || msg.includes('does not exist');
+        if (!esRpcFaltante) {
+            console.warn("Aviso al fichar miembro de liga vía RPC:", error.message);
+            return false;
+        }
+
+        // Fallback retrocompatible únicamente si el SQL aún no fue ejecutado en Supabase
+        if (limpiarHuerfanas) {
+            try {
+                await supabaseClient
+                    .from('ranking')
+                    .delete()
+                    .in('juego', ['guessr_' + ligaLimpia, 'duelo_' + ligaLimpia]);
+            } catch (_) {}
+        }
+        const { data: existente } = await supabaseClient
+            .from('ranking')
+            .select('nombre')
+            .eq('juego', 'duelo_' + ligaLimpia)
+            .eq('nombre', nombreLimpio)
+            .limit(1);
+        if (!existente || existente.length === 0) {
+            await supabaseClient
+                .from('ranking')
+                .insert([
+                    { nombre: nombreLimpio, puntaje: 0, email: emailLimpio, juego: 'duelo_' + ligaLimpia }
+                ]);
+        }
+        return true;
+    } catch (e) {
+        console.warn("Error al fichar miembro de liga:", e);
+        return false;
     }
 }
 
@@ -515,6 +566,7 @@ window.cargarPromediosSupabase = cargarPromediosSupabase;
 window.sincronizarPerfilSupabase = sincronizarPerfilSupabase;
 window.cargarProgresoDesdeSupabase = cargarProgresoDesdeSupabase;
 window.enviarPuntaje = enviarPuntaje;
+window.ficharMiembroLigaSeguro = ficharMiembroLigaSeguro;
 window.registrarUsuarioEnSupabase = registrarUsuarioEnSupabase;
 window.inicializarSupabaseSeguro = inicializarSupabaseSeguro;
 window.renderizarIndicadorActividadVivo = renderizarIndicadorActividadVivo;

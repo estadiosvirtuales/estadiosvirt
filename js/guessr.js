@@ -68,6 +68,204 @@ var privSalaMonitorInterval = null;
 var versusConfirmLoopInterval = null;
 var versusReconnectTimer = null;
 var versusAbandonoGraceTimer = null;
+
+// 🛡️ Controlador privado de sesiones verificadas en servidor (no expuesto en window)
+const _sg2Sesion = (() => {
+    let sesionId = null;
+    let sesionPromesa = null;
+    let modoActivo = null;
+    let estadiosActivos = null;
+    let rpcNoDisponible = false;
+    let soloEstadiosLista = [];
+
+    function esRpcFaltante(err) {
+        if (!err) return false;
+        const code = String(err.code || '').toUpperCase();
+        const msg = String(err.message || err.details || '').toLowerCase();
+        return code === 'PGRST202' || code === '42883' ||
+            msg.includes('could not find the function') ||
+            msg.includes('does not exist');
+    }
+
+    function reset() {
+        sesionId = null;
+        sesionPromesa = null;
+        modoActivo = null;
+        estadiosActivos = null;
+        soloEstadiosLista = [];
+    }
+
+    function seleccionarEstadiosSolo(pool) {
+        const vistos = new Set();
+        const candidatos = (pool || []).filter(f => {
+            const l = String(bscarPropiedad(f, 'Link del Video') || '').trim();
+            const lat = String(bscarPropiedad(f, 'Latitud') || '').trim();
+            const lng = String(bscarPropiedad(f, 'Longitud') || '').trim();
+            const nom = String(bscarPropiedad(f, 'Estadio') || '').trim();
+            const clave = nom.toLowerCase();
+            if (!nom || !(l.includes('youtube.com') || l.includes('youtu.be')) || !lat || !lng) return false;
+            if (vistos.has(clave)) return false;
+            vistos.add(clave);
+            return true;
+        });
+        const copia = [...candidatos];
+        const elegidos = [];
+        for (let i = 0; i < 5 && copia.length > 0; i++) {
+            const idx = Math.floor(Math.random() * copia.length);
+            elegidos.push(copia.splice(idx, 1)[0]);
+        }
+        soloEstadiosLista = elegidos;
+        return elegidos;
+    }
+
+    function obtenerEstadioSolo(rondaIdx) {
+        return soloEstadiosLista[rondaIdx] || null;
+    }
+
+    function iniciar(modo, nombresEstadios) {
+        sesionId = null;
+        sesionPromesa = null;
+        modoActivo = modo || null;
+        estadiosActivos = Array.isArray(nombresEstadios)
+            ? nombresEstadios.map(n => String(n || '').trim()).filter(Boolean)
+            : [];
+
+        if (rpcNoDisponible || !supabaseClient || !modoActivo || estadiosActivos.length !== 5) {
+            return null;
+        }
+        if (typeof navigator !== 'undefined' && (navigator.webdriver || window.__TIKTOK_RECORDER__)) {
+            return null;
+        }
+
+        const pModo = modoActivo;
+        const pEst = [...estadiosActivos];
+        const prom = (async () => {
+            try {
+                const { data, error } = await supabaseClient.rpc('iniciar_sesion_guessr', {
+                    p_modo: pModo,
+                    p_estadios: pEst
+                });
+                if (error) {
+                    if (esRpcFaltante(error)) rpcNoDisponible = true;
+                    return null;
+                }
+                if (typeof data === 'string' && data.length >= 16) {
+                    if (sesionPromesa === prom) sesionId = data;
+                    return data;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
+        })();
+        sesionPromesa = prom;
+        return prom;
+    }
+
+    async function asegurarSesionLista() {
+        if (sesionId) return sesionId;
+        if (rpcNoDisponible || !supabaseClient) return null;
+        if (sesionPromesa) {
+            try {
+                const res = await Promise.race([sesionPromesa, new Promise(r => setTimeout(() => r(null), 2500))]);
+                if (res) return res;
+            } catch (_) {}
+        }
+        if (!sesionId && modoActivo && Array.isArray(estadiosActivos) && estadiosActivos.length === 5 && !rpcNoDisponible) {
+            const p = iniciar(modoActivo, estadiosActivos);
+            if (p) {
+                try {
+                    const res = await Promise.race([p, new Promise(r => setTimeout(() => r(null), 2500))]);
+                    if (res) return res;
+                } catch (_) {}
+            }
+        }
+        return sesionId;
+    }
+
+    async function registrarTiro(ronda, lat, lng) {
+        if (rpcNoDisponible || !supabaseClient) return null;
+        const sid = await asegurarSesionLista();
+        if (!sid) return null;
+        for (let intento = 0; intento < 2; intento++) {
+            try {
+                const { data, error } = await supabaseClient.rpc('registrar_tiro_sesion', {
+                    p_sesion_id: sid,
+                    p_ronda: ronda,
+                    p_lat: lat,
+                    p_lng: lng
+                });
+                if (error) {
+                    if (esRpcFaltante(error)) {
+                        rpcNoDisponible = true;
+                        return null;
+                    }
+                    if (intento === 0) {
+                        await new Promise(r => setTimeout(r, 300));
+                        continue;
+                    }
+                    return null;
+                }
+                if (data && data.ok === true) return data;
+                return null;
+            } catch (_) {
+                if (intento === 0) {
+                    await new Promise(r => setTimeout(r, 300));
+                    continue;
+                }
+                return null;
+            }
+        }
+        return null;
+    }
+
+    async function finalizar(nombre, email, juego, liga) {
+        let sid = sesionId;
+        const promPendiente = sesionPromesa;
+        sesionId = null;
+        sesionPromesa = null;
+        modoActivo = null;
+        estadiosActivos = null;
+
+        if (!sid && promPendiente && !rpcNoDisponible) {
+            try {
+                sid = await Promise.race([promPendiente, new Promise(r => setTimeout(() => r(null), 2000))]);
+            } catch (_) {}
+        }
+
+        if (rpcNoDisponible || !supabaseClient || !sid) {
+            return { ok: false, usarFallback: true };
+        }
+        try {
+            const { data, error } = await supabaseClient.rpc('finalizar_sesion_guessr', {
+                p_sesion_id: sid,
+                p_nombre: nombre,
+                p_email: email || '',
+                p_juego: juego,
+                p_liga: liga || null
+            });
+            if (error) {
+                if (esRpcFaltante(error)) {
+                    rpcNoDisponible = true;
+                    return { ok: false, usarFallback: true };
+                }
+                return { ok: false, error: error.message };
+            }
+            return data || { ok: false };
+        } catch (e) {
+            return { ok: false, error: e && e.message };
+        }
+    }
+
+    return {
+        reset,
+        seleccionarEstadiosSolo,
+        obtenerEstadioSolo,
+        iniciar,
+        registrarTiro,
+        finalizar
+    };
+})();
 var versusGuestFailsafeTimer = null;
 var versusPromoHostTimer = null;
 var versusHostAckRecibido = false;
@@ -158,6 +356,7 @@ function abrirModalVideo(event,link,esJuego=false){
 
 function cerrarModalVideo(){
     document.body.classList.remove('video-abierto');
+    _sg2Sesion.reset();
     
     // 👇 LIMPIEZA DE TIMERS DE AUTO-AVANCE Y CUENTAS REGRESIVAS 👇
     if (window.guessrSoloAdvanceTimeout) clearTimeout(window.guessrSoloAdvanceTimeout);
@@ -2202,14 +2401,20 @@ async function confirmarArriesgoLocalVersus() {
         const latUsuario = guessrSelectedLatLng.lat;
         const lngUsuario = guessrSelectedLatLng.lng;
 
-        // 🛡️ Validación en servidor por RPC (con guardia anti-estadio no indexado en tabla remota)
+        // 🛡️ Validación en servidor por sesión verificada (con fallback retrocompatible a calcular_puntaje_tiro)
         if (supabaseClient) {
             try {
-                const { data: resCalculo, error } = await supabaseClient.rpc('calcular_puntaje_tiro', {
-                    p_estadio: nombreEstadio,
-                    p_lat: latUsuario,
-                    p_lng: lngUsuario
-                });
+                let resCalculo = await _sg2Sesion.registrarTiro(guessrRondaActual, latUsuario, lngUsuario);
+                let error = null;
+                if (!resCalculo) {
+                    const rpcRes = await supabaseClient.rpc('calcular_puntaje_tiro', {
+                        p_estadio: nombreEstadio,
+                        p_lat: latUsuario,
+                        p_lng: lngUsuario
+                    });
+                    resCalculo = rpcRes.data;
+                    error = rpcRes.error;
+                }
 
                 const rpcDist = resCalculo ? Number(resCalculo.distancia) : NaN;
                 const rpcLat = resCalculo ? Number(resCalculo.lat_real) : 0;
@@ -2709,6 +2914,12 @@ async function arrancarPartidoVersus() {
     resultadosRondaMostrados = false;
     if (versusTimerInterval) clearInterval(versusTimerInterval);
 
+    _sg2Sesion.reset();
+    if (Array.isArray(versusEstadios) && versusEstadios.length === 5) {
+        const modoVsSesion = versusLigaOrigen ? ('duelo_' + versusLigaOrigen) : 'versus';
+        _sg2Sesion.iniciar(modoVsSesion, versusEstadios);
+    }
+
     lanzarRondaGuessr();
 }
 // ==========================================
@@ -2822,6 +3033,8 @@ async function iniciarRetoDiario() {
     
     // Obtenemos los 5 estadios bloqueados de hoy
     estadiosDiariosList = obtenerEstadiosRetoDiario();
+    _sg2Sesion.reset();
+    _sg2Sesion.iniciar('diario_' + fechaHoy, estadiosDiariosList);
 
     // Reseteamos marcadores de la partida
     guessrRondaActual = 1;
@@ -2864,6 +3077,12 @@ function iniciarTrivia(dificultad = null){
     if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
     
     if(!catalogoGlobal.length){showToast('Esperá que cargue el catálogo...','ph-info','danger');return;}
+    _sg2Sesion.reset();
+    const poolSoloInit = (typeof catalogoGlobal !== 'undefined' && catalogoGlobal.length > 0) ? catalogoGlobal : (typeof estadiosCargados !== 'undefined' ? estadiosCargados : []);
+    const estadiosSoloElegidos = _sg2Sesion.seleccionarEstadiosSolo(poolSoloInit);
+    if (estadiosSoloElegidos.length === 5) {
+        _sg2Sesion.iniciar('guessr_' + (guessrDificultad || 'medio'), estadiosSoloElegidos.map(e => bscarPropiedad(e, 'Estadio')));
+    }
     guessrHistorialCoordenadas = [];
     guessrRondaActual=1;guessrPuntosTotales=0;guessrEstadiosJugados=[];guessrHistorialRondas=[];pendingScore=null;pendingScoreType=null;userStats.guessrSeguidas=(userStats.guessrSeguidas||0)+1;guardarStats();lanzarRondaGuessr();
 }
@@ -3043,9 +3262,14 @@ const disp=poolActual.filter(f=>{const l=bscarPropiedad(f,'Link del Video').toSt
         if (taunts) taunts.style.display = 'none';
 
     } else {
-        // LÓGICA CLÁSICA: MODO INDIVIDUAL ALEATORIO
-        if(!disp.length){showToast('¡Completaste todas las ubicaciones!');cerrarModalVideo();return;}
-        guessrEstadioCorrecto=disp[Math.floor(Math.random()*disp.length)];
+        // LÓGICA CLÁSICA: MODO INDIVIDUAL ALEATORIO (con lista pre-armada para sesión verificada)
+        const preElegidoSolo = _sg2Sesion.obtenerEstadioSolo(guessrRondaActual - 1);
+        if (preElegidoSolo && !guessrEstadiosJugados.includes(bscarPropiedad(preElegidoSolo, 'Estadio'))) {
+            guessrEstadioCorrecto = preElegidoSolo;
+        } else {
+            if(!disp.length){showToast('¡Completaste todas las ubicaciones!');cerrarModalVideo();return;}
+            guessrEstadioCorrecto=disp[Math.floor(Math.random()*disp.length)];
+        }
         guessrEstadiosJugados.push(bscarPropiedad(guessrEstadioCorrecto,'Estadio'));
         const taunts = document.getElementById('taunts-container');
         if (taunts) taunts.style.display = 'none';
@@ -3316,14 +3540,22 @@ if (mhSolo) mhSolo.style.opacity = '0';
 const latUsuario = guessrSelectedLatLng.lat;
 const lngUsuario = guessrSelectedLatLng.lng;
 
-// 🛡️ Validación en servidor por RPC (con guardia anti-estadio no indexado en tabla remota)
+// 🛡️ Validación en servidor por sesión verificada (con fallback retrocompatible a calcular_puntaje_tiro)
 if (supabaseClient) {
     try {
-        const { data: resCalculo, error } = await supabaseClient.rpc('calcular_puntaje_tiro', {
-            p_estadio: nombreEstadio,
-            p_lat: latUsuario,
-            p_lng: lngUsuario
-        });
+        let resCalculo = !esModoDesafioAsincronico
+            ? await _sg2Sesion.registrarTiro(guessrRondaActual, latUsuario, lngUsuario)
+            : null;
+        let error = null;
+        if (!resCalculo) {
+            const rpcRes = await supabaseClient.rpc('calcular_puntaje_tiro', {
+                p_estadio: nombreEstadio,
+                p_lat: latUsuario,
+                p_lng: lngUsuario
+            });
+            resCalculo = rpcRes.data;
+            error = rpcRes.error;
+        }
 
         const rpcDist = resCalculo ? Number(resCalculo.distancia) : NaN;
         const rpcLat = resCalculo ? Number(resCalculo.lat_real) : 0;
@@ -3591,7 +3823,12 @@ async function finalizarJuegoGuessr(){
         const xpGanada1v1 = Math.round(guessrPuntosTotales * multXP1v1) + (gano1v1 ? 500 : 0);
 
         if (ligaJugada) {
-            await enviarPuntaje(nombreLocal, guessrPuntosTotales, u?.email || '', 'duelo_' + ligaJugada);
+            const resFinLiga = await _sg2Sesion.finalizar(nombreLocal, u?.email || '', 'duelo_' + ligaJugada, null);
+            if (resFinLiga && resFinLiga.usarFallback) {
+                await enviarPuntaje(nombreLocal, guessrPuntosTotales, u?.email || '', 'duelo_' + ligaJugada);
+            }
+        } else {
+            _sg2Sesion.reset();
         }
         
         let spPillVersus = '';
@@ -3815,18 +4052,37 @@ async function finalizarJuegoGuessr(){
 
     const emailParaGuardar = (u && u.email) ? u.email : '';
     if (!esAutomatizado && !esRegistroBot(nombreParaGuardar, guessrPuntosTotales)) {
-        const promesasGuardado = [
-            enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, pendingScoreType)
-        ];
-        if (eraRetoDiario) {
-            promesasGuardado.push(enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, 'guessr'));
-        }
-        const ligaAmigos = localStorage.getItem('ev_codigo_liga_amigos');
-        if (ligaAmigos) {
-            promesasGuardado.push(enviarPuntaje(nombreParaGuardar, guessrPuntosTotales, emailParaGuardar, 'duelo_' + ligaAmigos));
-        }
-        window._evGuardadoPuntajePromesa = Promise.allSettled(promesasGuardado);
+        const modoJuegoFinal = pendingScoreType;
+        const ligaAmigos = localStorage.getItem('ev_codigo_liga_amigos') || '';
+        const puntosSnapshot = guessrPuntosTotales;
+        window._evGuardadoPuntajePromesa = (async () => {
+            const resFin = await _sg2Sesion.finalizar(
+                nombreParaGuardar,
+                emailParaGuardar,
+                modoJuegoFinal,
+                ligaAmigos || null
+            );
+            if (resFin && resFin.ok) {
+                console.log(`🛡️ [${modoJuegoFinal}] Puntaje verificado por servidor (${resFin.puntaje_oficial} pts):`, resFin.accion);
+                return resFin;
+            }
+            if (resFin && resFin.usarFallback) {
+                const promesasGuardado = [
+                    enviarPuntaje(nombreParaGuardar, puntosSnapshot, emailParaGuardar, modoJuegoFinal)
+                ];
+                if (eraRetoDiario) {
+                    promesasGuardado.push(enviarPuntaje(nombreParaGuardar, puntosSnapshot, emailParaGuardar, 'guessr'));
+                }
+                if (ligaAmigos) {
+                    promesasGuardado.push(enviarPuntaje(nombreParaGuardar, puntosSnapshot, emailParaGuardar, 'duelo_' + ligaAmigos));
+                }
+                return Promise.allSettled(promesasGuardado);
+            }
+            console.warn(`🛡️ [${modoJuegoFinal}] Sesión no registrada:`, resFin?.error || 'desconocido');
+            return resFin;
+        })();
     } else {
+        _sg2Sesion.reset();
         window._evGuardadoPuntajePromesa = null;
         console.warn(`🛡️ Auto-guardado omitido para sesión bot/grabador: ${nombreParaGuardar} (${guessrPuntosTotales} pts)`);
     }
@@ -5125,19 +5381,8 @@ async function unirseALigaPorLink(nombreLigaRaw) {
         const nombreParaFichar = getPref('ev_custom_nick', '') || (u ? u.name : 'Anónimo');
         const emailParaFichar = u ? u.email : '';
 
-        const { data: existente } = await supabaseClient
-            .from('ranking')
-            .select('nombre')
-            .eq('juego', 'duelo_' + nombreLiga)
-            .eq('nombre', nombreParaFichar)
-            .limit(1);
-
-        if (!existente || existente.length === 0) {
-            await supabaseClient
-                .from('ranking')
-                .insert([
-                    { nombre: nombreParaFichar, puntaje: 0, email: emailParaFichar, juego: 'duelo_' + nombreLiga }
-                ]);
+        if (typeof ficharMiembroLigaSeguro === 'function') {
+            await ficharMiembroLigaSeguro(nombreLiga, nombreParaFichar, emailParaFichar, false);
         }
 
         guardarStats();
@@ -5456,27 +5701,17 @@ async function crearOCargarLigaAmigos(esCreacion) {
                 return;
             }
 
-            // ⚡ BLINDAJE 1: Limpieza inmediata de puntuaciones huérfanas del pasado
-            // Al crearse la sala de forma exitosa en la línea anterior, barremos cualquier rastro viejo con este nombre
-            await supabaseClient
-                .from('ranking')
-                .delete()
-                .in('juego', ['guessr_' + nombreLiga, 'duelo_' + nombreLiga]);
-
             // Guardamos localmente y fundamos el torneo
             localStorage.setItem('ev_codigo_liga_amigos', nombreLiga);
 
-            // 🎯 FICHAMOS AL CREADOR CON 0 PTS: Para que figure de inmediato como integrante activo
+            // ⚡ BLINDAJE + FICHAJE DEL CREADOR CON 0 PTS (vía RPC blindado con limpieza de huérfanas)
             try {
                 const u = obtenerUsuarioLogueado();
                 const nombreParaFichar = getPref('ev_custom_nick', '') || (u ? u.name : 'Anónimo');
                 const emailParaFichar = u ? u.email : '';
-                
-                await supabaseClient
-                    .from('ranking')
-                    .insert([
-                        { nombre: nombreParaFichar, puntaje: 0, email: emailParaFichar, juego: 'duelo_' + nombreLiga }
-                    ]);
+                if (typeof ficharMiembroLigaSeguro === 'function') {
+                    await ficharMiembroLigaSeguro(nombreLiga, nombreParaFichar, emailParaFichar, true);
+                }
             } catch (e) { 
                 console.error("Error al autofichar creador:", e); 
             }
@@ -5512,21 +5747,8 @@ async function crearOCargarLigaAmigos(esCreacion) {
                 const u = obtenerUsuarioLogueado();
                 const nombreParaFichar = getPref('ev_custom_nick', '') || (u ? u.name : 'Anónimo');
                 const emailParaFichar = u ? u.email : '';
-
-                const { data: existente } = await supabaseClient
-                    .from('ranking')
-                    .select('nombre')
-                    .eq('juego', 'duelo_' + nombreLiga)
-                    .eq('nombre', nombreParaFichar)
-                    .limit(1);
-
-                // BLINDAJE 2: Se corrigió el typo de existing a existente. Ahora corre el insert sin crasheos.
-                if (!existente || existente.length === 0) {
-                    await supabaseClient
-                        .from('ranking')
-                        .insert([
-                            { nombre: nombreParaFichar, puntaje: 0, email: emailParaFichar, juego: 'duelo_' + nombreLiga }
-                        ]);
+                if (typeof ficharMiembroLigaSeguro === 'function') {
+                    await ficharMiembroLigaSeguro(nombreLiga, nombreParaFichar, emailParaFichar, false);
                 }
             } catch (e) { 
                 console.error("Error al autofichar nuevo miembro:", e); 
@@ -6914,6 +7136,7 @@ function iniciarDesafioAsincronico(diff = 'medio') {
         rivales: []
     };
 
+    _sg2Sesion.reset();
     guessrEstadiosPartida = [...misEstadios];
     guessrRondaActual = 1;
     guessrPuntosTotales = 0;
@@ -7451,6 +7674,7 @@ window.comenzarPartidaDesafioRival = async function() {
     desafioRondasDetalle = [];
     guessrDificultad = desafioAsincronicoActivo.dificultad || 'medio';
 
+    _sg2Sesion.reset();
     guessrEstadiosPartida = [...estadiosMatch];
     guessrRondaActual = 1;
     guessrPuntosTotales = 0;
