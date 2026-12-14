@@ -3525,3 +3525,314 @@ html[data-theme="light"] #profile-modal #profile-modal-body .logro-card-v2.locke
     text-shadow: none !important;
   }
 }
+
+/* =============================================================================
+   🌐 SELECTOR DESPLEGABLE DE IDIOMA ES / EN / PT EN CABECERA (OSCURO, CLARO, PC Y MÓVIL)
+   ============================================================================= */
+.lang-dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 60;
+}
+.lang-toggle-btn {
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #34d399;
+  font-family: 'Chakra Petch', 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+}
+.lang-toggle-btn:hover,
+.lang-dropdown-wrap.open .lang-toggle-btn {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+header .lang-active-code {
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.lang-toggle-btn .lang-caret {
+  font-size: 0.7rem;
+  opacity: 0.8;
+  transition: transform 0.18s ease;
+}
+.lang-dropdown-wrap.open .lang-toggle-btn .lang-caret {
+  transform: rotate(180deg);
+}
+.lang-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  min-width: 142px;
+  padding: 5px;
+  border-radius: 13px;
+  background: rgba(10, 16, 30, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 200;
+}
+.lang-dropdown-wrap.open .lang-dropdown-menu {
+  display: flex;
+}
+.lang-menu-opt {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.lang-menu-opt:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+.lang-menu-opt.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #ecfdf5;
+}
+header .lang-menu-opt .lang-opt-code {
+  font-family: 'Chakra Petch', monospace !important;
+  font-size: 0.74rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  line-height: 1.1 !important;
+  width: 24px !important;
+  color: #94a3b8;
+}
+header .lang-menu-opt .lang-opt-name {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.15 !important;
+}
+header .lang-menu-opt.active .lang-opt-code {
+  color: #34d399;
+}
+
+[data-theme="light"] .lang-toggle-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #059669;
+}
+[data-theme="light"] .lang-toggle-btn:hover,
+[data-theme="light"] .lang-dropdown-wrap.open .lang-toggle-btn {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+[data-theme="light"] .lang-dropdown-menu {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"] .lang-menu-opt {
+  color: #334155;
+}
+[data-theme="light"] .lang-menu-opt:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+[data-theme="light"] .lang-menu-opt.active {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+[data-theme="light"] header .lang-menu-opt .lang-opt-code {
+  color: #64748b;
+}
+[data-theme="light"] header .lang-menu-opt.active .lang-opt-code {
+  color: #059669;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  .app-brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+  }
+  .app-logo {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0 !important;
+  }
+  .app-title-group {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .app-title {
+    font-size: 0.76rem !important;
+    letter-spacing: 0.1px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .app-subtitle {
+    font-size: 0.46rem !important;
+    letter-spacing: 0.15px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .header-actions {
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+  }
+  /* En móvil liberamos espacio quitando el botón de sonido de la barra superior (sigue intacto en PC) */
+  .sound-toggle-btn {
+    display: none !important;
+  }
+  .theme-toggle-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    font-size: 0.96rem !important;
+  }
+  .lang-toggle-btn {
+    width: auto !important;
+    min-width: 40px !important;
+    height: 30px !important;
+    padding: 0 7px !important;
+    gap: 3px !important;
+    border-radius: 9px !important;
+  }
+  header .lang-active-code {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.3px !important;
+  }
+  .lang-toggle-btn .lang-caret {
+    font-size: 0.56rem !important;
+  }
+  .lang-dropdown-menu {
+    min-width: 138px !important;
+    right: 0 !important;
+  }
+  header .lang-menu-opt .lang-opt-code {
+    font-size: 0.72rem !important;
+  }
+  header .lang-menu-opt .lang-opt-name {
+    font-size: 0.80rem !important;
+  }
+  /* Compactamos el margen sobrante del botón de perfil para que entre holgado desde 360px */
+  #hero-google-profile {
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .hero-profile-wrapper {
+    padding: 2px 4px 2px 8px !important;
+    gap: 5px !important;
+  }
+  .hero-profile-name {
+    font-size: 0.74rem !important;
+    max-width: 60px !important;
+  }
+  .hero-profile-sub {
+    font-size: 0.58rem !important;
+  }
+  .hero-profile-wrapper > div:last-child,
+  .hero-profile-avatar-circle {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+  }
+  .hero-profile-avatar-inner {
+    transform: scale(0.27) !important;
+    bottom: -19px !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .app-header {
+    padding: 8px 8px !important;
+    gap: 4px !important;
+  }
+  .app-logo {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .app-title {
+    font-size: 0.71rem !important;
+    letter-spacing: 0px !important;
+  }
+  .app-subtitle {
+    font-size: 0.43rem !important;
+    letter-spacing: 0px !important;
+  }
+  .header-actions {
+    gap: 4px !important;
+  }
+  .theme-toggle-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    font-size: 0.9rem !important;
+  }
+  .lang-toggle-btn {
+    min-width: 36px !important;
+    height: 28px !important;
+    padding: 0 5px !important;
+  }
+  .hero-profile-wrapper {
+    padding: 2px 3px 2px 6px !important;
+    gap: 4px !important;
+  }
+  .hero-profile-name {
+    font-size: 0.70rem !important;
+    max-width: 52px !important;
+  }
+  .hero-profile-wrapper > div:last-child,
+  .hero-profile-avatar-circle {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    max-width: 26px !important;
+  }
+  .hero-profile-avatar-inner {
+    transform: scale(0.25) !important;
+    bottom: -18px !important;
+  }
+}
