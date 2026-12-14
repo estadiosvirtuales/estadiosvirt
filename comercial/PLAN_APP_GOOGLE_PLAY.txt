@@ -1,0 +1,77 @@
+================================================================================
+📱 ESTADIOS VIRTUALES — PLAN DE APP ANDROID (GOOGLE PLAY) + MONETIZACIÓN
+Actualizado: Diciembre 2026
+================================================================================
+
+REGLAS INMUTABLES ACORDADAS:
+1. Web (www.estadiosvirtuales.com): SE MANTIENE 100% CON YOUTUBE para seguir
+   sumando reproducciones al canal @EstadiosVirtuales1.
+2. App Android (Google Play): Solo dentro de la app se reproducen los videos
+   propios en formato .mp4 desde Cloudflare R2 (evita rechazos de Google Play
+   por políticas de YouTube, Error 153 y superposición de máscara yt-title-mask).
+3. Duración de videos: SE MANTIENE EL 100% DE LA DURACIÓN ORIGINAL (cero recortes),
+   comprimidos a 720p H.264 con streaming instantáneo (+faststart).
+4. Sin AdMob: Por el historial con AdSense, NO usar AdMob. Usar redes
+   independientes de gaming móvil (Unity Ads o AppLovin MAX).
+
+================================================================================
+HOJA DE RUTA PASO A PASO (SIN DUPLICAR EL CÓDIGO)
+================================================================================
+
+--------------------------------------------------------------------------------
+ETAPA 1: VIDEO HOSTING GRATIS SOLO PARA LA APP (CLOUDFLARE R2)
+--------------------------------------------------------------------------------
+• Crear cuenta gratuita en Cloudflare y activar Cloudflare R2:
+  - Plan gratis: 10 GB de almacenamiento + $0 por tráfico/reproducciones.
+  - Estimado para ~300 estadios completos (30-60s a 720p): ~2,5 a 3,5 GB
+    (entra cómodo en el plan gratis y sobra espacio para llegar a ~1.000).
+• Script local automático (ffmpeg) para convertir los videos originales a
+  MP4 optimizado (720p, duración completa intacta, +faststart) sin tocar los
+  archivos originales.
+• Conectar un subdominio limpio (ej. videos.estadiosvirtuales.com) al bucket R2.
+• En 'js/guessr.js': agregar una sola detección de entorno:
+  - Si es Web normal -> usa link de YouTube (exactamente como hoy).
+  - Si es App Android nativa -> usa link MP4 de Cloudflare R2 (sin yt-title-mask).
+
+--------------------------------------------------------------------------------
+ETAPA 2: EMPAQUETADO NATIVO CON CAPACITOR (MISMO HTML/CSS/JS)
+--------------------------------------------------------------------------------
+• Por qué Capacitor y NO TWA (PWABuilder):
+  - El TWA actual (.well-known/assetlinks.json) solo abre Chrome y NO permite
+    integrar SDKs nativos de Unity Ads / AppLovin ni Google Play Billing.
+  - Capacitor envuelve tu mismo código web en una app Android real (.aab),
+    manteniendo ES / EN / PT y todo lo que ya funciona en la 2.0.
+• Ajustes obligatorios para pasar revisión de Google Play sin rechazos:
+  1. Ocultar el botón de Cafecito SOLO dentro de la app Android (Google Play
+     prohíbe enlaces de donaciones/pagos externos dentro de la app).
+  2. Ajustar Google Sign-In para Android nativo (plugin Capacitor).
+  3. Mantener el disclaimer legal de app no oficial (Fair Use).
+  4. En la ficha de Play Store (título, descripción, ícono y capturas):
+     evitar la sigla registrada "FUT" (usar "Cartas de Jugador / Modo Carrera")
+     y no usar escudos de clubes registrados en el ícono principal.
+
+--------------------------------------------------------------------------------
+ETAPA 3: MONETIZACIÓN AUTOMÁTICA DENTRO DE LA APP
+--------------------------------------------------------------------------------
+• Red de anuncios: Unity Ads o AppLovin MAX (independientes de AdSense/AdMob).
+• Formatos limpios que no arruinan la experiencia:
+  1. Rewarded Ads (Video premiado voluntario — el que mejor paga y menos molesta):
+     - "+5 SP extra para entrenar tu Once Inicial"
+     - "1 pista extra en StadiumGuessr"
+     - "Abrir un sobre / recompensa diaria extra"
+  2. Interstitial muy medido (opcional): solo al terminar una partida completa
+     (nunca en medio del juego ni más de 1 cada X partidas).
+• Compras In-App con Google Play Billing (opcional en v1.0 o v1.1):
+  - "Pase Socio / Sin Anuncios" ($1,99 - $2,99 USD/mes) con 1 toque en Android.
+
+--------------------------------------------------------------------------------
+ETAPA 4: PUBLICACIÓN EN GOOGLE PLAY STORE (ES + EN + PT)
+--------------------------------------------------------------------------------
+• Cuenta de Google Play Console ($25 USD pago único).
+• Ficha localizada en los 3 idiomas (Español, Inglés y Portugués) para captar
+  búsquedas orgánicas en LATAM, Brasil, España, UK y EE.UU.
+• Prueba cerrada obligatoria (cuentas personales nuevas):
+  - Mínimo 12 testers reales probando la app durante 14 días continuos.
+  - Se consiguen rápido convocando voluntarios desde @estadiosvirtuales en TikTok.
+• Revisión final y salida a producción en Google Play.
+================================================================================
