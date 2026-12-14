@@ -1355,6 +1355,12 @@ async function indexarCatalogoMasivo() {
                     : 'https://estadiosvirtuales.github.io/estadiosvirt/escudos/santos_laguna_oficial.webp?v=2';
             }
 
+            if (fila.dato_curioso && (fila.dato_curioso_en || fila.dato_curioso_pt)) {
+                window.__EV_TRIVIAS_EXTRA = window.__EV_TRIVIAS_EXTRA || {};
+                const kT = String(fila.dato_curioso).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim();
+                if (kT) window.__EV_TRIVIAS_EXTRA[kT] = { en: fila.dato_curioso_en || '', pt: fila.dato_curioso_pt || '' };
+            }
+
             return {
                 'Estadio': fila.estadio,
                 'Club': fila.club,
@@ -1364,6 +1370,8 @@ async function indexarCatalogoMasivo() {
                 'Latitud': fila.latitud,
                 'Longitud': fila.longitud,
                 'Dato Curioso': fila.dato_curioso,
+                'Dato Curioso EN': fila.dato_curioso_en || '',
+                'Dato Curioso PT': fila.dato_curioso_pt || '',
                 'Capacidad': fila.capacidad,
                 'Año': fila.anio,
                 'Promedio': fila.promedio,

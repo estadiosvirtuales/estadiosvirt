@@ -1190,6 +1190,8 @@
         'Calificar 5 estrellas': 'Rate 5 stars',
         'Aún sin calificaciones': 'No ratings yet',
         'Ver dato curioso y ubicación en el mapa': 'View trivia and map location',
+        '¡Este estadio esconde grandes historias!': 'This stadium holds great stories!',
+        '¡Este estadio esconde grandes historias del fútbol mundial!': 'This stadium holds great stories of world football!',
         'TRIVIA · MAPA': 'TRIVIA · MAP',
         'Calificá': 'Rate',
         'Ver Estadio': 'View Stadium',
@@ -1776,6 +1778,34 @@
         return traducirTexto(html, target);
     }
 
+    function normalizarClaveTrivia(str) {
+        return String(str || '')
+            .replace(/[\u2018\u2019]/g, "'")
+            .replace(/[\u201C\u201D]/g, '"')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    let triviasCargando = false;
+    function cargarTriviasI18nLazy() {
+        if (currentLang === 'es') return;
+        if (window.__EV_TRIVIAS_I18N || triviasCargando) return;
+        if (typeof document === 'undefined' || !document.head) return;
+        triviasCargando = true;
+        const sc = document.createElement('script');
+        sc.src = 'js/trivias_i18n.js?v=20261214_1';
+        sc.async = true;
+        sc.onload = function () {
+            triviasCargando = false;
+            if (currentLang !== 'es' && document.body && !isApplying) {
+                isApplying = true;
+                try { traducirSubarbol(document.body, currentLang); } finally { isApplying = false; }
+            }
+        };
+        sc.onerror = function () { triviasCargando = false; };
+        document.head.appendChild(sc);
+    }
+
     function traducirTexto(raw, lang) {
         const target = lang || currentLang;
         if (target === 'es' || !raw || typeof raw !== 'string') return raw;
@@ -1797,7 +1827,19 @@
         if (pack.pos && Object.prototype.hasOwnProperty.call(pack.pos, core)) {
             return lead + pack.pos[core] + trail;
         }
-        // 3. Reglas regex
+        // 3. Trivias de estadios (prioriza columnas futuras de Supabase y luego el paquete lazy)
+        if (core.length >= 20 && (window.__EV_TRIVIAS_EXTRA || window.__EV_TRIVIAS_I18N)) {
+            const tKey = normalizarClaveTrivia(core);
+            const tExtra = window.__EV_TRIVIAS_EXTRA && window.__EV_TRIVIAS_EXTRA[tKey];
+            if (tExtra && tExtra[target]) {
+                return lead + tExtra[target] + trail;
+            }
+            const tEntry = window.__EV_TRIVIAS_I18N && window.__EV_TRIVIAS_I18N[tKey];
+            if (tEntry && tEntry[target]) {
+                return lead + tEntry[target] + trail;
+            }
+        }
+        // 4. Reglas regex
         for (let i = 0; i < pack.patterns.length; i++) {
             const [re, rep] = pack.patterns[i];
             if (re.test(core)) {
@@ -2040,6 +2082,7 @@
         isApplying = true;
         try {
             if (target !== 'es') {
+                cargarTriviasI18nLazy();
                 traducirSubarbol(document.body, target);
                 iniciarObserver();
             } else {
@@ -2086,6 +2129,17 @@
     window.evIsPt = function () { return currentLang === 'pt'; };
     window.evGetLang = function () { return currentLang; };
     window.evTr = function (esText) { return currentLang !== 'es' ? traducirTexto(esText, currentLang) : esText; };
+    window.evTrTrivia = function (esText, estadioObj) {
+        if (currentLang === 'es') return esText;
+        if (estadioObj) {
+            const col = currentLang === 'en'
+                ? (estadioObj['Dato Curioso EN'] || estadioObj.dato_curioso_en)
+                : (estadioObj['Dato Curioso PT'] || estadioObj.dato_curioso_pt);
+            if (col && String(col).trim()) return String(col).trim();
+        }
+        cargarTriviasI18nLazy();
+        return traducirTexto(esText, currentLang);
+    };
     window.evTrRelato = function (html) { return traducirRelato(html, currentLang); };
     window.setIdiomaEV = function (lang) { aplicarIdioma(lang, true); };
     window.toggleIdiomaEV = function () {

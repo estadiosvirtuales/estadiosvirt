@@ -1176,6 +1176,8 @@
         'Calificar 5 estrellas': 'Avaliar com 5 estrelas',
         'Aún sin calificaciones': 'Sem avaliações ainda',
         'Ver dato curioso y ubicación en el mapa': 'Ver curiosidade e localização no mapa',
+        '¡Este estadio esconde grandes historias!': 'Este estádio guarda grandes histórias!',
+        '¡Este estadio esconde grandes historias del fútbol mundial!': 'Este estádio guarda grandes histórias do futebol mundial!',
         'TRIVIA · MAPA': 'CURIOSIDADE · MAPA',
         'Calificá': 'Avalie',
         'Ver Estadio': 'Ver Estádio',
