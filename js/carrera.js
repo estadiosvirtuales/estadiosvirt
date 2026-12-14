@@ -1592,18 +1592,15 @@ function mostrarMomentoClave(tipo, data = {}, onResuelto) {
     if (tipo === 'penal_favor') {
         if (badgeEl) badgeEl.textContent = 'PENAL A FAVOR';
         if (titleEl) titleEl.textContent = '¡PENAL A FAVOR!';
-        const subRaw = `Elegí la zona del arco para colocar el remate con <b>${data.tirador ? data.tirador.nombre : 'tu jugador'}</b>`;
-        if (subEl) subEl.innerHTML = (typeof window.evTrRelato === 'function') ? window.evTrRelato(subRaw) : subRaw;
+        if (subEl) subEl.innerHTML = `Elegí la zona del arco para colocar el remate con <b>${data.tirador ? data.tirador.nombre : 'tu jugador'}</b>`;
     } else if (tipo === 'penal_contra') {
         if (badgeEl) badgeEl.textContent = 'PENAL EN CONTRA';
         if (titleEl) titleEl.textContent = '¡PENAL EN CONTRA!';
-        const subRaw = `¡Elegí a qué zona tirarte para atajar con <b>${data.portero ? data.portero.nombre : 'tu arquero'}</b>!`;
-        if (subEl) subEl.innerHTML = (typeof window.evTrRelato === 'function') ? window.evTrRelato(subRaw) : subRaw;
+        if (subEl) subEl.innerHTML = `¡Elegí a qué zona tirarte para atajar con <b>${data.portero ? data.portero.nombre : 'tu arquero'}</b>!`;
     } else if (tipo === 'tiro_libre') {
         if (badgeEl) badgeEl.textContent = 'TIRO LIBRE PELIGROSO';
         if (titleEl) titleEl.textContent = '¡TIRO LIBRE AL BORDE DEL ÁREA!';
-        const subRaw = `Elegí la zona del disparo con <b>${data.tirador ? data.tirador.nombre : 'tu especialista'}</b>`;
-        if (subEl) subEl.innerHTML = (typeof window.evTrRelato === 'function') ? window.evTrRelato(subRaw) : subRaw;
+        if (subEl) subEl.innerHTML = `Elegí la zona del disparo con <b>${data.tirador ? data.tirador.nombre : 'tu especialista'}</b>`;
     } else if (tipo === 'penal_tanda_patear') {
         if (badgeEl) badgeEl.textContent = data.badge || `TANDA DE PENALES · TIRO ${data.ronda || 1}`;
         if (titleEl) titleEl.textContent = `⚽ ¡TE TOCA PATEAR! (${data.marcador || '0-0'})`;
@@ -2519,8 +2516,7 @@ window.iniciarSimulacionEnVivo = function() {
         }
         const row = document.createElement('div');
         row.className = `sim-event-row ${tipo}`;
-        const textoRelato = (typeof window.evTrRelato === 'function') ? window.evTrRelato(texto) : texto;
-        row.innerHTML = `<span class="sim-ev-min">${minTxt()}'</span> <span class="sim-ev-text">${textoRelato}</span>`;
+        row.innerHTML = `<span class="sim-ev-min">${minTxt()}'</span> <span class="sim-ev-text">${texto}</span>`;
         timeline.appendChild(row);
 
         // Auto-scroll inmediato para que el relato recién entrado siempre esté visible sin cortes
@@ -7584,13 +7580,7 @@ window.simularTemporadaCompleta = function() {
         return;
     }
 
-    const langSim = typeof window.evGetLang === 'function' ? window.evGetLang() : 'es';
-    const confirmSimMsg = langSim === 'en'
-        ? "⚡ Use your daily quick-sim to automatically finish this league season?\n\n• Limit: 1 league per day.\n• Reduced champion reward: 5 SP (instead of 15 SP)."
-        : langSim === 'pt'
-        ? "⚡ Deseja usar sua simulação rápida diária para concluir esta liga automaticamente?\n\n• Limite: 1 liga por dia.\n• Prêmio de campeão reduzido: 5 SP (em vez de 15 SP)."
-        : "⚡ ¿Querés usar tu simulación rápida diaria para completar esta liga automáticamente?\n\n• Límite: 1 sola liga por día en total.\n• Recompensa de campeón reducida: 5 SP (en vez de 15 SP).";
-    if (!confirm(confirmSimMsg)) {
+    if (!confirm("⚡ ¿Querés usar tu simulación rápida diaria para completar esta liga automáticamente?\n\n• Límite: 1 sola liga por día en total.\n• Recompensa de campeón reducida: 5 SP (en vez de 15 SP).")) {
         return;
     }
 
