@@ -1208,11 +1208,31 @@ html:not([data-theme="light"]) .palmares-counter-badge {
 }
 
 .qtag-3d-ic {
-  width: 17px;
-  height: 17px;
+  width: 25px;
+  height: 25px;
+  margin: -4px 0;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.48));
+}
+.quick-tag-pill img[src*="fuego.webp"],
+.quick-tag-pill img[src*="capacidad.webp"] {
+  transform: scale(1.28);
+}
+@media (max-width: 768px) {
+  .search-quick-tags {
+    gap: 7px !important;
+  }
+  .quick-tag-pill {
+    padding: 6px 11px !important;
+    gap: 6px !important;
+    font-size: 0.78rem !important;
+  }
+  .qtag-3d-ic {
+    width: 23px;
+    height: 23px;
+    margin: -3px 0;
+  }
 }
 
 .ev2-pill {
@@ -1254,7 +1274,7 @@ html:not([data-theme="light"]) .palmares-counter-badge {
   }
 
   .search-quick-tags {
-    max-width: 720px !important;
+    max-width: 780px !important;
     flex-wrap: nowrap !important;
     justify-content: center !important;
   }
