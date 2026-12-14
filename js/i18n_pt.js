@@ -1035,8 +1035,21 @@
         'Términos de Uso y Descargo Legal': 'Termos de Uso e Aviso Legal',
         'Condiciones generales, marco de propiedad intelectual y exención de responsabilidad.':
             'Condições gerais, propriedade intelectual e isenção de responsabilidade.',
+        '1. Aceptación y Naturaleza del Servicio': '1. Aceitação e Natureza do Serviço',
+        '2. Descargo de Marcas, Afiliación y Propiedad Intelectual (Disclaimer)':
+            '2. Aviso de Marcas, Não Afiliação e Propriedade Intelectual (Disclaimer)',
+        '3. Contenido Multimedia Embebido y Enlaces de Terceros': '3. Mídia Incorporada e Links de Terceiros',
+        '4. Procedimiento de Notificación y Retiro Inmediato (Notice and Takedown)': '4. Procedimento de Notificação e Retirada (Notice and Takedown)',
+        '5. Limitación de Responsabilidad y Exclusión de Garantías (As-Is)': '5. Limitação de Responsabilidade e Exclusão de Garantias (As-Is)',
+        '6. Reglas de Conducta, Juego Limpio y Moderación': '6. Regras de Conduta, Jogo Limpo e Moderação',
+        '7. Modificaciones a los Términos': '7. Alterações nos Termos',
+        'Ver documento legal completo e imprimible →': 'Ver documento legal completo para impressão →',
         'Publicidad y Anuncios': 'Publicidade e Anúncios',
         'Información sobre patrocinios y financiamiento del sitio.': 'Informações sobre patrocínios e financiamento do site.',
+        'Financiamiento del Sitio': 'Financiamento do Site',
+        'Redes Publicitarias de Terceros': 'Redes de Anúncios de Terceiros',
+        'Anúnciate con Nosotros': 'Anuncie Conosco',
+        'Contacto Comercial': 'Contato Comercial',
         'Notas de Versión': 'Notas da Versão',
         'Novedades, desarrollo y evolución de la plataforma.': 'Novidades, atualizações e evolução da plataforma.',
         // --- AUDITORIA COMPLETA: PANTALLAS, POPUPS, 24HS, BUZÓN, CARRERA, PERFIL, CATÁLOGO, ORDEN ---
