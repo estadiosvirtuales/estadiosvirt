@@ -319,8 +319,16 @@ function abrirModalVideo(event,link,esJuego=false){
         container.style.height='100%';
     }
     
+    // 📱 DETECCIÓN DE APP NATIVA ANDROID (CAPACITOR) -> SOLO en la App usa MP4 propios de Cloudflare R2
+    // En la web (www.estadiosvirtuales.com) sigue 100% con YouTube para sumar reproducciones al canal.
+    const esAppNativa = (typeof window !== 'undefined') && (
+        (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+        (window.location && window.location.search && window.location.search.includes('modo_app=1'))
+    );
+    const R2_VIDEO_BASE = window.EV_R2_VIDEO_BASE || 'https://pub-c4a7205a3cae48e897b58e40cc69552a.r2.dev';
+
     let url=link;
-    const mascaraHTML = esJuego ? `<div class="yt-title-mask"><div class="yt-badge-pill"><img src="mundo.webp" alt="Logo" class="yt-mask-icon"><span>STADIUMGUESSR</span></div></div>` : '';
+    const mascaraHTML = (esJuego && !esAppNativa) ? `<div class="yt-title-mask"><div class="yt-badge-pill"><img src="mundo.webp" alt="Logo" class="yt-mask-icon"><span>STADIUMGUESSR</span></div></div>` : '';
 
     if(link.includes('youtube.com')||link.includes('youtu.be')){
         let vid='';
@@ -330,23 +338,46 @@ function abrirModalVideo(event,link,esJuego=false){
         if (match && match[1]) {
             vid = match[1];
         }
-        
-        // 🚀 PARÁMETROS BLINDADOS PARA MÓVIL (Sin congelamientos a los 3 segundos)
-        const params = "autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=https://www.estadiosvirtuales.com";
-        const qp = esJuego ? `?${params}&mute=1&controls=0` : `?${params}`;
-        
-       if(vid) {
-            url=`https://www.youtube.com/embed/${vid}${qp}`;
+
+        if (esAppNativa && vid) {
+            const mp4Url = `${R2_VIDEO_BASE}/${vid}.mp4`;
+            const attr = esJuego
+                ? 'autoplay loop muted playsinline webkit-playsinline preload="auto"'
+                : 'controls autoplay loop muted playsinline webkit-playsinline preload="auto"';
+            container.innerHTML = `<video id="ev-app-mp4-video" ${attr} style="width:100%;height:100%;object-fit:cover;background:#000;"><source src="${mp4Url}" type="video/mp4"></video>`;
+            const vEl = container.querySelector('#ev-app-mp4-video');
+            if (vEl) {
+                vEl.muted = true;
+                vEl.defaultMuted = true;
+                vEl.playsInline = true;
+                const intentarPlay = () => { try { const p = vEl.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {} };
+                vEl.addEventListener('loadeddata', intentarPlay, { once: true });
+                vEl.addEventListener('canplay', intentarPlay, { once: true });
+                intentarPlay();
+            }
+        } else {
+            // 🚀 PARÁMETROS BLINDADOS PARA MÓVIL (Sin congelamientos a los 3 segundos)
+            const params = "autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=https://www.estadiosvirtuales.com";
+            const qp = esJuego ? `?${params}&mute=1&controls=0` : `?${params}`;
+            
+            if(vid) {
+                url=`https://www.youtube.com/embed/${vid}${qp}`;
+            }
+            
+            // ⚡ SIN MARGEN NEGATIVO: El iframe se mantiene 100% visible para evitar el bloqueo del decodificador de Chrome Móvil
+            const est="width:100%;height:100%;border:none;";
+            container.innerHTML=`${mascaraHTML}<iframe src="${url}" style="${est}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         }
-        
-        // ⚡ SIN MARGEN NEGATIVO: El iframe se mantiene 100% visible para evitar el bloqueo del decodificador de Chrome Móvil
-        const est="width:100%;height:100%;border:none;";
-        container.innerHTML=`${mascaraHTML}<iframe src="${url}" style="${est}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         
     }else if(link.toLowerCase().endsWith('.mp4')||link.includes('.mp4?')){
         // Video MP4 nativo con playsinline para iOS
-        const attr=esJuego?"autoplay loop muted playsinline":"controls autoplay playsinline";
+        const attr=esJuego?"autoplay loop muted playsinline webkit-playsinline preload=\"auto\"":"controls autoplay playsinline webkit-playsinline";
         container.innerHTML=`${mascaraHTML}<video ${attr} style="width:100%;height:100%;object-fit:cover;"><source src="${link}" type="video/mp4"></video>`;
+        const vEl = container.querySelector('video');
+        if (vEl && esJuego) {
+            vEl.muted = true;
+            try { const p = vEl.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {}
+        }
     }else{
         container.innerHTML=`${mascaraHTML}<iframe src="${url}" style="width:100%;height:100%;border:none;" allow="autoplay; encrypted-media"></iframe>`;
     }
