@@ -1113,7 +1113,8 @@ async function unirseSalaPrivada(salaId) {
 
     let nickExistente = getPref('ev_custom_nick', '');
     if (!nickExistente && (!obtenerUsuarioLogueado() || obtenerUsuarioLogueado().id === 'guest')) {
-        let nuevoNick = prompt("🏆 ¡Te desafiaron a un duelo! Ingresá tu apodo para entrar a la cancha:");
+        const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        let nuevoNick = prompt(trP("🏆 ¡Te desafiaron a un duelo! Ingresá tu apodo para entrar a la cancha:"));
         if (nuevoNick === null) {
             window.history.replaceState({}, document.title, window.location.pathname);
             return;
@@ -1124,7 +1125,7 @@ async function unirseSalaPrivada(salaId) {
         let disponible = await verificarApodoDisponible(nuevoNick);
         while (!disponible) {
             showToast(`El apodo "${nuevoNick}" ya está en uso 🚫`, 'ph-warning-circle', 'danger');
-            nuevoNick = prompt(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`);
+            nuevoNick = prompt(trP(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`));
             if (nuevoNick === null) {
                 window.history.replaceState({}, document.title, window.location.pathname);
                 return;
@@ -1234,7 +1235,8 @@ async function buscarPartidaVersus() {
 
     let nickExistente = getPref('ev_custom_nick', '');
     if (!nickExistente && (!obtenerUsuarioLogueado() || obtenerUsuarioLogueado().id === 'guest')) {
-        let nuevoNick = prompt("🏆 ¡Antes de entrar a la cancha! Ingresá tu apodo para el Salón de la Fama:");
+        const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        let nuevoNick = prompt(trP("🏆 ¡Antes de entrar a la cancha! Ingresá tu apodo para el Salón de la Fama:"));
         if (nuevoNick === null) return; 
         nuevoNick = nuevoNick.trim();
         if (!nuevoNick) {
@@ -1245,7 +1247,7 @@ async function buscarPartidaVersus() {
         let disponible = await verificarApodoDisponible(nuevoNick);
         while (!disponible) {
             showToast(`El apodo "${nuevoNick}" ya está en uso 🚫`, 'ph-warning-circle', 'danger');
-            nuevoNick = prompt(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`);
+            nuevoNick = prompt(trP(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`));
             if (nuevoNick === null) return;
             nuevoNick = nuevoNick.trim();
             if (!nuevoNick) {
@@ -3969,7 +3971,8 @@ function guardarScoreGuessr(btn){
 }
 window.cambiarApodoDesdePantallaFinal = async function() {
     const apodoActual = getPref('ev_custom_nick', '') || 'Invitado';
-    let nuevo = prompt("Ingresá tu apodo para el ranking:", apodoActual);
+    const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+    let nuevo = prompt(trP("Ingresá tu apodo para el ranking:"), apodoActual);
     if (nuevo === null) return;
     nuevo = nuevo.trim();
     if (!nuevo) return;
@@ -5085,7 +5088,8 @@ async function unirseALigaPorLink(nombreLigaRaw) {
     let miNick = getPref('ev_custom_nick', '');
 
     if (!miNick && (!u || u.id === 'guest')) {
-        let nuevoNick = prompt(`🏆 ¡Te invitaron a la liga "${nombreLiga.replace(/_/g, ' ')}"! Ingresá tu apodo:`);
+        const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        let nuevoNick = prompt(trP(`🏆 ¡Te invitaron a la liga "${nombreLiga.replace(/_/g, ' ')}"! Ingresá tu apodo:`));
         if (nuevoNick === null) return;
         nuevoNick = nuevoNick.trim() || ("Invitado_" + Math.random().toString(36).substring(2, 6).toUpperCase());
         if (nuevoNick.length > 16) nuevoNick = nuevoNick.substring(0, 16);
@@ -5093,7 +5097,7 @@ async function unirseALigaPorLink(nombreLigaRaw) {
         let disponible = await verificarApodoDisponible(nuevoNick);
         while (!disponible) {
             showToast(`El apodo "${nuevoNick}" ya está en uso 🚫`, 'ph-warning-circle', 'danger');
-            nuevoNick = prompt(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`);
+            nuevoNick = prompt(trP(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`));
             if (nuevoNick === null) return;
             nuevoNick = nuevoNick.trim() || ("Invitado_" + Math.random().toString(36).substring(2, 6).toUpperCase());
             if (nuevoNick.length > 16) nuevoNick = nuevoNick.substring(0, 16);
@@ -5409,7 +5413,8 @@ async function crearOCargarLigaAmigos(esCreacion) {
     // 🔒 Si es invitado y todavía no tiene apodo, se lo pedimos antes de ficharlo en la liga
     let miNickLiga = getPref('ev_custom_nick', '');
     if (!miNickLiga && (!u || u.id === 'guest')) {
-        let nuevoNick = prompt("🏆 ¡Antes de ingresar a la liga! Elegí tu apodo de jugador:");
+        const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        let nuevoNick = prompt(trP("🏆 ¡Antes de ingresar a la liga! Elegí tu apodo de jugador:"));
         if (nuevoNick === null) return;
         nuevoNick = nuevoNick.trim();
         if (!nuevoNick) nuevoNick = "Invitado_" + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -5418,7 +5423,7 @@ async function crearOCargarLigaAmigos(esCreacion) {
         let disponible = await verificarApodoDisponible(nuevoNick);
         while (!disponible) {
             showToast(`El apodo "${nuevoNick}" ya está en uso 🚫`, 'ph-warning-circle', 'danger');
-            nuevoNick = prompt(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`);
+            nuevoNick = prompt(trP(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`));
             if (nuevoNick === null) return;
             nuevoNick = nuevoNick.trim();
             if (!nuevoNick) nuevoNick = "Invitado_" + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -6347,7 +6352,8 @@ window.responderDesafio = function(aceptar, salaId) {
 
 // 🚪 Salir de la liga actual: vuelve a mostrar el formulario de crear/unirse
 async function salirLigaAmigos() {
-    if (!confirm("¿Seguro que querés salir de tu liga privada? Vas a dejar de ver esta tabla de posiciones y tu puntaje desaparecerá para todos.")) return;
+    const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+    if (!confirm(trP("¿Seguro que querés salir de tu liga privada? Vas a dejar de ver esta tabla de posiciones y tu puntaje desaparecerá para todos."))) return;
     
     const nombreLiga = localStorage.getItem('ev_codigo_liga_amigos');
     const u = obtenerUsuarioLogueado();
@@ -7163,12 +7169,19 @@ window.compartirDesafio = function(desafioId, puntos) {
     const link = `${urlLimpia}?desafio=${desafioId}`;
     const ptsTexto = (puntos || 0).toLocaleString('es-AR');
 
-    const msg = `⚽ ¡Te desafío en StadiumGuessr! 🌍\n` +
-                `Hice ${ptsTexto} puntos en 5 estadios. ¿Te animás a superarme en las mismas canchas?\n\n` +
-                `⏳ Tenés 24 horas para jugar en este link:\n${link}`;
+    const esEn = typeof window.evIsEn === 'function' && window.evIsEn();
+    const esPt = typeof window.evIsPt === 'function' && window.evIsPt();
+    const msg = esEn
+        ? `⚽ I challenge you on StadiumGuessr! 🌍\nI scored ${ptsTexto} points across 5 stadiums. Think you can beat me on the exact same stadiums?\n\n⏳ You have 24 hours to play via this link:\n${link}`
+        : esPt
+        ? `⚽ Te desafio no StadiumGuessr! 🌍\nFiz ${ptsTexto} pontos em 5 estádios. Será que você me supera nos mesmos estádios?\n\n⏳ Você tem 24 horas para jogar neste link:\n${link}`
+        : `⚽ ¡Te desafío en StadiumGuessr! 🌍\n` +
+          `Hice ${ptsTexto} puntos en 5 estadios. ¿Te animás a superarme en las mismas canchas?\n\n` +
+          `⏳ Tenés 24 horas para jugar en este link:\n${link}`;
 
     if (navigator.share) {
-        navigator.share({ title: 'Desafío StadiumGuessr ⚽', text: msg, url: link }).catch(() => {});
+        const shareTitle = esEn ? 'StadiumGuessr Challenge ⚽' : esPt ? 'Desafio StadiumGuessr ⚽' : 'Desafío StadiumGuessr ⚽';
+        navigator.share({ title: shareTitle, text: msg, url: link }).catch(() => {});
         return;
     }
 
@@ -7207,21 +7220,34 @@ window.compartirResultadoDesafio = function(desafioId) {
     const rivalNombre = rivalObj.nombre || 'Rival';
     const rivalPts = (rivalObj.puntos || 0).toLocaleString('es-AR');
 
+    const esEn = typeof window.evIsEn === 'function' && window.evIsEn();
+    const esPt = typeof window.evIsPt === 'function' && window.evIsPt();
     let veredicto = '';
     if ((rivalObj.puntos || 0) > (d.creador_puntos || 0)) {
-        veredicto = `👑 ¡Ganó ${rivalNombre}! (${rivalPts} vs ${creadorPts} pts) 🔥`;
+        veredicto = esEn ? `👑 ${rivalNombre} won! (${rivalPts} vs ${creadorPts} pts) 🔥`
+            : esPt ? `👑 ${rivalNombre} venceu! (${rivalPts} vs ${creadorPts} pts) 🔥`
+            : `👑 ¡Ganó ${rivalNombre}! (${rivalPts} vs ${creadorPts} pts) 🔥`;
     } else if ((rivalObj.puntos || 0) < (d.creador_puntos || 0)) {
-        veredicto = `👑 ¡Ganó ${creadorNombre}! (${creadorPts} vs ${rivalPts} pts) ⚽`;
+        veredicto = esEn ? `👑 ${creadorNombre} won! (${creadorPts} vs ${rivalPts} pts) ⚽`
+            : esPt ? `👑 ${creadorNombre} venceu! (${creadorPts} vs ${rivalPts} pts) ⚽`
+            : `👑 ¡Ganó ${creadorNombre}! (${creadorPts} vs ${rivalPts} pts) ⚽`;
     } else {
-        veredicto = `🤝 ¡Empate de cracks! (${rivalPts} pts cada uno)`;
+        veredicto = esEn ? `🤝 Epic draw! (${rivalPts} pts each)`
+            : esPt ? `🤝 Empate de craques! (${rivalPts} pts cada)`
+            : `🤝 ¡Empate de cracks! (${rivalPts} pts cada uno)`;
     }
 
-    const msg = `🏆 ¡Terminó el Desafío 24hs en StadiumGuessr! ⚽\n\n` +
-                `${veredicto}\n\n` +
-                `Mirá el cara a cara completo cancha por cancha acá:\n${linkResultado}`;
+    const msg = esEn
+        ? `🏆 24h StadiumGuessr Challenge Complete! ⚽\n\n${veredicto}\n\nSee the full stadium-by-stadium breakdown here:\n${linkResultado}`
+        : esPt
+        ? `🏆 Desafio 24h no StadiumGuessr encerrado! ⚽\n\n${veredicto}\n\nVeja o comparativo completo estádio por estádio aqui:\n${linkResultado}`
+        : `🏆 ¡Terminó el Desafío 24hs en StadiumGuessr! ⚽\n\n` +
+          `${veredicto}\n\n` +
+          `Mirá el cara a cara completo cancha por cancha acá:\n${linkResultado}`;
 
     if (navigator.share) {
-        navigator.share({ title: 'Resultado del Desafío StadiumGuessr 🏆', text: msg, url: linkResultado }).catch(() => {});
+        const shareTitle = esEn ? 'StadiumGuessr Challenge Result 🏆' : esPt ? 'Resultado do Desafio StadiumGuessr 🏆' : 'Resultado del Desafío StadiumGuessr 🏆';
+        navigator.share({ title: shareTitle, text: msg, url: linkResultado }).catch(() => {});
         return;
     }
 
@@ -7389,7 +7415,8 @@ window.comenzarPartidaDesafioRival = async function() {
 
     let nickExistente = getPref('ev_custom_nick', '');
     if (!nickExistente && (!obtenerUsuarioLogueado() || obtenerUsuarioLogueado().id === 'guest')) {
-        let nuevoNick = prompt(`🏆 ¡Vas a jugar contra ${desafioAsincronicoActivo.creador_nombre}! Ingresá tu apodo para la cancha:`);
+        const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        let nuevoNick = prompt(trP(`🏆 ¡Vas a jugar contra ${desafioAsincronicoActivo.creador_nombre}! Ingresá tu apodo para la cancha:`));
         if (nuevoNick === null) return;
         nuevoNick = nuevoNick.trim() || ("Rival_" + Math.random().toString(36).substring(2, 6).toUpperCase());
         if (nuevoNick.length > 16) nuevoNick = nuevoNick.substring(0, 16);

@@ -1607,7 +1607,8 @@ function mostrarMomentoClave(tipo, data = {}, onResuelto) {
     } else if (tipo === 'penal_tanda_patear') {
         if (badgeEl) badgeEl.textContent = data.badge || `TANDA DE PENALES · TIRO ${data.ronda || 1}`;
         if (titleEl) titleEl.textContent = `⚽ ¡TE TOCA PATEAR! (${data.marcador || '0-0'})`;
-        if (subEl) subEl.innerHTML = `Elegí la zona del arco para colocar el tiro con <b>${data.tirador ? data.tirador.nombre : 'tu jugador'}</b>`;
+        const subRawP = `Elegí la zona del arco para colocar el tiro con <b>${data.tirador ? data.tirador.nombre : 'tu jugador'}</b>`;
+        if (subEl) subEl.innerHTML = (typeof window.evTrRelato === 'function') ? window.evTrRelato(subRawP) : subRawP;
     } else if (tipo === 'penal_tanda_atajar') {
         if (badgeEl) badgeEl.textContent = data.badge || `TANDA DE PENALES · ATAJADA ${data.ronda || 1}`;
         if (titleEl) titleEl.textContent = `🧤 ¡TE TOCA ATAJAR! (${data.marcador || '0-0'})`;
@@ -4596,7 +4597,8 @@ window.autocompletarOnceInicial = function() {
 };
 
 window.limpiarOnceInicial = function() {
-    if (!confirm("¿Querés vaciar el equipo completo (titulares y DT)?")) return;
+    const trC = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+    if (!confirm(trC("¿Querés vaciar el equipo completo (titulares y DT)?"))) return;
     userStats.onceInicial = {};
     userStats.onceCapitan = null;
     localStorage.removeItem('ev_once_capitan_' + getUserId());
@@ -7710,7 +7712,8 @@ window.avanzarFechaLibreLiga = function() {
     showToast(`Fecha ${liga.fechaActual - 1} simulada. ¡Turno de la siguiente fecha!`, "ph-check-circle", "info");
 };
 window.abandonarLigaTemporada = function() {
-    if (!confirm("¿Seguro que querés abandonar o reiniciar esta liga? Se borrará el progreso de esta tabla.")) return;
+    const trC = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+    if (!confirm(trC("¿Seguro que querés abandonar o reiniciar esta liga? Se borrará el progreso de esta tabla."))) return;
     const id = getUserId();
     localStorage.removeItem('ev_liga_guardada_' + id);
     renderizarSelectorLigasDisponibles();

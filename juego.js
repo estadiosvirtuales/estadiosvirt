@@ -164,7 +164,8 @@ async function guardarScorePendiente(btnElement) {
 
     // Si el usuario invitado no tiene apodo configurado, se lo solicitamos para el ranking validando disponibilidad
     if (!nombreParaGuardar) {
-        let nuevoNick = prompt("🏆 ¡Gran puntaje! Ingresá tu apodo para figurar en el ranking:");
+        const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        let nuevoNick = prompt(trP("🏆 ¡Gran puntaje! Ingresá tu apodo para figurar en el ranking:"));
         if (nuevoNick === null) return;
         nuevoNick = nuevoNick.trim();
         if (!nuevoNick) {
@@ -175,7 +176,7 @@ async function guardarScorePendiente(btnElement) {
         let disponible = await verificarApodoDisponible(nuevoNick);
         while (!disponible) {
             showToast(`El apodo "${nuevoNick}" ya está en uso 🚫`, 'ph-warning-circle', 'danger');
-            nuevoNick = prompt(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`);
+            nuevoNick = prompt(trP(`⚠️ El apodo "${nuevoNick}" ya pertenece a otro jugador. Ingresá uno diferente:`));
             if (nuevoNick === null) return;
             nuevoNick = nuevoNick.trim();
             if (!nuevoNick) {

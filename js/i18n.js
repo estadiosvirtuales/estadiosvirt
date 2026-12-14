@@ -1071,7 +1071,210 @@
         'Redes Publicitarias de Terceros': 'Third-Party Ad Networks',
         'Anúnciate con Nosotros': 'Advertise With Us',
         'Contacto Comercial': 'Business Contact',
-        'Novedades, desarrollo y evolución de la plataforma.': 'Latest features, updates, and platform evolution.'
+        'Novedades, desarrollo y evolución de la plataforma.': 'Latest features, updates, and platform evolution.',
+        // --- AUDITORÍA COMPLETA: PANTALLAS, POPUPS, 24HS, BUZÓN, CARRERA, PERFIL, CATÁLOGO, ORDEN ---
+        'Ahora sos': 'You are now',
+        'Volante de Lujo': 'Star Midfielder',
+        'Conectando...': 'Connecting...',
+        'Error de conexión con la base de datos': 'Database connection error',
+        'No hay suficientes datos.': 'Not enough data.',
+        'Volver al menú de desafíos': 'Back to challenges menu',
+        'Ver tu perfil y carta': 'View your profile and card',
+        'Tu apodo': 'Your nickname',
+        'Tu apodo…': 'Your nickname…',
+        'PERSONALIZÁ TU CARTA ▾': 'CUSTOMIZE YOUR CARD ▾',
+        'PERSONALIZÁ TU CARTA ▴': 'CUSTOMIZE YOUR CARD ▴',
+        'EDITAR ▾': 'EDIT ▾',
+        'EDITAR ▴': 'EDIT ▴',
+        'Desafiar a este Once': 'Challenge this XI',
+        'Once en Formación': 'Starting XI in Training',
+        'Ficha DT': 'Manager Card',
+        'Once Titular': 'Starting XI',
+        'El Once Titular se desbloquea al alcanzar el': 'The Starting XI unlocks at',
+        '(11 titulares).': '(11 starters).',
+        'Copa Ganada': 'Cup Won',
+        'Gran Desafío': 'Grand Challenge',
+        'Levantá la Copa Desafío': 'Lift the Challenge Cup',
+        'Rey de América': 'King of America',
+        'Levantá la Copa Continental': 'Lift the Continental Cup',
+        'Campeón del Mundo': 'World Champion',
+        'Levantá la Copa del Mundo': 'Lift the World Cup',
+        'Récord:': 'Best:',
+        'Sin jugar': 'Unplayed',
+        'Sin récord': 'No record',
+        '¡Inaugurá el podio!': 'Claim the podium!',
+        'Puntaje total de hoy': 'Today\'s total score',
+        'Reto diario completado hoy': 'Daily challenge completed today',
+        'Individual · Promesa': 'Solo · Rookie',
+        'Individual · Crack': 'Solo · Pro',
+        'Individual · Leyenda': 'Solo · Legend',
+        'Dificultad Leyenda (Hardcore):': 'Legend Difficulty (Hardcore):',
+        'Récords sin pistas de ayuda bajo cuenta regresiva estricta de 45 segundos por ronda (1.5x XP).':
+            'No hints under a strict 45-second timer per round (1.5x XP).',
+        'Dificultad Promesa (Inicial):': 'Rookie Difficulty (Beginner):',
+        'Partidas con globito interactivo de pistas de país y capacidad (0.8x XP).':
+            'Matches with interactive country & capacity hints (0.8x XP).',
+        'Dificultad Crack (Estándar):': 'Pro Difficulty (Standard):',
+        'Vuelo libre sin pistas de ubicación ni límite de tiempo (1.0x XP).':
+            'Free flight with no location hints and no timer (1.0x XP).',
+        'Listo': 'Ready',
+        'Arriesgó': 'Locked in',
+        'te invitó a sumarte a su liga': 'invited you to join their league',
+        // Desafíos 24hs
+        'Actualizando resultados...': 'Updating results...',
+        'Crear nuevo Desafío 24hs': 'Create new 24h Challenge',
+        'Todavía no tenés desafíos 24hs recientes.': 'You don\'t have any recent 24h challenges yet.',
+        'Creá uno, jugá tus 5 canchas y mandale el link a tus amigos.': 'Create one, play 5 stadiums, and share the link with your friends.',
+        'GANASTE': 'YOU WON',
+        'PERDISTE': 'YOU LOST',
+        'EXPIRADO': 'EXPIRED',
+        'DESAFÍO 24 HORAS CREADO': '24-HOUR CHALLENGE CREATED',
+        'CARA A CARA FINAL · 24 HORAS': 'FINAL HEAD-TO-HEAD · 24 HOURS',
+        'TU DESAFÍO SIGUE ACTIVO': 'YOUR CHALLENGE IS STILL LIVE',
+        'DESAFÍO 24 HORAS RECIBIDO': '24-HOUR CHALLENGE RECEIVED',
+        'Válido por 24 horas · Mismas 5 canchas': 'Valid for 24 hours · Same 5 stadiums',
+        'Compartile este link a tu rival. Apenas juegue sus 5 canchas te avisamos al volver a la web y también podés seguir el resultado desde':
+            'Share this link with your opponent. Once they finish all 5 stadiums we\'ll notify you here and in',
+        'Copiar enlace del reto': 'Copy challenge link',
+        'Volver al Inicio': 'Back to Home',
+        'Crear mi Desafío': 'Create my Challenge',
+        'Inicio': 'Home',
+        'Ahora no': 'Not now',
+        '¡Aceptar Desafío y Jugar!': 'Accept Challenge & Play!',
+        'Tu marca registrada es de': 'Your recorded score is',
+        'Le quedan': 'They have',
+        'para jugar. Apenas termine te avisamos acá y en': 'left to play. Once finished we\'ll notify you here and in',
+        'Jugó 5 estadios y logró una marca de:': 'Played 5 stadiums and scored:',
+        '¿Te animás a superarlo jugando en las': 'Think you can beat it on the exact',
+        'mismas 5 canchas': 'same 5 stadiums',
+        'Cargando el catálogo de estadios... ⚽': 'Loading stadium catalog... ⚽',
+        '🎯 ¡Desafío 24hs iniciado! Jugá tus 5 canchas para generar el link.': '🎯 24h Challenge started! Play 5 stadiums to generate your link.',
+        'Cargando Desafío 24 Horas... ⚽': 'Loading 24-Hour Challenge... ⚽',
+        'Error al copiar enlace.': 'Error copying link.',
+        'Error al copiar resultado.': 'Error copying result.',
+        'Error de conexión al cargar el desafío.': 'Connection error loading challenge.',
+        'El desafío no existe o ya no está disponible ❌': 'Challenge does not exist or is no longer available ❌',
+        'Error cargando los estadios del desafío.': 'Error loading challenge stadiums.',
+        // Buzón de sugerencias / Contacto
+        '¿Qué puedo mejorar?': 'How can we improve?',
+        'Escribí tu idea o reporte acá...': 'Write your idea or bug report here...',
+        'Cancelar': 'Cancel',
+        'Enviar 🚀': 'Send 🚀',
+        'Enviar sugerencia': 'Send feedback',
+        // Sobres, Cofre de Temporada y Nivel
+        'FIN DE TEMPORADA · LIGA': 'END OF SEASON · LEAGUE',
+        'COFRE DE LIGA': 'LEAGUE VAULT',
+        'Temporada completada. Abrí el cofre para reclamar el botín de tu club.': 'Season complete. Open the vault to claim your club\'s rewards.',
+        'CAMPAÑA': 'CAMPAIGN',
+        'COMPLETA': 'COMPLETE',
+        'BOTÍN': 'REWARD',
+        'ABRIR COFRE': 'OPEN VAULT',
+        'CAMPEÓN DE LA LIGA': 'LEAGUE CHAMPION',
+        'RECOGER RECOMPENSA': 'CLAIM REWARD',
+        'ABRIR SOBRE': 'OPEN PACK',
+        '¡REVELÁ TUS PRIMEROS TITULARES!': 'REVEAL YOUR FIRST STARTERS!',
+        'Tocá cada carta para darla vuelta y elegí a tu capitán inicial:': 'Tap each card to flip it and choose your starting captain:',
+        'ELEGIR LUEGO': 'CHOOSE LATER',
+        'NIVEL ALCANZADO': 'LEVEL REACHED',
+        '¡NUEVO SOBRE DESBLOQUEADO!': 'NEW PACK UNLOCKED!',
+        'SOBRE DE': 'PACK:',
+        'BRONCE': 'BRONZE',
+        'PLATA': 'SILVER',
+        'ORO': 'GOLD',
+        'DIAMANTE': 'DIAMOND',
+        'BIENVENIDA': 'WELCOME',
+        'NUEVO FICHAJE DESBLOQUEADO': 'NEW SIGNING UNLOCKED',
+        'EQUIPAR EN MI CARTA': 'EQUIP ON MY CARD',
+        'GUARDAR EN MI PLANTEL': 'SAVE TO MY SQUAD',
+        // Catálogo tooltips
+        'Calificar 1 estrella': 'Rate 1 star',
+        'Calificar 2 estrellas': 'Rate 2 stars',
+        'Calificar 3 estrellas': 'Rate 3 stars',
+        'Calificar 4 estrellas': 'Rate 4 stars',
+        'Calificar 5 estrellas': 'Rate 5 stars',
+        'Aún sin calificaciones': 'No ratings yet',
+        'Ver dato curioso y ubicación en el mapa': 'View trivia and map location',
+        'TRIVIA · MAPA': 'TRIVIA · MAP',
+        'Calificá': 'Rate',
+        'Ver Estadio': 'View Stadium',
+        'Ya fui': 'Visited',
+        'Quiero ir': 'Wishlist',
+        'Mapa': 'Map',
+        // Modo Carrera: entretiempo, penales, banners
+        'El partido comienza en': 'Kick-off in',
+        'Partido simulado:': 'Simulated match:',
+        'Cambios tácticos:': 'Tactical subs:',
+        'Charla de vestuario:': 'Team talk:',
+        'Mismo plan:': 'Same plan:',
+        "90' · PENALES": "90' · PENS",
+        "46' (2T)": "46' (2H)",
+        "¡EMPATE A LOS 90'! DEFINICIÓN POR PENALES": "LEVEL AFTER 90'! PENALTY SHOOTOUT",
+        '¡COMIENZA LA MUERTE SÚBITA (1 a 1)!': 'SUDDEN DEATH BEGINS (1v1)!',
+        'TANDA DE PENALES': 'PENALTY SHOOTOUT',
+        'Elegí dónde tirarte': 'Choose where to dive',
+        '¡EL 5º PENAL DECISIVO!': 'DECISIVE 5TH PENALTY!',
+        'Serie 4-4: ¡Elegí la zona del arco para sellar la clasificación!': 'Tied 4-4: pick your spot to seal qualification!',
+        '78% · Buenas Condiciones': '78% · Good Fitness',
+        '65% · Desgaste Alto (Presión)': '65% · High Fatigue (Pressing)',
+        '86% · Desgaste Leve (Frescura)': '86% · Low Fatigue (Fresh)',
+        '(Vos)': '(You)',
+        'ATAQUE': 'ATTACK',
+        'DEFENSA': 'DEFENSE',
+        // Diálogos nativos (prompt / confirm) y toasts
+        '¿Cerrar sesión de Google?': 'Sign out of Google?',
+        '🏆 ¡Te desafiaron a un duelo! Ingresá tu apodo para entrar a la cancha:': '🏆 You\'ve been challenged to a duel! Enter your nickname to hit the pitch:',
+        '🏆 ¡Antes de entrar a la cancha! Ingresá tu apodo para el Salón de la Fama:': '🏆 Before hitting the pitch! Enter your nickname for the Hall of Fame:',
+        'Ingresá tu apodo para el ranking:': 'Enter your nickname for the rankings:',
+        '🏆 ¡Antes de ingresar a la liga! Elegí tu apodo de jugador:': '🏆 Before joining the league! Choose your player nickname:',
+        '🏆 ¡Gran puntaje! Ingresá tu apodo para figurar en el ranking:': '🏆 Great score! Enter your nickname for the leaderboard:',
+        '¿Seguro que querés salir de tu liga privada? Vas a dejar de ver esta tabla de posiciones y tu puntaje desaparecerá para todos.':
+            'Are you sure you want to leave your private league? You will stop seeing its standings and your score will be removed.',
+        '¿Querés vaciar el equipo completo (titulares y DT)?': 'Clear your entire squad (starters and manager)?',
+        '¿Seguro que querés abandonar o reiniciar esta liga? Se borrará el progreso de esta tabla.':
+            'Are you sure you want to leave or reset this league? Your current table progress will be erased.',
+        'Error al copiar. Seleccionalo de la barra de arriba.': 'Failed to copy. Select it from the address bar.',
+        'Error al cargar el estadio del versus 🚨': 'Error loading duel stadium 🚨',
+        'Error al cargar el estadio del reto diario 🚨': 'Error loading daily challenge stadium 🚨',
+        'Error al cargar estadio del desafío 🚨': 'Error loading challenge stadium 🚨',
+        '¡Completaste todas las ubicaciones!': 'You completed every location!',
+        'Error al enviar la invitación.': 'Failed to send invitation.',
+        'Error al copiar el enlace.': 'Failed to copy link.',
+        'Error de conexión al ingresar a la liga.': 'Connection error joining the league.',
+        'La liga del enlace no existe o fue dada de baja. 🚫': 'The league from this link no longer exists. 🚫',
+        'Desconectado por inactividad prolongada ❌': 'Disconnected due to inactivity ❌',
+        '¡El nombre debe tener al menos 3 caracteres! 👥': 'Name must be at least 3 characters long! 👥',
+        'Usá solo letras, números o espacios. 🚫': 'Use only letters, numbers, or spaces. 🚫',
+        'Ese nombre de liga ya está registrado. ¡Elegí otro! 🚫': 'That league name is already taken. Pick another! 🚫',
+        'No se pudo crear la liga. Intentá de nuevo.': 'Couldn\'t create the league. Try again.',
+        'La liga no existe. Verificá el nombre exacto con tus amigos. 🚫': 'League not found. Double-check the exact name with your friends. 🚫',
+        'Error al verificar la existencia de la liga.': 'Error checking league name.',
+        'No se pudo cargar el ranking de triunfos. 📡': 'Couldn\'t load wins ranking. 📡',
+        'No se pudo cargar la vista de Once Inicial. 📡': 'Couldn\'t load Starting XI view. 📡',
+        'Ya estás en una partida en curso. Terminala antes de retar a otro. ⚠️': 'You\'re already in an active match. Finish it before challenging someone else. ⚠️',
+        'Esperá un segundo que termine de cargar el catálogo... ⚽': 'Hold on while the catalog finishes loading... ⚽',
+        'No se pudo cargar la tabla de tu liga. 📡': 'Couldn\'t load your league table. 📡',
+        'No se encontró la carta para exportar': 'Card not found to export',
+        'Error al procesar la respuesta de Google.': 'Error processing Google sign-in response.',
+        '¡Puntaje listo para guardar!': 'Score ready to save!',
+        // Modales cortos de Privacidad y Publicidad
+        'Esta Política de Privacidad describe nuestras políticas y procedimientos sobre la recopilación, uso, almacenamiento y divulgación de tu información cuando utilizás el Servicio, garantizando la protección de tus datos personales conforme a la Ley N° 25.326 y estándares internacionales.':
+            'This Privacy Policy explains how we collect, use, store, and safeguard your information when you use the Service, in compliance with international data protection standards.',
+        'Usamos tus Datos Personales para proveer y sincronizar tu experiencia de juego (niveles, XP, cartas y rankings). Al usar el Servicio, aceptás esta Política de Privacidad en':
+            'We use your Personal Data to provide and sync your gameplay progress (levels, XP, cards, and rankings). By using the Service, you accept this Privacy Policy on',
+        'Utilizamos cookies esenciales para el inicio de sesión con Google y preferencias. Para sostener el acceso gratuito a la plataforma, se pueden emplear redes publicitarias de terceros (como Google AdSense) que utilizan cookies para publicar anuncios basados en tus visitas en este u otros sitios web. Podés inhabilitar la publicidad personalizada en':
+            'We use essential cookies for Google Sign-In and preferences. To keep the platform free, third-party ad networks (such as Google AdSense) may use cookies to serve relevant ads. You can opt out of personalized advertising at',
+        'Tenés derecho en todo momento a acceder, actualizar o solicitar la eliminación definitiva de tu cuenta y datos de nuestros servidores escribiendo a:':
+            'You have the right at any time to access, update, or request permanent deletion of your account and data by emailing:',
+        'es un proyecto independiente. Para mantener los servidores, desarrollar nuevos modos de juego y ofrecer el servicio de manera gratuita, muestro anuncios publicitarios y patrocinios.':
+            'is an independent project. To fund servers, build new game modes, and keep the platform free, we display ads and sponsorships.',
+        'Podemos utilizar redes publicitarias de terceros (como Google AdSense). Estas plataformas pueden emplear cookies para mostrar anuncios relevantes basados en tus visitas previas a este u otros sitios web.':
+            'We may work with third-party ad networks (such as Google AdSense) that use cookies to show relevant ads based on prior browsing.',
+        '¿Tenés una marca, producto o proyecto relacionado con el fútbol, el deporte o los videojuegos y querés promocionarte en mi plataforma?':
+            'Have a football, sports, or gaming brand and want to reach our audience?',
+        'Ofrezco espacios publicitarios destacados, banners y patrocinios de eventos/modos de juego dentro de la experiencia.':
+            'We offer featured ad placements, banners, and in-game mode/event sponsorships.',
+        'Para propuestas publicitarias y alianzas comerciales, contactame directamente en:':
+            'For advertising inquiries and partnerships, reach out directly at:'
     };
 
     // Traducción de posiciones tácticas y nombres de logros/rangos reutilizados en regex
@@ -1248,6 +1451,64 @@
         [/^Recompensa:\s*\+(\d+) SP\s*·\s*\+([\d.,]+) XP$/, 'Reward: +$1 SP · +$2 XP'],
         [/^¡Muy bien! Acertaste (\d+) de 5 en su lugar exacto$/, 'Great job! You got $1 of 5 in the exact spot'],
         [/^Acertaste (\d+) de 5 posiciones correctas$/, 'You got $1 of 5 positions right'],
+        [/^([\d.,]+)\s+esp\.$/, '$1 seats'],
+        [/^Ronda (\d+) pendiente$/, 'Round $1 pending'],
+        [/^Lider[aá]s por ([\d.,]+) pts$/, 'You lead by $1 pts'],
+        [/^¡(.+) arriesgó! Te quedan$/, '$1 locked in! You have'],
+        [/^¡(.+) te desafió a un duelo!$/, '$1 challenged you to a duel!'],
+        [/^ESPERANDO RIVAL\s*·\s*(\d+)HS$/, 'WAITING FOR RIVAL · $1H'],
+        [/^Quedan (\d+) hs$/, '$1h left'],
+        [/^(\d+)\s+horas$/, '$1 hours'],
+        [/^Superaste a (.+) por \+([\d.,]+) pts$/, 'You beat $1 by +$2 pts'],
+        [/^Te faltaron ([\d.,]+) pts para alcanzarlo$/, 'You fell $1 pts short'],
+        [/^Ambos lograron exactamente ([\d.,]+) puntos$/, 'You both scored exactly $1 points'],
+        [/^⏰ El Desafío 24hs de (.+) ya expiró\. ¡Creá uno nuevo para retarlo!$/, '⏰ $1\'s 24h Challenge expired. Create a new one to challenge them!'],
+        [/^Calificá\s*·\s*([\d.,]+)$/, 'Rate · $1'],
+        [/^Ya votaste (\d+)★$/, 'You rated $1★'],
+        [/^Tu voto:\s*(\d+)★$/, 'Your rating: $1★'],
+        [/^Nota promedio:\s*([\d.,]+)\s*\/\s*5(?:\s*·\s*Tu voto:\s*(\d+)★)?$/, (_, avg, v) => `Average rating: ${avg} / 5${v ? ` · Your rating: ${v}★` : ''}`],
+        [/^Removido de visitados:\s*(.+)$/, 'Removed from visited: $1'],
+        [/^Removido de deseados:\s*(.+)$/, 'Removed from wishlist: $1'],
+        [/^📍 ¡Marcaste (.+) como visitado!$/, '📍 Marked $1 as visited!'],
+        [/^⭐ ¡Agregaste (.+) a tu lista de deseos!$/, '⭐ Added $1 to your wishlist!'],
+        [/^(LUN|MAR|MIÉ|JUE|VIE|SÁB|DOM)\s+(\d+)\s+de\s+([A-Za-záéíóúÁÉÍÓÚ]+)(\s+\(Hoy - ¡Tocá para jugar!\))?$/, (_, d, n, mes, hoy) => {
+            const dM = { LUN: 'MON', MAR: 'TUE', 'MIÉ': 'WED', JUE: 'THU', VIE: 'FRI', 'SÁB': 'SAT', DOM: 'SUN' };
+            const mM = { Enero: 'January', Febrero: 'February', Marzo: 'March', Abril: 'April', Mayo: 'May', Junio: 'June', Julio: 'July', Agosto: 'August', Septiembre: 'September', Octubre: 'October', Noviembre: 'November', Diciembre: 'December' };
+            return `${dM[d] || d} ${mM[mes] || mes} ${n}${hoy ? ' (Today - Tap to play!)' : ''}`;
+        }],
+        [/^Mes de ([A-Za-záéíóúÁÉÍÓÚ]+)$/, (_, mes) => {
+            const mM = { Enero: 'January', Febrero: 'February', Marzo: 'March', Abril: 'April', Mayo: 'May', Junio: 'June', Julio: 'July', Agosto: 'August', Septiembre: 'September', Octubre: 'October', Noviembre: 'November', Diciembre: 'December' };
+            return `${mM[mes] || mes}`;
+        }],
+        [/^\(\+2 SP · (\d+)\/3\)$/, '(+2 SP · $1/3)'],
+        [/^\(Recreativo · 3\/3 SP\)$/, '(Friendly · 3/3 SP)'],
+        [/^Once en formación \(Nivel (\d+)\/4\)$/, 'XI in training (Level $1/4)'],
+        [/^Invitar a mi liga \((.+)\)$/, 'Invite to my league ($1)'],
+        [/^(.+) está en Nivel (\d+)\.$/, '$1 is at Level $2.'],
+        [/^FIN DEL PRIMER TIEMPO \((\d+)\s*-\s*(\d+)\)$/, 'HALF-TIME ($1 - $2)'],
+        [/^45'\+(\d+)\s*·\s*ET$/, "45'+$1 · HT"],
+        [/^Resultado final (\d+)\s*-\s*(\d+)$/, 'Full-time score $1 - $2'],
+        [/^TANDA DE PENALES\s*·\s*TIRO (\d+)$/, 'PENALTY SHOOTOUT · KICK $1'],
+        [/^TANDA DE PENALES\s*·\s*ATAJADA (\d+)$/, 'PENALTY SHOOTOUT · SAVE $1'],
+        [/^⚽\s*¡TE TOCA PATEAR!\s*\((.+)\)$/, '⚽ YOUR TURN TO SHOOT! ($1)'],
+        [/^🧤\s*¡TE TOCA ATAJAR!\s*\((.+)\)$/, '🧤 YOUR TURN TO SAVE! ($1)'],
+        [/^Penal (\d+)$/, 'Penalty $1'],
+        [/^Bono de química global:\s*\+(\d+)\s*GRL$/, 'Overall chemistry bonus: +$1 OVR'],
+        [/^\((\d+)º posición\):$/, '(Slot #$1):'],
+        [/^(Victoria|Empate|Derrota)\s+(\d+-\d+)\s*·\s*Ver Tabla$/, (_, r, sc) => {
+            const m = { Victoria: 'Win', Empate: 'Draw', Derrota: 'Loss' };
+            return `${m[r] || r} ${sc} · View Table`;
+        }],
+        [/^¡Este futbolista se desbloquea en el Nivel (\d+)!$/, 'This player unlocks at Level $1!'],
+        [/^(BRONCE|PLATA|ORO|DIAMANTE|LEYENDA|GALÁCTICO|PROMESA)\s*·\s*NV\.\s*(\d+)$/, (_, tier, lv) => {
+            const tM = { BRONCE: 'BRONZE', PLATA: 'SILVER', ORO: 'GOLD', DIAMANTE: 'DIAMOND', LEYENDA: 'LEGEND', 'GALÁCTICO': 'GALACTICO', PROMESA: 'ROOKIE' };
+            return `${tM[tier] || tier} · LVL ${lv}`;
+        }],
+        [/^⚠️ El apodo "(.+)" ya pertenece a otro jugador\. Ingresá uno diferente:$/, '⚠️ The nickname "$1" is already taken. Enter a different one:'],
+        [/^🏆 ¡Te invitaron a la liga "(.+)"! Ingresá tu apodo:$/, '🏆 You were invited to league "$1"! Enter your nickname:'],
+        [/^🏆 ¡Vas a jugar contra (.+)! Ingresá tu apodo para la cancha:$/, '🏆 You\'re playing against $1! Enter your nickname:'],
+        [/^¡Mano a mano contra (.+)! Objetivo:\s*([\d.,]+)\s*pts 🎯$/, 'Head-to-head vs $1! Target: $2 pts 🎯'],
+        [/^¡([\d.,]+) puntos guardados en el ranking! 🚀$/, '$1 points saved to the rankings! 🚀'],
         [/^([+\-\d.,]+)\s+A FAVOR$/, '$1 AHEAD'],
         [/^VOS:\s*(.+)$/, 'YOU: $1'],
         [/^🎯\s*VOS:\s*(.+)$/, '🎯 YOU: $1'],
@@ -1481,7 +1742,9 @@
         [/^¡Elegí a qué zona tirarte para atajar con (<b>.+?<\/b>)!$/,
             'Pick a zone to dive and make the save with $1!'],
         [/^Elegí la zona del disparo con (<b>.+?<\/b>)$/,
-            'Pick where to aim the free kick with $1']
+            'Pick where to aim the free kick with $1'],
+        [/^Elegí la zona del arco para colocar el tiro con (<b>.+?<\/b>)$/,
+            'Pick a target zone in the goal to shoot with $1']
     ];
 
     function obtenerPack(lang) {
@@ -1573,8 +1836,16 @@
         return false;
     }
 
+    function debeIgnorarAtributos(el) {
+        if (!el || el.nodeType !== 1) return true;
+        if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'NOSCRIPT' || el.tagName === 'CODE' || el.tagName === 'PRE') return true;
+        if (el.dataset && el.dataset.noI18n === 'true') return true;
+        if (el.id === 'lang-dropdown-wrap' || el.id === 'lang-toggle-btn' || el.closest?.('#lang-dropdown-wrap')) return true;
+        return false;
+    }
+
     function traducirAtributos(el, targetLang) {
-        if (!el || el.nodeType !== 1 || debeIgnorarElemento(el)) return;
+        if (!el || el.nodeType !== 1 || debeIgnorarAtributos(el)) return;
         let saved = origAttrMap.get(el);
         let last = lastAttrMap.get(el);
         for (let i = 0; i < ATTRS_TO_TRANSLATE.length; i++) {
@@ -1648,8 +1919,8 @@
         }
         if (root.nodeType !== 1 && root.nodeType !== 9) return;
         if (root.nodeType === 1) {
-            if (debeIgnorarElemento(root)) return;
             traducirAtributos(root, targetLang);
+            if (debeIgnorarElemento(root)) return;
         }
 
         const walker = document.createTreeWalker(
@@ -1658,6 +1929,7 @@
             {
                 acceptNode: function (n) {
                     if (n.nodeType === 1 && debeIgnorarElemento(n)) {
+                        traducirAtributos(n, targetLang);
                         return NodeFilter.FILTER_REJECT;
                     }
                     return NodeFilter.FILTER_ACCEPT;

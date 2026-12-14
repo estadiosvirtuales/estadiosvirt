@@ -2132,7 +2132,7 @@ document.getElementById('profile-modal-body').innerHTML=`
                     <div class="share-tooltip">Compartí tu carta</div>
                 </div>
                 <div class="profile-mini-auth-wrapper">
-                    <button class="btn-3d secondary profile-mini-auth-btn ${esGoogle ? 'logged-in' : ''}" id="btn-mini-auth-mobile" onclick="${esGoogle ? 'if(confirm(\'¿Cerrar sesión de Google?\')) cerrarSesion()' : 'manejarClickLogin()'}" title="${esGoogle ? 'Cerrar sesión' : 'Iniciar sesión con Google'}">
+                    <button class="btn-3d secondary profile-mini-auth-btn ${esGoogle ? 'logged-in' : ''}" id="btn-mini-auth-mobile" onclick="${esGoogle ? 'if(confirm(window.evTr?evTr(\'¿Cerrar sesión de Google?\'):\'¿Cerrar sesión de Google?\')) cerrarSesion()' : 'manejarClickLogin()'}" title="${esGoogle ? 'Cerrar sesión' : 'Iniciar sesión con Google'}">
                         <i class="ph-bold ph-google-logo"></i>
                         ${esGoogle ? '<span class="mini-auth-dot"></span>' : ''}
                     </button>
