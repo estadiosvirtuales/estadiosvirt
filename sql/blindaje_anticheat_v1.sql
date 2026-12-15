@@ -508,8 +508,8 @@ BEGIN
         RETURN jsonb_build_object('ok', false, 'accion', 'bloqueado_usar_sesion');
     END IF;
 
-    -- Máximo real de Desafío de Orden (10.000 base + 2.400 bonus racha/tiempo)
-    v_puntaje := LEAST(12400, GREATEST(0, COALESCE(p_puntaje, 0)));
+    -- Máximo real humano de Desafío de Orden (10.000 base + bonus máx. con t >= 2s = 12.320)
+    v_puntaje := LEAST(12320, GREATEST(0, COALESCE(p_puntaje, 0)));
     v_accion := public._ev_upsert_ranking_interno(p_nombre, v_puntaje, p_email, v_juego);
 
     RETURN jsonb_build_object(
@@ -529,7 +529,7 @@ GRANT EXECUTE ON FUNCTION public.registrar_record_partida(text, integer, text, t
 REVOKE INSERT, UPDATE, DELETE ON TABLE public.ranking FROM anon, authenticated;
 
 -- ----------------------------------------------------------------------------
--- 9. TRIGGER ANTI-CHEAT SILENCIOSO EN `public.perfiles` (XP, SP Y MAXSCORE)
+-- 9. TRIGGER ANTI-CHEAT SILENCIOSO EN `public.perfiles` (XP + VELOCIDAD, SP Y MAXSCORE)
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.ev_validar_perfil_anticheat()
 RETURNS trigger
@@ -537,11 +537,23 @@ LANGUAGE plpgsql
 SET search_path = public
 AS $$
 DECLARE
+    v_now_epoch bigint := FLOOR(EXTRACT(EPOCH FROM now()))::bigint;
     v_xp bigint;
     v_old_xp bigint;
+    v_delta_xp bigint;
+    v_m_ts bigint;
+    v_m_xp bigint;
+    v_w_ts bigint;
+    v_w_xp bigint;
+    v_permitido_m bigint;
+    v_permitido_w bigint;
+    v_delta_ok bigint;
     v_sp bigint;
     v_old_sp bigint;
+    v_old_cap bigint;
+    v_new_cap bigint;
     v_dj jsonb;
+    v_old_dj jsonb;
     v_clave text;
     v_val numeric;
 BEGIN
@@ -550,26 +562,65 @@ BEGIN
         RETURN NEW;
     END IF;
 
+    -- Impedir falsificar el timestamp desde el cliente
+    NEW.updated_at := now();
+
     v_xp := GREATEST(0, COALESCE(NEW.experiencia, 0)::bigint);
 
     IF TG_OP = 'INSERT' THEN
         -- Ninguna cuenta nueva arranca con 200k XP; tope holgado de 50k para 1ra partida offline + premios
         v_xp := LEAST(v_xp, 50000);
+        v_m_ts := v_now_epoch;
+        v_m_xp := v_xp;
+        v_w_ts := v_now_epoch;
+        v_w_xp := v_xp;
     ELSIF TG_OP = 'UPDATE' THEN
+        v_old_dj := CASE
+            WHEN OLD.datos_juego IS NOT NULL AND jsonb_typeof(OLD.datos_juego) = 'object'
+            THEN OLD.datos_juego
+            ELSE '{}'::jsonb
+        END;
+
         v_old_xp := GREATEST(
             0,
             COALESCE(OLD.experiencia, 0)::bigint,
             CASE
-                WHEN OLD.datos_juego IS NOT NULL
-                 AND jsonb_typeof(OLD.datos_juego) = 'object'
-                 AND jsonb_typeof(OLD.datos_juego -> 'xpTotal') = 'number'
-                THEN FLOOR((OLD.datos_juego ->> 'xpTotal')::numeric)::bigint
+                WHEN jsonb_typeof(v_old_dj -> 'xpTotal') = 'number'
+                THEN FLOOR((v_old_dj ->> 'xpTotal')::numeric)::bigint
                 ELSE 0
             END
         );
-        -- Una partida real máxima (Leyenda 1.5x + bonos) da <= 40k XP; >65k en un solo guardado es inyección
-        IF v_xp - v_old_xp > 65000 THEN
-            v_xp := v_old_xp;
+
+        -- Ventanas móviles confiables (leídas SOLO de OLD, inalterables desde el cliente):
+        --   * 1 minuto (60s): máx 65.000 XP (1 Leyenda + premios reales entra sobrado; frena autoclickers)
+        --   * 10 minutos (600s): máx 150.000 XP (frena bucles sostenidos como farmeo masivo)
+        v_m_ts := CASE WHEN jsonb_typeof(v_old_dj -> '_ac_m_ts') = 'number' THEN FLOOR((v_old_dj ->> '_ac_m_ts')::numeric)::bigint ELSE 0 END;
+        v_m_xp := CASE WHEN jsonb_typeof(v_old_dj -> '_ac_m_xp') = 'number' THEN GREATEST(0, FLOOR((v_old_dj ->> '_ac_m_xp')::numeric)::bigint) ELSE 0 END;
+        IF v_now_epoch - v_m_ts >= 60 THEN
+            v_m_ts := v_now_epoch;
+            v_m_xp := 0;
+        END IF;
+
+        v_w_ts := CASE WHEN jsonb_typeof(v_old_dj -> '_ac_w_ts') = 'number' THEN FLOOR((v_old_dj ->> '_ac_w_ts')::numeric)::bigint ELSE 0 END;
+        v_w_xp := CASE WHEN jsonb_typeof(v_old_dj -> '_ac_w_xp') = 'number' THEN GREATEST(0, FLOOR((v_old_dj ->> '_ac_w_xp')::numeric)::bigint) ELSE 0 END;
+        IF v_now_epoch - v_w_ts >= 600 THEN
+            v_w_ts := v_now_epoch;
+            v_w_xp := 0;
+        END IF;
+
+        v_delta_xp := v_xp - v_old_xp;
+        IF v_delta_xp > 0 THEN
+            -- Un salto único > 65k es inyección directa; ráfagas menores quedan acotadas por ambas ventanas
+            IF v_delta_xp > 65000 THEN
+                v_delta_ok := 0;
+            ELSE
+                v_permitido_m := GREATEST(0, 65000 - v_m_xp);
+                v_permitido_w := GREATEST(0, 150000 - v_w_xp);
+                v_delta_ok := LEAST(v_delta_xp, v_permitido_m, v_permitido_w);
+            END IF;
+            v_xp := v_old_xp + v_delta_ok;
+            v_m_xp := v_m_xp + v_delta_ok;
+            v_w_xp := v_w_xp + v_delta_ok;
         END IF;
     END IF;
 
@@ -587,6 +638,12 @@ BEGIN
             END IF;
         END IF;
 
+        -- Persistir estado interno de ventanas de velocidad (sobrescribe cualquier intento del cliente)
+        v_dj := jsonb_set(v_dj, '{_ac_m_ts}', to_jsonb(v_m_ts), true);
+        v_dj := jsonb_set(v_dj, '{_ac_m_xp}', to_jsonb(v_m_xp), true);
+        v_dj := jsonb_set(v_dj, '{_ac_w_ts}', to_jsonb(v_w_ts), true);
+        v_dj := jsonb_set(v_dj, '{_ac_w_xp}', to_jsonb(v_w_xp), true);
+
         -- Tope real de puntajes máximos de StadiumGuessr (0..25000)
         FOREACH v_clave IN ARRAY ARRAY['maxScore', 'maxScore_facil', 'maxScore_medio', 'maxScore_dificil'] LOOP
             IF jsonb_typeof(v_dj -> v_clave) = 'number' THEN
@@ -599,13 +656,22 @@ BEGIN
             END IF;
         END LOOP;
 
+        -- Freno de farmeo de contador `partidas_capacidad` (+3 máx por guardado)
+        IF TG_OP = 'UPDATE' AND jsonb_typeof(v_dj -> 'partidas_capacidad') = 'number' THEN
+            v_new_cap := GREATEST(0, FLOOR((v_dj ->> 'partidas_capacidad')::numeric)::bigint);
+            v_old_cap := CASE WHEN jsonb_typeof(v_old_dj -> 'partidas_capacidad') = 'number' THEN GREATEST(0, FLOOR((v_old_dj ->> 'partidas_capacidad')::numeric)::bigint) ELSE 0 END;
+            IF v_new_cap - v_old_cap > 3 THEN
+                v_dj := jsonb_set(v_dj, '{partidas_capacidad}', to_jsonb(v_old_cap + 1), true);
+            END IF;
+        END IF;
+
         -- Freno suave para Puntos de Habilidad (SP) en un solo guardado
         IF jsonb_typeof(v_dj -> 'puntosHabilidad') = 'number' THEN
             v_sp := GREATEST(0, FLOOR((v_dj ->> 'puntosHabilidad')::numeric)::bigint);
             IF TG_OP = 'INSERT' THEN
                 v_sp := LEAST(v_sp, 150);
-            ELSIF TG_OP = 'UPDATE' AND OLD.datos_juego IS NOT NULL AND jsonb_typeof(OLD.datos_juego -> 'puntosHabilidad') = 'number' THEN
-                v_old_sp := GREATEST(0, FLOOR((OLD.datos_juego ->> 'puntosHabilidad')::numeric)::bigint);
+            ELSIF TG_OP = 'UPDATE' AND jsonb_typeof(v_old_dj -> 'puntosHabilidad') = 'number' THEN
+                v_old_sp := GREATEST(0, FLOOR((v_old_dj ->> 'puntosHabilidad')::numeric)::bigint);
                 IF v_sp - v_old_sp > 100 THEN
                     v_sp := v_old_sp;
                 END IF;

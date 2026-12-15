@@ -326,6 +326,17 @@ function iniciarJuegoOrden(modo = 'capacidad') {
     });
 
     orderList = [...sel].sort(() => Math.random() - .5);
+    // Garantizar que jamás arranque ya ordenado (evita puntuar perfecto sin jugar)
+    let _shTries = 0;
+    while (orderList.reduce((acc, e, i) => acc + Math.abs(i - e.correctIdx), 0) < 4 && _shTries < 12) {
+        for (let i = orderList.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [orderList[i], orderList[j]] = [orderList[j], orderList[i]];
+        }
+        _shTries++;
+    }
+    _orderResuelto = false;
+    _orderMovimientos = 0;
     orderStartTime = performance.now();
     renderJuegoOrden(false);
 }
@@ -395,8 +406,12 @@ let touchStartXOrden = 0;
 let touchStartYOrden = 0;
 let touchCloneElOrden = null;
 let touchPreventClickOrden = false;
+let _orderResuelto = false;
+let _orderMovimientos = 0;
+let _orderUltimoXpTs = 0;
 
 function intercambiarSlotsOrden(sourceIdx, targetIdx) {
+    if (_orderResuelto) return;
     if (sourceIdx === null || targetIdx === null || sourceIdx === undefined || targetIdx === undefined) return;
     sourceIdx = parseInt(sourceIdx);
     targetIdx = parseInt(targetIdx);
@@ -405,6 +420,7 @@ function intercambiarSlotsOrden(sourceIdx, targetIdx) {
     const t = orderList[sourceIdx];
     orderList[sourceIdx] = orderList[targetIdx];
     orderList[targetIdx] = t;
+    _orderMovimientos++;
     orderSelectedIdx = null;
     if (typeof reproducirSonido === 'function') reproducirSonido('whoosh');
     renderJuegoOrden(false);
@@ -861,44 +877,59 @@ function seleccionarFilaOrden(idx) {
 }
 
 function procesarResultadoOrden() {
+    if (_orderResuelto) return;
+    _orderResuelto = true;
+
     const idUsuario = typeof getUserId === 'function' ? getUserId() : 'guest';
     localStorage.setItem('ev_primera_partida_finalizada_' + idUsuario, 'true');
     localStorage.setItem('ev_primera_partida_finalizada_global', 'true');
-    const t = (performance.now() - orderStartTime) / 1000;
-    const bonus = Math.max(0, Math.round((60 - t) * 40));
+    const tRaw = (performance.now() - orderStartTime) / 1000;
+    const tSeguro = Math.max(2.0, tRaw);
+    const bonus = Math.max(0, Math.round((60 - tSeguro) * 40));
     let dev = 0;
     orderList.forEach((e, i) => dev += Math.abs(i - e.correctIdx));
     const base = Math.max(0, 10000 - (dev * 1200));
-    if (dev === 0) userStats.ordenSinFallar = true;
+    const partidaLegitima = (_orderMovimientos >= 1 && tRaw >= 2.0);
+    if (dev === 0 && partidaLegitima) userStats.ordenSinFallar = true;
     orderPuntosGanados = Math.round(base + (bonus * (base / 10000)));
-    pendingScore = orderPuntosGanados;
-    pendingScoreType = 'capacidad';
-    userStats['partidas_capacidad'] = (userStats['partidas_capacidad'] || 0) + 1;
-    if (typeof agregarXP === 'function') agregarXP(orderPuntosGanados);
-    if (typeof guardarStats === 'function') guardarStats();
+    pendingScore = partidaLegitima ? orderPuntosGanados : null;
+    pendingScoreType = partidaLegitima ? 'capacidad' : null;
 
-    const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
-    let nombreParaGuardar = (typeof asegurarNickJugadorRegistrable === 'function')
-        ? asegurarNickJugadorRegistrable()
-        : (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '').trim();
-    if (!nombreParaGuardar && u && u.name) {
-        nombreParaGuardar = u.name.split(' ')[0];
-    }
-    if (!nombreParaGuardar || ['jugador', 'invitado', 'anónimo', 'anonimo'].includes(nombreParaGuardar.toLowerCase())) {
-        const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
-        const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
-        nombreParaGuardar = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
-        if (typeof setPref === 'function') setPref('ev_custom_nick', nombreParaGuardar);
-        if (typeof renderizarBotonLogin === 'function') renderizarBotonLogin();
-    }
-    const emailParaGuardar = (u && u.email) ? u.email : '';
-    if (typeof enviarPuntaje === 'function') {
-        enviarPuntaje(nombreParaGuardar, orderPuntosGanados, emailParaGuardar, 'capacidad');
+    if (partidaLegitima) {
+        const ahoraMs = Date.now();
+        const cooldownOk = (ahoraMs - _orderUltimoXpTs) >= 6000;
+        userStats['partidas_capacidad'] = (userStats['partidas_capacidad'] || 0) + 1;
+        if (cooldownOk) {
+            _orderUltimoXpTs = ahoraMs;
+            if (typeof agregarXP === 'function') agregarXP(orderPuntosGanados);
+        }
+        if (typeof guardarStats === 'function') guardarStats();
+
+        const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
+        let nombreParaGuardar = (typeof asegurarNickJugadorRegistrable === 'function')
+            ? asegurarNickJugadorRegistrable()
+            : (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '').trim();
+        if (!nombreParaGuardar && u && u.name) {
+            nombreParaGuardar = u.name.split(' ')[0];
+        }
+        if (!nombreParaGuardar || ['jugador', 'invitado', 'anónimo', 'anonimo'].includes(nombreParaGuardar.toLowerCase())) {
+            const prefijos = ['Hincha', 'DT', 'Pibe', 'Capitan', 'Goleador'];
+            const pref = prefijos[Math.floor(Math.random() * prefijos.length)];
+            nombreParaGuardar = `${pref}_${Math.floor(100 + Math.random() * 900)}`;
+            if (typeof setPref === 'function') setPref('ev_custom_nick', nombreParaGuardar);
+            if (typeof renderizarBotonLogin === 'function') renderizarBotonLogin();
+        }
+        const emailParaGuardar = (u && u.email) ? u.email : '';
+        if (typeof enviarPuntaje === 'function') {
+            enviarPuntaje(nombreParaGuardar, orderPuntosGanados, emailParaGuardar, 'capacidad');
+        }
+    } else if (typeof showToast === 'function') {
+        showToast('Mové al menos una tarjeta y jugá la ronda para sumar XP y récord.', 'ph-info', 'warning');
     }
 
     renderJuegoOrden(true);
     const targetOrden = document.getElementById('order-modal-body') || document.getElementById('order-modal');
-    if (typeof lanzarConfetti === 'function') {
+    if (typeof lanzarConfetti === 'function' && partidaLegitima) {
         setTimeout(() => lanzarConfetti(targetOrden), 250);
     }
 }
