@@ -8,19 +8,16 @@ ESTADO ACTUAL (DÓNDE QUEDAMOS PARA RETOMAR AL INSTANTE):
 [✅] Bucket 'estadios-videos' creado con Public Access + CORS Policy (Range/206 OK)
 [✅] URL pruebas R2: https://pub-c4a7205a3cae48e897b58e40cc69552a.r2.dev
 [✅] Manifiesto exacto de los 291/291 videos verificados en scratch/manifest_291_r2.json
-[✅] Script automático scratch/subir_videos_r2.js (720p duración 100% completa,
-     ~7 MB c/u, reanudable). Si se corta o cerrás la PC, reanudás corriendo:
-     node scratch/subir_videos_r2.js
+[✅] 291/291 videos completos subidos a Cloudflare R2 con 0 errores (15/12/2026 via scratch/subir_videos_r2.js)
 [✅] js/guessr.js actualizado:
      - Web normal -> sigue 100% con YouTube (suma vistas al canal).
      - Solo App Android nativa (o agregando ?modo_app=1 para probar) -> reproduce
        MP4 de Cloudflare R2 con autoplay blindado y sin máscara yt-title-mask.
 [⏳] PRÓXIMO PASO AL RETOMAR:
-     1. Confirmar que los 291/291 videos terminaron de subir a R2 (ver scratch/r2_progress.json).
-     2. Conectar dominio propio videos.estadiosvirtuales.com en R2 Custom Domains.
-     3. Crear proyecto Capacitor Android (con setMediaPlaybackRequiresUserGesture(false),
+     1. Conectar dominio propio videos.estadiosvirtuales.com en R2 Custom Domains y actualizar EV_R2_VIDEO_BASE.
+     2. Crear proyecto Capacitor Android (con setMediaPlaybackRequiresUserGesture(false),
         ocultar Cafecito en App, Google Sign-In Android y Unity Ads / AppLovin).
-     4. Cuenta Google Play Console ($25 USD) + prueba cerrada 12 testers x 14 días.
+     3. Cuenta Google Play Console ($25 USD) + prueba cerrada 12 testers x 14 días.
 
 REGLAS INMUTABLES ACORDADAS:
 1. Web (www.estadiosvirtuales.com): SE MANTIENE 100% CON YOUTUBE para seguir
