@@ -290,6 +290,12 @@ var versusTabHiddenAt = null;
 var versusTabHiddenEnRondaActiva = false;
 var versusTabWarnings = 0;
 var versusTabLastReturnAt = 0;
+var guessrSoloPartidaEnCurso = false;
+var guessrSoloRondaConfirmada = false;
+var soloTabTimer = null;
+var soloTabHiddenAt = null;
+var soloTabWarnings = 0;
+var soloTabLastReturnAt = 0;
 window.cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
 var cacheAvataresUsuarios = window.cacheAvataresUsuarios;
 window.cacheAvataresNivel = window.cacheAvataresNivel || {};
@@ -431,6 +437,9 @@ function cerrarModalVideo(){
 
     // Código clásico de limpieza visual (Sigue haciendo lo mismo de siempre abajo)
     if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
+    guessrSoloPartidaEnCurso = false;
+    guessrSoloRondaConfirmada = false;
+    if (typeof resetearEscudoAntiPestanaSolo === 'function') resetearEscudoAntiPestanaSolo(false);
     if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
     if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
@@ -3253,6 +3262,13 @@ window.seleccionarDificultadGuessr = function(diff, btn) {
 // MOTOR DEL GUESSR ADAPTADO (Y CON EL TYPO TOTALMENTE REPARADO)
 function lanzarRondaGuessr(){
 window._sg2SoloAdvancing = false;
+if (!esModoVersus) {
+    if (typeof resetearEscudoAntiPestanaSolo === 'function') {
+        resetearEscudoAntiPestanaSolo(guessrRondaActual > 1);
+    }
+    guessrSoloPartidaEnCurso = true;
+    guessrSoloRondaConfirmada = false;
+}
 const idPartida = getUserId();
 localStorage.setItem('ev_primera_partida_iniciada_' + idPartida, 'true');
 localStorage.setItem('ev_primera_partida_iniciada_global', 'true');
@@ -3569,6 +3585,8 @@ if (esModoVersus) {
 }
 
 const btn=document.getElementById('game-action-btn');if(btn.getAttribute('data-estado')==='procesando'||btn.getAttribute('data-estado')==='resultado')return;btn.setAttribute('data-estado','procesando');btn.disabled=true;
+guessrSoloRondaConfirmada = true;
+if (typeof resetearEscudoAntiPestanaSolo === 'function') resetearEscudoAntiPestanaSolo(true);
 if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
 
 let tLat=parseFloat(String(bscarPropiedad(guessrEstadioCorrecto,'Latitud')).trim().replace(',','.')),tLng=parseFloat(String(bscarPropiedad(guessrEstadioCorrecto,'Longitud')).trim().replace(',','.'));
@@ -3775,6 +3793,9 @@ function avanzarDeRondaGuessr(){
 
 // CIERRE DEL JUEGO ADAPTADO PARA MULTIJUGADOR (HUMANO/BOT) Y SOLITARIO
 async function finalizarJuegoGuessr(){
+    guessrSoloPartidaEnCurso = false;
+    guessrSoloRondaConfirmada = true;
+    if (typeof resetearEscudoAntiPestanaSolo === 'function') resetearEscudoAntiPestanaSolo(false);
     if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
     if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
@@ -5490,11 +5511,166 @@ function resetearEscudoAntiPestanaVersus() {
     versusTabHiddenEnRondaActiva = false;
     versusTabWarnings = 0;
     versusTabLastReturnAt = 0;
+    if (typeof window !== 'undefined') window._evPendingAbandonoToast = null;
 }
 
 function esRondaVersusActivaSinConfirmar() {
     const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
     return Boolean(esModoVersus && versusPartidaEnCurso && !partidaYaFinalizada && !miGuessConfirmado && !resultadosRondaMostrados);
+}
+
+function resetearEscudoAntiPestanaSolo(mantenerWarnings = false) {
+    if (soloTabTimer) {
+        clearTimeout(soloTabTimer);
+        soloTabTimer = null;
+    }
+    soloTabHiddenAt = null;
+    if (!mantenerWarnings) {
+        soloTabWarnings = 0;
+        soloTabLastReturnAt = 0;
+        if (typeof window !== 'undefined') window._evPendingAbandonoToast = null;
+    }
+}
+
+function esRondaSoloActivaSinConfirmar() {
+    return Boolean(
+        !esModoVersus &&
+        guessrSoloPartidaEnCurso &&
+        !guessrSoloRondaConfirmada &&
+        guessrRondaActual >= 1 &&
+        guessrRondaActual <= 5 &&
+        guessrEstadioCorrecto
+    );
+}
+
+async function anularRondaRetoDiarioFairPlay() {
+    if (!esModoDiario || !esRondaSoloActivaSinConfirmar()) return;
+
+    guessrSoloRondaConfirmada = true;
+    resetearEscudoAntiPestanaSolo(true);
+    if (guessrTimerIndividualInterval) { clearInterval(guessrTimerIndividualInterval); guessrTimerIndividualInterval = null; }
+    if (window.guessrSoloAdvanceTimeout) { clearTimeout(window.guessrSoloAdvanceTimeout); window.guessrSoloAdvanceTimeout = null; }
+    if (window.guessrSoloCountdownInterval) { clearInterval(window.guessrSoloCountdownInterval); window.guessrSoloCountdownInterval = null; }
+
+    const btn = document.getElementById('game-action-btn');
+    if (btn) {
+        btn.setAttribute('data-estado', 'procesando');
+        btn.disabled = true;
+    }
+
+    const estadioActual = guessrEstadioCorrecto;
+    const tLat = parseFloat(String(bscarPropiedad(estadioActual, 'Latitud') || '0').trim().replace(',', '.')) || 0;
+    const tLng = parseFloat(String(bscarPropiedad(estadioActual, 'Longitud') || '0').trim().replace(',', '.')) || 0;
+    // Antípoda (~20.015 km) para asentar 0 pts exactos también en la sesión verificada de Supabase
+    const latAntipoda = -tLat;
+    const lngAntipoda = tLng >= 0 ? (tLng - 180) : (tLng + 180);
+
+    if (supabaseClient && typeof _sg2Sesion !== 'undefined' && _sg2Sesion && typeof _sg2Sesion.registrarTiro === 'function') {
+        try {
+            await _sg2Sesion.registrarTiro(guessrRondaActual, latAntipoda, lngAntipoda);
+        } catch (_) {}
+    }
+
+    guessrHistorialRondas.push({
+        ronda: guessrRondaActual,
+        estadio: bscarPropiedad(estadioActual, 'Estadio'),
+        club: bscarPropiedad(estadioActual, 'Club'),
+        pais: bscarPropiedad(estadioActual, 'País') || '',
+        capacidad: bscarPropiedad(estadioActual, 'Capacidad') || '',
+        foto: bscarPropiedad(estadioActual, 'Foto') || '',
+        lat: tLat,
+        lng: tLng,
+        distancia: 20015,
+        puntos: 0,
+        anuladaFairPlay: true
+    });
+    guessrHistorialCoordenadas.push({
+        estadio: bscarPropiedad(estadioActual, 'Estadio'),
+        lat: latAntipoda,
+        lng: lngAntipoda
+    });
+
+    if (typeof actualizarDotsProgreso === 'function') actualizarDotsProgreso();
+    if (typeof actualizarHUDSoloGuessr === 'function') actualizarHUDSoloGuessr();
+
+    const toastMsg = '🚫 Ronda anulada (0 pts): saliste de la pestaña durante el Reto Diario.';
+    if (typeof reproducirSonido === 'function') reproducirSonido('error');
+    if (document.hidden) {
+        window._evPendingAbandonoToast = toastMsg;
+    } else {
+        showToast(toastMsg, "ph-shield-warning", "danger");
+    }
+
+    avanzarDeRondaGuessr();
+}
+
+function ejecutarAnulacionFairPlaySolo() {
+    if (esModoVersus || esModoDiario || !esRondaSoloActivaSinConfirmar()) return;
+
+    const eraDesafio = Boolean(esModoDesafioAsincronico);
+    const difJugada = guessrDificultad || 'medio';
+
+    guessrSoloPartidaEnCurso = false;
+    guessrSoloRondaConfirmada = true;
+    esModoDesafioAsincronico = false;
+    if (typeof desafioAsincronicoActivo !== 'undefined') desafioAsincronicoActivo = null;
+
+    resetearEscudoAntiPestanaSolo(false);
+    if (guessrTimerIndividualInterval) { clearInterval(guessrTimerIndividualInterval); guessrTimerIndividualInterval = null; }
+    if (window.guessrSoloAdvanceTimeout) { clearTimeout(window.guessrSoloAdvanceTimeout); window.guessrSoloAdvanceTimeout = null; }
+    if (window.guessrSoloCountdownInterval) { clearInterval(window.guessrSoloCountdownInterval); window.guessrSoloCountdownInterval = null; }
+    if (typeof _sg2Sesion !== 'undefined' && _sg2Sesion && typeof _sg2Sesion.reset === 'function') {
+        _sg2Sesion.reset();
+    }
+
+    const container = document.getElementById('modal-video-container');
+    const gameUi = document.getElementById('game-ui');
+    if (gameUi) gameUi.style.display = 'none';
+    const soloDock = document.getElementById('guessr-solo-dock');
+    if (soloDock) soloDock.style.setProperty('display', 'none', 'important');
+    const soloTimer = document.getElementById('hud-timer-badge');
+    if (soloTimer) soloTimer.style.setProperty('display', 'none', 'important');
+
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    const card = document.getElementById('modal-card');
+    if (card) {
+        card.classList.remove('stadium-guessr-layout', 'sg2-round-resolved', 'sg2-pressure-active', 'sg2-leyenda-active', 'sg2-versus-active', 'sg2-map-expanded', 'resultado-final', 'resultado-final-layout');
+        card.classList.add('resultado-final', 'resultado-final-layout');
+        card.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch (_) {} });
+    }
+    if (guessrMapInstance) {
+        try { guessrMapInstance.remove(); } catch (_) {}
+        guessrMapInstance = null;
+    }
+
+    const difSafe = ['facil', 'medio', 'dificil'].includes(difJugada) ? difJugada : 'medio';
+    const botonFinal = eraDesafio
+        ? `<button onclick="cerrarModalVideo();" class="sg2-btn-tac crimson" style="width:100%;max-width:280px;">CERRAR</button>`
+        : `<div class="sg2-end-actions" style="width:100%;max-width:360px;">
+            <button onclick="cerrarModalVideo(); iniciarTrivia('${difSafe}');" class="sg2-btn-tac crimson">JUGAR DE NUEVO</button>
+            <button onclick="cerrarModalVideo(); abrirModalRanking();" class="sg2-btn-tac amber">SALÓN DE LA FAMA</button>
+           </div>`;
+
+    if (container) {
+        container.style.height = 'auto';
+        container.innerHTML = `
+        <div style="text-align:center;padding:36px 22px;color:var(--text-main);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;box-sizing:border-box;background: radial-gradient(circle at 50% -15%, rgba(255, 71, 87, 0.22) 0%, transparent 65%), radial-gradient(circle at 50% 105%, rgba(41, 121, 255, 0.08) 0%, transparent 55%), linear-gradient(180deg, #160c12 0%, #060a10 100%);">
+            <div style="width: 96px; height: 96px; margin-bottom: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 71, 87, 0.14); border: 2px solid rgba(255, 71, 87, 0.45); box-shadow: 0 0 28px rgba(255, 71, 87, 0.35);">
+                <i class="ph-fill ph-shield-warning" style="font-size: 3rem; color: #ff5252;"></i>
+            </div>
+            <h2 style="font-size:1.75rem;font-weight:900;text-transform:uppercase;margin-bottom:10px;color:#ff5252;text-shadow:0 0 18px rgba(255,71,87,0.45);letter-spacing:-0.5px;">PARTIDA ANULADA</h2>
+            <p style="color:var(--text-muted);margin-bottom:24px;font-size:.95rem;max-width:360px;line-height:1.5;">Saliste de la pestaña durante una ronda activa. Por Fair Play, el puntaje no fue registrado en el ranking.</p>
+            ${botonFinal}
+        </div>`;
+    }
+
+    const toastMsg = '🚫 Partida anulada por Fair Play: saliste de la pestaña durante la ronda.';
+    if (typeof reproducirSonido === 'function') reproducirSonido('error');
+    if (document.hidden) {
+        window._evPendingAbandonoToast = toastMsg;
+    } else {
+        showToast(toastMsg, "ph-shield-warning", "danger");
+    }
 }
 
 async function ejecutarAbandonoPropioVersus(motivo = 'tab_switch') {
@@ -5629,6 +5805,39 @@ document.addEventListener("visibilitychange", () => {
             clearTimeout(timerAbandono);
             timerAbandono = null;
         }
+        if (soloTabTimer) {
+            clearTimeout(soloTabTimer);
+            soloTabTimer = null;
+        }
+
+        if (soloTabHiddenAt !== null) {
+            const elapsedSolo = Date.now() - soloTabHiddenAt;
+            soloTabHiddenAt = null;
+            if (esRondaSoloActivaSinConfirmar()) {
+                if (soloTabWarnings >= 1) {
+                    if (elapsedSolo >= 350 && (Date.now() - soloTabLastReturnAt > 1200 || elapsedSolo >= VERSUS_TAB_REPEAT_GRACE_MS)) {
+                        console.log(`[Guessr] 🚨 Reincidencia de salida de pestaña (${elapsedSolo}ms). Aplicando Fair Play.`);
+                        if (esModoDiario) anularRondaRetoDiarioFairPlay();
+                        else ejecutarAnulacionFairPlaySolo();
+                        return;
+                    }
+                } else if (elapsedSolo >= VERSUS_TAB_GRACE_MS) {
+                    console.log(`[Guessr] 🚨 Tiempo real fuera de pestaña excedido (${elapsedSolo}ms). Aplicando Fair Play.`);
+                    if (esModoDiario) anularRondaRetoDiarioFairPlay();
+                    else ejecutarAnulacionFairPlaySolo();
+                    return;
+                } else if (elapsedSolo >= VERSUS_TAB_MIN_FLICKER_MS) {
+                    soloTabWarnings = 1;
+                    soloTabLastReturnAt = Date.now();
+                    console.warn(`[Guessr] ⚠️ Aviso Fair Play 1/1 tras volver en ${elapsedSolo}ms.`);
+                    if (typeof reproducirSonido === 'function') reproducirSonido('reloj');
+                    const avisoSolo = esModoDiario
+                        ? '⚠️ Aviso Fair Play (1/1): no salgas de la pestaña durante la ronda. Si volvés a salir perderás los puntos de esta ronda.'
+                        : '⚠️ Aviso Fair Play (1/1): no salgas de la pestaña durante la ronda. Si volvés a salir se anulará la partida.';
+                    showToast(avisoSolo, "ph-shield-warning", "danger");
+                }
+            }
+        }
 
         if (versusTabHiddenAt !== null) {
             const elapsed = Date.now() - versusTabHiddenAt;
@@ -5677,6 +5886,24 @@ document.addEventListener("visibilitychange", () => {
     }
 
     // ⏸️ CASO 2: PESTAÑA MINIMIZADA / CAMBIO DE PESTAÑA O APP
+    if (esRondaSoloActivaSinConfirmar()) {
+        if (soloTabTimer) {
+            clearTimeout(soloTabTimer);
+            soloTabTimer = null;
+        }
+        soloTabHiddenAt = Date.now();
+        const esperaSoloMs = soloTabWarnings >= 1 ? VERSUS_TAB_REPEAT_GRACE_MS : VERSUS_TAB_GRACE_MS;
+        console.warn(`[Guessr] ⚠️ Pestaña oculta en ronda activa individual/diaria (avisos: ${soloTabWarnings}). Fair Play en ${esperaSoloMs}ms.`);
+        soloTabTimer = setTimeout(() => {
+            if (document.hidden && esRondaSoloActivaSinConfirmar()) {
+                console.log("[Guessr] 🚨 Gracia agotada en ronda activa. Disparando Fair Play.");
+                if (esModoDiario) anularRondaRetoDiarioFairPlay();
+                else ejecutarAnulacionFairPlaySolo();
+            }
+        }, esperaSoloMs);
+        return;
+    }
+
     const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
     if (!esModoVersus || !versusPartidaEnCurso || partidaYaFinalizada) return;
 
