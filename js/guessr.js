@@ -286,6 +286,10 @@ var nombreLigaActivaCache = '';
 var miNombreRankingLiga = '';
 var timeoutRetoDirecto = null;
 var timerAbandono = null;
+var versusTabHiddenAt = null;
+var versusTabHiddenEnRondaActiva = false;
+var versusTabWarnings = 0;
+var versusTabLastReturnAt = 0;
 window.cacheAvataresUsuarios = window.cacheAvataresUsuarios || {};
 var cacheAvataresUsuarios = window.cacheAvataresUsuarios;
 window.cacheAvataresNivel = window.cacheAvataresNivel || {};
@@ -412,6 +416,7 @@ function cerrarModalVideo(){
         }
 
         if (typeof limpiarTimersSalaPrivadaYVersus === 'function') limpiarTimersSalaPrivadaYVersus();
+        if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
         if (versusTimerInterval) clearInterval(versusTimerInterval);
         if (botAntesTimer) clearTimeout(botAntesTimer);
         if (botSiguienteTimer) clearTimeout(botSiguienteTimer);
@@ -425,6 +430,7 @@ function cerrarModalVideo(){
     }
 
     // Código clásico de limpieza visual (Sigue haciendo lo mismo de siempre abajo)
+    if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
     if (guessrTimerIndividualInterval) clearInterval(guessrTimerIndividualInterval);
     if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
     if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
@@ -895,6 +901,16 @@ function obtener5EstadiosVersus() {
 // 🤖 BOT DE RESPALDO SI NO HAY RIVALES HUMANOS
 function activarBotDeRescate() {
     esModoBot = true;
+    versusPartidaEnCurso = true;
+    if (versusChannel) {
+        const canalViejo = versusChannel;
+        versusChannel = null;
+        try { if (supabaseClient) supabaseClient.removeChannel(canalViejo); } catch (_) {}
+    }
+    if (versusPartidaId && !String(versusPartidaId).startsWith('PRIV_') && supabaseClient) {
+        try { supabaseClient.from('partidas').update({ estado: 'cancelada' }).eq('id', versusPartidaId).then(); } catch (_) {}
+        versusPartidaId = null;
+    }
     const apodosRivales = [
         // Los clásicos con números/años
         "Nico_88", "Juani8794", "Gonza_23", "Matias14", "Rulo_94", "Tomi_99", "Agus2001", "Fede_89",
@@ -2068,12 +2084,13 @@ function conectarRealtimeVersus(opts = {}) {
             console.log("[1v1] Avance forzado sincronizado por inactividad.");
             ejecutarPasoDeRondaVersus();
         })
-        .on('broadcast', { event: 'rival_abandono' }, () => {
+        .on('broadcast', { event: 'rival_abandono' }, (response) => {
             cancelarGraciaAbandonoRival();
             console.log("[1v1] El oponente abandonó la sesión.");
             const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
             if (!partidaYaFinalizada) {
-                manejarAbandonoRival();
+                const payload = (response && response.payload) ? response.payload : (response || {});
+                manejarAbandonoRival(payload && payload.motivo ? payload.motivo : null);
             }
         })
         .subscribe((status) => {
@@ -2944,6 +2961,7 @@ async function arrancarPartidoVersus() {
     rivalListoSiguiente = false;
     resultadosRondaMostrados = false;
     if (versusTimerInterval) clearInterval(versusTimerInterval);
+    if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
 
     _sg2Sesion.reset();
     if (Array.isArray(versusEstadios) && versusEstadios.length === 5) {
@@ -3830,6 +3848,7 @@ async function finalizarJuegoGuessr(){
     if (esModoVersus) {
         esModoVersus = false;          
         versusPartidaEnCurso = false;  
+        if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
         
         if (versusChannel) {
             try { supabaseClient.removeChannel(versusChannel); } catch(e) {}
@@ -5085,11 +5104,12 @@ function actualizarDotsProgreso(){
     actualizarHUDSoloGuessr();
 }
 
-async function manejarAbandonoRival() {
+async function manejarAbandonoRival(motivo = null) {
     // 🛡️ ESCUDO ANTI-DUPLICADOS: Si la partida terminó sus 5 rondas, jamás se procesa como abandono
     const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
     if (!versusPartidaEnCurso || partidaYaFinalizada) return;
     versusPartidaEnCurso = false; // Cerramos la puerta al instante
+    if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
 
     if (versusTimerInterval) clearInterval(versusTimerInterval);
     if (handshakeInterval) clearInterval(handshakeInterval);
@@ -5130,14 +5150,20 @@ async function manejarAbandonoRival() {
         // Desarmamos la interfaz del mapa y le clavamos la pantalla de victoria inmediata en el modal
     const container = document.getElementById('modal-video-container');
     document.getElementById('game-ui').style.display = 'none';
-    document.getElementById('modal-card').classList.remove('stadium-guessr-layout', 'resultado-final', 'resultado-final-layout');
-    document.getElementById('modal-card').classList.add('resultado-final', 'resultado-final-layout');
-    document.getElementById('modal-card').classList.add('resultado-final');
-    document.getElementById('modal-card').classList.add('resultado-final-layout');
+    const cardAb = document.getElementById('modal-card');
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    if (cardAb) {
+        cardAb.classList.remove('stadium-guessr-layout', 'sg2-round-resolved', 'sg2-pressure-active', 'sg2-leyenda-active', 'sg2-versus-active', 'sg2-map-expanded', 'resultado-final', 'resultado-final-layout');
+        cardAb.classList.add('resultado-final', 'resultado-final-layout');
+    }
     if (guessrMapInstance) {
         try { guessrMapInstance.remove(); } catch (e) {}
         guessrMapInstance = null;
     }
+
+    const subtituloAbandono = motivo === 'tab_switch'
+        ? 'Tu oponente salió de la pestaña durante la ronda y perdió por Fair Play.'
+        : 'Tu oponente abandonó la sesión o se quedó sin datos.';
 
     const botonFinal = versusLigaOrigen
         ? `<button onclick="cerrarModalVideo(); abrirModalLigaAmigosPrivada();" class="btn-3d btn-endgame-save" style="padding:13px 24px;max-width:100%;width:100%;"><i class="ph-fill ph-users-three"></i> Volver a mi Liga</button>`
@@ -5148,7 +5174,7 @@ async function manejarAbandonoRival() {
             <img src="liga-trofeo-header.webp" alt="Trofeo" style="width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px rgba(0, 230, 118, 0.9)) drop-shadow(0 0 35px rgba(0, 230, 118, 0.45)); animation: rayoGlow 2.5s infinite alternate ease-in-out;">
         </div>
         <h2 style="font-size:1.85rem;font-weight:900;text-transform:uppercase;margin-bottom:10px;color:#00e676;text-shadow:0 0 18px rgba(0,230,118,0.55);letter-spacing:-0.5px;">¡VICTORIA POR ABANDONO!</h2>
-        <p style="color:var(--text-muted);margin-bottom:24px;font-size:.95rem;max-width:340px;line-height:1.5;">Tu oponente abandonó la sesión o se quedó sin datos.</p>
+        <p style="color:var(--text-muted);margin-bottom:24px;font-size:.95rem;max-width:340px;line-height:1.5;">${subtituloAbandono}</p>
         ${botonFinal}
     </div>`;
     
@@ -5448,44 +5474,239 @@ window.addEventListener('beforeunload', () => {
 });
 
 // ========================================================
-// ESCUDO ANTI-ABANDONO Y AUTO-RECONEXIÓN MÓVIL (VISIBILITY API)
+// ESCUDO FAIR PLAY ANTI-CAMBIO DE PESTAÑA Y AUTO-RECONEXIÓN 1V1 (VISIBILITY API)
 // ========================================================
-// (timerAbandono declarado arriba)
+const VERSUS_TAB_GRACE_MS = 7000;          // 7s de gracia en el 1er aviso (notificación o toque accidental)
+const VERSUS_TAB_REPEAT_GRACE_MS = 1000;   // 1s en la 2da salida dentro de la misma partida -> abandono
+const VERSUS_TAB_MIN_FLICKER_MS = 400;     // <400ms se ignora como parpadeo accidental del SO
+const VERSUS_INACTIVITY_GRACE_MS = 60000;  // 60s de gracia si ya confirmó pin o está entre rondas (humano vs humano)
+
+function resetearEscudoAntiPestanaVersus() {
+    if (timerAbandono) {
+        clearTimeout(timerAbandono);
+        timerAbandono = null;
+    }
+    versusTabHiddenAt = null;
+    versusTabHiddenEnRondaActiva = false;
+    versusTabWarnings = 0;
+    versusTabLastReturnAt = 0;
+}
+
+function esRondaVersusActivaSinConfirmar() {
+    const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
+    return Boolean(esModoVersus && versusPartidaEnCurso && !partidaYaFinalizada && !miGuessConfirmado && !resultadosRondaMostrados);
+}
+
+async function ejecutarAbandonoPropioVersus(motivo = 'tab_switch') {
+    const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
+    if (!esModoVersus || !versusPartidaEnCurso || partidaYaFinalizada) return;
+
+    const rivalNombre = versusRivalNombre;
+    const ligaJugada = versusLigaOrigen;
+    const eraBot = esModoBot;
+    const canal = versusChannel;
+
+    // Bloqueamos el partido de inmediato para impedir dobles disparos o nuevas jugadas
+    versusPartidaEnCurso = false;
+    esModoVersus = false;
+    esModoBot = false;
+    versusLigaOrigen = null;
+    versusChannel = null;
+
+    resetearEscudoAntiPestanaVersus();
+    if (typeof limpiarTimersSalaPrivadaYVersus === 'function') limpiarTimersSalaPrivadaYVersus();
+    if (versusTimerInterval) { clearInterval(versusTimerInterval); versusTimerInterval = null; }
+    if (guessrTimerIndividualInterval) { clearInterval(guessrTimerIndividualInterval); guessrTimerIndividualInterval = null; }
+    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
+    if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
+    if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
+    if (typeof _sg2Sesion !== 'undefined' && _sg2Sesion && typeof _sg2Sesion.reset === 'function') {
+        _sg2Sesion.reset();
+    }
+
+    // Notificamos al rival humano antes de cerrar el canal Realtime
+    if (!eraBot && canal) {
+        try {
+            canal.send({ type: 'broadcast', event: 'rival_abandono', payload: { motivo: motivo } });
+            setTimeout(() => {
+                try { if (supabaseClient) supabaseClient.removeChannel(canal); } catch (_) {}
+            }, 180);
+        } catch (_) {}
+    }
+
+    // Asentamos derrota técnica local y en H2H
+    userStats.partidasJugadas = (userStats.partidasJugadas || 0) + 1;
+    userStats.partidasVersus = (userStats.partidasVersus || 0) + 1;
+    if (typeof registrarH2HMutual === 'function' && rivalNombre) {
+        registrarH2HMutual(rivalNombre, 'loss');
+    }
+    if (typeof guardarStats === 'function') guardarStats();
+
+    // En 1v1 global (sin liga privada, ya que en liga la derrota la asienta el rival), registramos la derrota en la nube
+    try {
+        const id = getUserId();
+        const idNube1v1 = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : ((id && id !== 'guest') ? id : obtenerIdRedVersus());
+        const nombreLocal = asegurarNickJugadorRegistrable();
+        const esAuto = typeof navigator !== 'undefined' && (navigator.webdriver || window.__TIKTOK_RECORDER__);
+        if (supabaseClient && !ligaJugada && !esAuto && !esRegistroBot(nombreLocal, 0)) {
+            await supabaseClient.from('derrotas_versus').insert([{ id_usuario: idNube1v1, nombre: nombreLocal, liga: null }]);
+        }
+    } catch (err) {
+        console.warn("[1v1] Aviso al registrar derrota técnica por abandono:", err);
+    }
+
+    // Desarmamos el video y el mapa para mostrar pantalla inequívoca de derrota por Fair Play / inactividad
+    const container = document.getElementById('modal-video-container');
+    const gameUi = document.getElementById('game-ui');
+    if (gameUi) gameUi.style.display = 'none';
+    const sb = document.getElementById('versus-live-scoreboard');
+    if (sb) sb.style.display = 'none';
+    const versusHud = document.getElementById('versus-center-hud');
+    if (versusHud) versusHud.style.setProperty('display', 'none', 'important');
+    const taunts = document.getElementById('taunts-container');
+    if (taunts) taunts.style.display = 'none';
+
+    if (typeof ocultarRevealRondaV2 === 'function') ocultarRevealRondaV2();
+    const card = document.getElementById('modal-card');
+    if (card) {
+        card.classList.remove('stadium-guessr-layout', 'sg2-round-resolved', 'sg2-pressure-active', 'sg2-leyenda-active', 'sg2-versus-active', 'sg2-map-expanded', 'resultado-final', 'resultado-final-layout');
+        card.classList.add('resultado-final', 'resultado-final-layout');
+        card.querySelectorAll('.stamp-badge, #versus-next-round-banner, .taunt-arcade-burst, .sg2-emote-toast').forEach(el => { try { el.remove(); } catch (_) {} });
+    }
+    if (guessrMapInstance) {
+        try { guessrMapInstance.remove(); } catch (_) {}
+        guessrMapInstance = null;
+    }
+
+    const esFairPlay = motivo === 'tab_switch';
+    const titulo = esFairPlay ? 'DERROTA POR ABANDONO' : 'DESCONECTADO POR INACTIVIDAD';
+    const detalle = esFairPlay
+        ? 'Saliste de la pestaña durante una ronda activa del 1 vs 1. Por Fair Play, el partido se dio por perdido.'
+        : 'Permaneciste demasiado tiempo fuera de la partida y el duelo se dio por perdido.';
+    const toastMsg = esFairPlay
+        ? '🚫 Partido perdido por abandono: saliste de la pestaña durante la ronda.'
+        : 'Desconectado por inactividad prolongada ❌';
+
+    const botonFinal = ligaJugada
+        ? `<button onclick="cerrarModalVideo(); abrirModalLigaAmigosPrivada();" class="sg2-btn-tac emerald" style="width:100%;max-width:340px;">VOLVER A MI LIGA</button>`
+        : `<div class="sg2-end-actions" style="width:100%;max-width:360px;">
+            <button onclick="cerrarModalVideo(); buscarPartidaVersus();" class="sg2-btn-tac crimson">NUEVO 1 VS 1</button>
+            <button onclick="cerrarModalVideo(); abrirModalRanking('v_historico');" class="sg2-btn-tac amber">RANKING 1V1</button>
+           </div>`;
+
+    if (container) {
+        container.style.height = 'auto';
+        container.innerHTML = `
+        <div style="text-align:center;padding:36px 22px;color:var(--text-main);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;box-sizing:border-box;background: radial-gradient(circle at 50% -15%, rgba(255, 71, 87, 0.22) 0%, transparent 65%), radial-gradient(circle at 50% 105%, rgba(41, 121, 255, 0.08) 0%, transparent 55%), linear-gradient(180deg, #160c12 0%, #060a10 100%);">
+            <div style="width: 96px; height: 96px; margin-bottom: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 71, 87, 0.14); border: 2px solid rgba(255, 71, 87, 0.45); box-shadow: 0 0 28px rgba(255, 71, 87, 0.35);">
+                <i class="ph-fill ph-shield-warning" style="font-size: 3rem; color: #ff5252;"></i>
+            </div>
+            <h2 style="font-size:1.75rem;font-weight:900;text-transform:uppercase;margin-bottom:10px;color:#ff5252;text-shadow:0 0 18px rgba(255,71,87,0.45);letter-spacing:-0.5px;">${titulo}</h2>
+            <p style="color:var(--text-muted);margin-bottom:24px;font-size:.95rem;max-width:360px;line-height:1.5;">${detalle}</p>
+            ${botonFinal}
+        </div>`;
+    }
+
+    if (typeof reproducirSonido === 'function') reproducirSonido('error');
+    if (document.hidden) {
+        window._evPendingAbandonoToast = toastMsg;
+    } else {
+        showToast(toastMsg, "ph-shield-warning", "danger");
+    }
+}
 
 document.addEventListener("visibilitychange", () => {
     // 🔄 CASO 1: VUELTA AL NAVEGADOR (Pestaña visible de nuevo)
     if (!document.hidden) {
+        if (window._evPendingAbandonoToast) {
+            const msgPendiente = window._evPendingAbandonoToast;
+            window._evPendingAbandonoToast = null;
+            showToast(msgPendiente, "ph-shield-warning", "danger");
+        }
+
         if (timerAbandono) {
-            console.log("[1v1] ✅ Jugador volvió a la pestaña a tiempo.");
             clearTimeout(timerAbandono);
             timerAbandono = null;
         }
 
+        if (versusTabHiddenAt !== null) {
+            const elapsed = Date.now() - versusTabHiddenAt;
+            const eraRondaActiva = versusTabHiddenEnRondaActiva;
+            versusTabHiddenAt = null;
+            versusTabHiddenEnRondaActiva = false;
+
+            const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
+            if (esModoVersus && versusPartidaEnCurso && !partidaYaFinalizada) {
+                if (eraRondaActiva) {
+                    if (versusTabWarnings >= 1) {
+                        // Segunda salida en el mismo partido (descartando micro-parpadeos <350ms o el mismo gesto)
+                        if (elapsed >= 350 && (Date.now() - versusTabLastReturnAt > 1200 || elapsed >= VERSUS_TAB_REPEAT_GRACE_MS)) {
+                            console.log(`[1v1] 🚨 Reincidencia de salida de pestaña (${elapsed}ms). Abandono Fair Play.`);
+                            ejecutarAbandonoPropioVersus('tab_switch');
+                            return;
+                        }
+                    } else if (elapsed >= VERSUS_TAB_GRACE_MS) {
+                        // El SO congeló el setTimeout en segundo plano, pero pasaron >=7s reales
+                        console.log(`[1v1] 🚨 Tiempo real fuera de pestaña excedido (${elapsed}ms). Abandono Fair Play.`);
+                        ejecutarAbandonoPropioVersus('tab_switch');
+                        return;
+                    } else if (elapsed >= VERSUS_TAB_MIN_FLICKER_MS) {
+                        versusTabWarnings = 1;
+                        versusTabLastReturnAt = Date.now();
+                        console.warn(`[1v1] ⚠️ Aviso Fair Play 1/1 tras volver en ${elapsed}ms.`);
+                        if (typeof reproducirSonido === 'function') reproducirSonido('reloj');
+                        showToast("⚠️ Aviso Fair Play (1/1): no salgas de la pestaña durante la ronda. Si volvés a salir se contará como abandono.", "ph-shield-warning", "danger");
+                        if (esRondaVersusActivaSinConfirmar() && !versusTimerInterval && typeof renderizarScoreboardVersus === 'function') {
+                            renderizarScoreboardVersus('<i class="ph-bold ph-shield-warning" style="color:#ff5252;"></i> Aviso Fair Play (1/1): no salgas de la pestaña o perderás el partido');
+                        }
+                    }
+                } else if (!esModoBot && elapsed >= VERSUS_INACTIVITY_GRACE_MS) {
+                    ejecutarAbandonoPropioVersus('inactividad');
+                    return;
+                }
+            }
+        }
+
         // Si estábamos en el lobby esperando rival y el WebSocket se durmió al salir a otra app
-        if (esModoVersus && !versusPartidaEnCurso && versusPartidaId) {
+        if (esModoVersus && !esModoBot && !versusPartidaEnCurso && versusPartidaId) {
             console.log("[1v1] 🔄 Despertando y restableciendo conexión WebSocket...");
             conectarRealtimeVersus();
         }
         return;
     }
 
-    // ⏸️ CASO 2: PESTAÑA MINIMIZADA / EN SEGUNDO PLANO
-    if (document.hidden && esModoVersus && !esModoBot && versusPartidaEnCurso && versusChannel) {
-        console.warn("[1v1] ⚠️ Jugador minimizó la app durante un partido en curso. Iniciando cuenta regresiva de abandono...");
+    // ⏸️ CASO 2: PESTAÑA MINIMIZADA / CAMBIO DE PESTAÑA O APP
+    const partidaYaFinalizada = guessrRondaActual > 5 || (guessrRondaActual === 5 && resultadosRondaMostrados);
+    if (!esModoVersus || !versusPartidaEnCurso || partidaYaFinalizada) return;
+
+    if (timerAbandono) {
+        clearTimeout(timerAbandono);
+        timerAbandono = null;
+    }
+
+    const enRondaActiva = !miGuessConfirmado && !resultadosRondaMostrados;
+    if (enRondaActiva) {
+        versusTabHiddenAt = Date.now();
+        versusTabHiddenEnRondaActiva = true;
+        const esperaMs = versusTabWarnings >= 1 ? VERSUS_TAB_REPEAT_GRACE_MS : VERSUS_TAB_GRACE_MS;
+        console.warn(`[1v1] ⚠️ Pestaña oculta durante ronda activa (avisos previos: ${versusTabWarnings}). Abandono en ${esperaMs}ms.`);
         timerAbandono = setTimeout(() => {
-            if (document.hidden) {
-                console.log("[1v1] 🚨 Tiempo agotado. Disparando abandono técnico.");
-                try {
-                    versusChannel.send({ type: 'broadcast', event: 'rival_abandono', payload: {} });
-                    supabaseClient.removeChannel(versusChannel);
-                } catch(e) {}
-                
-                esModoVersus = false;
-                versusPartidaEnCurso = false;
-                cerrarModalVideo();
-                showToast("Desconectado por inactividad prolongada ❌", "ph-x-circle", "danger");
+            if (document.hidden && esModoVersus && versusPartidaEnCurso) {
+                console.log("[1v1] 🚨 Gracia agotada en ronda activa. Disparando abandono Fair Play.");
+                ejecutarAbandonoPropioVersus('tab_switch');
             }
-        }, 60000);
+        }, esperaMs);
+    } else if (!esModoBot && versusChannel) {
+        // Ya confirmó su pin o está en pausa entre rondas: se mantiene gracia amplia de 60s
+        versusTabHiddenAt = Date.now();
+        versusTabHiddenEnRondaActiva = false;
+        timerAbandono = setTimeout(() => {
+            if (document.hidden && esModoVersus && versusPartidaEnCurso) {
+                console.log("[1v1] 🚨 Inactividad prolongada fuera de pestaña. Disparando abandono técnico.");
+                ejecutarAbandonoPropioVersus('inactividad');
+            }
+        }, VERSUS_INACTIVITY_GRACE_MS);
     }
 });
 // ========================================================
