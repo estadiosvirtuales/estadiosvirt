@@ -4594,10 +4594,10 @@ window.autocompletarOnceInicial = function() {
         '21.webp': 8,  // Otamendi -> DFC (Zaguero Central)
         '55.webp': 9,  // Yerry Mina -> LD (Defensa Derecha)
         '16.webp': 7,  // Cuti Romero -> DFC (Nivel 2)
-        '13.webp': 4,  // Casemiro -> MCD (Eje Central)
+        '13.webp': 4,  // Rodri -> MCD (Eje Central)
         '12.webp': 3,  // Fede Valverde -> MC (Volante)
         '18.webp': 5,  // Rodrigo De Paul -> MC (Nivel 1)
-        '7.webp': 1,   // Vinicius Jr -> EI (Extremo Izquierdo)
+        '7.webp': 1,   // Pedri -> EI / Volante ofensivo (Nivel 0)
         '9.webp': 2,   // Dembélé -> ED (Nivel 3)
         '20.webp': 0   // Lautaro Martínez -> DC (Nivel 4 - Centrodelantero)
     };
@@ -4905,10 +4905,10 @@ function calcularYRenderizarQuimicaOnce(f, once) {
     // 🌎 1. DICCIONARIO COMPLETO DE NACIONALIDADES DE TODOS LOS AVATARES
     const PAISES_AVATARES = {
         // 🌟 INICIALES (NIVEL 0)
-        '7.webp': 'BRA',                    // El Canario (Vinicius / Brasil)
+        '7.webp': 'ESP',                    // El Canario (Pedri / España)
         '9.webp': 'FRA',                    // El Mosquito (Dembélé / Francia)
         '12.webp': 'URU',                   // El Halcón (Valverde / Uruguay)
-        '13.webp': 'BRA',                   // El Timón (Casemiro / Brasil)
+        '13.webp': 'ESP',                   // El Timón (Rodri / España)
         '55.webp': 'COL',                   // Yerry (Mina / Colombia)
         '61.webp': 'CHI',                   // El Pitbull (Medel / Chile)
 
@@ -4942,19 +4942,19 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '5.webp': 'NOR',                    // El Androide (Haaland / Noruega)
         '4.webp': 'FRA',                    // Kiki (Mbappé / Francia)
         'Jordi Alba.webp': 'ESP',           // La Flecha (Jordi Alba / España)
-        '6.webp': 'BRA',                    // Ousadia (Rodrygo / Brasil)
-        '37.webp': 'URU',                   // El Gladiador (Godín / Uruguay)
+        '6.webp': 'BRA',                    // Ousadia (Vinicius Jr / Brasil)
+        '37.webp': 'ESP',                   // El Gladiador (Sergio Ramos / España)
         'Antoine Griezmann.webp': 'FRA',    // El Principito (Griezmann / Francia)
         '35.webp': 'URU',                   // El Pistolero (Suárez / Uruguay)
-        '60.webp': 'USA',                   // Capitán América (Pulisic / USA)
-        '54.webp': 'COL',                   // El Candado (Dávinson Sánchez / Colombia)
+        '60.webp': 'CHI',                   // Capitán América (Claudio Bravo / Chile)
+        '54.webp': 'COL',                   // El Candado (David Ospina / Colombia)
         'Marco Reus.webp': 'GER',           // Woodyinho (Reus / Alemania)
         '45.webp': 'ARG',                   // El Estratega (Scaloni / Argentina)
         '48.webp': 'ARG',                   // El Muñeco (Gallardo / Argentina)
         '46.webp': 'ESP',                   // El Filósofo (Guardiola / España)
 
         // 🏆 REFERENTES & CRISTIANO (NIVELES 31-40)
-        '38.webp': 'ARG',                   // El Relojito (Mascherano / Argentina)
+        '38.webp': 'ESP',                   // El Relojito (Sergio Busquets / España)
         '43.webp': 'GER',                   // El Francotirador (Kroos / Alemania)
         'Gerard Pique.webp': 'ESP',         // Piquenbauer (Piqué / España)
         'Diego Simeone.webp': 'ARG',        // El Cholo (Simeone / Argentina)
@@ -4971,11 +4971,11 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '2.webp': 'POR',                    // El Bicho (Cristiano Ronaldo / Portugal)
 
         // 👑 MAGOS & MESSI (NIVELES 41-50)
-        '39.webp': 'ITA',                   // El Arquitecto (Pirlo / Italia)
+        '39.webp': 'ESP',                   // El Arquitecto (Xavi / España)
         'Kevin De Bruyne.webp': 'BEL',      // El Mago Rubio (De Bruyne / Bélgica)
         '40.webp': 'ESP',                   // El Ilusionista (Iniesta / España)
         'Thomas Muller.webp': 'GER',        // Raumdeuter (Müller / Alemania)
-        '44.webp': 'ESP',                   // El Maestro (Xavi / España)
+        '44.webp': 'ITA',                   // El Maestro (Pirlo / Italia)
         'Robert Lewandoski.webp': 'POL',    // La Máquina (Lewandowski / Polonia)
         '29.webp': 'ARG',                   // La Brujita (Verón / Argentina)
         '28.webp': 'ARG',                   // El Torero (Riquelme / Argentina)
@@ -5005,15 +5005,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Philip Lahm.webp': 'GER',          // El Reloj Alemán (Lahm / Alemania)
         '66.webp': 'ENG',                   // Sir David (Beckham / Inglaterra)
         'Rio Ferdinand.webp': 'ENG',        // El Káiser Inglés (Ferdinand / Inglaterra)
-        '67.webp': 'URU',                   // El Príncipe (Francescoli / Uruguay)
+        '67.webp': 'BRA',                   // El Príncipe (Kaká / Brasil)
         'Steven Gerard.webp': 'ENG',        // Stevie G (Gerrard / Inglaterra)
         '68.webp': 'ITA',                   // Superman (Buffon / Italia)
         'Didier Drogba.webp': 'CIV',        // El Elefante (Drogba / Costa de Marfil)
-        '69.webp': 'ITA',                   // Il Capitano (Maldini / Italia)
-        '70.webp': 'PAR',                   // Pepo (Chilavert / Paraguay)
+        '69.webp': 'ITA',                   // Il Capitano (Francesco Totti / Italia)
+        '70.webp': 'BRA',                   // Pepo (Rivaldo / Brasil)
         '71.webp': 'FRA',                   // Tití (Henry / Francia)
         'Wayne Rooney.webp': 'ENG',         // Bad Boy (Rooney / Inglaterra)
-        '72.webp': 'ITA',                   // El Eterno (Baresi / Italia)
+        '72.webp': 'ITA',                   // El Eterno (Paolo Maldini / Italia)
         '73.webp': 'NED',                   // Fútbol Total (Cruyff / Países Bajos)
         'Alessandro del piero.webp': 'ITA', // Pinturicchio (Del Piero / Italia)
         'Luis Figo.webp': 'POR',            // El Extremo de Oro (Figo / Portugal)
@@ -5042,7 +5042,7 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '35.webp': ['barca', 'atletico', 'intermiami', 'liverpool'],
         '3.webp': ['barca', 'psg', 'santos'],
         '40.webp': ['barca'],
-        '44.webp': ['barca'],
+        '44.webp': ['milan', 'juventus', 'intermilan'],
         '64.webp': ['barca'],
         'Gerard Pique.webp': ['barca', 'mufc'],
         'Jordi Alba.webp': ['barca', 'intermiami'],
@@ -5056,11 +5056,11 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '2.webp': ['realmadrid', 'mufc', 'juventus'],
         '42.webp': ['realmadrid'],
         '43.webp': ['realmadrid', 'bayern'],
-        '7.webp': ['realmadrid'],
-        '6.webp': ['realmadrid'],
+        '7.webp': ['barca', 'laspalmas'],
+        '6.webp': ['realmadrid', 'flamengo'],
         '11.webp': ['realmadrid', 'dortmund'],
         '12.webp': ['realmadrid'],
-        '13.webp': ['realmadrid', 'mufc'],
+        '13.webp': ['mancity', 'atletico', 'villarreal'],
         '65.webp': ['realmadrid'],
         '33.webp': ['realmadrid', 'intermilan'],
         'Marcelo.webp': ['realmadrid'],
@@ -5093,7 +5093,7 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '27.webp': ['boca', 'mufc', 'mancity', 'juventus'],
         '36.webp': ['boca', 'psg', 'napoli', 'mufc'],
         '48.webp': ['river'],
-        '67.webp': ['river'],
+        '67.webp': ['milan', 'realmadrid', 'saopaulo'],
         '63.webp': ['river'],
         '17.webp': ['river', 'chelsea', 'benfica'],
         'Manuel Neuer.webp': ['bayern'],
@@ -5101,9 +5101,9 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Philip Lahm.webp': ['bayern'],
         '20.webp': ['intermilan', 'racing'],
         'Javier Zanetti.webp': ['intermilan'],
-        '69.webp': ['milan'],
+        '69.webp': ['roma'],
         '72.webp': ['milan'],
-        '39.webp': ['milan', 'juventus'],
+        '39.webp': ['barca'],
         '34.webp': ['milan', 'roma'],
         '14.webp': ['milan', 'psg'],
         'Firefly (3).webp': ['milan', 'chelsea'],
@@ -5111,7 +5111,7 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Alessandro del piero.webp': ['juventus'],
         '68.webp': ['juventus', 'psg'],
         'Diego Simeone.webp': ['atletico', 'intermilan', 'racing'],
-        '37.webp': ['atletico'],
+        '37.webp': ['realmadrid', 'sevillafc', 'psg'],
         '18.webp': ['atletico', 'racing'],
         '53.webp': ['atletico', 'chelsea', 'monaco', 'river'],
         'Didier Drogba.webp': ['chelsea'],
@@ -5124,21 +5124,21 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '24.webp': ['astonvilla', 'arsenal', 'independiente'],
         '29.webp': ['estudiantes', 'intermilan', 'lazio', 'parma', 'mufc', 'chelsea', 'boca'],
         '30.webp': ['santos'],
-        '38.webp': ['barca', 'liverpool', 'river', 'estudiantes'],
+        '38.webp': ['barca', 'intermiami'],
         '45.webp': ['deportivo', 'lazio', 'atalanta', 'estudiantes', 'newells'],
         '52.webp': ['realmadrid', 'bayern', 'porto', 'everton', 'saopaulo', 'monaco'],
-        '54.webp': ['tottenham', 'ajax', 'atleticonacional'],
+        '54.webp': ['arsenal', 'napoli', 'atleticonacional'],
         '55.webp': ['everton', 'barca', 'palmeiras', 'cagliari'],
         '56.webp': ['atleticonacional', 'valladolid'],
         '57.webp': ['junior', 'deportivocali', 'montpellier', 'valladolid'],
         '58.webp': ['juventus', 'bayern', 'barca', 'intermilan', 'colocolo', 'flamengo', 'leverkusen'],
         '59.webp': ['barca', 'arsenal', 'intermilan', 'marseille', 'mufc', 'river', 'colocolo'],
-        '60.webp': ['milan', 'chelsea', 'dortmund'],
+        '60.webp': ['barca', 'mancity', 'betis', 'colocolo'],
         '61.webp': ['boca', 'sevillafc', 'intermilan', 'bologna', 'vasco'],
         '62.webp': ['realmadrid', 'intermilan', 'america', 'sevillafc', 'colocolo'],
         'Guilermo memo Ochoa.webp': ['america', 'malaga', 'granada'],
         'Diego Forlán.webp': ['atletico', 'villarreal', 'mufc', 'intermilan', 'independiente', 'penarol'],
-        '70.webp': ['velez', 'sanlorenzo', 'penarol', 'zaragoza'],
+        '70.webp': ['barca', 'milan', 'palmeiras', 'deportivo', 'saopaulo'],
         'Alejandro Garnacho.webp': ['mufc', 'chelsea', 'atletico'],
         'Cole Palmer.webp': ['chelsea', 'mancity'],
         'Lamine Yamal.webp': ['barca'],
