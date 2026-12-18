@@ -967,7 +967,7 @@ El Clásico Nacional del fútbol mexicano: El mítico Estadio Azteca vs el moder
             capacidadTexto: '48.665 esp.',
             escudoFile: 'udechile.webp',
             borderColor: '#003399',
-            videoPath: "E:\\Google earth studio\\Chile1\\Subidos\\Estadio Nacional Julio Martínez Prádanos.mp4",
+            videoPath: "E:\\Google earth studio\\Videos Sitio\\Chile1\\Subidos\\Estadio Nacional Julio Martínez Prádanos.mp4",
             esGanador: true
         },
         team2: {
@@ -979,7 +979,7 @@ El Clásico Nacional del fútbol mexicano: El mítico Estadio Azteca vs el moder
             capacidadTexto: '47.347 esp.',
             escudoFile: 'ColoColo.webp',
             borderColor: '#ffffff',
-            videoPath: "E:\\Google earth studio\\Chile1\\Subidos\\Estadio Monumental_ Club Social y Deportivo Colo-Colo.mp4",
+            videoPath: "E:\\Google earth studio\\Videos Sitio\\Chile1\\Subidos\\Estadio Monumental_ Club Social y Deportivo Colo-Colo.mp4",
             esGanador: false
         },
         copy: `🥊 DUELO DE CAPACIDAD: ¿U. DE CHILE O COLO-COLO? 🏟️🔥
@@ -989,6 +989,48 @@ El Superclásico del fútbol chileno: Estadio Nacional de Ñuñoa vs Estadio Mon
 🎮 Poné a prueba tus conocimientos en: estadiosvirtuales.com
 
 #UdeChile #ColoColo #Superclasico #Chile #EstadioNacional #EstadioMonumental #FutbolChileno #EstadiosVirtuales`
+    },
+    'atlanta-chacarita': {
+        slug: 'ATLANTA-VS-CHACARITA',
+        pais: 'Argentina',
+        tituloBadge: '🥊 Duelo de Capacidad · Clásico de Villa Crespo',
+        pregunta: '¿CUÁL TIENE MÁS CAPACIDAD?',
+        subtitulo: 'El gran clásico de la Primera Nacional',
+        subtituloVotacion: '¿Cuál es más grande? Votá en comentarios 🗳️',
+        videoFileName: 'Duelo_Capacidad_Atlanta_vs_Chacarita.mp4',
+        portadaFileName: 'Portada_Duelo_Atlanta_Chacarita.jpg',
+        bannerDiferencia: '¡CHACARITA POR +6.800 LUGARES!',
+        team1: {
+            id: 'atlanta',
+            nombre: 'ATLANTA',
+            estadio: 'Don León Kolbowski',
+            apodo: 'Villa Crespo',
+            capacidadNum: 14000,
+            capacidadTexto: '14.000 esp.',
+            escudoFile: 'Atlanta.webp',
+            borderColor: '#ffd700',
+            videoPath: "E:\\Google earth studio\\Videos Sitio\\Argentina\\Subidos\\B\\Bloque A\\Atlanta.mp4",
+            esGanador: false
+        },
+        team2: {
+            id: 'chacarita',
+            nombre: 'CHACARITA JUNIORS',
+            estadio: 'Estadio de Chacarita Juniors',
+            apodo: 'Villa Maipú · San Martín',
+            capacidadNum: 20844,
+            capacidadTexto: '20.844 esp.',
+            escudoFile: 'Chacarita.webp',
+            borderColor: '#dc2626',
+            videoPath: "E:\\Google earth studio\\Videos Sitio\\Argentina\\Subidos\\B\\Bloque A\\chaca.mp4",
+            esGanador: true
+        },
+        copy: `🥊 DUELO DE CAPACIDAD: ¿ATLANTA O CHACARITA? 🏟️🔥
+El clásico más picante de la Primera Nacional: el Don León Kolbowski de Villa Crespo vs el estadio del Funebrero en San Martín. ¿Cuál tiene mayor capacidad oficial? 😱
+
+👉 ¿Acertaste o pensabas que ganaba el Bohemio? Comentá abajo 👇
+🎮 Desafiá cuánto sabés de canchas argentinas en: estadiosvirtuales.com
+
+#Atlanta #Chacarita #ChacaritaJuniors #PrimeraNacional #AscensoArgentino #VillaCrespo #SanMartin #EstadiosVirtuales`
     },
     'belgrano-talleres': {
         slug: 'BELGRANO-VS-TALLERES',
