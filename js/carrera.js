@@ -33,6 +33,7 @@ var simHalftimeTimer = null;
 var simJugadaTimer = null;
 var simRafId = null;
 var simVelocidadMult = 1;
+var simSessionToken = 0;
 var simTacticaActual = 'equilibrado';
 var momentoClaveActivo = false;
 var momentoClaveTimer = null;
@@ -137,9 +138,13 @@ var FORMACIONES_TACTICAS = {
 // Otorga hasta 3 victorias con recompensa de 2 SP por día. A partir del 4º triunfo, se juega en modo recreativo (0 SP) para evitar inflación.
 function obtenerEstadoDuelosDiariosSP() {
     const idUser = (typeof getUserId === 'function') ? getUserId() : 'default';
-    const hoyStr = new Date().toISOString().slice(0, 10);
+    const hoyStr = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
     const spKey = 'ev_duelos_sp_dia_' + idUser + '_' + hoyStr;
-    const count = parseInt(localStorage.getItem(spKey) || '0', 10);
+    const localCount = parseInt(localStorage.getItem(spKey) || '0', 10) || 0;
+    const nubeCount = (typeof userStats !== 'undefined' && userStats && userStats.duelosSPDiarios && userStats.duelosSPDiarios.fecha === hoyStr)
+        ? (parseInt(userStats.duelosSPDiarios.count, 10) || 0)
+        : 0;
+    const count = Math.max(localCount, nubeCount);
     return {
         hoy: hoyStr,
         ganadosConSP: count,
@@ -249,8 +254,12 @@ window.iniciarDesafioOnceRivalDirecto = function() {
     let ovrRival = rival.ovr || 60;
     if (titularesEstructurados.length > 0) {
         ovrRival = Math.round(sumaOvr / titularesEstructurados.length);
-        if (rival.onceCapitan) ovrRival += 2;
+        ovrRival += 2; // Paridad de capitanía con calcularOvrEquipoOnce()
         if (dtRivalId) ovrRival += 1;
+        if (typeof calcularYRenderizarQuimicaOnce === 'function') {
+            const chemRival = calcularYRenderizarQuimicaOnce(fRival, onceRival);
+            if (chemRival && chemRival.bonoOvr) ovrRival += chemRival.bonoOvr;
+        }
         ovrRival = Math.min(99, ovrRival);
     }
 
@@ -317,6 +326,10 @@ window.iniciarDesafioOnceRivalDirecto = function() {
 // (Variables de Once declaradas arriba)
 
 function obtenerOnceInicial() {
+    const formGuardada = localStorage.getItem('ev_once_formacion_' + getUserId());
+    if (formGuardada && typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[formGuardada]) {
+        formacionOnceActual = formGuardada;
+    }
     if (!userStats.onceInicial || typeof userStats.onceInicial !== 'object') {
         const guardado = localStorage.getItem('ev_once_inicial_' + getUserId());
         try {
@@ -394,7 +407,8 @@ function obtenerCapitanOnce() {
 
     // 3. Si no hay capitán explícito ni avatar FUT en cancha, buscar el titular de campo con mayor OVR (priorizando jugadores de campo sobre arquero)
     if (titulares.length > 0) {
-        const jugadoresCampo = titulares.filter((id, idx) => idx !== 0);
+        const porId = (fActual && fActual.posiciones && once[10]) ? String(once[10]).replace(/\.png$/i, '.webp') : null;
+        const jugadoresCampo = porId ? titulares.filter(id => id !== porId) : titulares;
         const poolCandidatos = jugadoresCampo.length > 0 ? jugadoresCampo : titulares;
         const ordenados = [...poolCandidatos].sort((a, b) => obtenerOvrJugador(b) - obtenerOvrJugador(a));
         return ordenados[0];
@@ -477,6 +491,10 @@ window.calcularCostoSPMejora = calcularCostoSPMejora;
 window.mejorarJugadorOnce = function(avatarId, event) {
     if (event) event.stopPropagation();
     const aLimpio = avatarId.replace(/\.png$/i, '.webp');
+    if (typeof esAvatarDT === 'function' && esAvatarDT(aLimpio)) {
+        showToast("El DT aporta +1 GRL y Química al equipo automáticamente y no requiere entrenamiento con SP. 📋", "ph-clipboard-text", "info");
+        return;
+    }
     const ovrActual = obtenerOvrJugador(aLimpio);
     if (ovrActual >= 99) {
         showToast("¡Este futbolista ya alcanzó el tope de 99 GRL! 👑", "ph-crown", "info");
@@ -1392,6 +1410,7 @@ function prepararVistaPartidoCopa() {
         btnSkip.style.display = 'inline-flex';
         btnSkip.disabled = false;
     }
+    const eraTurbo3xAntesDeFinalizar = simVelocidadMult >= 3;
     simSaltadorActivo = null;
     simVelocidadMult = 1;
 
@@ -1510,8 +1529,8 @@ window.saltarSimulacionCompleta = function() {
             } catch(e) {}
         }
     }
-    // Si el partido está en curso, ejecutar el saltador del partido activo
-    if (torneoEstado.partidoEnCurso && typeof simSaltadorActivo === 'function') {
+    // Si hay un saltador activo (partido en curso o tanda de penales), ejecutarlo directamente
+    if (typeof simSaltadorActivo === 'function') {
         simSaltadorActivo();
     } else if (!torneoEstado.partidoEnCurso) {
         // Si está en la previa, arrancar el partido e inmediatamente resolverlo
@@ -1739,8 +1758,10 @@ function ejecutarAnimacionFisicaPenal(params) {
         ballEl.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
         ballEl.style.transform = `translate(calc(-50% + ${deltaX}px), ${deltaY}px) scale(0.68) rotate(${rotBall}deg)`;
 
+        const tokenAnimPenal = simSessionToken;
         // 3. Momento del impacto en el arco (t = 380ms)
         setTimeout(() => {
+            if (tokenAnimPenal !== simSessionToken) return;
             if (esAtajada) {
                 // Impacto contra los guantes y rebote físico
                 const reboteX = deltaX * 0.45 + (zonaArquero % 3 === 0 ? 35 : zonaArquero % 3 === 2 ? -35 : 0);
@@ -1778,7 +1799,9 @@ function ejecutarAnimacionFisicaPenal(params) {
     }
 
     // 4. Restauración suave para el siguiente penal (t = 1250ms)
+    const tokenRestaurarPenal = simSessionToken;
     setTimeout(() => {
+        if (tokenRestaurarPenal !== simSessionToken) return;
         if (badgeEl) badgeEl.classList.remove('show');
         if (netEl) netEl.classList.remove('net-shake');
 
@@ -2003,8 +2026,13 @@ window.cerrarModalSimuladorPartido = function(volverACarrera = true) {
     const m = document.getElementById('simulador-partido-modal');
     if (m) m.style.display = 'none';
 
-    // 💾 Solo guardamos si la copa sigue en disputa (no se terminó ni quedaste eliminado)
-    if (torneoEstado && !torneoEstado.esDesafioAsincronico && !torneoEstado.terminado && torneoEstado.rondaIdx < 4) {
+    // 💾 Solo guardamos si es una Copa en disputa (NUNCA sobrescribir la Copa guardada al salir de un partido de Liga)
+    simSessionToken++;
+    if (simHalftimeTimer) {
+        clearTimeout(simHalftimeTimer);
+        simHalftimeTimer = null;
+    }
+    if (torneoEstado && !torneoEstado.esDesafioAsincronico && !torneoEstado.esLiga && !torneoEstado.terminado && torneoEstado.rondaIdx < 4) {
         torneoEstado.partidoEnCurso = false;
         localStorage.setItem('ev_torneo_guardado_' + getUserId(), JSON.stringify(torneoEstado));
     }
@@ -2387,6 +2415,9 @@ window.iniciarSimulacionEnVivo = function() {
     const jugadores = [];
     const porId = {};
     const equipos = { user: [], rival: [] };
+    // Asignación 1-a-1 de los 10 jugadores de campo del usuario en orden espacial (evita clonar delanteros y perder volantes en 4-2-3-1 / 3-5-2 / 4-4-2)
+    const userCampoOrdenado = [...userDefensas, ...userVolantes, ...userDelanteros];
+    let userCampoCursor = 0;
 
     for (const id in POS_BASE) {
         const eq = id.startsWith('dot-u-') ? 'user' : 'rival';
@@ -2401,9 +2432,14 @@ window.iniciarSimulacionEnVivo = function() {
             el.style.left = '0';
             el.style.willChange = 'transform';
         }
-        const nombreJugador = (eq === 'rival' && nombresPuntosRival[id])
-            ? nombresPuntosRival[id]
-            : lista[idx % lista.length];
+        let nombreJugador;
+        if (eq === 'rival' && nombresPuntosRival[id]) {
+            nombreJugador = nombresPuntosRival[id];
+        } else if (eq === 'user' && linea !== 'por' && userCampoCursor < userCampoOrdenado.length) {
+            nombreJugador = userCampoOrdenado[userCampoCursor++];
+        } else {
+            nombreJugador = lista[idx % lista.length];
+        }
 
         const j = {
             id, eq, linea, el,
@@ -3365,8 +3401,8 @@ window.iniciarSimulacionEnVivo = function() {
         prof += (bd - 50) * K_LINEA[j.linea];
         prof += atacando ? empAtkDe(j) : empDefDe(j);
         prof += Math.sin(tSim * 1.3 + j.fase) * 1.4;
-        if (atacando && j.linea === 'del') prof = Math.max(prof, bd + (tacticaUserActual === 'ofensivo' ? 14 : 11));
-        else if (atacando && j.linea === 'med') prof = Math.max(prof, bd + (tacticaUserActual === 'ofensivo' ? 5 : 2));
+        if (atacando && j.linea === 'del') prof = Math.max(prof, bd + (j.eq === 'user' && tacticaUserActual === 'ofensivo' ? 14 : 11));
+        else if (atacando && j.linea === 'med') prof = Math.max(prof, bd + (j.eq === 'user' && tacticaUserActual === 'ofensivo' ? 5 : 2));
         const lim = limDe(j);
         prof = clamp(prof, lim[0], lim[1]);
         const ty = 50 + (j.baseY - 50) * (atacando ? 1.12 : 0.88)
@@ -3631,7 +3667,13 @@ window.iniciarSimulacionEnVivo = function() {
             resolverEntretiempo = reanudar2T;
 
             if (simVelocidadMult >= 3 || !overlayET) {
-                setTimeout(() => reanudar2T(decisionEntretiempoSeleccionada || 'ninguna'), 600);
+                const tokenET = simSessionToken;
+                if (simHalftimeTimer) clearTimeout(simHalftimeTimer);
+                simHalftimeTimer = setTimeout(() => {
+                    simHalftimeTimer = null;
+                    if (tokenET !== simSessionToken || estado === 'fin') return;
+                    reanudar2T(decisionEntretiempoSeleccionada || 'ninguna');
+                }, 600);
             } else {
                 overlayET.style.display = 'flex';
             }
@@ -3779,6 +3821,7 @@ function finalizarPartidoCopa(golesUser, golesRival) {
         btnSkip.style.display = 'inline-flex';
         btnSkip.disabled = false;
     }
+    const eraTurbo3xAntesDeFinalizar = simVelocidadMult >= 3;
     simSaltadorActivo = null;
     simVelocidadMult = 1;
     document.querySelector('.sim-match-layout')?.classList.remove('is-previa-state', 'previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
@@ -3927,13 +3970,14 @@ function finalizarPartidoCopa(golesUser, golesRival) {
                     btn.disabled = false;
                     btn.innerHTML = `<i class="ph-bold ph-crown"></i> ¡LEVANTAR COPA (+${premio} SP)!`;
                     btn.onclick = () => {
+                        const nombreCopaWin = (torneoEstado && torneoEstado.config) ? torneoEstado.config.nombre : 'Copa';
                         const datosCopa = {
-                            torneo: torneoEstado.config.nombre,
+                            torneo: nombreCopaWin,
                             subtitulo: 'Circuito de Copas',
                             campana: 'Campaña Invicta'
                         };
                         cerrarModalSimuladorPartido();
-                        showToast(`¡Campeón de la ${torneoEstado.config.nombre}! Sumaste +${premio} SP 🏆👑`, 'ph-trophy', 'success');
+                        showToast(`¡Campeón de la ${nombreCopaWin}! Sumaste +${premio} SP 🏆👑`, 'ph-trophy', 'success');
                         dispararFestejoCampeon(document.getElementById('torneo-copas-modal') || document.body);
                         setTimeout(() => compartirPosterCampeon(datosCopa), 800);
                     };
@@ -4123,56 +4167,18 @@ function finalizarPartidoCopa(golesUser, golesRival) {
             }
         };
 
-        const autoResolverResto = () => {
-            tandaTerminada = true;
-            while (histUser.length < 5 || histRival.length < 5 || (histUser.length === histRival.length && golesUserPen === golesRivalPen)) {
-                if (histUser.length === histRival.length) {
-                    const gU = Math.random() < 0.76;
-                    histUser.push(gU);
-                    if (gU) golesUserPen++;
-                } else {
-                    const gR = Math.random() < 0.72;
-                    histRival.push(gR);
-                    if (gR) golesRivalPen++;
-                }
-
-                if (histUser.length >= 5 && histRival.length >= 5 && histUser.length === histRival.length && golesUserPen !== golesRivalPen) {
-                    break;
-                }
-                if (histUser.length <= 5 && histRival.length <= 5) {
-                    const remU = 5 - histUser.length;
-                    const remR = 5 - histRival.length;
-                    if (golesUserPen > golesRivalPen + remR || golesRivalPen > golesUserPen + remU) {
-                        break;
-                    }
-                }
-            }
-            if (golesUserPen === golesRivalPen) {
-                golesUserPen++;
-                histUser.push(true);
-            }
-            concluirTanda();
-        };
-
-        // Soporte para botón "Saltar" durante la tanda
-        simSaltadorActivo = autoResolverResto;
-
-        if (simVelocidadMult >= 3 || !overlay) {
-            autoResolverResto();
-            return;
-        }
-
         const concluirTanda = () => {
+            if (tandaTerminada) return;
             tandaTerminada = true;
             simSaltadorActivo = null;
 
-            const overlay = document.getElementById('sim-momento-clave');
-            if (overlay) {
-                overlay.style.transition = 'opacity 0.35s ease';
-                overlay.style.opacity = '0';
+            const overlayFin = document.getElementById('sim-momento-clave');
+            if (overlayFin) {
+                overlayFin.style.transition = 'opacity 0.35s ease';
+                overlayFin.style.opacity = '0';
                 setTimeout(() => {
-                    overlay.style.display = 'none';
-                    overlay.style.opacity = '1';
+                    overlayFin.style.display = 'none';
+                    overlayFin.style.opacity = '1';
                 }, 360);
             }
 
@@ -4196,6 +4202,48 @@ function finalizarPartidoCopa(golesUser, golesRival) {
 
             onFin(gano, penalesTexto);
         };
+
+        const autoResolverResto = () => {
+            if (tandaTerminada) return;
+            while (
+                (histUser.length < 5 || histRival.length < 5 || histUser.length !== histRival.length || golesUserPen === golesRivalPen) &&
+                histUser.length < 50
+            ) {
+                if (histUser.length === histRival.length) {
+                    const gU = Math.random() < 0.76;
+                    histUser.push(gU);
+                    if (gU) golesUserPen++;
+                } else {
+                    const gR = Math.random() < 0.72;
+                    histRival.push(gR);
+                    if (gR) golesRivalPen++;
+                }
+
+                if (histUser.length >= 5 && histRival.length >= 5 && histUser.length === histRival.length && golesUserPen !== golesRivalPen) {
+                    break;
+                }
+                if (histUser.length <= 5 && histRival.length <= 5) {
+                    const remU = 5 - histUser.length;
+                    const remR = 5 - histRival.length;
+                    if (golesUserPen > golesRivalPen + remR || golesRivalPen > golesUserPen + remU) {
+                        break;
+                    }
+                }
+            }
+            if (golesUserPen === golesRivalPen) {
+                if (Math.random() < 0.52) { golesUserPen++; histUser.push(true); histRival.push(false); }
+                else { golesRivalPen++; histUser.push(false); histRival.push(true); }
+            }
+            concluirTanda();
+        };
+
+        // Soporte para botón "Saltar" durante la tanda
+        simSaltadorActivo = autoResolverResto;
+
+        if (eraTurbo3xAntesDeFinalizar || simVelocidadMult >= 3 || !overlay) {
+            autoResolverResto();
+            return;
+        }
 
         const verificarFinTanda = () => {
             if (ronda <= 5) {
@@ -4971,7 +5019,21 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Luis Figo.webp': 'POR',            // El Extremo de Oro (Figo / Portugal)
         'Xabi Alonso.webp': 'ESP',          // La Brújula (Xabi Alonso / España)
         'Firefly (3).webp': 'NED',          // El Tulipán Negro (Gullit / Países Bajos)
-        'Alex Ferguson.webp': 'SCO'         // Sir Alex (Ferguson / Escocia)
+        'Alex Ferguson.webp': 'SCO',        // Sir Alex (Ferguson / Escocia)
+
+        // ⭐ CRACKS ACTUALES (QUÍMICA COMPLETA)
+        'Alejandro Garnacho.webp': 'ARG',
+        'Cole Palmer.webp': 'ENG',
+        'Lamine Yamal.webp': 'ESP',
+        'Florian Wirtz.webp': 'GER',
+        'Bukayo Saka.webp': 'ENG',
+        'Eduardo Camavinga.webp': 'FRA',
+        'William Saliba.webp': 'FRA',
+        'Jamal Musiala.webp': 'GER',
+        'Raphinha.webp': 'BRA',
+        'Son Heung-min.webp': 'KOR',
+        'Declan Rice.webp': 'ENG',
+        'Alisson Becker.webp': 'BRA'
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5076,7 +5138,19 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         '62.webp': ['realmadrid', 'intermilan', 'america', 'sevillafc', 'colocolo'],
         'Guilermo memo Ochoa.webp': ['america', 'malaga', 'granada'],
         'Diego Forlán.webp': ['atletico', 'villarreal', 'mufc', 'intermilan', 'independiente', 'penarol'],
-        '70.webp': ['velez', 'sanlorenzo', 'penarol', 'zaragoza']
+        '70.webp': ['velez', 'sanlorenzo', 'penarol', 'zaragoza'],
+        'Alejandro Garnacho.webp': ['mufc', 'chelsea', 'atletico'],
+        'Cole Palmer.webp': ['chelsea', 'mancity'],
+        'Lamine Yamal.webp': ['barca'],
+        'Florian Wirtz.webp': ['leverkusen', 'liverpool'],
+        'Bukayo Saka.webp': ['arsenal'],
+        'Eduardo Camavinga.webp': ['realmadrid'],
+        'William Saliba.webp': ['arsenal', 'marseille'],
+        'Jamal Musiala.webp': ['bayern', 'chelsea'],
+        'Raphinha.webp': ['barca', 'leeds'],
+        'Son Heung-min.webp': ['tottenham', 'leverkusen'],
+        'Declan Rice.webp': ['arsenal', 'westham'],
+        'Alisson Becker.webp': ['liverpool', 'roma']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
@@ -5435,19 +5509,14 @@ function renderizarOnceInicial() {
     if (drawerTitle) {
         if (slotActivoOnce === 'DT' && dtAvatar) {
             const nomDt = obtenerNombreAvatar(dtAvatar);
-            const costoSpDt = (ovrDt >= 99) ? 0 : calcularCostoSPMejora(ovrDt);
-            const txtEntrenarDt = (ovrDt >= 99) ? 'MÁX 99 GRL' : `Entrenar (+1 GRL · ${costoSpDt} SP)`;
             drawerTitle.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap;">
-                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:55%;">
-                        <i class="ph-bold ph-clipboard-text" style="color:var(--accent-color);"></i> DT: <b>${nomDt}</b> (GRL ${ovrDt})
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:58%;">
+                        <i class="ph-bold ph-clipboard-text" style="color:var(--accent-color);"></i> DT: <b>${nomDt}</b> · +1 GRL y Química
                     </span>
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <button type="button" class="btn-3d primary" onclick="mejorarJugadorOnce('${dtAvatar}', event)" ${ovrDt >= 99 ? 'disabled' : ''} style="padding:4px 10px; font-size:0.65rem; height:26px; min-height:26px; border-radius:8px; gap:4px; box-shadow:none;">
-                            <i class="ph-bold ph-lightning"></i> ${txtEntrenarDt}
-                        </button>
-                        <button type="button" class="btn-3d secondary danger" onclick="quitarJugadorDeOnce('DT', event)" style="padding:4px 8px; font-size:0.65rem; height:26px; min-height:26px; border-radius:8px; box-shadow:none;" title="Quitar DT">
-                            <i class="ph-bold ph-trash"></i>
+                        <button type="button" class="btn-3d secondary danger" onclick="quitarJugadorDeOnce('DT', event)" style="padding:4px 10px; font-size:0.65rem; height:26px; min-height:26px; border-radius:8px; box-shadow:none;" title="Quitar DT">
+                            <i class="ph-bold ph-trash"></i> Quitar DT
                         </button>
                     </div>
                 </div>`;
@@ -5839,6 +5908,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
         let misLigas = 0, misNac = 0, misCont = 0, misClubes = 0, misMundial = 0;
         let misLigasMes = 0, misNacMes = 0, misContMes = 0, misClubesMes = 0, misMundialMes = 0;
         const misLigasDetalle = {};
+        const misLigasMesDetalle = {};
 
         misCopas.forEach(c => {
             const tier = c.tier || '';
@@ -5858,7 +5928,10 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                 const lKey = tier.replace(/^liga_/, '');
                 misLigasDetalle[lKey] = (misLigasDetalle[lKey] || 0) + 1;
                 misLigas++;
-                if (esMes) misLigasMes++;
+                if (esMes) {
+                    misLigasMes++;
+                    misLigasMesDetalle[lKey] = (misLigasMesDetalle[lKey] || 0) + 1;
+                }
             } else {
                 misLigas++;
                 if (esMes) misLigasMes++;
@@ -5904,6 +5977,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
             let ligasTot = 0, nac = 0, cont = 0, clubes = 0, mundial = 0;
             let ligasMes = 0, nacMes = 0, contMes = 0, clubesMes = 0, mundialMes = 0;
             const ligasDet = {};
+            const ligasMesDet = {};
 
             copas.forEach(c => {
                 const tier = c.tier || '';
@@ -5923,7 +5997,10 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                     const lKey = tier.replace(/^liga_/, '');
                     ligasDet[lKey] = (ligasDet[lKey] || 0) + 1;
                     ligasTot++;
-                    if (esMes) ligasMes++;
+                    if (esMes) {
+                        ligasMes++;
+                        ligasMesDet[lKey] = (ligasMesDet[lKey] || 0) + 1;
+                    }
                 } else {
                     ligasTot++;
                     if (esMes) ligasMes++;
@@ -5954,8 +6031,13 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                         sumaOvr += Math.min(99, baseOvr + extra);
                     });
                     ovr = Math.round(sumaOvr / idsTitulares.length);
-                    if (dj.onceCapitan) ovr += 2;
+                    ovr += 2; // Paridad de capitanía
                     if (onceR['DT']) ovr += 1;
+                    if (typeof calcularYRenderizarQuimicaOnce === 'function') {
+                        const fR = (typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[dj.onceFormacion || '4-3-3']) || FORMACIONES_TACTICAS['4-3-3'];
+                        const chemR = calcularYRenderizarQuimicaOnce(fR, onceR);
+                        if (chemR && chemR.bonoOvr) ovr += chemR.bonoOvr;
+                    }
                     ovr = Math.min(99, ovr);
                 } else {
                     const poolDesbloqueados = (typeof AVATARES_LISTA !== 'undefined')
@@ -6019,6 +6101,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                 ligas: {
                     total: ligasTot,
                     detalle: ligasDet,
+                    mesDetalle: ligasMesDet,
                     mesTotal: ligasMes
                 },
                 versus: {
@@ -6052,6 +6135,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                 ligas: {
                     total: misLigas,
                     detalle: misLigasDetalle,
+                    mesDetalle: misLigasMesDetalle,
                     mesTotal: misLigasMes
                 },
                 versus: {
@@ -6113,11 +6197,21 @@ window.renderizarRankingCarrera = function() {
         });
     } else if (tabActiva === 'ligas') {
         if (periodoActivo === 'mensual') {
-            lista.sort((a, b) => {
-                if (b.ligas.mesTotal !== a.ligas.mesTotal) return b.ligas.mesTotal - a.ligas.mesTotal;
-                if (b.ligas.total !== a.ligas.total) return b.ligas.total - a.ligas.total;
-                return b.ovr - a.ovr;
-            });
+            if (filtroLiga === 'todas') {
+                lista.sort((a, b) => {
+                    if (b.ligas.mesTotal !== a.ligas.mesTotal) return b.ligas.mesTotal - a.ligas.mesTotal;
+                    if (b.ligas.total !== a.ligas.total) return b.ligas.total - a.ligas.total;
+                    return b.ovr - a.ovr;
+                });
+            } else {
+                lista.sort((a, b) => {
+                    const bEstaMes = (b.ligas.mesDetalle && b.ligas.mesDetalle[filtroLiga]) || 0;
+                    const aEstaMes = (a.ligas.mesDetalle && a.ligas.mesDetalle[filtroLiga]) || 0;
+                    if (bEstaMes !== aEstaMes) return bEstaMes - aEstaMes;
+                    if (b.ligas.mesTotal !== a.ligas.mesTotal) return b.ligas.mesTotal - a.ligas.mesTotal;
+                    return b.ovr - a.ovr;
+                });
+            }
         } else {
             if (filtroLiga === 'todas') {
                 lista.sort((a, b) => {
@@ -6190,9 +6284,14 @@ window.renderizarRankingCarrera = function() {
             liderTxt = lider ? `${san(lider.nombre)} (${cant})` : 'N/A';
             pill1Val = `${miItem ? (periodoActivo === 'mensual' ? miItem.ligas.mesTotal : miItem.ligas.total) : 0} Ligas`;
         } else {
-            const cantLider = lider ? (lider.ligas.detalle[filtroLiga] || 0) : 0;
+            const cantLider = lider
+                ? (periodoActivo === 'mensual' ? ((lider.ligas.mesDetalle && lider.ligas.mesDetalle[filtroLiga]) || 0) : (lider.ligas.detalle[filtroLiga] || 0))
+                : 0;
+            const cantMio = miItem
+                ? (periodoActivo === 'mensual' ? ((miItem.ligas.mesDetalle && miItem.ligas.mesDetalle[filtroLiga]) || 0) : (miItem.ligas.detalle[filtroLiga] || 0))
+                : 0;
             liderTxt = lider ? `${san(lider.nombre)} (${cantLider})` : 'N/A';
-            pill1Val = `${miItem ? (miItem.ligas.detalle[filtroLiga] || 0) : 0} Títulos`;
+            pill1Val = `${cantMio} Títulos`;
         }
 
         headerConfig = {
@@ -6275,11 +6374,13 @@ window.renderizarRankingCarrera = function() {
                     </div>
                 `;
             } else {
-                const titulosEstaLiga = item.ligas.detalle[filtroLiga] || 0;
+                const titulosEstaLiga = periodoActivo === 'mensual'
+                    ? ((item.ligas.mesDetalle && item.ligas.mesDetalle[filtroLiga]) || 0)
+                    : (item.ligas.detalle[filtroLiga] || 0);
                 columnasCentroHTML = `
-                    <div class="carrera-col-detail desktop-only">${item.ligas.total} Tot.</div>
+                    <div class="carrera-col-detail desktop-only">${periodoActivo === 'mensual' ? item.ligas.mesTotal : item.ligas.total} Tot.</div>
                     <div class="carrera-col-metric">
-                        <span class="total-leagues-badge">
+                        <span class="total-leagues-badge ${periodoActivo === 'mensual' ? 'badge-mensual' : ''}">
                             <b class="total-num">${titulosEstaLiga}</b>
                         </span>
                     </div>
@@ -7517,7 +7618,7 @@ function procesarFinDePartidoLiga(golesUser, golesRival) {
     const esFinTemporada = liga.fechaActual > liga.totalFechas;
 
     if (esFinTemporada) {
-        liga.tabla.sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf);
+        liga.tabla.sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf || (b.ovr || 0) - (a.ovr || 0));
     }
 
     localStorage.setItem('ev_liga_guardada_' + id, JSON.stringify(liga));
@@ -7539,6 +7640,7 @@ function procesarFinDePartidoLiga(golesUser, golesRival) {
         btnSkip.style.display = 'inline-flex';
         btnSkip.disabled = false;
     }
+    const eraTurbo3xAntesDeFinalizar = simVelocidadMult >= 3;
     simSaltadorActivo = null;
     simVelocidadMult = 1;
     document.querySelector('.sim-match-layout')?.classList.remove('is-previa-state', 'previa-tab-cancha', 'previa-tab-rival', 'previa-tab-user');
@@ -7687,8 +7789,8 @@ window.simularTemporadaCompleta = async function() {
         liga.fechaActual++;
     }
 
-    // Orden final de posiciones
-    liga.tabla.sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf);
+    // Orden final de posiciones (mismo desempate que la tabla en vivo)
+    liga.tabla.sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf || (b.ovr || 0) - (a.ovr || 0));
     localStorage.setItem('ev_liga_guardada_' + id, JSON.stringify(liga));
 
     // Desplegamos el Cofre de Temporada para reclamar el premio según puesto
@@ -7865,7 +7967,7 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
     const esDescenso = !esCampeon && totalEquipos >= 4 && posicion >= (totalEquipos - 1);
 
     const idUserBotin = (typeof getUserId === 'function') ? getUserId() : 'default';
-    const hoyStrBotin = new Date().toISOString().slice(0, 10);
+    const hoyStrBotin = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
     const campKey = 'ev_camp_dia_' + idUserBotin + '_' + hoyStrBotin;
     const campeonatosHoy = parseInt(localStorage.getItem(campKey) || '0', 10);
     // Tope económico: hasta 2 ligas completas por día otorgan los 15 SP plenos. A partir de la 3ª liga diaria se otorgan 5 SP.
@@ -7934,11 +8036,11 @@ function calcularBotinTemporada(posicion, filaUser, totalEquipos = 20, fueSimula
         icono = '<img src="pelota.webp" class="cofre-pelota-img" alt="Permanencia">';
     }
 
-    return { sp, xp, badge, titulo, icono, btnText, btnIcon, esCampeon, esInvicto, esDescenso, fueSimuladaRapida };
+    return { sp, xp, badge, titulo, icono, btnText, btnIcon, esCampeon, esInvicto, esDescenso, fueSimuladaRapida, superoTopeDiario };
 }
 
 window.mostrarCofreTemporada = function(liga) {
-    if (!liga || !liga.tabla) return;
+    if (!liga || !liga.tabla || liga.recompensaReclamada) return;
     cerrarModalTemporadaLiga(false);
 
     const filaUser = liga.tabla.find(t => t.esUsuario);
@@ -8183,12 +8285,15 @@ window.mostrarCofreTemporada = function(liga) {
     const existingShareBtn = document.getElementById('btn-share-champ-story');
     if (botin.esCampeon) {
         const actionsBox = document.querySelector('.cofre-actions-wrap');
-        if (actionsBox && !existingShareBtn) {
-            const btnShareStory = document.createElement('button');
-            btnShareStory.id = 'btn-share-champ-story';
-            btnShareStory.type = 'button';
-            btnShareStory.className = 'btn-share-champ-story';
-            btnShareStory.textContent = 'COMPARTIR CAMPAÑA';
+        if (actionsBox) {
+            const btnShareStory = existingShareBtn || document.createElement('button');
+            if (!existingShareBtn) {
+                btnShareStory.id = 'btn-share-champ-story';
+                btnShareStory.type = 'button';
+                btnShareStory.className = 'btn-share-champ-story';
+                btnShareStory.textContent = 'COMPARTIR CAMPAÑA';
+                actionsBox.appendChild(btnShareStory);
+            }
             btnShareStory.onclick = () => {
                 compartirPosterCampeon({
                     torneo: liga.nombre,
@@ -8198,7 +8303,6 @@ window.mostrarCofreTemporada = function(liga) {
                     filaUser: filaUser
                 });
             };
-            actionsBox.appendChild(btnShareStory);
         }
     } else if (existingShareBtn) {
         existingShareBtn.remove();
@@ -8225,67 +8329,75 @@ window.animarAperturaCofreTemporada = function() {
 
 window.reclamarRecompensaCofreTemporada = function() {
     if (!cofreTemporadaPendiente) return;
-
-    const spGanado = cofreTemporadaPendiente.sp;
-    userStats.puntosHabilidad = (userStats.puntosHabilidad || 0) + spGanado;
-
-    if (cofreTemporadaPendiente.xp) {
-        agregarXP(cofreTemporadaPendiente.xp);
-    }
-
-    // Inscribir título en el palmarés si fue campeón y registrar conteo diario
-    if (cofreTemporadaPendiente.esCampeon) {
-        const idUserRec = getUserId();
-        const hoyStrRec = new Date().toISOString().slice(0, 10);
-        const campKeyRec = 'ev_camp_dia_' + idUserRec + '_' + hoyStrRec;
-        const cantHoy = parseInt(localStorage.getItem(campKeyRec) || '0', 10);
-        localStorage.setItem(campKeyRec, String(cantHoy + 1));
-
-        if (!userStats.copasGanadas) userStats.copasGanadas = [];
-        const yaRegistrado = userStats.copasGanadas.some(c => c.tier === 'liga_' + cofreTemporadaPendiente.ligaKey);
-        if (!yaRegistrado) {
-            userStats.copasGanadas.push({
-                tier: 'liga_' + cofreTemporadaPendiente.ligaKey,
-                nombre: `Campeón de ${cofreTemporadaPendiente.ligaNombre}`,
-                fecha: new Date().toISOString()
-            });
-        }
-    }
-
-    guardarStats();
-
-    // Marcar recompensa reclamada en la liga activa
+    const pendiente = cofreTemporadaPendiente;
     const id = getUserId();
+
+    // 🛡️ ESCUDO ANTI-DOBLE COBRO (multi-pestaña o doble click): verificar y bloquear ANTES de acreditar SP/XP
     const guardadaRaw = localStorage.getItem('ev_liga_guardada_' + id);
     if (guardadaRaw) {
         try {
             const ligaObj = JSON.parse(guardadaRaw);
-            ligaObj.recompensaReclamada = true;
-            localStorage.setItem('ev_liga_guardada_' + id, JSON.stringify(ligaObj));
+            if (ligaObj && ligaObj.recompensaReclamada) {
+                cofreTemporadaPendiente = null;
+                const modalYa = document.getElementById('modal-cofre-temporada');
+                if (modalYa) modalYa.style.display = 'none';
+                abrirModalTemporadaLiga();
+                return;
+            }
+            if (ligaObj) {
+                ligaObj.recompensaReclamada = true;
+                localStorage.setItem('ev_liga_guardada_' + id, JSON.stringify(ligaObj));
+            }
         } catch(e) {}
+    }
+
+    cofreTemporadaPendiente = null;
+
+    const spGanado = pendiente.sp;
+    userStats.puntosHabilidad = (userStats.puntosHabilidad || 0) + spGanado;
+
+    // Inscribir título en el palmarés si fue campeón y registrar conteo diario (permite múltiples títulos y ranking mensual)
+    if (pendiente.esCampeon) {
+        const hoyStrRec = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
+        const campKeyRec = 'ev_camp_dia_' + id + '_' + hoyStrRec;
+        const cantHoy = parseInt(localStorage.getItem(campKeyRec) || '0', 10);
+        localStorage.setItem(campKeyRec, String(cantHoy + 1));
+
+        if (!userStats.copasGanadas) userStats.copasGanadas = [];
+        userStats.copasGanadas.push({
+            tier: 'liga_' + pendiente.ligaKey,
+            nombre: `Campeón de ${pendiente.ligaNombre}`,
+            fecha: new Date().toISOString()
+        });
+    }
+
+    // Una sola escritura atómica (agregarXP ya llama a guardarStats)
+    if (pendiente.xp) {
+        agregarXP(pendiente.xp);
+    } else {
+        guardarStats();
     }
 
     const modal = document.getElementById('modal-cofre-temporada');
     if (modal) modal.style.display = 'none';
     if (typeof window.detenerConfetti === 'function') window.detenerConfetti();
 
-    showToast(`¡Acreditaste +${spGanado} SP y +${cofreTemporadaPendiente.xp.toLocaleString('es-AR')} XP a tu club! ⚡🏆`, "ph-lightning", "success");
+    showToast(`¡Acreditaste +${spGanado} SP y +${(pendiente.xp || 0).toLocaleString('es-AR')} XP a tu club! ⚡🏆`, "ph-lightning", "success");
 
-    if (cofreTemporadaPendiente.esCampeon) {
+    if (pendiente.esCampeon) {
         if (typeof dispararFestejoCampeon === 'function') dispararFestejoCampeon();
-    } else if (cofreTemporadaPendiente.posicion <= 4) {
+    } else if (pendiente.posicion <= 4) {
         if (typeof dispararEfectoLucesDelicadas === 'function') dispararEfectoLucesDelicadas();
         if (typeof lanzarConfetti === 'function') setTimeout(() => lanzarConfetti('plata'), 220);
     }
 
-    cofreTemporadaPendiente = null;
     abrirModalTemporadaLiga();
 };
 // ========================================================
 // ⚔️ REGISTRO Y REPUTACIÓN HEAD-TO-HEAD (1 VS 1)
 // ========================================================
 function registrarH2HMutual(nombreRival, resultado) {
-    if (!nombreRival || nombreRival === 'RIVAL' || esModoBot) return;
+    if (!nombreRival || nombreRival === 'RIVAL' || (typeof esModoBot !== 'undefined' && esModoBot)) return;
     const id = getUserId();
     const key = 'ev_h2h_' + id;
     let h2h = {};

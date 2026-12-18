@@ -7,8 +7,25 @@ let orderSelectedIdx = null;
 let orderModo = "";
 let orderPuntosGanados = 0;
 let orderStartTime = 0;
+let _orderUltimaPartidaLegitima = false;
+let _orderConfettiTimer = null;
 
 function cerrarModalOrden() {
+    if (_orderConfettiTimer) {
+        clearTimeout(_orderConfettiTimer);
+        _orderConfettiTimer = null;
+    }
+    if (typeof touchCloneElOrden !== 'undefined' && touchCloneElOrden) {
+        try { touchCloneElOrden.remove(); } catch (_) {}
+        touchCloneElOrden = null;
+    }
+    if (typeof touchOriginIdxOrden !== 'undefined') touchOriginIdxOrden = null;
+    if (typeof dragSourceIdxOrden !== 'undefined') dragSourceIdxOrden = null;
+    if (typeof _orderResuelto !== 'undefined') _orderResuelto = false;
+
+    const zoomM = document.getElementById('order-photo-zoom-modal');
+    if (zoomM) zoomM.style.display = 'none';
+
     const m = document.getElementById('order-modal');
     if (m) {
         m.style.display = 'none';
@@ -67,15 +84,16 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         const esApodoValido = Boolean(miApodo && miApodo !== 'vos' && miApodo !== 'anónimo' && miApodo !== 'anonimo' && miApodo !== 'invitado' && miApodo !== 'jugador');
 
         if (esApodoValido) {
-            const { data: filaPorNombre } = await supabaseClient
+            const { data: filasPorNombre } = await supabaseClient
                 .from('ranking')
-                .select('puntaje')
+                .select('nombre, puntaje')
                 .eq('juego', 'capacidad')
                 .ilike('nombre', miApodo)
                 .order('puntaje', { ascending: false })
-                .limit(1);
+                .limit(20);
 
-            if (filaPorNombre && filaPorNombre.length > 0) recordReal = filaPorNombre[0].puntaje || 0;
+            const exacta = (filasPorNombre || []).find(r => (r.nombre || '').trim().toLowerCase() === miApodo);
+            if (exacta) recordReal = exacta.puntaje || 0;
         }
 
         const textoRecord = recordReal > 0 ? `${recordReal.toLocaleString('es-AR')} pts` : 'Sin récord';
@@ -85,12 +103,14 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         let cantPartidas = userStats['partidas_capacidad'] || 0;
         if (supabaseClient && esApodoValido) {
             try {
-                const { count: partidasDb } = await supabaseClient
+                const { data: filasJug } = await supabaseClient
                     .from('ranking')
-                    .select('id', { count: 'exact', head: true })
+                    .select('nombre')
                     .eq('juego', 'capacidad')
-                    .ilike('nombre', miApodo);
-                if (partidasDb !== null && partidasDb > cantPartidas) {
+                    .ilike('nombre', miApodo)
+                    .limit(500);
+                const partidasDb = (filasJug || []).filter(r => (r.nombre || '').trim().toLowerCase() === miApodo).length;
+                if (partidasDb > cantPartidas) {
                     cantPartidas = partidasDb;
                     userStats['partidas_capacidad'] = cantPartidas;
                 }
@@ -304,11 +324,18 @@ function iniciarJuegoOrden(modo = 'capacidad') {
         return;
     }
 
+    // Elegimos 5 estadios con capacidades DISTINTAS para que nunca haya empates injustos
     let sel = [], copia = [...validos];
-    while (sel.length < 5) {
+    const capacidadesUsadas = new Set();
+    const estadiosUsados = new Set();
+    while (sel.length < 5 && copia.length > 0) {
         const idx = Math.floor(Math.random() * copia.length);
         const e = copia.splice(idx, 1)[0];
         const val = parseInt(String(bscarPropiedad(e, 'Capacidad')).replace(/[^0-9]/g, '')) || 0;
+        const nomNorm = String(bscarPropiedad(e, 'Estadio') || '').trim().toLowerCase();
+        if (capacidadesUsadas.has(val) || estadiosUsados.has(nomNorm)) continue;
+        capacidadesUsadas.add(val);
+        estadiosUsados.add(nomNorm);
         sel.push({
             estadio: bscarPropiedad(e, 'Estadio'),
             club: bscarPropiedad(e, 'Club'),
@@ -318,6 +345,10 @@ function iniciarJuegoOrden(modo = 'capacidad') {
             valor: val,
             correctIdx: -1
         });
+    }
+    if (sel.length < 5) {
+        if (typeof showToast === 'function') showToast('No hay suficientes estadios con distinta capacidad.', 'ph-warning-circle', 'danger');
+        return;
     }
 
     const ord = [...sel].sort((a, b) => b.valor - a.valor);
@@ -622,7 +653,8 @@ function renderJuegoOrden(revelar = false) {
             </p>
         </div>`;
     } else {
-        const aciertos = orderList.filter((e, i) => i === e.correctIdx).length;
+        const ordValsRev = [...orderList].map(x => x.valor).sort((a, b) => b - a);
+        const aciertos = orderList.filter((e, i) => i === e.correctIdx || e.valor === ordValsRev[i]).length;
         const mensajeAciertos = aciertos === 5 
             ? '¡Impecable! Orden perfecto de los 5 estadios' 
             : aciertos >= 3 
@@ -665,6 +697,7 @@ function renderJuegoOrden(revelar = false) {
         ? `<div class="order-mobile-guide bottom">${labelBotMobile}</div>` 
         : '';
 
+    const ordValsSlots = revelar ? [...orderList].map(x => x.valor).sort((a, b) => b - a) : null;
     let slotsHTML = '';
     orderList.forEach((est, i) => {
         const thumbUrl = obtenerMiniaturaEstadioOrden(est);
@@ -672,7 +705,7 @@ function renderJuegoOrden(revelar = false) {
         const escudoClub = est.foto || 'https://estadiosvirtuales.github.io/estadiosvirt/escudos/Logo.webp';
         const estadioSafe = (est.estadio || '').replace(/["']/g, '');
         const clubSafe = (est.club || '').replace(/["']/g, '');
-        const ok = revelar && (i === est.correctIdx);
+        const ok = revelar && (i === est.correctIdx || (ordValsSlots && est.valor === ordValsSlots[i]));
         const v = `${est.valor.toLocaleString('es-AR')} esp.`;
 
         let slotClass = 'order-slot';
@@ -804,7 +837,7 @@ function renderJuegoOrden(revelar = false) {
         const nombreGuardadoOrden = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u && u.name ? u.name.split(' ')[0] : 'Jugador');
         const nivelActual = NIVELES[typeof calcularNivelIdx === 'function' ? calcularNivelIdx(userStats.xpTotal) : 0];
 
-        const cartelGuardadoOrden = `
+        const cartelGuardadoOrden = _orderUltimaPartidaLegitima ? `
         <div class="order-record-card">
             <span class="order-record-text">
                 <i class="ph-fill ph-check-circle" style="color:#00ff77; font-size:1.1rem; flex-shrink:0;"></i> Récord anotado: <b id="lbl-apodo-guardado" style="color:#00ff77;">${sanitizarHTML(nombreGuardadoOrden)}</b>
@@ -812,6 +845,11 @@ function renderJuegoOrden(revelar = false) {
             <button type="button" onclick="cambiarApodoDesdePantallaFinal()" class="btn-3d secondary order-btn-change-nick">
                 Cambiar
             </button>
+        </div>` : `
+        <div class="order-record-card" style="opacity:0.85;">
+            <span class="order-record-text">
+                <i class="ph-fill ph-info" style="color:#fbbf24; font-size:1.1rem; flex-shrink:0;"></i> Partida de práctica · No registrada en ranking
+            </span>
         </div>`;
 
         botonera = `
@@ -854,10 +892,21 @@ function renderJuegoOrden(revelar = false) {
         ${botonera}
     `;
 
-    if (!revelar) setTimeout(() => {
+    if (!revelar) {
         const bar = document.getElementById('order-timer-bar');
-        if (bar) bar.style.width = '0%';
-    }, 100);
+        if (bar) {
+            const elapsedSec = orderStartTime ? Math.max(0, (performance.now() - orderStartTime) / 1000) : 0;
+            const remSec = Math.max(0, 60 - elapsedSec);
+            const pct = Math.max(0, Math.min(100, (remSec / 60) * 100));
+            bar.style.transition = 'none';
+            bar.style.width = pct.toFixed(2) + '%';
+            bar.offsetHeight; // reflow para arrancar la transición desde el tiempo restante real
+            if (remSec > 0) {
+                bar.style.transition = `width ${remSec.toFixed(2)}s linear`;
+                bar.style.width = '0%';
+            }
+        }
+    }
 }
 
 function seleccionarFilaOrden(idx) {
@@ -886,14 +935,18 @@ function procesarResultadoOrden() {
     const tRaw = (performance.now() - orderStartTime) / 1000;
     const tSeguro = Math.max(2.0, tRaw);
     const bonus = Math.max(0, Math.round((60 - tSeguro) * 40));
+    const ordVals = [...orderList].map(x => x.valor).sort((a, b) => b - a);
     let dev = 0;
-    orderList.forEach((e, i) => dev += Math.abs(i - e.correctIdx));
+    orderList.forEach((e, i) => {
+        if (e.valor !== ordVals[i]) dev += Math.abs(i - e.correctIdx);
+    });
     const base = Math.max(0, 10000 - (dev * 1200));
     const partidaLegitima = (_orderMovimientos >= 1 && tRaw >= 2.0);
+    _orderUltimaPartidaLegitima = partidaLegitima;
     if (dev === 0 && partidaLegitima) userStats.ordenSinFallar = true;
     orderPuntosGanados = Math.round(base + (bonus * (base / 10000)));
-    pendingScore = partidaLegitima ? orderPuntosGanados : null;
-    pendingScoreType = partidaLegitima ? 'capacidad' : null;
+    pendingScore = null;
+    pendingScoreType = null;
 
     if (partidaLegitima) {
         const ahoraMs = Date.now();
@@ -902,8 +955,10 @@ function procesarResultadoOrden() {
         if (cooldownOk) {
             _orderUltimoXpTs = ahoraMs;
             if (typeof agregarXP === 'function') agregarXP(orderPuntosGanados);
+            else if (typeof guardarStats === 'function') guardarStats();
+        } else if (typeof guardarStats === 'function') {
+            guardarStats();
         }
-        if (typeof guardarStats === 'function') guardarStats();
 
         const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
         let nombreParaGuardar = (typeof asegurarNickJugadorRegistrable === 'function')
@@ -921,7 +976,7 @@ function procesarResultadoOrden() {
         }
         const emailParaGuardar = (u && u.email) ? u.email : '';
         if (typeof enviarPuntaje === 'function') {
-            enviarPuntaje(nombreParaGuardar, orderPuntosGanados, emailParaGuardar, 'capacidad');
+            window._evGuardadoPuntajePromesa = Promise.resolve(enviarPuntaje(nombreParaGuardar, orderPuntosGanados, emailParaGuardar, 'capacidad'));
         }
     } else if (typeof showToast === 'function') {
         showToast('Mové al menos una tarjeta y jugá la ronda para sumar XP y récord.', 'ph-info', 'warning');
@@ -930,7 +985,8 @@ function procesarResultadoOrden() {
     renderJuegoOrden(true);
     const targetOrden = document.getElementById('order-modal-body') || document.getElementById('order-modal');
     if (typeof lanzarConfetti === 'function' && partidaLegitima) {
-        setTimeout(() => lanzarConfetti(targetOrden), 250);
+        if (_orderConfettiTimer) clearTimeout(_orderConfettiTimer);
+        _orderConfettiTimer = setTimeout(() => { _orderConfettiTimer = null; lanzarConfetti(targetOrden); }, 250);
     }
 }
 

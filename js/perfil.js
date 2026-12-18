@@ -308,7 +308,7 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
             const miNickActual = (getPref('ev_custom_nick', '') || (uActual ? uActual.name.split(' ')[0] : '')).trim().toLowerCase();
             if (n.toLowerCase() === miNickActual) {
                 let huboCambioStats = false;
-                if (victoriasReales !== null && victoriasReales !== undefined && userStats.partidasGanadas !== victoriasReales) {
+                if (victoriasReales !== null && victoriasReales !== undefined && (userStats.partidasGanadas || 0) < victoriasReales) {
                     userStats.partidasGanadas = victoriasReales;
                     huboCambioStats = true;
                 }
@@ -1642,7 +1642,7 @@ async function verificarApodoDisponible(apodoBuscado) {
         // 1. Verificamos en la tabla de rankings históricos (todos los modos y ligas)
         const { data: filasRanking, error: errRanking } = await supabaseClient
             .from('ranking')
-            .select('nombre')
+            .select('nombre, email')
             .ilike('nombre', apodoLimpio)
             .limit(50);
 
@@ -1727,7 +1727,25 @@ async function guardarPersonalizacion(){
         }
     }
 
-    // 1. Guardado inmediato e incondicional de todos los atributos
+    // 1. Validar avatar ANTES de mutar localStorage (permite a Nivel <50 guardar apodo/escudo/tema si mantienen su avatar actual o default)
+    const hairInput = document.getElementById('avatar-hair-input');
+    let avatarFinalGuardar = null;
+    if (hairInput) {
+        const avElegido = normalizarAvatarId(hairInput.value);
+        const avPrevio = normalizarAvatarId(getPref('ev_avatar_hair', '1.webp'));
+        const nivelReq = obtenerNivelAvatar(avElegido);
+        const nivelUser = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
+        const esMismoODefault = (avElegido === avPrevio || avElegido === '1.webp');
+        if (nivelUser < nivelReq && !esMismoODefault) {
+            showToast(`¡Este futbolista se desbloquea en el Nivel ${nivelReq}! Seguí sumando XP 🔒`, 'ph-lock-key', 'warning');
+            return;
+        }
+        if (nivelUser >= nivelReq || esMismoODefault) {
+            avatarFinalGuardar = avElegido;
+        }
+    }
+
+    // 2. Guardado atómico de todos los atributos
     const posSelect = document.getElementById('avatar-pos-input');
     if (posSelect) {
         setPref('ev_user_pos', posSelect.value);
@@ -1746,20 +1764,13 @@ async function guardarPersonalizacion(){
         futName.textContent = nickNuevo || (u ? u.name.split(' ')[0] : 'Jugador');
     }
 
-    const hairInput = document.getElementById('avatar-hair-input');
-    if (hairInput) {
-        const nivelReq = obtenerNivelAvatar(hairInput.value);
-        const nivelUser = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
-        if (nivelUser < nivelReq) {
-            showToast(`¡Este futbolista se desbloquea en el Nivel ${nivelReq}! Seguí sumando XP 🔒`, 'ph-lock-key', 'warning');
-            return;
-        }
-        setPref('ev_avatar_hair', hairInput.value);
-        localStorage.setItem('ev_avatar_seleccionado_' + getUserId(), hairInput.value);
+    if (avatarFinalGuardar) {
+        setPref('ev_avatar_hair', avatarFinalGuardar);
+        localStorage.setItem('ev_avatar_seleccionado_' + getUserId(), avatarFinalGuardar);
     }
 
     {
-        const avVal = normalizarAvatarId(hairInput?.value || document.getElementById('avatar-hair-input')?.value || getPref('ev_avatar_hair', '1.webp'));
+        const avVal = normalizarAvatarId(avatarFinalGuardar || getPref('ev_avatar_hair', '1.webp'));
         const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
         const cacheNiv = window.cacheAvataresNivel || cacheAvataresNivel;
         const nickCache = (nickNuevo || (u && u.name ? u.name.split(' ')[0] : '') || '').trim().toLowerCase();
@@ -1770,16 +1781,11 @@ async function guardarPersonalizacion(){
     const logoInput = document.getElementById('avatar-logo-input');
     if (logoInput) setPref('ev_avatar_logo', logoInput.value);
 
-    // 2. Refresco en vivo de la carta e interfaz
+    // 3. Refresco en vivo de la carta e interfaz (un solo upsert limpio vía guardarStats)
     actualizarAvatarLive();
     renderizarBotonLogin();
     ancestralHeaderNivel();
     guardarStats(); 
-
-    const uId = typeof obtenerIdNube === 'function' ? obtenerIdNube() : getUserId();
-    if (uId && typeof sincronizarPerfilSupabase === 'function') {
-        sincronizarPerfilSupabase(uId, userStats.xpTotal, userStats);
-    } 
 
     const futOvr = document.querySelector('.fut-ovr');
     if (futOvr) {
@@ -2486,10 +2492,25 @@ function cerrarSesion() {
     localStorage.removeItem('ev_user_logged');
     localStorage.removeItem('ev_codigo_liga_amigos'); // 🛡️ ESCUDO: Borramos el acceso a la liga para proteger la privacidad
     
-    // 👇 ESTA ES LA LÍNEA NUEVA: Vaciamos la memoria RAM porque el usuario se fue
-    usuarioLogueadoCache = null; 
-    
+    // Vaciamos cachés de sesión y bloqueamos sync mientras recargamos el perfil invitado
+    usuarioLogueadoCache = null;
+    if (typeof _evNubeDescargada !== 'undefined') { _evNubeDescargada = false; window._evNubeDescargada = false; }
+    if (typeof _evNubeDescargadaId !== 'undefined') { _evNubeDescargadaId = null; window._evNubeDescargadaId = null; }
+    if (typeof estatusComunidadCache !== 'undefined') estatusComunidadCache = null;
+    if (typeof colaPremiosPendientes !== 'undefined' && Array.isArray(colaPremiosPendientes)) colaPremiosPendientes.length = 0;
+    if (typeof _evPremiosEncoladosSesion !== 'undefined' && _evPremiosEncoladosSesion && typeof _evPremiosEncoladosSesion.clear === 'function') {
+        _evPremiosEncoladosSesion.clear();
+    }
+
+    if (typeof bloqueasSincronizacionNube !== 'undefined') {
+        bloqueasSincronizacionNube = true;
+        window.bloqueasSincronizacionNube = true;
+    }
     cargarStats();
+    if (typeof bloqueasSincronizacionNube !== 'undefined') {
+        bloqueasSincronizacionNube = false;
+        window.bloqueasSincronizacionNube = false;
+    }
     cerrarModalPerfil();
     renderizarBotonLogin();
     showToast('¡Hasta la próxima!','ph-hand-waving');

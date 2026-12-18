@@ -27,6 +27,40 @@ async function manejarRespuestaGoogle(response){
         showToast('Error al procesar la respuesta de Google.', 'ph-warning-circle', 'danger');
         return;
     }
+
+    // 🛡️ FUSIÓN INVITADO -> GOOGLE: Capturamos progreso previo como invitado antes de cambiar de cuenta
+    const prevLogged = localStorage.getItem('ev_user_logged');
+    let guestStatsSnap = null;
+    let guestPrefsSnap = null;
+    const migradoKey = 'ev_guest_migrated_' + payload.sub;
+    if (!prevLogged && !localStorage.getItem(migradoKey)) {
+        try {
+            const rawGuest = localStorage.getItem('ev_user_stats_guest');
+            if (rawGuest) {
+                const parsed = JSON.parse(rawGuest);
+                const tieneProgreso = parsed && (
+                    (parsed.xpTotal || 0) > 0 ||
+                    (parsed.partidasJugadas || 0) > 0 ||
+                    (parsed.votosRealizados || 0) > 0 ||
+                    (parsed.puntosHabilidad || 0) > 0 ||
+                    (Array.isArray(parsed.copasGanadas) && parsed.copasGanadas.length > 0)
+                );
+                if (tieneProgreso) {
+                    guestStatsSnap = parsed;
+                    guestPrefsSnap = {
+                        nick: localStorage.getItem('ev_custom_nick_guest') || '',
+                        logo: localStorage.getItem('ev_avatar_logo_guest') || '',
+                        pos: localStorage.getItem('ev_user_pos_guest') || '',
+                        theme: localStorage.getItem('ev_card_theme_guest') || '',
+                        once: localStorage.getItem('ev_once_inicial_guest') || '',
+                        formacion: localStorage.getItem('ev_once_formacion_guest') || '',
+                        capitan: localStorage.getItem('ev_once_capitan_guest') || ''
+                    };
+                }
+            }
+        } catch (_) {}
+    }
+
     const user = {id:payload.sub, name:payload.name, email:payload.email, picture:payload.picture, loginMethod:'google'};
     localStorage.setItem('ev_user_logged', JSON.stringify(user));
 
@@ -46,12 +80,69 @@ async function manejarRespuestaGoogle(response){
     cargarStats(); // Esto calcula la racha localmente en el celu pero NO la sube todavía
     
     // 2. Traemos tus puntos y calendario reales que tenías guardados en la nube
-    await cargarProgresoDesdeSupabase(); 
+    const descargaOk = await cargarProgresoDesdeSupabase();
+
+    // 2b. Si jugaste como Invitado antes de vincular Google por primera vez, conservamos tu progreso sin pisar logros de la nube
+    if (guestStatsSnap && !localStorage.getItem(migradoKey)) {
+        const g = guestStatsSnap;
+        const cuentaNuevaSinXP = (userStats.xpTotal || 0) === 0 && (userStats.partidasJugadas || 0) === 0;
+        userStats.xpTotal = cuentaNuevaSinXP ? (g.xpTotal || 0) : Math.max(userStats.xpTotal || 0, g.xpTotal || 0);
+        userStats.nivelActual = typeof calcularNivelIdx === 'function' ? calcularNivelIdx(userStats.xpTotal) : (userStats.nivelActual || 0);
+        userStats.puntosHabilidad = cuentaNuevaSinXP ? (g.puntosHabilidad || 0) : Math.max(userStats.puntosHabilidad || 0, g.puntosHabilidad || 0);
+        userStats.partidasJugadas = Math.max(userStats.partidasJugadas || 0, g.partidasJugadas || 0);
+        userStats.partidasGanadas = Math.max(userStats.partidasGanadas || 0, g.partidasGanadas || 0);
+        userStats.partidasVersus = Math.max(userStats.partidasVersus || 0, g.partidasVersus || 0);
+        userStats.votosRealizados = Math.max(userStats.votosRealizados || 0, g.votosRealizados || 0);
+        userStats.maxScore = Math.max(userStats.maxScore || 0, g.maxScore || 0);
+        userStats.maxScore_facil = Math.max(userStats.maxScore_facil || 0, g.maxScore_facil || 0);
+        userStats.maxScore_medio = Math.max(userStats.maxScore_medio || 0, g.maxScore_medio || 0);
+        userStats.maxScore_dificil = Math.max(userStats.maxScore_dificil || 0, g.maxScore_dificil || 0);
+        userStats.rachaActual = Math.max(userStats.rachaActual || 0, g.rachaActual || 0);
+        userStats.duelosGanados = Math.max(userStats.duelosGanados || 0, g.duelosGanados || 0);
+        userStats.duelosJugados = Math.max(userStats.duelosJugados || 0, g.duelosJugados || 0);
+        userStats.activeDates = Array.from(new Set([...(userStats.activeDates || []), ...(g.activeDates || [])])).sort();
+        userStats.triviasDescubiertas = Array.from(new Set([...(userStats.triviasDescubiertas || []), ...(g.triviasDescubiertas || [])]));
+        userStats.ligasExploradas = Array.from(new Set([...(userStats.ligasExploradas || []), ...(g.ligasExploradas || [])]));
+        if (g.mejorasJugadores && typeof g.mejorasJugadores === 'object') {
+            userStats.mejorasJugadores = userStats.mejorasJugadores || {};
+            Object.keys(g.mejorasJugadores).forEach(k => {
+                userStats.mejorasJugadores[k] = Math.max(userStats.mejorasJugadores[k] || 0, g.mejorasJugadores[k] || 0);
+            });
+        }
+        if (Array.isArray(g.copasGanadas) && g.copasGanadas.length > 0 && (!Array.isArray(userStats.copasGanadas) || userStats.copasGanadas.length === 0)) {
+            userStats.copasGanadas = [...g.copasGanadas];
+        }
+        if (guestPrefsSnap) {
+            if (guestPrefsSnap.nick && !getPref('ev_custom_nick', '')) setPref('ev_custom_nick', guestPrefsSnap.nick);
+            if (guestPrefsSnap.logo && !getPref('ev_avatar_logo', '')) setPref('ev_avatar_logo', guestPrefsSnap.logo);
+            if (guestPrefsSnap.pos && !getPref('ev_user_pos', '')) setPref('ev_user_pos', guestPrefsSnap.pos);
+            if (guestPrefsSnap.theme && !getPref('ev_card_theme', '')) setPref('ev_card_theme', guestPrefsSnap.theme);
+            if (guestPrefsSnap.once && (!userStats.onceInicial || Object.keys(userStats.onceInicial).length === 0)) {
+                try {
+                    userStats.onceInicial = JSON.parse(guestPrefsSnap.once);
+                    localStorage.setItem('ev_once_inicial_' + payload.sub, guestPrefsSnap.once);
+                } catch (_) {}
+            }
+            if (guestPrefsSnap.formacion && !localStorage.getItem('ev_once_formacion_' + payload.sub)) {
+                localStorage.setItem('ev_once_formacion_' + payload.sub, guestPrefsSnap.formacion);
+            }
+            if (guestPrefsSnap.capitan && !userStats.onceCapitan) {
+                userStats.onceCapitan = guestPrefsSnap.capitan;
+                localStorage.setItem('ev_once_capitan_' + payload.sub, guestPrefsSnap.capitan);
+            }
+        }
+        localStorage.setItem(migradoKey, 'true');
+        if (typeof actualizarUIProgreso === 'function') actualizarUIProgreso();
+    }
     
-    // 3. Ahora que el celu ya tiene tu progreso real de la PC, apagamos el escudo
-    bloqueasSincronizacionNube = false;
-    window.bloqueasSincronizacionNube = false;
-    guardarStats();
+    // 3. Solo destrabamos sincronización a la nube si la descarga previa tuvo éxito (evita pisar la nube ante fallo de red)
+    if (descargaOk !== false) {
+        bloqueasSincronizacionNube = false;
+        window.bloqueasSincronizacionNube = false;
+        guardarStats();
+    } else {
+        localStorage.setItem('ev_user_stats_' + getUserId(), JSON.stringify(userStats));
+    }
     
     cerrarLoginModal();
     renderizarBotonLogin();
