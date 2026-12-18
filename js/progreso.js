@@ -165,7 +165,10 @@ function procesarRachaDiaria() {
             const diffTime = currDate.getTime() - lastDate.getTime();
             const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
             
-            if (diffDays === 1) {
+            if (diffDays < 0) {
+                // Reloj del dispositivo atrasado: preservamos racha y fecha sin sobrescribir
+                return;
+            } else if (diffDays === 1) {
                 // Jugó ayer y hoy. ¡Suma racha!
                 userStats.rachaActual = (userStats.rachaActual || 0) + 1;
             } else if (diffDays > 1) {
@@ -177,6 +180,7 @@ function procesarRachaDiaria() {
             userStats.rachaActual = 1;
         }
         
+        userStats.rachaMaxima = Math.max(userStats.rachaMaxima || 0, userStats.rachaActual || 1);
         userStats.lastLoginDate = todayStr;
         if (!userStats.activeDates.includes(todayStr)) {
             userStats.activeDates.push(todayStr);
@@ -188,7 +192,11 @@ function procesarRachaDiaria() {
 function cargarStats(){
 const id=getUserId();
 const stored=localStorage.getItem('ev_user_stats_'+id);
-if(stored){userStats=JSON.parse(stored);}
+let parsedStats = null;
+if (stored) {
+    try { parsedStats = JSON.parse(stored); } catch (e) { console.warn('Stats locales corruptas, regenerando:', e); parsedStats = null; }
+}
+if(parsedStats && typeof parsedStats === 'object'){userStats=parsedStats;}
 else{userStats={votosRealizados:0,triviasVistas:0,partidasJugadas:0,partidasVersus:0,partidasGanadas:0,maxScore:0,medallaLocalista:false,rachaActual:1,xpTotal:0,nivelActual:0,guessrPerfecto:false,guessrUnKm:false,ligas5:new Set(),triviasDescubiertas:new Set(),topRanking:false,ordenPerfecto:false,primeraVez:true,vuelosAleatorios:0,ligasExploradas:new Set(),scoreMayor20000:false,scoreMayor10000:false,votadoTodosEstilos:false,nickPersonalizado:false,sesionesTotal:0,rachaMaxima:0,ordenSinFallar:false,guessrSeguidas:0, activeDates: []};}
 ['ligas5','triviasDescubiertas','ligasExploradas'].forEach(k=>{if(!userStats[k])userStats[k]=new Set();else if(Array.isArray(userStats[k]))userStats[k]=new Set(userStats[k]);else if(!(userStats[k] instanceof Set))userStats[k]=new Set();});
 if(!userStats.activeDates) userStats.activeDates = [];
@@ -257,7 +265,8 @@ if(nivelDespues>nivelAntes){
     } else {
         window._ultimoSaltoNivel.hasta=Math.max(window._ultimoSaltoNivel.hasta,nivelDespues);
     }
-    setTimeout(()=>mostrarLevelUp(NIVELES[nivelDespues]),800);
+    if (window._evLevelUpTimer) clearTimeout(window._evLevelUpTimer);
+    window._evLevelUpTimer = setTimeout(()=>{ window._evLevelUpTimer = null; mostrarLevelUp(NIVELES[nivelDespues]); },800);
 }
 }
 

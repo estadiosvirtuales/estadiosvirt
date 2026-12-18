@@ -46,19 +46,28 @@ async function cargarPromediosSupabase() {
     }
 }
 
+// Cola serializada (single-flight) para evitar que upserts concurrentes pisen datos más nuevos en Postgres
+let _evSyncEnVuelo = false;
+let _evSyncPendiente = null;
+
 // Función para sincronizar la TOTALIDAD absoluta de la cuenta (Estadísticas + Identidad Visual)
 async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
     const idFinal = (idUsuario && idUsuario !== 'guest') ? idUsuario : (typeof obtenerIdNube === 'function' ? obtenerIdNube() : null);
     if (!supabaseClient || !idFinal || !stats) return;
 
     const expFinal = Number(exp !== undefined ? exp : (stats.xpTotal || 0)) || 0;
-    // 🛡️ Anti-wipe: si la descarga inicial desde la nube para ESTA cuenta falló o no terminó y el perfil local está vacío,
-    // jamás sobrescribimos la fila remota con 0 XP.
+    // 🛡️ Anti-wipe estricto: jamás sobrescribimos la fila remota si la descarga inicial para ESTA cuenta falló o no terminó
     const nubeVerificadaParaEstaCuenta = (window._evNubeDescargada === true && window._evNubeDescargadaId === idFinal);
-    if (!nubeVerificadaParaEstaCuenta && expFinal === 0 && Number(stats.partidasJugadas || 0) === 0 && Number(stats.votosRealizados || 0) === 0) {
-        console.warn("🛡️ Sincronización omitida: nube aún no verificada para esta cuenta y perfil local sin progreso (protección anti-wipe).");
+    if (!nubeVerificadaParaEstaCuenta) {
+        console.warn("🛡️ Sincronización omitida: nube aún no verificada para esta cuenta (protección anti-wipe).");
         return;
     }
+
+    if (_evSyncEnVuelo) {
+        _evSyncPendiente = { idUsuario: idFinal, exp: expFinal, stats: { ...stats } };
+        return;
+    }
+    _evSyncEnVuelo = true;
 
     try {
         const customNick = getPref('ev_custom_nick', '') || (typeof obtenerNombreDisplay === 'function' ? obtenerNombreDisplay() : '') || 'Jugador';
@@ -73,8 +82,7 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
         ].map(x => String(x || '').replace(/\.png$/i, '.webp')).filter(Boolean)));
         const packBienvenidaSync = Boolean(
             stats.packBienvenidaAbierto ||
-            localStorage.getItem('ev_pack_bienvenida_abierto_' + localId) ||
-            localStorage.getItem('ev_pack_bienvenida_abierto_global')
+            localStorage.getItem('ev_pack_bienvenida_abierto_' + localId)
         );
         const premiosReclamadosSync = Array.from(new Set(
             (Array.isArray(stats.premiosReclamados) ? stats.premiosReclamados : []).filter(Boolean)
@@ -90,10 +98,12 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
         )).slice(-60);
         const hairRaw = getPref('ev_avatar_hair', '1.webp');
         const hairSeguro = (!hairRaw || hairRaw === 'short') ? '1.webp' : hairRaw;
+        const formacionSync = localStorage.getItem('ev_once_formacion_' + localId) || stats.onceFormacion || '';
 
         const datosParaNube = {
             ...stats,
             xpTotal: expFinal,
+            onceFormacion: formacionSync,
             ligas5: [...(stats.ligas5 || [])],
             triviasDescubiertas: [...(stats.triviasDescubiertas || [])],
             ligasExploradas: [...(stats.ligasExploradas || [])],
@@ -137,13 +147,20 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
         }
     } catch (e) {
         console.error("Error aislado al sincronizar perfil:", e);
+    } finally {
+        _evSyncEnVuelo = false;
+        if (_evSyncPendiente) {
+            const sig = _evSyncPendiente;
+            _evSyncPendiente = null;
+            sincronizarPerfilSupabase(sig.idUsuario, sig.exp, sig.stats);
+        }
     }
 }
 
 // Función para descargar la TOTALIDAD de la cuenta desde la nube
 async function cargarProgresoDesdeSupabase() {
     const id = typeof obtenerIdNube === 'function' ? obtenerIdNube() : getUserId();
-    if (!supabaseClient || !id) return;
+    if (!supabaseClient || !id) return false;
 
     try {
         const { data, error } = await supabaseClient
@@ -153,7 +170,7 @@ async function cargarProgresoDesdeSupabase() {
 
         if (error) {
             console.error("Error al descargar progreso de la nube:", error);
-            return;
+            return false;
         }
 
         // Confirmamos respuesta limpia de Supabase para esta cuenta (haya o no fila previa)
@@ -200,10 +217,28 @@ async function cargarProgresoDesdeSupabase() {
                     if (!copasMap.has(key)) copasMap.set(key, c);
                 });
 
-                // SP: si local avanzó offline en XP respecto a la nube, protegemos el máximo; si nube está al día o adelante, respetamos SP de nube (incluyendo gasto en mejoras)
-                const spFinal = (xpLocal > xpNubeMax)
+                // SP: evitamos tanto la pérdida offline (Copas/H2H que dan SP sin XP) como la duplicación multi-dispositivo tras gastar SP en mejoras
+                const sumMejoras = (m) => Object.values(m || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
+                const mejorasLocalTot = sumMejoras(prev.mejorasJugadores);
+                const mejorasNubeTot = sumMejoras(dj.mejorasJugadores);
+                const copasLocalLen = Array.isArray(prev.copasGanadas) ? prev.copasGanadas.length : 0;
+                const copasNubeLen = Array.isArray(dj.copasGanadas) ? dj.copasGanadas.length : 0;
+                const duelosLocalTot = Number(prev.duelosGanados || 0);
+                const duelosNubeTot = Number(dj.duelosGanados || 0);
+                const localAvanzoOffline = (xpLocal > xpNubeMax) || (copasLocalLen > copasNubeLen) || (duelosLocalTot > duelosNubeTot);
+                const nubeGastoMejoras = mejorasNubeTot > mejorasLocalTot;
+                const spFinal = (localAvanzoOffline && !nubeGastoMejoras)
                     ? Math.max(Number(prev.puntosHabilidad || 0), Number(dj.puntosHabilidad || 0))
                     : (dj.puntosHabilidad !== undefined ? Number(dj.puntosHabilidad) : Number(prev.puntosHabilidad || 0));
+
+                // Racha diaria: conservar el lastLoginDate más reciente para no reiniciar rachas al sincronizar desde un dispositivo offline
+                const fechaPrev = String(prev.lastLoginDate || '');
+                const fechaNube = String(dj.lastLoginDate || '');
+                const usarFechaPrev = Boolean(fechaPrev && (!fechaNube || fechaPrev > fechaNube));
+                const lastLoginMerged = usarFechaPrev ? fechaPrev : (fechaNube || fechaPrev);
+                const rachaActualMerged = (fechaPrev && fechaNube && fechaPrev === fechaNube)
+                    ? Math.max(Number(prev.rachaActual || 0), Number(dj.rachaActual || 0))
+                    : (usarFechaPrev ? Number(prev.rachaActual || 1) : Number(dj.rachaActual || prev.rachaActual || 1));
 
                 const ganadasMerged = maxNum('partidasGanadas');
                 const versusMerged = Math.max(maxNum('partidasVersus'), ganadasMerged);
@@ -225,7 +260,9 @@ async function cargarProgresoDesdeSupabase() {
                     triviasVistas: maxNum('triviasVistas'),
                     vuelosAleatorios: maxNum('vuelosAleatorios'),
                     sesionesTotal: maxNum('sesionesTotal'),
-                    rachaMaxima: maxNum('rachaMaxima'),
+                    rachaActual: rachaActualMerged,
+                    lastLoginDate: lastLoginMerged,
+                    rachaMaxima: Math.max(maxNum('rachaMaxima'), rachaActualMerged),
                     duelosGanados: maxNum('duelosGanados'),
                     duelosJugados: maxNum('duelosJugados'),
                     duelosEmpatados: maxNum('duelosEmpatados'),
@@ -264,6 +301,7 @@ async function cargarProgresoDesdeSupabase() {
                 if (dj.onceInicial) localStorage.setItem('ev_once_inicial_' + localKeyId, JSON.stringify(dj.onceInicial));
                 if (dj.onceCapitan) localStorage.setItem('ev_once_capitan_' + localKeyId, dj.onceCapitan);
                 if (dj.onceEscudo) localStorage.setItem('ev_once_escudo_' + localKeyId, dj.onceEscudo);
+                if (dj.onceFormacion) localStorage.setItem('ev_once_formacion_' + localKeyId, dj.onceFormacion);
 
                 // 🛡️ Sincronizar recompensas ya vistas y sobre de bienvenida desde la nube (nunca reabrir desde Nivel 1)
                 const nivelRestaurado = calcularNivelIdx(userStats.xpTotal || 0);
@@ -329,8 +367,10 @@ async function cargarProgresoDesdeSupabase() {
             if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
             console.log("¡Sincronización completa finalizada! Identidad y progreso restaurados.");
         }
+        return true;
     } catch (e) {
         console.error("Error aislado al descargar progreso:", e);
+        return false;
     }
 }
 
@@ -338,20 +378,20 @@ async function cargarProgresoDesdeSupabase() {
 async function enviarPuntaje(nombreJugador, puntosLogrados, emailJugador, modoJuego) {
     if (!supabaseClient) {
         console.error("No se pudo mandar el puntaje: Supabase no está activo.");
-        return;
+        return false;
     }
     // 🛡️ Blindaje contra bots y sesiones automatizadas (Puppeteer, Selenium, generadores de clips)
     if (typeof navigator !== 'undefined' && (navigator.webdriver || window.__TIKTOK_RECORDER__)) {
         console.warn("🛡️ Sesión automatizada detectada (webdriver/recorder): envío de puntaje omitido.");
-        return;
+        return false;
     }
     if (typeof esRegistroBot === 'function' && esRegistroBot(nombreJugador, puntosLogrados)) {
         console.warn(`🛡️ Intento de registro bot omitido: ${nombreJugador} (${puntosLogrados} pts).`);
-        return;
+        return false;
     }
     try {
         const nombreLimpio = (nombreJugador || '').trim();
-        if (!nombreLimpio) return;
+        if (!nombreLimpio) return false;
 
         // 🛡️ Filtro local preventivo (0 a 25.000)
         const puntajeSeguro = Math.min(25000, Math.max(0, parseInt(puntosLogrados) || 0));
@@ -367,11 +407,17 @@ async function enviarPuntaje(nombreJugador, puntosLogrados, emailJugador, modoJu
 
         if (error) {
             console.warn("Aviso al registrar récord vía RPC:", error.message);
-        } else {
-            console.log(`🏆 [${modoJuego}] Récord validado por el servidor (${puntajeSeguro} pts):`, data?.accion);
+            return false;
         }
+        if (data && data.ok === false) {
+            console.warn(`🛡️ [${modoJuego}] Registro rechazado por servidor:`, data.accion || data.error || 'rechazado');
+            return false;
+        }
+        console.log(`🏆 [${modoJuego}] Récord validado por el servidor (${puntajeSeguro} pts):`, data?.accion);
+        return true;
     } catch (err) {
         console.error("Error inesperado al registrar puntaje:", err);
+        return false;
     }
 }
 

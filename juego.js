@@ -285,25 +285,26 @@ async function guardarScorePendiente(btnElement) {
     const emailParaGuardar = (u && u.email) ? u.email : '';
 
     // 1. Envía el puntaje a la tabla oficial del modo jugado
-    await enviarPuntaje(nombreParaGuardar, pendingScore, emailParaGuardar, pendingScoreType);
+    const guardadoOk = await enviarPuntaje(nombreParaGuardar, pendingScore, emailParaGuardar, pendingScoreType);
 
     // Si jugó el Reto Diario, también computa su puntaje en el ranking individual general
-    if (pendingScoreType.startsWith('diario_')) {
+    if (guardadoOk && pendingScoreType.startsWith('diario_')) {
         await enviarPuntaje(nombreParaGuardar, pendingScore, emailParaGuardar, 'guessr');
     }
 
     // 2. Si el usuario pertenece a una Liga de Amigos y jugó StadiumGuessr o Reto Diario, actualiza también su récord en la liga
     const ligaAmigos = localStorage.getItem('ev_codigo_liga_amigos');
-    if (ligaAmigos && (pendingScoreType === 'guessr' || pendingScoreType.startsWith('diario_'))) {
+    if (guardadoOk && ligaAmigos && (pendingScoreType === 'guessr' || pendingScoreType.startsWith('diario_'))) {
         await enviarPuntaje(nombreParaGuardar, pendingScore, emailParaGuardar, 'duelo_' + ligaAmigos);
     }
 
-    showToast(`¡${pendingScore.toLocaleString('es-AR')} puntos guardados en el ranking! 🚀`);
-
-    if (btnElement) {
-        btnElement.innerHTML = `<i class="ph-bold ph-check"></i> ¡Guardado!`;
-        btnElement.disabled = true;
-        btnElement.style.opacity = '0.7';
+    if (guardadoOk) {
+        showToast(`¡${pendingScore.toLocaleString('es-AR')} puntos guardados en el ranking! 🚀`);
+        if (btnElement) {
+            btnElement.innerHTML = `<i class="ph-bold ph-check"></i> ¡Guardado!`;
+            btnElement.disabled = true;
+            btnElement.style.opacity = '0.7';
+        }
     }
 
     pendingScore = null;
@@ -409,11 +410,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     // 🛡️ 2. Cargas de red independientes (Si una falla, las demás siguen funcionando)
     bloqueasSincronizacionNube = true;
     window.bloqueasSincronizacionNube = true;
+    let nubeOkInicio = false;
     try { await inicializarSupabaseSeguro(); } catch(e) { console.warn(e); }
     try { await cargarPromediosSupabase(); } catch(e) { console.warn(e); }
-    try { await cargarProgresoDesdeSupabase(); } catch(e) { console.warn(e); }
-    bloqueasSincronizacionNube = false;
-    window.bloqueasSincronizacionNube = false;
+    try { nubeOkInicio = (await cargarProgresoDesdeSupabase()) !== false; } catch(e) { console.warn(e); }
+    if (nubeOkInicio) {
+        bloqueasSincronizacionNube = false;
+        window.bloqueasSincronizacionNube = false;
+    }
     
     // Refrescamos el perfil por si bajó datos nuevos de la nube
     renderizarBotonLogin();

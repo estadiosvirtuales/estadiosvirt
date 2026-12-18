@@ -290,6 +290,8 @@ var versusTabHiddenAt = null;
 var versusTabHiddenEnRondaActiva = false;
 var versusTabWarnings = 0;
 var versusTabLastReturnAt = 0;
+var versusBufferVotosRival = {};
+var versusUltimaReconexionLobbyTs = 0;
 var guessrSoloPartidaEnCurso = false;
 var guessrSoloRondaConfirmada = false;
 var soloTabTimer = null;
@@ -433,10 +435,17 @@ function cerrarModalVideo(){
         esModoDesafioAsincronico = false;
         desafioEsRival = false;
         versusPartidaEnCurso = false;
+        versusEstadiosMeta = [];
+        versusBufferVotosRival = {};
     }
 
-    // Código clásico de limpieza visual (Sigue haciendo lo mismo de siempre abajo)
+    // Código clásico de limpieza visual (Limpieza incondicional de flags de todos los modos para evitar fugas entre partidas)
     if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
+    esModoDiario = false;
+    esModoDesafioAsincronico = false;
+    desafioEsRival = false;
+    versusEstadiosMeta = [];
+    versusBufferVotosRival = {};
     guessrSoloPartidaEnCurso = false;
     guessrSoloRondaConfirmada = false;
     if (typeof resetearEscudoAntiPestanaSolo === 'function') resetearEscudoAntiPestanaSolo(false);
@@ -763,6 +772,7 @@ function limpiarTimersSalaPrivadaYVersus() {
     if (versusGuestFailsafeTimer) { clearTimeout(versusGuestFailsafeTimer); versusGuestFailsafeTimer = null; }
     if (versusPromoHostTimer) { clearTimeout(versusPromoHostTimer); versusPromoHostTimer = null; }
     if (versusTimeoutBusqueda) { clearTimeout(versusTimeoutBusqueda); versusTimeoutBusqueda = null; }
+    if (timeoutRetoDirecto) { clearTimeout(timeoutRetoDirecto); timeoutRetoDirecto = null; }
 }
 
 // ⏳ CREA EL CONTADOR VISUAL FLOTANTE DE TIEMPO EN COLA
@@ -1180,13 +1190,17 @@ async function chequearSalaPrivadaEnNube() {
 
 function verificarReconexionSalaPrivada() {
     if (!esModoVersus || esModoBot || !versusPartidaId || !supabaseClient) return;
-    const canalVivo = versusChannel && (!versusChannel.state || versusChannel.state === 'joined');
-    if (!canalVivo) {
+    const estadoCanal = versusChannel && versusChannel.state ? String(versusChannel.state).toLowerCase() : '';
+    const canalVivoOConectando = versusChannel && (!estadoCanal || estadoCanal === 'joined' || estadoCanal === 'joining');
+    if (!canalVivoOConectando) {
+        const ahora = Date.now();
+        if (ahora - versusUltimaReconexionLobbyTs < 1500) return;
+        versusUltimaReconexionLobbyTs = ahora;
         if (!versusPartidaEnCurso && versusRol === 'jugador_1') {
             actualizarEstadoLobbyPrivado('Reconectando sala...', 'reconnecting');
         }
         conectarRealtimeVersus({ reconexion: true });
-    } else if (versusRol === 'jugador_1' && !versusPartidaEnCurso) {
+    } else if (versusRol === 'jugador_1' && !versusPartidaEnCurso && (!estadoCanal || estadoCanal === 'joined')) {
         // Re-enviar paquete al instante al volver de WhatsApp
         try {
             versusChannel.send({
@@ -1258,6 +1272,9 @@ function crearSalaPrivada() {
     versusRol = 'jugador_1';
     esModoVersus = true;
     esModoBot = false;
+    esModoDiario = false;
+    esModoDesafioAsincronico = false;
+    desafioEsRival = false;
     versusPartidaEnCurso = false;
     versusHostAckRecibido = false;
     versusGuestConfirmEnviada = false;
@@ -1527,9 +1544,14 @@ async function buscarPartidaVersus() {
     
     versusPartidaEnCurso = false;
     esModoBot = false; 
+    esModoDiario = false;
+    esModoDesafioAsincronico = false;
+    desafioEsRival = false;
     esModoVersus = true;
     versusLigaOrigen = null;
     versusEstadios = misEstadiosAleatorios.map(e => bscarPropiedad(e, 'Estadio'));
+    versusEstadiosMeta = construirEstadiosMetaCompacta(misEstadiosAleatorios);
+    versusBufferVotosRival = {};
 
     showToast("Buscando rival en el vestuario... ⏳", "ph-circle-notch", "info");
     abrirLobbyEspera(); 
@@ -1562,6 +1584,14 @@ async function buscarPartidaVersus() {
 
         const partida = Array.isArray(data) ? data[0] : data;
         if (!partida) return;
+
+        // 🛡️ Si el usuario canceló la búsqueda o ya entró el Bot mientras el RPC estaba en vuelo, abortamos limpio
+        if (!esModoVersus || esModoBot || versusPartidaEnCurso) {
+            if (partida.id && String(partida.estado || '').toLowerCase() === 'esperando') {
+                supabaseClient.from('partidas').update({ estado: 'cancelada' }).eq('id', partida.id).then();
+            }
+            return;
+        }
 
         versusPartidaId = partida.id;
         if (partida.estadios_ids && partida.estadios_ids.length >= 5) {
@@ -2059,7 +2089,15 @@ function conectarRealtimeVersus(opts = {}) {
             const data = response.payload || response;
             if (!data || data.id === idRed) return;
             cancelarGraciaAbandonoRival();
-            if (data.ronda && Number(data.ronda) !== Number(guessrRondaActual)) return;
+            const rondaMsg = Number(data.ronda);
+            const rondaAct = Number(guessrRondaActual);
+            if (rondaMsg && rondaAct && rondaMsg !== rondaAct) {
+                if (rondaMsg > rondaAct) {
+                    versusBufferVotosRival[rondaMsg] = data;
+                    console.log(`[1v1] Voto anticipado de R${rondaMsg} guardado en buffer (actual R${rondaAct}).`);
+                }
+                return;
+            }
             console.log("[1v1] Voto recibido del oponente:", data);
 
             rivalGuessConfirmado = true;
@@ -2079,7 +2117,9 @@ function conectarRealtimeVersus(opts = {}) {
                 mostrarTauntEnPantalla(data.emoji, false);
             }
         })
-        .on('broadcast', { event: 'rival_listo_siguiente' }, () => {
+        .on('broadcast', { event: 'rival_listo_siguiente' }, (response) => {
+            const data = (response && response.payload) ? response.payload : (response || {});
+            if (data.ronda && Number(data.ronda) !== Number(guessrRondaActual)) return;
             cancelarGraciaAbandonoRival();
             rivalListoSiguiente = true;
             if (miListoSiguiente) {
@@ -2088,7 +2128,9 @@ function conectarRealtimeVersus(opts = {}) {
                 mostrarAvisoRivalEsperando();
             }
         })
-        .on('broadcast', { event: 'forzar_siguiente_ronda' }, () => {
+        .on('broadcast', { event: 'forzar_siguiente_ronda' }, (response) => {
+            const data = (response && response.payload) ? response.payload : (response || {});
+            if (data.ronda && Number(data.ronda) !== Number(guessrRondaActual)) return;
             cancelarGraciaAbandonoRival();
             console.log("[1v1] Avance forzado sincronizado por inactividad.");
             ejecutarPasoDeRondaVersus();
@@ -2122,19 +2164,20 @@ function conectarRealtimeVersus(opts = {}) {
                     actualizarEstadoLobbyPrivado('Sala activa · Esperando a tu rival...', 'waiting');
                 }
 
-                // Si reconectamos en medio de una partida y ya habíamos votado esta ronda, re-enviamos el voto
+                // Si reconectamos en medio de una partida y ya habíamos votado esta ronda, re-enviamos el voto completo
                 if (reconexion && versusPartidaEnCurso && miGuessConfirmado && window._sg2MiResultadoRondaVersus) {
+                    const miRes = window._sg2MiResultadoRondaVersus;
                     try {
                         canalActual.send({
                             type: 'broadcast',
                             event: 'rival_voto',
                             payload: {
                                 id: idRed,
-                                ronda: guessrRondaActual,
-                                lat: window._sg2MiResultadoRondaVersus.lat,
-                                lng: window._sg2MiResultadoRondaVersus.lng,
-                                puntos: window._sg2MiResultadoRondaVersus.puntos,
-                                distancia: window._sg2MiResultadoRondaVersus.distancia
+                                ronda: Number(miRes.ronda || guessrRondaActual),
+                                lat: Number.isFinite(miRes.lat) ? miRes.lat : 0,
+                                lng: Number.isFinite(miRes.lng) ? miRes.lng : 0,
+                                puntos: Number.isFinite(miRes.puntos) ? miRes.puntos : (Number(miRes.pts) || 0),
+                                distancia: Number.isFinite(miRes.distancia) ? miRes.distancia : (Number(miRes.dist) || 0)
                             }
                         });
                     } catch (_) {}
@@ -2437,13 +2480,18 @@ function iniciarCuentaRegresivaVersus() {
 // Procesa el click de confirmación local en el modo Versus
 async function confirmarArriesgoLocalVersus() {
     try {
+        const btn = document.getElementById('game-action-btn');
+        if (miGuessConfirmado || (btn && btn.getAttribute('data-estado') === 'procesando')) return;
+        const rondaSnapshot = guessrRondaActual;
+
         if (guessrTimerIndividualInterval) { clearInterval(guessrTimerIndividualInterval); guessrTimerIndividualInterval = null; }
         if (versusTimerInterval) { clearInterval(versusTimerInterval); versusTimerInterval = null; }
-        if (botAntesTimer) clearTimeout(botAntesTimer);
+        if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
 
-        const btn = document.getElementById('game-action-btn');
-        btn.setAttribute('data-estado', 'procesando');
-        btn.disabled = true;
+        if (btn) {
+            btn.setAttribute('data-estado', 'procesando');
+            btn.disabled = true;
+        }
 
         if (!guessrSelectedLatLng) {
             guessrSelectedLatLng = { lat: 0, lng: 0 };
@@ -2457,11 +2505,12 @@ async function confirmarArriesgoLocalVersus() {
         const nombreEstadio = bscarPropiedad(guessrEstadioCorrecto, 'Estadio');
         const latUsuario = guessrSelectedLatLng.lat;
         const lngUsuario = guessrSelectedLatLng.lng;
+        const esTimeoutCero = (latUsuario === 0 && lngUsuario === 0);
 
         // 🛡️ Validación en servidor por sesión verificada (con fallback retrocompatible a calcular_puntaje_tiro)
         if (supabaseClient) {
             try {
-                let resCalculo = await _sg2Sesion.registrarTiro(guessrRondaActual, latUsuario, lngUsuario);
+                let resCalculo = await _sg2Sesion.registrarTiro(rondaSnapshot, latUsuario, lngUsuario);
                 let error = null;
                 if (!resCalculo) {
                     const rpcRes = await supabaseClient.rpc('calcular_puntaje_tiro', {
@@ -2482,26 +2531,39 @@ async function confirmarArriesgoLocalVersus() {
 
                 if (rpcValido) {
                     dist = rpcDist;
-                    pts = Math.max(0, Math.min(5000, Number(resCalculo.puntos) || 0));
+                    pts = esTimeoutCero ? 0 : Math.max(0, Math.min(5000, Number(resCalculo.puntos) || 0));
                     if (Number.isFinite(rpcLat) && Number.isFinite(rpcLng) && !(rpcLat === 0 && rpcLng === 0)) {
                         tLat = rpcLat;
                         tLng = rpcLng;
                     }
                 } else {
                     dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
-                    pts = isNaN(dist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
+                    pts = (esTimeoutCero || isNaN(dist)) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
                 }
             } catch (e) {
                 dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
-                pts = isNaN(dist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
+                pts = (esTimeoutCero || isNaN(dist)) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
             }
         } else {
             dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
-            pts = isNaN(dist) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
+            pts = (esTimeoutCero || isNaN(dist)) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
         }
 
-        // Guardamos el cálculo exacto de esta ronda para que ambos jugadores vean el MISMO puntaje sin desincronización
-        window._sg2MiResultadoRondaVersus = { ronda: guessrRondaActual, dist, pts, tLat, tLng };
+        // 🛡️ Si la partida se cerró o abandonó mientras esperábamos la respuesta RPC, abortamos limpio
+        if (!esModoVersus || !versusPartidaEnCurso || rondaSnapshot !== guessrRondaActual) return;
+
+        // Guardamos el cálculo exacto con TODAS las claves (compatibles con reconexión Realtime y resultado mutuo)
+        window._sg2MiResultadoRondaVersus = {
+            ronda: rondaSnapshot,
+            lat: latUsuario,
+            lng: lngUsuario,
+            puntos: pts,
+            distancia: dist,
+            dist,
+            pts,
+            tLat,
+            tLng
+        };
         miGuessConfirmado = true;
 
         if (!esModoBot && versusChannel) {
@@ -2510,9 +2572,9 @@ async function confirmarArriesgoLocalVersus() {
                 event: 'rival_voto',
                 payload: {
                     id: obtenerIdRedVersus(),
-                    ronda: guessrRondaActual,
-                    lat: guessrSelectedLatLng.lat,
-                    lng: guessrSelectedLatLng.lng,
+                    ronda: rondaSnapshot,
+                    lat: latUsuario,
+                    lng: lngUsuario,
                     puntos: pts,
                     distancia: dist
                 }
@@ -2522,19 +2584,24 @@ async function confirmarArriesgoLocalVersus() {
         if (rivalGuessConfirmado) {
             mostrarResultadosMutuosVersus();
         } else {
-            btn.innerHTML = `<i class="ph-bold ph-hourglass-medium animate-spin"></i> Esperando al rival...`;
-            btn.style.background = "linear-gradient(145deg, rgba(16, 28, 50, 0.92) 0%, rgba(8, 14, 26, 0.98) 100%)";
-            btn.style.color = "#bfdbfe";
-            btn.style.border = "1.5px solid rgba(41, 121, 255, 0.45)";
-            btn.style.borderTop = "1.5px solid rgba(147, 197, 253, 0.7)";
-            btn.style.boxShadow = "0 4px 14px rgba(0, 0, 0, 0.4), 0 0 12px rgba(41, 121, 255, 0.3)";
+            if (btn) {
+                btn.innerHTML = `<i class="ph-bold ph-hourglass-medium animate-spin"></i> Esperando al rival...`;
+                btn.style.background = "linear-gradient(145deg, rgba(16, 28, 50, 0.92) 0%, rgba(8, 14, 26, 0.98) 100%)";
+                btn.style.color = "#bfdbfe";
+                btn.style.border = "1.5px solid rgba(41, 121, 255, 0.45)";
+                btn.style.borderTop = "1.5px solid rgba(147, 197, 253, 0.7)";
+                btn.style.boxShadow = "0 4px 14px rgba(0, 0, 0, 0.4), 0 0 12px rgba(41, 121, 255, 0.3)";
+            }
             
             iniciarRelojEsperaRivalVersus();
 
             if (esModoBot) {
-                setTimeout(() => {
+                if (botAntesTimer) clearTimeout(botAntesTimer);
+                botAntesTimer = setTimeout(() => {
+                    botAntesTimer = null;
+                    if (!esModoVersus || !esModoBot || !versusPartidaEnCurso || rondaSnapshot !== guessrRondaActual) return;
                     ejecutarVotoBotDinamico();
-                }, 8000 + Math.random() * 7000);
+                }, 4000 + Math.random() * 5500);
             }
         }
     } catch (error) {
@@ -2838,7 +2905,7 @@ function solicitarSiguienteRondaVersus() {
             versusChannel.send({
                 type: 'broadcast',
                 event: 'forzar_siguiente_ronda',
-                payload: {}
+                payload: { ronda: guessrRondaActual }
             });
         }
         ejecutarPasoDeRondaVersus();
@@ -2847,7 +2914,7 @@ function solicitarSiguienteRondaVersus() {
             versusChannel.send({
                 type: 'broadcast',
                 event: 'rival_listo_siguiente',
-                payload: { listo: true }
+                payload: { listo: true, ronda: guessrRondaActual }
             });
         }
 
@@ -2969,6 +3036,7 @@ async function arrancarPartidoVersus() {
     miListoSiguiente = false;
     rivalListoSiguiente = false;
     resultadosRondaMostrados = false;
+    versusBufferVotosRival = {};
     if (versusTimerInterval) clearInterval(versusTimerInterval);
     if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
 
@@ -2984,17 +3052,23 @@ async function arrancarPartidoVersus() {
 // LÓGICA DEL RETO DIARIO (TIPO WORDLE)
 // ==========================================
 function obtenerEstadiosRetoDiario() {
-    // 1. Filtramos los estadios que tienen video y coordenadas válidas
+    // 1. Filtramos y deduplicamos por nombre de estadio para que jamás se repitan sedes compartidas
     const poolBase = (typeof catalogoGlobal !== 'undefined' && catalogoGlobal.length > 0) ? catalogoGlobal : (typeof estadiosCargados !== 'undefined' ? estadiosCargados : []);
+    const vistosDiario = new Set();
     let pool = poolBase.filter(f => {
         const l = String(bscarPropiedad(f, 'Link del Video')).trim();
-        return (l.includes('youtube') || l.includes('youtu.be')) && 
-               String(bscarPropiedad(f, 'Latitud')).trim() !== '' && 
+        const nom = String(bscarPropiedad(f, 'Estadio') || '').trim();
+        const clave = nom.toLowerCase();
+        if (!nom || vistosDiario.has(clave)) return false;
+        const ok = (l.includes('youtube') || l.includes('youtu.be')) &&
+               String(bscarPropiedad(f, 'Latitud')).trim() !== '' &&
                String(bscarPropiedad(f, 'Longitud')).trim() !== '';
+        if (ok) vistosDiario.add(clave);
+        return ok;
     });
 
-    // 2. ORDEN CLAVE: Los ordenamos por nombre para que la base sea idéntica en todo el mundo
-    pool.sort((a, b) => String(bscarPropiedad(a, 'Estadio')).localeCompare(String(bscarPropiedad(b, 'Estadio'))));
+    // 2. ORDEN CANÓNICO con locale fijo ('es') para que usuarios en ES/EN/PT reciban exactamente los mismos 5 estadios
+    pool.sort((a, b) => String(bscarPropiedad(a, 'Estadio')).localeCompare(String(bscarPropiedad(b, 'Estadio')), 'es'));
 
     // 3. Creamos una "semilla" numérica basada en la fecha de hoy en horario Argentina (Ej: 20260625)
     const hoyArg = (typeof obtenerPartesFechaArgentina === 'function')
@@ -3048,18 +3122,22 @@ async function iniciarRetoDiario() {
         return;
     }
 
-    // 2. 🛡️ Verificación en la nube: bloquea si ya jugó hoy desde otro dispositivo (PC o celular)
-    // Se filtra por apodo (columna pública de `ranking`; `email` está protegido por permisos de columna en Supabase)
-    if (supabaseClient && miNick && miNick !== 'Invitado' && miNick !== 'Jugador') {
+    // 2. 🛡️ Verificación en la nube: solo consultamos si tiene apodo personalizado (evita colisiones por nombre de pila genérico como "Juan") y validamos igualdad exacta tras ilike
+    const nickPersonalizadoDiario = getPref('ev_custom_nick', '').trim();
+    if (supabaseClient && nickPersonalizadoDiario && nickPersonalizadoDiario !== 'Invitado' && nickPersonalizadoDiario !== 'Jugador') {
         try {
             const { data: yaJugoNube, error } = await supabaseClient
                 .from('ranking')
-                .select('id, puntaje')
+                .select('id, nombre, puntaje')
                 .eq('juego', 'diario_' + fechaHoy)
-                .ilike('nombre', miNick)
-                .limit(1);
+                .ilike('nombre', nickPersonalizadoDiario)
+                .limit(20);
 
-            if (!error && yaJugoNube && yaJugoNube.length > 0) {
+            const filaExactaDiario = (!error && Array.isArray(yaJugoNube))
+                ? yaJugoNube.find(r => (r.nombre || '').trim().toLowerCase() === nickPersonalizadoDiario.toLowerCase())
+                : null;
+
+            if (filaExactaDiario) {
                 // Guarda la marca local para que la próxima ni siquiera tenga que consultar a internet
                 localStorage.setItem(storageKey, fechaHoy);
                 const resKey = 'ev_reto_diario_res_' + idUsuario;
@@ -3068,7 +3146,7 @@ async function iniciarRetoDiario() {
                     if (!prevRes || prevRes.fecha !== fechaHoy) {
                         localStorage.setItem(resKey, JSON.stringify({
                             fecha: fechaHoy,
-                            total: Number(yaJugoNube[0].puntaje) || 0,
+                            total: Number(filaExactaDiario.puntaje) || 0,
                             rondas: []
                         }));
                     }
@@ -3084,9 +3162,12 @@ async function iniciarRetoDiario() {
         }
     }
 
-    // Configuramos el juego
+    // Configuramos el juego (reseteamos dificultad a 'medio' para que jamás pise maxScore_dificil / Leyenda)
     esModoVersus = false; 
     esModoBot = false;
+    esModoDesafioAsincronico = false;
+    desafioEsRival = false;
+    guessrDificultad = 'medio';
     esModoDiario = true; // 🔥 ACTIVAMOS EL RETO
     
     // Obtenemos los 5 estadios bloqueados de hoy
@@ -3262,13 +3343,27 @@ window.seleccionarDificultadGuessr = function(diff, btn) {
 // MOTOR DEL GUESSR ADAPTADO (Y CON EL TYPO TOTALMENTE REPARADO)
 function lanzarRondaGuessr(){
 window._sg2SoloAdvancing = false;
-if (!esModoVersus) {
-    if (typeof resetearEscudoAntiPestanaSolo === 'function') {
-        resetearEscudoAntiPestanaSolo(guessrRondaActual > 1);
+    if (esModoVersus) {
+        if (versusBufferVotosRival && versusBufferVotosRival[guessrRondaActual]) {
+            const votoPendiente = versusBufferVotosRival[guessrRondaActual];
+            delete versusBufferVotosRival[guessrRondaActual];
+            rivalGuessConfirmado = true;
+            rivalDataRonda = votoPendiente;
+            setTimeout(() => {
+                if (esModoVersus && versusPartidaEnCurso && !miGuessConfirmado && rivalGuessConfirmado && !resultadosRondaMostrados) {
+                    showToast("⚠️ ¡Tu rival ya arriesgó! Tenés 15 segundos para confirmar tu pin.", "ph-timer", "danger");
+                    iniciarCuentaRegresivaVersus();
+                }
+            }, 450);
+        }
     }
-    guessrSoloPartidaEnCurso = true;
-    guessrSoloRondaConfirmada = false;
-}
+    if (!esModoVersus) {
+        if (typeof resetearEscudoAntiPestanaSolo === 'function') {
+            resetearEscudoAntiPestanaSolo(guessrRondaActual > 1);
+        }
+        guessrSoloPartidaEnCurso = true;
+        guessrSoloRondaConfirmada = false;
+    }
 const idPartida = getUserId();
 localStorage.setItem('ev_primera_partida_iniciada_' + idPartida, 'true');
 localStorage.setItem('ev_primera_partida_iniciada_global', 'true');
@@ -3631,25 +3726,29 @@ if (supabaseClient) {
             Number.isFinite(rpcDist) && rpcDist >= 0 && rpcDist < 25000 &&
             !(rpcLat === 0 && rpcLng === 0);
 
+        const esTimeoutCeroSolo = (latUsuario === 0 && lngUsuario === 0);
         if (rpcValido) {
             dist = rpcDist;
-            pts = Math.max(0, Math.min(5000, Number(resCalculo.puntos) || 0));
+            pts = esTimeoutCeroSolo ? 0 : Math.max(0, Math.min(5000, Number(resCalculo.puntos) || 0));
             if (Number.isFinite(rpcLat) && Number.isFinite(rpcLng) && !(rpcLat === 0 && rpcLng === 0)) {
                 tLat = rpcLat;
                 tLng = rpcLng;
             }
         } else {
             dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
-            pts = isNaN(dist)?0:Math.max(0,Math.round(5000*Math.pow(Math.E,-dist/1200)));
+            pts = (esTimeoutCeroSolo || isNaN(dist)) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
         }
     } catch (e) {
         dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
-        pts = isNaN(dist)?0:Math.max(0,Math.round(5000*Math.pow(Math.E,-dist/1200)));
+        pts = ((latUsuario === 0 && lngUsuario === 0) || isNaN(dist)) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
     }
 } else {
     dist = calcularDistanciaHaversine(latUsuario, lngUsuario, tLat, tLng);
-    pts = isNaN(dist)?0:Math.max(0,Math.round(5000*Math.pow(Math.E,-dist/1200)));
+    pts = ((latUsuario === 0 && lngUsuario === 0) || isNaN(dist)) ? 0 : Math.max(0, Math.round(5000 * Math.pow(Math.E, -dist / 1200)));
 }
+
+// 🛡️ Si el usuario cerró el modal mientras el RPC estaba en vuelo, abortamos limpio sin crashear sobre guessrMapInstance null
+if (!guessrSoloPartidaEnCurso || !guessrMapInstance) return;
 
 guessrPuntosTotales += pts;
 const rondaDataObj = {
@@ -4117,6 +4216,7 @@ async function finalizarJuegoGuessr(){
     const u = obtenerUsuarioLogueado();
     const nickAntesAuto = getPref('ev_custom_nick', '').trim();
     const nombreParaGuardar = asegurarNickJugadorRegistrable();
+    window._evUltimoNickGuardado = nombreParaGuardar;
     if (!nickAntesAuto && getPref('ev_custom_nick', '').trim()) {
         guardarStats();
     }
@@ -4126,6 +4226,8 @@ async function finalizarJuegoGuessr(){
         const modoJuegoFinal = pendingScoreType;
         const ligaAmigos = localStorage.getItem('ev_codigo_liga_amigos') || '';
         const puntosSnapshot = guessrPuntosTotales;
+        pendingScore = null;
+        pendingScoreType = null;
         window._evGuardadoPuntajePromesa = (async () => {
             const resFin = await _sg2Sesion.finalizar(
                 nombreParaGuardar,
@@ -4153,6 +4255,8 @@ async function finalizarJuegoGuessr(){
             return resFin;
         })();
     } else {
+        pendingScore = null;
+        pendingScoreType = null;
         _sg2Sesion.reset();
         window._evGuardadoPuntajePromesa = null;
         console.warn(`🛡️ Auto-guardado omitido para sesión bot/grabador: ${nombreParaGuardar} (${guessrPuntosTotales} pts)`);
@@ -4297,7 +4401,8 @@ function guardarScoreGuessr(btn){
     guardarScorePendiente(btn);
 }
 window.cambiarApodoDesdePantallaFinal = async function() {
-    const apodoActual = getPref('ev_custom_nick', '') || 'Invitado';
+    const uCamb = obtenerUsuarioLogueado();
+    const apodoActual = getPref('ev_custom_nick', '').trim() || (window._evUltimoNickGuardado || (uCamb && uCamb.name ? uCamb.name.split(' ')[0] : 'Invitado'));
     const trP = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
     let nuevo = prompt(trP("Ingresá tu apodo para el ranking:"), apodoActual);
     if (nuevo === null) return;
@@ -5131,9 +5236,21 @@ async function manejarAbandonoRival(motivo = null) {
     if (!versusPartidaEnCurso || partidaYaFinalizada) return;
     versusPartidaEnCurso = false; // Cerramos la puerta al instante
     if (typeof resetearEscudoAntiPestanaVersus === 'function') resetearEscudoAntiPestanaVersus();
-
-    if (versusTimerInterval) clearInterval(versusTimerInterval);
-    if (handshakeInterval) clearInterval(handshakeInterval);
+    if (typeof limpiarTimersSalaPrivadaYVersus === 'function') limpiarTimersSalaPrivadaYVersus();
+    if (versusTimerInterval) { clearInterval(versusTimerInterval); versusTimerInterval = null; }
+    if (guessrTimerIndividualInterval) { clearInterval(guessrTimerIndividualInterval); guessrTimerIndividualInterval = null; }
+    if (versusCountdownInterval) { clearInterval(versusCountdownInterval); versusCountdownInterval = null; }
+    if (handshakeInterval) { clearInterval(handshakeInterval); handshakeInterval = null; }
+    if (botAntesTimer) { clearTimeout(botAntesTimer); botAntesTimer = null; }
+    if (botSiguienteTimer) { clearTimeout(botSiguienteTimer); botSiguienteTimer = null; }
+    if (typeof _sg2Sesion !== 'undefined' && _sg2Sesion && typeof _sg2Sesion.reset === 'function') _sg2Sesion.reset();
+    resultadosRondaMostrados = false;
+    versusBufferVotosRival = {};
+    if (versusChannel) {
+        const canalFin = versusChannel;
+        versusChannel = null;
+        try { if (supabaseClient) supabaseClient.removeChannel(canalFin); } catch (_) {}
+    }
     
     showToast("🏆 ¡Victoria por abandono! Tu oponente se retiró de la cancha.", "ph-trophy", "success");
     
@@ -5477,20 +5594,22 @@ async function unirseALigaPorLink(nombreLigaRaw) {
 // Si un jugador cierra la pestaña o el navegador de prepo, gatilla el abandono al rival activo antes de destruir el socket
 window.addEventListener('beforeunload', () => {
     if (esModoVersus) {
-        if (versusChannel) {
-            versusChannel.send({
-                type: 'broadcast',
-                event: 'rival_abandono',
-                payload: {}
-            });
-            // 🛡️ CIERRE REGLEMENTARIO INSTANTÁNEO
-            supabaseClient.removeChannel(versusChannel);
-        }
+        try {
+            if (versusChannel) {
+                versusChannel.send({
+                    type: 'broadcast',
+                    event: 'rival_abandono',
+                    payload: {}
+                });
+                // 🛡️ CIERRE REGLEMENTARIO INSTANTÁNEO
+                if (supabaseClient) supabaseClient.removeChannel(versusChannel);
+            }
 
-        // 👇 ESCUDO ANTI-ZOMBIES: Si cierra la pestaña del navegador mientras está buscando rival
-        if (versusPartidaId && !versusPartidaEnCurso && !versusPartidaId.startsWith('PRIV_')) {
-            supabaseClient.from('partidas').update({ estado: 'cancelada' }).eq('id', versusPartidaId).then();
-        }
+            // 👇 ESCUDO ANTI-ZOMBIES: Si cierra la pestaña del navegador mientras está buscando rival
+            if (supabaseClient && versusPartidaId && !versusPartidaEnCurso && !String(versusPartidaId).startsWith('PRIV_')) {
+                supabaseClient.from('partidas').update({ estado: 'cancelada' }).eq('id', versusPartidaId).then();
+            }
+        } catch (_) {}
     }
 });
 
@@ -5879,8 +5998,9 @@ document.addEventListener("visibilitychange", () => {
 
         // Si estábamos en el lobby esperando rival y el WebSocket se durmió al salir a otra app
         if (esModoVersus && !esModoBot && !versusPartidaEnCurso && versusPartidaId) {
-            console.log("[1v1] 🔄 Despertando y restableciendo conexión WebSocket...");
-            conectarRealtimeVersus();
+            if (typeof verificarReconexionSalaPrivada === 'function') {
+                verificarReconexionSalaPrivada();
+            }
         }
         return;
     }
@@ -6826,23 +6946,57 @@ window.ejecutarDesafioAmigoDirecto = function(nombreRival, diff) {
     const idSala = Math.random().toString(36).substring(2, 8).toUpperCase();
     versusPartidaId = 'PRIV_' + idSala;
     versusEstadios = misEstadiosAleatorios.map(e => bscarPropiedad(e, 'Estadio'));
+    versusEstadiosMeta = construirEstadiosMetaCompacta(misEstadiosAleatorios);
+    versusBufferVotosRival = {};
     versusLigaOrigen = nombreLigaActivaCache;
 
     versusRol = 'jugador_1';
     esModoVersus = true;
     esModoBot = false;
+    esModoDiario = false;
+    esModoDesafioAsincronico = false;
+    desafioEsRival = false;
     versusPartidaEnCurso = false;
 
-    if (!ligaAmigosChannel) {
-        conectarPresenciaLiga(nombreLigaActivaCache, miNombreRanking);
-    }
+    const cuentaHostId = (typeof obtenerIdNube === 'function') ? obtenerIdNube() : '';
+    const localHostId = (typeof getUserId === 'function') ? getUserId() : '';
+    guardarEstadoSalaPrivada(versusPartidaId, {
+        tipo: 'sala_privada_vivo',
+        estado: 'esperando',
+        creado_en: Date.now(),
+        host_peer_id: obtenerIdRedVersus(),
+        host_cuenta_id: cuentaHostId,
+        host_local_id: localHostId,
+        host_nombre: miNombreRanking,
+        dificultad: diff,
+        estadios: versusEstadios,
+        estadios_meta: versusEstadiosMeta
+    });
 
-    if (ligaAmigosChannel) {
-        ligaAmigosChannel.send({
-            type: 'broadcast',
-            event: 'reto_directo',
-            payload: { de: miNombreRanking, para: nombreRival, salaId: versusPartidaId, dificultad: diff }
-        });
+    const emitirReto = () => {
+        if (!ligaAmigosChannel) return;
+        try {
+            ligaAmigosChannel.send({
+                type: 'broadcast',
+                event: 'reto_directo',
+                payload: { de: miNombreRanking, para: nombreRival, salaId: versusPartidaId, dificultad: diff }
+            });
+        } catch (_) {}
+        // Limpiar el canal temporal de presencia si el modal de la liga está cerrado
+        setTimeout(() => {
+            const modalLiga = document.getElementById('liga-amigos-modal');
+            const ligaCerrada = !modalLiga || modalLiga.style.display === 'none';
+            if (ligaCerrada && ligaAmigosChannel && supabaseClient) {
+                try { supabaseClient.removeChannel(ligaAmigosChannel); } catch (_) {}
+                ligaAmigosChannel = null;
+            }
+        }, 650);
+    };
+
+    if (ligaAmigosChannel && (!ligaAmigosChannel.state || ligaAmigosChannel.state === 'joined')) {
+        emitirReto();
+    } else {
+        conectarPresenciaLiga(nombreLigaActivaCache, miNombreRanking, emitirReto);
     }
 
     abrirLobbyEspera();
@@ -6969,20 +7123,22 @@ async function abrirModalLigaAmigosPrivada() {
 // 📡 Crea y suscribe el canal de presencia + desafíos de la liga activa.
 // Mientras este canal esté vivo: (a) sabemos quién está mirando la liga ahora mismo,
 // y (b) podemos recibir/emitir desafíos directos ('reto_directo').
-function conectarPresenciaLiga(nombreLiga, miNombre) {
+function conectarPresenciaLiga(nombreLiga, miNombre, onSubscribed = null) {
     // Si ya había un canal abierto de una sesión anterior del modal, lo tiramos primero
     if (ligaAmigosChannel) {
         supabaseClient.removeChannel(ligaAmigosChannel);
         ligaAmigosChannel = null;
     }
 
-    ligaAmigosChannel = supabaseClient.channel(`liga_${nombreLiga}`, {
+    const canalLiga = supabaseClient.channel(`liga_${nombreLiga}`, {
         config: { presence: { key: miNombre } }
     });
+    ligaAmigosChannel = canalLiga;
 
-    ligaAmigosChannel
+    canalLiga
         .on('presence', { event: 'sync' }, () => {
-            const estado = ligaAmigosChannel.presenceState();
+            if (canalLiga !== ligaAmigosChannel) return;
+            const estado = canalLiga.presenceState();
             usuariosOnlineLiga = Object.keys(estado);
             // Repintamos con el cache de la pestaña que esté activa ahora mismo (sin volver a pegarle a la base de datos)
             const listaActual = vistaLigaActual === 'once'
@@ -6992,7 +7148,7 @@ function conectarPresenciaLiga(nombreLiga, miNombre) {
         })
         .on('broadcast', { event: 'reto_directo' }, (response) => {
             const data = response.payload || response;
-            if (!data || data.para !== miNombre) return; // El desafío no es para mí, lo ignoro
+            if (!data || String(data.para || '').trim().toLowerCase() !== String(miNombre || '').trim().toLowerCase()) return;
 
             if (esModoVersus) return; // Ya estoy jugando otra partida, no puedo aceptar ahora
 
@@ -7006,7 +7162,10 @@ function conectarPresenciaLiga(nombreLiga, miNombre) {
         })
         .subscribe((status) => {
             if (status === 'SUBSCRIBED') {
-                ligaAmigosChannel.track({ online_at: new Date().toISOString() });
+                canalLiga.track({ online_at: new Date().toISOString() });
+                if (typeof onSubscribed === 'function') {
+                    try { onSubscribed(); } catch (_) {}
+                }
             }
         });
 }
