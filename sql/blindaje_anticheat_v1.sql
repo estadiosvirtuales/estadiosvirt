@@ -568,7 +568,14 @@ BEGIN
     v_xp := GREATEST(0, COALESCE(NEW.experiencia, 0)::bigint);
 
     IF TG_OP = 'INSERT' THEN
-        -- Ninguna cuenta nueva arranca con 200k XP; tope holgado de 50k para 1ra partida offline + premios
+        -- CRÍTICO (PostgreSQL UPSERT): en `INSERT ... ON CONFLICT DO UPDATE`,
+        -- BEFORE INSERT corre ANTES del conflicto y pasa NEW como EXCLUDED al UPDATE.
+        -- Si el usuario YA existe, dejamos pasar sin recortar para que BEFORE UPDATE valide contra OLD.
+        IF EXISTS (SELECT 1 FROM public.perfiles WHERE id_usuario = NEW.id_usuario) THEN
+            RETURN NEW;
+        END IF;
+
+        -- Solo cuentas genuinamente NUEVAS: tope holgado de 50k para 1ra partida offline + premios
         v_xp := LEAST(v_xp, 50000);
         v_m_ts := v_now_epoch;
         v_m_xp := v_xp;
@@ -609,7 +616,10 @@ BEGIN
         END IF;
 
         v_delta_xp := v_xp - v_old_xp;
-        IF v_delta_xp > 0 THEN
+        IF v_delta_xp <= 0 THEN
+            -- Protección monotónica: ningún dispositivo viejo ni error puede bajar el XP ya guardado
+            v_xp := v_old_xp;
+        ELSE
             -- Un salto único > 65k es inyección directa; ráfagas menores quedan acotadas por ambas ventanas
             IF v_delta_xp > 65000 THEN
                 v_delta_ok := 0;
@@ -631,9 +641,9 @@ BEGIN
     IF NEW.datos_juego IS NOT NULL AND jsonb_typeof(NEW.datos_juego) = 'object' THEN
         v_dj := NEW.datos_juego;
 
-        -- Impedir inflar `datos_juego.xpTotal` por encima de la experiencia validada
+        -- Impedir inflar `datos_juego.xpTotal` por encima de la experiencia validada y sincronizar si se preservó v_old_xp
         IF jsonb_typeof(v_dj -> 'xpTotal') = 'number' THEN
-            IF ((v_dj ->> 'xpTotal')::numeric) > v_xp OR ((v_dj ->> 'xpTotal')::numeric) < 0 THEN
+            IF ((v_dj ->> 'xpTotal')::numeric) <> v_xp THEN
                 v_dj := jsonb_set(v_dj, '{xpTotal}', to_jsonb(v_xp), true);
             END IF;
         END IF;
