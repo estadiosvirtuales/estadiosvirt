@@ -425,31 +425,32 @@
       text-overflow: ellipsis !important;
     }
 
-    /* --- 6. STADIUMGUESSR 1v1 Y SOLO: VIDEO ENCUADRADO + EMOJIS FUERA DEL VIDEO --- */
+    /* --- 6. STADIUMGUESSR 1v1 Y SOLO: VIDEO FULLSCREEN NATIVO + EMOJIS DEBAJO DEL VIDEO --- */
+    /* Importante: NO achicar #modal-video-container para que el iframe de YouTube
+       conserve su 100% de altura nativo (sin encogerse ni bajar .yt-title-mask al medio). */
     #modal-card.stadium-guessr-layout {
       height: 100dvh !important;
       max-height: 100dvh !important;
-      background: #050a12 !important;
       overflow: hidden !important;
     }
 
     #video-modal .close-btn {
-      top: calc(10px + var(--ios-sat)) !important;
+      top: max(10px, var(--ios-sat)) !important;
     }
 
     #game-ui.versus-active .versus-center-hud {
-      top: calc(10px + var(--ios-sat)) !important;
+      top: max(10px, var(--ios-sat)) !important;
     }
 
     #modal-card.stadium-guessr-layout #guessr-solo-dock {
-      top: calc(10px + var(--ios-sat)) !important;
+      top: max(10px, var(--ios-sat)) !important;
     }
 
-    /* Altura de mapa adaptada a dvh real + safe-area inferior */
+    /* Mapa compacto en dvh real: libera la franja negra inferior bajo el video 16:9 */
     #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box {
-      bottom: calc(8px + var(--ios-sab)) !important;
-      height: clamp(148px, 24dvh, 172px) !important;
-      min-height: 148px !important;
+      bottom: max(6px, var(--ios-sab)) !important;
+      height: clamp(138px, 22dvh, 166px) !important;
+      min-height: 138px !important;
     }
 
     #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.expanded,
@@ -457,58 +458,31 @@
       height: 52dvh !important;
     }
 
-    /* Barra de emojis 1v1 flotando siempre limpia justo encima del mapa (NUNCA dentro del video) */
+    /* Barra de emojis 1v1 pegada al mapa, siempre debajo del borde inferior del video 16:9 */
     #game-ui.versus-active #taunts-container.taunts-dock {
-      bottom: calc(clamp(148px, 24dvh, 172px) + 16px + var(--ios-sab)) !important;
-      padding: 4px 7px !important;
+      bottom: calc(clamp(138px, 22dvh, 166px) + max(6px, var(--ios-sab)) + 6px) !important;
+      padding: 3px 6px !important;
       gap: 4px !important;
+      border-radius: 10px !important;
     }
 
     #game-ui.versus-active.sg2-map-expanded #taunts-container.taunts-dock {
-      bottom: calc(52dvh + 16px + var(--ios-sab)) !important;
+      bottom: calc(52dvh + max(6px, var(--ios-sab)) + 8px) !important;
     }
 
     #game-ui.versus-active #taunts-container.taunts-dock .taunt-btn {
-      width: 28px !important;
-      height: 28px !important;
-      min-height: 28px !important;
-      font-size: 0.94rem !important;
+      width: 26px !important;
+      height: 26px !important;
+      min-height: 26px !important;
+      font-size: 0.90rem !important;
     }
 
     .sg2-emote-toast {
-      bottom: calc(clamp(148px, 24dvh, 172px) + 16px + var(--ios-sab)) !important;
+      bottom: calc(clamp(138px, 22dvh, 166px) + max(6px, var(--ios-sab)) + 6px) !important;
     }
 
     #modal-card.sg2-map-expanded .sg2-emote-toast {
-      bottom: calc(52dvh + 16px + var(--ios-sab)) !important;
-    }
-
-    /* Encuadre del contenedor de video 1v1 entre marcador superior y barra de emojis */
-    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved):not(.resultado-final-layout):has(#game-ui.versus-active) #modal-video-container {
-      position: absolute !important;
-      top: calc(134px + var(--ios-sat)) !important;
-      bottom: calc(clamp(148px, 24dvh, 172px) + 54px + var(--ios-sab)) !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
-      height: auto !important;
-      background: #050a12 !important;
-    }
-
-    /* Encuadre del video en Solo / Reto Diario por encima del mapa */
-    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved):not(.resultado-final-layout):not(:has(#game-ui.versus-active)) #modal-video-container {
-      position: absolute !important;
-      top: calc(58px + var(--ios-sat)) !important;
-      bottom: calc(clamp(148px, 24dvh, 172px) + 18px + var(--ios-sab)) !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
-      height: auto !important;
-      background: #050a12 !important;
-    }
-
-    #modal-card.stadium-guessr-layout #modal-video-container .yt-title-mask {
-      height: 36px !important;
+      bottom: calc(52dvh + max(6px, var(--ios-sab)) + 8px) !important;
     }
 
     /* --- 7. PULIDO ADICIONAL EN ANCHOS COMPACTOS DE iPHONE (PIZARRA / PERFIL) --- */
