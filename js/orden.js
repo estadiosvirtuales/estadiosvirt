@@ -952,9 +952,15 @@ function procesarResultadoOrden() {
         const ahoraMs = Date.now();
         const cooldownOk = (ahoraMs - _orderUltimoXpTs) >= 6000;
         userStats['partidas_capacidad'] = (userStats['partidas_capacidad'] || 0) + 1;
-        if (cooldownOk) {
+        // 🛡️ Anti-farm suave en Ordenar: 15 partidas diarias con 100% XP, luego 20% XP (el récord al ranking siempre cuenta normal)
+        const hoyOrdenArg = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
+        const keyOrdenDia = 'ev_orden_xp_dia_' + idUsuario + '_' + hoyOrdenArg;
+        const jugadasHoyOrden = parseInt(localStorage.getItem(keyOrdenDia) || '0', 10) || 0;
+        localStorage.setItem(keyOrdenDia, String(jugadasHoyOrden + 1));
+        const xpOrdenFinal = jugadasHoyOrden < 15 ? orderPuntosGanados : Math.round(orderPuntosGanados * 0.20);
+        if (cooldownOk && xpOrdenFinal > 0) {
             _orderUltimoXpTs = ahoraMs;
-            if (typeof agregarXP === 'function') agregarXP(orderPuntosGanados);
+            if (typeof agregarXP === 'function') agregarXP(xpOrdenFinal);
             else if (typeof guardarStats === 'function') guardarStats();
         } else if (typeof guardarStats === 'function') {
             guardarStats();

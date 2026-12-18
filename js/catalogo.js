@@ -503,14 +503,16 @@ window.obtenerFondoClub = obtenerFondoClub;
 // VOTACIÓN Y CALIFICACIONES DE ESTADIOS
 // ========================================================
 function guardarVotoLocal(estadio, p) {
-    const v = JSON.parse(localStorage.getItem('ev_votos_locales') || '{}');
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem('ev_votos_locales') || '{}') || {}; } catch (_) { v = {}; }
     v[estadio] = p;
     localStorage.setItem('ev_votos_locales', JSON.stringify(v));
 }
 window.guardarVotoLocal = guardarVotoLocal;
 
 function obtenerVotoLocal(estadio) {
-    const v = JSON.parse(localStorage.getItem('ev_votos_locales') || '{}');
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem('ev_votos_locales') || '{}') || {}; } catch (_) { v = {}; }
     return v[estadio] || 0;
 }
 window.obtenerVotoLocal = obtenerVotoLocal;
@@ -518,21 +520,27 @@ window.obtenerVotoLocal = obtenerVotoLocal;
 async function registrarVoto(event, estadio, club, puntuacion) {
     if (event) event.stopPropagation();
 
-    // 🛡️ REGLA: Cada usuario puede votar UNA SOLA VEZ por cada estadio
+    // 🛡️ REGLA: Cada usuario puede votar UNA SOLA VEZ por cada estadio (chequeo local + nube)
     const votoPrevio = obtenerVotoLocal(estadio);
-    if (votoPrevio > 0) {
+    const yaVotoEnNube = (typeof userStats !== 'undefined' && userStats && userStats.votosEstadios &&
+        ((userStats.votosEstadios instanceof Set && userStats.votosEstadios.has(estadio)) ||
+         (Array.isArray(userStats.votosEstadios) && userStats.votosEstadios.includes(estadio))));
+    if (votoPrevio > 0 || yaVotoEnNube) {
         if (typeof showToast === 'function') {
-            showToast(`Ya calificaste este estadio anteriormente con ${votoPrevio}★`, "ph-check-circle", "info");
+            const txtVoto = votoPrevio > 0 ? `Ya calificaste este estadio anteriormente con ${votoPrevio}★` : `Ya calificaste este estadio anteriormente`;
+            showToast(txtVoto, "ph-check-circle", "info");
         }
         return;
     }
 
-    // Guardar voto localmente para bloquear votos repetidos
+    // Guardar voto localmente y en colección sincronizada en nube para bloquear farmeo al borrar caché o cambiar dispositivo
     guardarVotoLocal(estadio, puntuacion);
 
     if (typeof userStats !== 'undefined') {
         userStats.votosRealizados = (userStats.votosRealizados || 0) + 1;
-        if (typeof guardarStats === 'function') guardarStats();
+        if (!userStats.votosEstadios) userStats.votosEstadios = new Set();
+        else if (Array.isArray(userStats.votosEstadios)) userStats.votosEstadios = new Set(userStats.votosEstadios);
+        userStats.votosEstadios.add(estadio);
     }
 
     // Actualizar visualmente la barra continua de estrellas de inmediato
@@ -552,8 +560,8 @@ async function registrarVoto(event, estadio, club, puntuacion) {
     if (typeof supabaseClient !== 'undefined' && supabaseClient) {
         try {
             const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
-            const uid = (u && u.sub) ? u.sub : (typeof getUserId === 'function' ? getUserId() : null);
-            await supabaseClient
+            const uid = (u && (u.id || u.sub)) ? (u.id || u.sub) : (typeof obtenerIdNube === 'function' ? obtenerIdNube() : (typeof getUserId === 'function' ? getUserId() : null));
+            const { error } = await supabaseClient
                 .from('votos')
                 .insert([
                     { 
@@ -563,14 +571,20 @@ async function registrarVoto(event, estadio, club, puntuacion) {
                         user_id: uid
                     }
                 ]);
-            console.log(`Voto guardado en Supabase: ${estadio} -> ${puntuacion}★`);
+            if (error) {
+                console.warn("Aviso al mandar el voto a Supabase:", error.message);
+            } else {
+                console.log(`Voto guardado en Supabase: ${estadio} -> ${puntuacion}★`);
+            }
         } catch (err) {
             console.error("Error al mandar el voto a Supabase:", err);
         }
     }
 
     if (typeof showToast === 'function') showToast(`¡Calificaste ${estadio} con ${puntuacion}★! (+50 XP)`);
+    // Una sola escritura atómica (agregarXP ya llama a guardarStats)
     if (typeof agregarXP === 'function') agregarXP(50);
+    else if (typeof guardarStats === 'function') guardarStats();
 }
 window.registrarVoto = registrarVoto;
 
@@ -794,14 +808,18 @@ function toggleTriviaPopup(event, el) {
         g.classList.add('active');
         const bTrivia = g.querySelector('.b-trivia');
         if (bTrivia) bTrivia.scrollTop = 0;
+        // Solo otorgamos +10 XP la primera vez que descubre la trivia de ese estadio (cierra farmeo infinito)
         if (typeof userStats !== 'undefined') {
-            userStats.triviasVistas = (userStats.triviasVistas || 0) + 1;
-            const cardTitle = card?.querySelector('.card-title')?.textContent;
-            if (cardTitle && userStats.triviasDescubiertas) userStats.triviasDescubiertas.add(cardTitle);
-            if (typeof guardarStats === 'function') guardarStats();
+            const cardTitle = (card?.querySelector('.card-title')?.textContent || '').trim();
+            if (!userStats.triviasDescubiertas) userStats.triviasDescubiertas = new Set();
+            else if (Array.isArray(userStats.triviasDescubiertas)) userStats.triviasDescubiertas = new Set(userStats.triviasDescubiertas);
+            if (cardTitle && !userStats.triviasDescubiertas.has(cardTitle)) {
+                userStats.triviasDescubiertas.add(cardTitle);
+                userStats.triviasVistas = (userStats.triviasVistas || 0) + 1;
+                if (typeof agregarXP === 'function') agregarXP(10);
+                else if (typeof guardarStats === 'function') guardarStats();
+            }
         }
-        if (typeof gridXP === 'function') gridXP(10);
-        else if (typeof agregarXP === 'function') agregarXP(10);
     }
 }
 window.toggleTriviaPopup = toggleTriviaPopup;
@@ -869,14 +887,17 @@ function abrirModalTriviaMobile(el) {
     modal.style.display = 'flex';
     if (typeof reproducirSonido === 'function') reproducirSonido('click');
 
-    // Registrar stats y XP de trivia descubierta
+    // Registrar stats y XP solo la primera vez que descubre la trivia de este estadio
     if (typeof userStats !== 'undefined') {
-        userStats.triviasVistas = (userStats.triviasVistas || 0) + 1;
-        if (estadio && userStats.triviasDescubiertas) userStats.triviasDescubiertas.add(estadio);
-        if (typeof guardarStats === 'function') guardarStats();
+        if (!userStats.triviasDescubiertas) userStats.triviasDescubiertas = new Set();
+        else if (Array.isArray(userStats.triviasDescubiertas)) userStats.triviasDescubiertas = new Set(userStats.triviasDescubiertas);
+        if (estadio && !userStats.triviasDescubiertas.has(estadio)) {
+            userStats.triviasDescubiertas.add(estadio);
+            userStats.triviasVistas = (userStats.triviasVistas || 0) + 1;
+            if (typeof agregarXP === 'function') agregarXP(10);
+            else if (typeof guardarStats === 'function') guardarStats();
+        }
     }
-    if (typeof gridXP === 'function') gridXP(10);
-    else if (typeof agregarXP === 'function') agregarXP(10);
 }
 
 function cerrarModalTriviaMobile() {

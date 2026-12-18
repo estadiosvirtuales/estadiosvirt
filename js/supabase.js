@@ -106,6 +106,7 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
             onceFormacion: formacionSync,
             ligas5: [...(stats.ligas5 || [])],
             triviasDescubiertas: [...(stats.triviasDescubiertas || [])],
+            votosEstadios: [...(stats.votosEstadios || [])],
             ligasExploradas: [...(stats.ligasExploradas || [])],
             activeDates: Array.isArray(stats.activeDates) ? stats.activeDates : [],
             recompensasVistas: vistasUnificadas,
@@ -281,6 +282,7 @@ async function cargarProgresoDesdeSupabase() {
                     ordenSinFallar: anyBool('ordenSinFallar'),
                     ligas5: unionSet(prev.ligas5, dj.ligas5),
                     triviasDescubiertas: unionSet(prev.triviasDescubiertas, dj.triviasDescubiertas),
+                    votosEstadios: unionSet(prev.votosEstadios, dj.votosEstadios),
                     ligasExploradas: unionSet(prev.ligasExploradas, dj.ligasExploradas),
                     activeDates: unionArr(prev.activeDates, dj.activeDates),
                     premiosReclamados: unionArr(prev.premiosReclamados, dj.premiosReclamados),
@@ -359,6 +361,7 @@ async function cargarProgresoDesdeSupabase() {
                 ...userStats,
                 ligas5: [...(userStats.ligas5 || [])],
                 triviasDescubiertas: [...(userStats.triviasDescubiertas || [])],
+                votosEstadios: [...(userStats.votosEstadios || [])],
                 ligasExploradas: [...(userStats.ligasExploradas || [])]
             }));
 

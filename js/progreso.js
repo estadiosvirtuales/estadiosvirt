@@ -198,7 +198,7 @@ if (stored) {
 }
 if(parsedStats && typeof parsedStats === 'object'){userStats=parsedStats;}
 else{userStats={votosRealizados:0,triviasVistas:0,partidasJugadas:0,partidasVersus:0,partidasGanadas:0,maxScore:0,medallaLocalista:false,rachaActual:1,xpTotal:0,nivelActual:0,guessrPerfecto:false,guessrUnKm:false,ligas5:new Set(),triviasDescubiertas:new Set(),topRanking:false,ordenPerfecto:false,primeraVez:true,vuelosAleatorios:0,ligasExploradas:new Set(),scoreMayor20000:false,scoreMayor10000:false,votadoTodosEstilos:false,nickPersonalizado:false,sesionesTotal:0,rachaMaxima:0,ordenSinFallar:false,guessrSeguidas:0, activeDates: []};}
-['ligas5','triviasDescubiertas','ligasExploradas'].forEach(k=>{if(!userStats[k])userStats[k]=new Set();else if(Array.isArray(userStats[k]))userStats[k]=new Set(userStats[k]);else if(!(userStats[k] instanceof Set))userStats[k]=new Set();});
+['ligas5','triviasDescubiertas','votosEstadios','ligasExploradas'].forEach(k=>{if(!userStats[k])userStats[k]=new Set();else if(Array.isArray(userStats[k]))userStats[k]=new Set(userStats[k]);else if(!(userStats[k] instanceof Set))userStats[k]=new Set();});
 if(!userStats.activeDates) userStats.activeDates = [];
 if(userStats.xpTotal===undefined)userStats.xpTotal=0;
 if(userStats.maxScore>25000) userStats.maxScore = 25000; // 🛡️ Corrige récords inflados por el acumulador de XP previo
@@ -237,6 +237,7 @@ function guardarStats(){
         ...userStats,
         ligas5: [...(userStats.ligas5 || [])],
         triviasDescubiertas: [...(userStats.triviasDescubiertas || [])],
+        votosEstadios: [...(userStats.votosEstadios || [])],
         ligasExploradas: [...(userStats.ligasExploradas || [])]
     }; 
     localStorage.setItem('ev_user_stats_'+id, JSON.stringify(toSave));
@@ -515,20 +516,26 @@ window.cerrarModalPremio = function() {
         overlay.style.display = 'none';
     }
 
-    // 🛡️ Recién al confirmar el reclamo marcamos el premio como acreditado en local + nube
+    // 🛡️ Recién al confirmar el reclamo marcamos el premio como acreditado (y bloqueamos doble cobro en 2 pestañas)
+    let yaReclamadoAntes = false;
     if (premioActualEnPantalla && premioActualEnPantalla.premioKey) {
         const pk = premioActualEnPantalla.premioKey;
         const idUsuario = getUserId();
-        localStorage.setItem(`${pk}_${idUsuario}`, '1');
-        if (!Array.isArray(userStats.premiosReclamados)) userStats.premiosReclamados = [];
-        if (!userStats.premiosReclamados.includes(pk)) {
+        if (localStorage.getItem(`${pk}_${idUsuario}`) === '1' || (Array.isArray(userStats.premiosReclamados) && userStats.premiosReclamados.includes(pk))) {
+            yaReclamadoAntes = true;
+        } else {
+            localStorage.setItem(`${pk}_${idUsuario}`, '1');
+            if (!Array.isArray(userStats.premiosReclamados)) userStats.premiosReclamados = [];
             userStats.premiosReclamados.push(pk);
         }
     }
     premioActualEnPantalla = null;
     window.premioActualEnPantalla = null;
 
-    if (xpPremioEnPantalla > 0) {
+    if (yaReclamadoAntes) {
+        xpPremioEnPantalla = 0;
+        window.xpPremioEnPantalla = 0;
+    } else if (xpPremioEnPantalla > 0) {
         const xpAcreditar = xpPremioEnPantalla;
         xpPremioEnPantalla = 0;
         window.xpPremioEnPantalla = 0;
@@ -626,14 +633,16 @@ async function verificarPremiosPendientes() {
     try {
         const { fechaSemanaStr, inicioISO, cierreISO } = obtenerRangoSemanaPasadaArgentina();
         const premioSemanaKey = `ev_premio_semanal_${fechaSemanaStr}`;
+        const miIdNubePremio = typeof obtenerIdNube === 'function' ? obtenerIdNube() : idUsuario;
 
         if (!_premioYaEntregadoOEncolado(premioSemanaKey, idUsuario)) {
             const { data: victoriasRaw, error: errSemana } = await supabaseClient
                 .from('victorias_versus')
-                .select('nombre')
+                .select('nombre, id_usuario')
                 .gte('created_at', inicioISO)
                 .lte('created_at', cierreISO)
-                .limit(2000);
+                .order('created_at', { ascending: false })
+                .limit(5000);
 
             if (!errSemana && victoriasRaw && victoriasRaw.length > 0) {
                 const conteo = {};
@@ -641,11 +650,19 @@ async function verificarPremiosPendientes() {
                     const n = (row.nombre || '').trim();
                     if (!_esNombreValidoParaPremio(n, 0)) return;
                     const k = n.toLowerCase();
-                    if (!conteo[k]) conteo[k] = { nombre: n, victorias: 0 };
+                    if (!conteo[k]) conteo[k] = { nombre: n, victorias: 0, ids: new Set() };
                     conteo[k].victorias++;
+                    if (row.id_usuario) conteo[k].ids.add(String(row.id_usuario));
                 });
                 const podio = Object.values(conteo).sort((a, b) => b.victorias - a.victorias).slice(0, 3);
-                const puesto = podio.findIndex(p => p.nombre.trim().toLowerCase() === miNombreLower && p.victorias > 0);
+                const puesto = podio.findIndex(p => {
+                    if (p.victorias <= 0) return false;
+                    // Si hay id_usuario registrado en esas victorias, exigimos coincidencia con nuestra cuenta (impide robar premio copiando apodo)
+                    if (p.ids && p.ids.size > 0 && miIdNubePremio) {
+                        return p.ids.has(String(miIdNubePremio)) || (idUsuario && p.ids.has(String(idUsuario)));
+                    }
+                    return p.nombre.trim().toLowerCase() === miNombreLower;
+                });
 
                 if (puesto !== -1) {
                     const porcentajes = [0.40, 0.30, 0.20];

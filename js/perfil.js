@@ -737,14 +737,14 @@ const AVATARES_LISTA = [
     { id: '61.webp', label: 'El Pitbull', nivel: 0 },        // Gary Medel (LD)
     { id: '21.webp', label: 'El Muro', nivel: 0 },           // Nicolás Otamendi (DFC)
     { id: '12.webp', label: 'El Halcón', nivel: 0 },         // Fede Valverde (MC)
-    { id: '13.webp', label: 'El Timón', nivel: 0 },          // Casemiro (MCD)
-    { id: '7.webp', label: 'El Canario', nivel: 0 },         // Vinicius Jr (EI)
+    { id: '13.webp', label: 'El Timón', nivel: 0 },          // Rodri (MCD)
+    { id: '7.webp', label: 'El Canario', nivel: 0 },         // Pedri (MC)
     { id: '45.webp', label: 'El Estratega', nivel: 0 },      // Lionel Scaloni (DT)
 
     // ⚡ NIVELES 1 A 4 (COMPLETA TU 11 TITULAR PARA MODO CARRERA)
     { id: '18.webp', label: 'El Motorcito', nivel: 1 },      // Rodrigo De Paul (MC - 8° jugador)
     { id: '16.webp', label: 'El Mariscal', nivel: 2 },       // Cuti Romero (DFC - 9° jugador)
-    { id: '9.webp', label: 'El Mosquito', nivel: 3 },        // Dembélé (ED - 10° jugador)
+    { id: '9.webp', label: 'El Mosquito', nivel: 3 },        // Ousmane Dembélé (ED - 10° jugador)
     { id: '20.webp', label: 'El Toro', nivel: 4 },          // Lautaro Martínez (DC - ¡11° JUGADOR! EQUIPO COMPLETO 🔥)
 
     // 🔥 NIVELES 5 A 10 (ESTRELLAS DE RECAMBIO Y EVOLUCIÓN)
@@ -756,110 +756,110 @@ const AVATARES_LISTA = [
     { id: 'Alejandro Garnacho.webp', label: 'El Bichito', nivel: 10 },
 
     // 🔥 NIVELES 11 A 20 (ELITE INTERNACIONAL)
-    { id: '8.webp', label: 'La Muralla', nivel: 11 },
+    { id: '8.webp', label: 'La Muralla', nivel: 11 },        // Thibaut Courtois
     { id: 'Cole Palmer.webp', label: 'Cold Palmer', nivel: 11 },
-    { id: '10.webp', label: 'Hurricane', nivel: 12 },
+    { id: '10.webp', label: 'Hurricane', nivel: 12 },        // Harry Kane
     { id: 'Lamine Yamal.webp', label: 'La Joya', nivel: 12 },
-    { id: '11.webp', label: 'Golden Boy', nivel: 13 },
+    { id: '11.webp', label: 'Golden Boy', nivel: 13 },       // Jude Bellingham
     { id: 'Florian Wirtz.webp', label: 'El Prodigio', nivel: 13 },
-    { id: '14.webp', label: 'Gigio', nivel: 14 },
+    { id: '14.webp', label: 'Gigio', nivel: 14 },            // Gianluigi Donnarumma
     { id: 'Phil Foden.webp', label: 'The Sniper', nivel: 14 },
     { id: 'Bukayo Saka.webp', label: 'Starboy', nivel: 14 },
     { id: 'Guilermo memo Ochoa.webp', label: 'Memo', nivel: 14 },
-    { id: '15.webp', label: 'El Fideo', nivel: 15 },
+    { id: '15.webp', label: 'El Fideo', nivel: 15 },         // Ángel Di María
     { id: 'Eduardo Camavinga.webp', label: 'El Todoterreno', nivel: 15 },
-    { id: '26.webp', label: 'El Kun', nivel: 16 },
+    { id: '26.webp', label: 'El Kun', nivel: 16 },           // Sergio Agüero
     { id: 'William Saliba.webp', label: 'La Muralla Francesa', nivel: 16 },
-    { id: '36.webp', label: 'El Matador', nivel: 17 },
+    { id: '36.webp', label: 'El Matador', nivel: 17 },       // Edinson Cavani
     { id: 'Jamal Musiala.webp', label: 'Bambi', nivel: 17 },
     { id: 'Raphinha.webp', label: 'El Rayo Carioca', nivel: 17 },
-    { id: '52.webp', label: 'El 10 Cafetero', nivel: 18 },
+    { id: '52.webp', label: 'El 10 Cafetero', nivel: 18 },   // James Rodríguez
     { id: 'Son Heung-min.webp', label: 'Sonny', nivel: 18 },
     { id: 'Declan Rice.webp', label: 'El General', nivel: 18 },
-    { id: '53.webp', label: 'El Tigre', nivel: 19 },
+    { id: '53.webp', label: 'El Tigre', nivel: 19 },         // Radamel Falcao
     { id: 'Alisson Becker.webp', label: 'El Santo Brasileño', nivel: 19 },
-    { id: '59.webp', label: 'Niño Maravilla', nivel: 20 },
+    { id: '59.webp', label: 'Niño Maravilla', nivel: 20 },   // Alexis Sánchez
 
     // 🚀 NIVELES 21 A 30 (CRACKS, CAPITANES & TÉCNICOS)
-    { id: '5.webp', label: 'El Androide', nivel: 21 },
-    { id: '4.webp', label: 'Kiki', nivel: 22 },
+    { id: '5.webp', label: 'El Androide', nivel: 21 },       // Erling Haaland
+    { id: '4.webp', label: 'Kiki', nivel: 22 },              // Kylian Mbappé
     { id: 'Jordi Alba.webp', label: 'La Flecha', nivel: 22 },
-    { id: '6.webp', label: 'Ousadia', nivel: 23 },
-    { id: '37.webp', label: 'El Gladiador', nivel: 24 },
+    { id: '6.webp', label: 'Ousadia', nivel: 23 },           // Vinicius Jr
+    { id: '37.webp', label: 'El Gladiador', nivel: 24 },     // Sergio Ramos
     { id: 'Antoine Griezmann.webp', label: 'El Principito', nivel: 24 },
-    { id: '35.webp', label: 'El Pistolero', nivel: 25 },
-    { id: '60.webp', label: 'Capitán América', nivel: 26 },
-    { id: '54.webp', label: 'El Candado', nivel: 27 },
+    { id: '35.webp', label: 'El Pistolero', nivel: 25 },     // Luis Suárez
+    { id: '60.webp', label: 'Capitán América', nivel: 26 },  // Claudio Bravo
+    { id: '54.webp', label: 'El Candado', nivel: 27 },       // David Ospina
     { id: 'Marco Reus.webp', label: 'Woodyinho', nivel: 27 },
-    { id: '48.webp', label: 'El Muñeco', nivel: 29 },
-    { id: '46.webp', label: 'El Filósofo', nivel: 30 },
+    { id: '48.webp', label: 'El Muñeco', nivel: 29 },        // Marcelo Gallardo (DT)
+    { id: '46.webp', label: 'El Filósofo', nivel: 30 },      // Pep Guardiola (DT)
 
     // 🏆 NIVELES 31 A 40 (REFERENTES & CRISTIANO RONALDO)
-    { id: '38.webp', label: 'El Relojito', nivel: 31 },
-    { id: '43.webp', label: 'El Francotirador', nivel: 32 },
+    { id: '38.webp', label: 'El Relojito', nivel: 31 },      // Sergio Busquets
+    { id: '43.webp', label: 'El Francotirador', nivel: 32 }, // Toni Kroos
     { id: 'Gerard Pique.webp', label: 'Piquenbauer', nivel: 32 },
     { id: 'Diego Simeone.webp', label: 'El Cholo', nivel: 33 },
-    { id: '42.webp', label: 'Mago Balcánico', nivel: 33 },
-    { id: '58.webp', label: 'El Rey Arturo', nivel: 34 },
-    { id: '27.webp', label: 'El Apache', nivel: 35 },
+    { id: '42.webp', label: 'Mago Balcánico', nivel: 33 },   // Luka Modrić
+    { id: '58.webp', label: 'El Rey Arturo', nivel: 34 },    // Arturo Vidal
+    { id: '27.webp', label: 'El Apache', nivel: 35 },        // Carlos Tevez
     { id: 'Jurgen Klopp.webp', label: 'Jürgen', nivel: 35 },
-    { id: '49.webp', label: 'Special One', nivel: 36 },
-    { id: '47.webp', label: 'Carletto', nivel: 37 },
+    { id: '49.webp', label: 'Special One', nivel: 36 },      // José Mourinho (DT)
+    { id: '47.webp', label: 'Carletto', nivel: 37 },         // Carlo Ancelotti (DT)
     { id: 'Virgil Van Dijk.webp', label: 'El Titán', nivel: 37 },
-    { id: '41.webp', label: 'El León Sueco', nivel: 38 },
+    { id: '41.webp', label: 'El León Sueco', nivel: 38 },    // Zlatan Ibrahimović
     { id: 'Mohamed Salah.webp', label: 'El Faraón', nivel: 38 },
-    { id: '3.webp', label: 'O Menino', nivel: 39 },
-    { id: '2.webp', label: 'El Bicho', nivel: 40 },
+    { id: '3.webp', label: 'O Menino', nivel: 39 },          // Neymar Jr
+    { id: '2.webp', label: 'El Bicho', nivel: 40 },          // Cristiano Ronaldo
 
     // 👑 NIVELES 41 A 50 (MAGOS & LIONEL MESSI)
-    { id: '39.webp', label: 'El Arquitecto', nivel: 41 },
+    { id: '39.webp', label: 'El Arquitecto', nivel: 41 },    // Xavi Hernández
     { id: 'Kevin De Bruyne.webp', label: 'El Mago Rubio', nivel: 41 },
-    { id: '40.webp', label: 'El Ilusionista', nivel: 42 },
+    { id: '40.webp', label: 'El Ilusionista', nivel: 42 },   // Andrés Iniesta
     { id: 'Thomas Muller.webp', label: 'Raumdeuter', nivel: 42 },
-    { id: '44.webp', label: 'El Maestro', nivel: 43 },
+    { id: '44.webp', label: 'El Maestro', nivel: 43 },       // Andrea Pirlo
     { id: 'Robert Lewandoski.webp', label: 'La Máquina', nivel: 43 },
-    { id: '29.webp', label: 'La Brujita', nivel: 44 },
-    { id: '28.webp', label: 'El Torero', nivel: 45 },
+    { id: '29.webp', label: 'La Brujita', nivel: 44 },       // Juan Sebastián Verón
+    { id: '28.webp', label: 'El Torero', nivel: 45 },        // Juan Román Riquelme
     { id: 'Manuel Neuer.webp', label: 'El Muro Bávaro', nivel: 46 },
-    { id: '34.webp', label: 'Il Pendolino', nivel: 46 },
-    { id: '33.webp', label: 'El Hombre Bala', nivel: 47 },
+    { id: '34.webp', label: 'Il Pendolino', nivel: 46 },     // Cafú
+    { id: '33.webp', label: 'El Hombre Bala', nivel: 47 },   // Roberto Carlos
     { id: 'Marcelo.webp', label: 'La Magia Carioca', nivel: 48 },
-    { id: '50.webp', label: 'Mago de Marsella', nivel: 48 },
-    { id: '31.webp', label: 'Dinho', nivel: 49 },
-    { id: '1.webp', label: 'La Pulga', nivel: 50 },
+    { id: '50.webp', label: 'Mago de Marsella', nivel: 48 }, // Zinedine Zidane
+    { id: '31.webp', label: 'Dinho', nivel: 49 },            // Ronaldinho
+    { id: '1.webp', label: 'La Pulga', nivel: 50 },          // Lionel Messi
 
     // 🌌 NIVELES 51 A 60 (LEYENDAS HISTÓRICAS & MARADONA)
-    { id: '56.webp', label: 'El Escorpión', nivel: 51 },
-    { id: '57.webp', label: 'El Pibe', nivel: 52 },
+    { id: '56.webp', label: 'El Escorpión', nivel: 51 },     // René Higuita
+    { id: '57.webp', label: 'El Pibe', nivel: 52 },          // Carlos Valderrama
     { id: 'Diego Forlán.webp', label: 'Cachavacha', nivel: 53 },
-    { id: '62.webp', label: 'Bam-Bam', nivel: 54 },
+    { id: '62.webp', label: 'Bam-Bam', nivel: 54 },          // Iván Zamorano
     { id: 'Rafa Marquez.webp', label: 'Káiser de Michoacán', nivel: 55 },
-    { id: '63.webp', label: 'Gran Matador', nivel: 56 },
+    { id: '63.webp', label: 'Gran Matador', nivel: 56 },     // Marcelo Salas
     { id: 'Javier Zanetti.webp', label: 'El Pupi', nivel: 57 },
-    { id: '32.webp', label: 'El Fenómeno', nivel: 58 },
-    { id: '30.webp', label: 'O Rei', nivel: 59 },
-    { id: '25.webp', label: 'El Barrilete', nivel: 60 },
+    { id: '32.webp', label: 'El Fenómeno', nivel: 58 },      // Ronaldo Nazário
+    { id: '30.webp', label: 'O Rei', nivel: 59 },            // Pelé
+    { id: '25.webp', label: 'El Barrilete', nivel: 60 },     // Diego Maradona
 
     // 💎 NIVELES 61 A 85 (ÉLITE CLÁSICA, BALONES DE ORO & DTs DE LEYENDA)
-    { id: '64.webp', label: 'Tiburón', nivel: 61 },
-    { id: '65.webp', label: 'El Santo', nivel: 62 },
+    { id: '64.webp', label: 'Tiburón', nivel: 61 },          // Carles Puyol
+    { id: '65.webp', label: 'El Santo', nivel: 62 },         // Iker Casillas
     { id: 'Philip Lahm.webp', label: 'El Reloj Alemán', nivel: 63 },
-    { id: '66.webp', label: 'Sir David', nivel: 64 },
+    { id: '66.webp', label: 'Sir David', nivel: 64 },        // David Beckham
     { id: 'Rio Ferdinand.webp', label: 'El Káiser Inglés', nivel: 65 },
-    { id: '67.webp', label: 'El Príncipe', nivel: 66 },
+    { id: '67.webp', label: 'El Príncipe', nivel: 66 },      // Kaká
     { id: 'Steven Gerard.webp', label: 'Stevie G', nivel: 67 },
-    { id: '68.webp', label: 'Superman', nivel: 68 },
+    { id: '68.webp', label: 'Superman', nivel: 68 },         // Gianluigi Buffon
     { id: 'Didier Drogba.webp', label: 'El Elefante', nivel: 69 },
-    { id: '69.webp', label: 'Il Capitano', nivel: 70 },
-    { id: '70.webp', label: 'Pepo', nivel: 71 },
-    { id: '71.webp', label: 'Tití', nivel: 72 },
+    { id: '69.webp', label: 'Il Capitano', nivel: 70 },      // Francesco Totti
+    { id: '70.webp', label: 'Pepo', nivel: 71 },             // Rivaldo
+    { id: '71.webp', label: 'Tití', nivel: 72 },             // Thierry Henry
     { id: 'Wayne Rooney.webp', label: 'Bad Boy', nivel: 73 },
-    { id: '72.webp', label: 'El Eterno', nivel: 74 },
-    { id: '73.webp', label: 'Fútbol Total', nivel: 75 },
+    { id: '72.webp', label: 'El Eterno', nivel: 74 },        // Paolo Maldini
+    { id: '73.webp', label: 'Fútbol Total', nivel: 75 },     // Johan Cruyff
     { id: 'Alessandro del piero.webp', label: 'Pinturicchio', nivel: 76 },
     { id: 'Luis Figo.webp', label: 'El Extremo de Oro', nivel: 78 },
     { id: 'Xabi Alonso.webp', label: 'La Brújula', nivel: 80 },
-    { id: 'Firefly (3).webp', label: 'El Tulipán Negro', nivel: 82 },
+    { id: 'Firefly (3).webp', label: 'El Tulipán Negro', nivel: 82 }, // Ruud Gullit
     { id: 'Alex Ferguson.webp', label: 'Sir Alex', nivel: 85 }
 ];
 
@@ -1034,10 +1034,10 @@ function reproducirSonidoApertura(tierNum = 2) {
 // 📦 1. Verificación tras completar o abandonar la primera partida al volver a la pantalla principal
 function verificarSobreBienvenidaPostPartida() {
     const id = getUserId();
-    // Candado estricto: si ya se abrió en esta cuenta (local o nube) O en este navegador, queda bloqueado para siempre
+    // Candado por cuenta: no bloquea a usuarios nuevos cuya 1ra partida buena ya los subió a Nivel 1, ni filtra entre cuentas distintas en el mismo navegador
+    const esVeteranoYaActivo = (typeof userStats !== 'undefined' && (userStats.nivelActual || 0) >= 2 && (userStats.partidasJugadas || 0) > 2);
     const sobreYaAbierto = localStorage.getItem('ev_pack_bienvenida_abierto_' + id) ||
-                           localStorage.getItem('ev_pack_bienvenida_abierto_global') ||
-                           (typeof userStats !== 'undefined' && (userStats.packBienvenidaAbierto === true || (userStats.nivelActual || 0) >= 1));
+                           (typeof userStats !== 'undefined' && (userStats.packBienvenidaAbierto === true || esVeteranoYaActivo));
     
     // Detecta si completó la partida O si la abandonó antes de terminar
     const jugoOAbandono = localStorage.getItem('ev_primera_partida_finalizada_' + id) || 
@@ -1885,14 +1885,18 @@ async function calcularEstatusComunidadReal(miXp, miOvr) {
             return;
         }
 
-        // Consultas HEAD en paralelo para obtener conteos exactos con 0 bytes de transferencia
+        // Consultas HEAD en paralelo excluyendo filas técnicas (desafíos 24h y salas privadas)
         const [resTotal, resSuperiores] = await Promise.all([
             supabaseClient
                 .from('perfiles')
-                .select('*', { count: 'exact', head: true }),
+                .select('*', { count: 'exact', head: true })
+                .not('id_usuario', 'like', 'desafio_%')
+                .not('id_usuario', 'like', 'sala_priv_%'),
             supabaseClient
                 .from('perfiles')
                 .select('*', { count: 'exact', head: true })
+                .not('id_usuario', 'like', 'desafio_%')
+                .not('id_usuario', 'like', 'sala_priv_%')
                 .gt('experiencia', xpActual)
         ]);
 
