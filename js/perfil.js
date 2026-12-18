@@ -768,6 +768,7 @@ const AVATARES_LISTA = [
     { id: 'Guilermo memo Ochoa.webp', label: 'Memo', nivel: 14 },
     { id: '15.webp', label: 'El Fideo', nivel: 15 },         // Ángel Di María
     { id: 'Eduardo Camavinga.webp', label: 'El Todoterreno', nivel: 15 },
+    { id: 'Marcos Acuna.webp', label: 'El Huevo', nivel: 15 }, // Marcos Acuña
     { id: '26.webp', label: 'El Kun', nivel: 16 },           // Sergio Agüero
     { id: 'William Saliba.webp', label: 'La Muralla Francesa', nivel: 16 },
     { id: '36.webp', label: 'El Matador', nivel: 17 },       // Edinson Cavani
@@ -778,19 +779,24 @@ const AVATARES_LISTA = [
     { id: 'Declan Rice.webp', label: 'El General', nivel: 18 },
     { id: '53.webp', label: 'El Tigre', nivel: 19 },         // Radamel Falcao
     { id: 'Alisson Becker.webp', label: 'El Santo Brasileño', nivel: 19 },
+    { id: 'Alphonso Davies.webp', label: 'El Correcaminos', nivel: 19 }, // Alphonso Davies
     { id: '59.webp', label: 'Niño Maravilla', nivel: 20 },   // Alexis Sánchez
 
     // 🚀 NIVELES 21 A 30 (CRACKS, CAPITANES & TÉCNICOS)
     { id: '5.webp', label: 'El Androide', nivel: 21 },       // Erling Haaland
+    { id: 'Trent Alexander-Arnold.webp', label: 'El Cirujano', nivel: 21 }, // Trent Alexander-Arnold
     { id: '4.webp', label: 'Kiki', nivel: 22 },              // Kylian Mbappé
     { id: 'Jordi Alba.webp', label: 'La Flecha', nivel: 22 },
+    { id: 'Theo Hernandez.webp', label: 'Il Treno', nivel: 22 }, // Theo Hernández
     { id: '6.webp', label: 'Ousadia', nivel: 23 },           // Vinicius Jr
+    { id: 'Achraf Hakimi.webp', label: 'El Relámpago', nivel: 23 }, // Achraf Hakimi
     { id: '37.webp', label: 'El Gladiador', nivel: 24 },     // Sergio Ramos
     { id: 'Antoine Griezmann.webp', label: 'El Principito', nivel: 24 },
     { id: '35.webp', label: 'El Pistolero', nivel: 25 },     // Luis Suárez
     { id: '60.webp', label: 'Capitán América', nivel: 26 },  // Claudio Bravo
     { id: '54.webp', label: 'El Candado', nivel: 27 },       // David Ospina
     { id: 'Marco Reus.webp', label: 'Woodyinho', nivel: 27 },
+    { id: 'Dani Carvajal.webp', label: 'El Indomable', nivel: 28 }, // Dani Carvajal
     { id: '48.webp', label: 'El Muñeco', nivel: 29 },        // Marcelo Gallardo (DT)
     { id: '46.webp', label: 'El Filósofo', nivel: 30 },      // Pep Guardiola (DT)
 

@@ -5033,7 +5033,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Raphinha.webp': 'BRA',
         'Son Heung-min.webp': 'KOR',
         'Declan Rice.webp': 'ENG',
-        'Alisson Becker.webp': 'BRA'
+        'Alisson Becker.webp': 'BRA',
+
+        // 🛡️ TANDA 1 — LATERALES
+        'Marcos Acuna.webp': 'ARG',           // El Huevo (Marcos Acuña / Argentina)
+        'Alphonso Davies.webp': 'CAN',        // El Correcaminos (Alphonso Davies / Canadá)
+        'Trent Alexander-Arnold.webp': 'ENG', // El Cirujano (Trent Alexander-Arnold / Inglaterra)
+        'Theo Hernandez.webp': 'FRA',         // Il Treno (Theo Hernández / Francia)
+        'Achraf Hakimi.webp': 'MAR',          // El Relámpago (Achraf Hakimi / Marruecos)
+        'Dani Carvajal.webp': 'ESP'           // El Indomable (Dani Carvajal / España)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5150,7 +5158,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Raphinha.webp': ['barca', 'leeds'],
         'Son Heung-min.webp': ['tottenham', 'leverkusen'],
         'Declan Rice.webp': ['arsenal', 'westham'],
-        'Alisson Becker.webp': ['liverpool', 'roma']
+        'Alisson Becker.webp': ['liverpool', 'roma'],
+
+        // 🛡️ TANDA 1 — LATERALES
+        'Marcos Acuna.webp': ['river', 'racing', 'sevillafc', 'sporting'],
+        'Alphonso Davies.webp': ['bayern'],
+        'Trent Alexander-Arnold.webp': ['liverpool', 'realmadrid'],
+        'Theo Hernandez.webp': ['milan', 'realmadrid', 'atletico'],
+        'Achraf Hakimi.webp': ['psg', 'realmadrid', 'dortmund', 'intermilan'],
+        'Dani Carvajal.webp': ['realmadrid', 'leverkusen']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
