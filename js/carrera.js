@@ -5041,7 +5041,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Trent Alexander-Arnold.webp': 'ENG', // El Cirujano (Trent Alexander-Arnold / Inglaterra)
         'Theo Hernandez.webp': 'FRA',         // Il Treno (Theo Hernández / Francia)
         'Achraf Hakimi.webp': 'MAR',          // El Relámpago (Achraf Hakimi / Marruecos)
-        'Dani Carvajal.webp': 'ESP'           // El Indomable (Dani Carvajal / España)
+        'Dani Carvajal.webp': 'ESP',          // El Indomable (Dani Carvajal / España)
+
+        // 🏛️ TANDA 2 — CENTRALES Y ARQUEROS DE LEYENDA
+        'Jose Luis Chilavert.webp': 'PAR',    // El Bulldog (José Luis Chilavert / Paraguay)
+        'Alessandro Nesta.webp': 'ITA',       // El Elegante (Alessandro Nesta / Italia)
+        'Fabio Cannavaro.webp': 'ITA',        // El Muro de Berlín (Fabio Cannavaro / Italia)
+        'Franco Baresi.webp': 'ITA',          // El Líbero (Franco Baresi / Italia)
+        'Lev Yashin.webp': 'RUS',             // La Araña Negra (Lev Yashin / Rusia)
+        'Franz Beckenbauer.webp': 'GER'       // Der Kaiser (Franz Beckenbauer / Alemania)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5166,7 +5174,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Trent Alexander-Arnold.webp': ['liverpool', 'realmadrid'],
         'Theo Hernandez.webp': ['milan', 'realmadrid', 'atletico'],
         'Achraf Hakimi.webp': ['psg', 'realmadrid', 'dortmund', 'intermilan'],
-        'Dani Carvajal.webp': ['realmadrid', 'leverkusen']
+        'Dani Carvajal.webp': ['realmadrid', 'leverkusen'],
+
+        // 🏛️ TANDA 2 — CENTRALES Y ARQUEROS DE LEYENDA
+        'Jose Luis Chilavert.webp': ['velez', 'sanlorenzo', 'penarol', 'zaragoza'],
+        'Alessandro Nesta.webp': ['milan', 'lazio'],
+        'Fabio Cannavaro.webp': ['juventus', 'realmadrid', 'intermilan', 'napoli', 'parma'],
+        'Franco Baresi.webp': ['milan'],
+        'Lev Yashin.webp': ['dinamomoscu'],
+        'Franz Beckenbauer.webp': ['bayern']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)

@@ -851,6 +851,7 @@ const AVATARES_LISTA = [
     { id: '65.webp', label: 'El Santo', nivel: 62 },         // Iker Casillas
     { id: 'Philip Lahm.webp', label: 'El Reloj Alemán', nivel: 63 },
     { id: '66.webp', label: 'Sir David', nivel: 64 },        // David Beckham
+    { id: 'Jose Luis Chilavert.webp', label: 'El Bulldog', nivel: 64 }, // José Luis Chilavert
     { id: 'Rio Ferdinand.webp', label: 'El Káiser Inglés', nivel: 65 },
     { id: '67.webp', label: 'El Príncipe', nivel: 66 },      // Kaká
     { id: 'Steven Gerard.webp', label: 'Stevie G', nivel: 67 },
@@ -863,10 +864,17 @@ const AVATARES_LISTA = [
     { id: '72.webp', label: 'El Eterno', nivel: 74 },        // Paolo Maldini
     { id: '73.webp', label: 'Fútbol Total', nivel: 75 },     // Johan Cruyff
     { id: 'Alessandro del piero.webp', label: 'Pinturicchio', nivel: 76 },
+    { id: 'Alessandro Nesta.webp', label: 'El Elegante', nivel: 77 }, // Alessandro Nesta
     { id: 'Luis Figo.webp', label: 'El Extremo de Oro', nivel: 78 },
+    { id: 'Fabio Cannavaro.webp', label: 'El Muro de Berlín', nivel: 79 }, // Fabio Cannavaro
     { id: 'Xabi Alonso.webp', label: 'La Brújula', nivel: 80 },
     { id: 'Firefly (3).webp', label: 'El Tulipán Negro', nivel: 82 }, // Ruud Gullit
-    { id: 'Alex Ferguson.webp', label: 'Sir Alex', nivel: 85 }
+    { id: 'Franco Baresi.webp', label: 'El Líbero', nivel: 83 }, // Franco Baresi
+    { id: 'Alex Ferguson.webp', label: 'Sir Alex', nivel: 85 },
+
+    // 👑 NIVELES 86 A 100 (INMORTALES DEL FÚTBOL)
+    { id: 'Lev Yashin.webp', label: 'La Araña Negra', nivel: 86 }, // Lev Yashin
+    { id: 'Franz Beckenbauer.webp', label: 'Der Kaiser', nivel: 88 } // Franz Beckenbauer
 ];
 
 function obtenerNombreAvatar(id) {
