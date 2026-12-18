@@ -1,0 +1,526 @@
+/* =============================================================================
+   🍎 ESTADIOS VIRTUALES — BLINDAJE INTEGRAL iOS SAFARI / WEBKIT (iPHONE)
+   -----------------------------------------------------------------------------
+   Reglas inmutables respetadas al 100%:
+   1. Aislado EXCLUSIVAMENTE en `@supports (-webkit-touch-callout: none)` +
+      `@media (max-width: 768px)`:
+      - ZERO impacto en Android (Chrome, Samsung Internet, Capacitor WebView).
+      - ZERO impacto en Escritorio / PC (> 768px).
+   2. Resuelve de raíz:
+      - Inflación de texto y fuentes nativas de <button> en WebKit iOS.
+      - Desbordamiento horizontal y safe-areas (Dynamic Island / Home Bar).
+      - Modales con transform/vh que rompen scroll táctil y posicionamiento.
+      - Pastillas de filtro rápido en grilla 2×2 real (nunca 4 en columna).
+      - Botones Reto Diario y Liga de Amigos contenidos sin desborde.
+      - Cabecera de Rankings (Salón de la Fama, Liga, Carrera) en grilla
+        fija trofeo + 3 pastillas (nunca apilados en columna) y pestañas.
+      - StadiumGuessr 1v1: encuadre del video entre marcador y dock de emojis
+        con unidades dvh para que los íconos nunca invadan el video.
+   ============================================================================= */
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 768px) {
+
+    /* --- 1. BASE WEBKIT iOS: TEXT-SIZE-ADJUST, OVERFLOW, SAFE-AREA Y CONTROLES --- */
+    :root {
+      --ios-sat: env(safe-area-inset-top, 0px);
+      --ios-sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      height: -webkit-fill-available;
+    }
+
+    html, body {
+      overflow-x: hidden !important;
+      overflow-x: clip !important;
+      max-width: 100% !important;
+    }
+
+    body {
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      padding-bottom: var(--ios-sab) !important;
+    }
+
+    body.video-abierto {
+      padding-bottom: 0 !important;
+    }
+
+    /* Normalizar <button> e inputs en iOS Safari (evita SF Pro más ancho y chrome nativo) */
+    button,
+    input,
+    select,
+    textarea {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    button,
+    input[type="button"],
+    input[type="submit"],
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* Evitar auto-zoom permanente de iOS Safari al tocar inputs de texto */
+    .search-bar,
+    .ranking-search-input,
+    #liga-nombre-input,
+    #custom-nickname-input,
+    input[type="text"],
+    input[type="search"] {
+      font-size: max(16px, 1rem) !important;
+    }
+
+    /* Header con resguardo para Dynamic Island / Notch en PWA y Safari */
+    .app-header {
+      padding-top: calc(8px + var(--ios-sat)) !important;
+    }
+
+    /* Evitar rebote horizontal por resplandores/estadios decorativos del Hero */
+    .hero-section {
+      overflow-x: hidden !important;
+      overflow-x: clip !important;
+      padding-left: clamp(12px, 4vw, 18px) !important;
+      padding-right: clamp(12px, 4vw, 18px) !important;
+    }
+
+    .hero-content {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    /* --- 2. MODALES iOS: FIX TRANSFORM + SCROLL TÁCTIL + ALTURA dvh --- */
+    .modal-overlay {
+      transform: none !important;
+      will-change: opacity !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-overlay .modal-content:not(.stadium-guessr-layout) {
+      max-height: calc(92dvh - var(--ios-sat) - var(--ios-sab)) !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    #carrera-modal .cr2-hub-modal-content,
+    #torneo-copas-modal .torneo-copas-box,
+    #ranking-modal .modal-content,
+    #liga-amigos-modal .modal-content,
+    #ranking-carrera-modal .modal-content {
+      max-height: calc(92dvh - var(--ios-sat) - var(--ios-sab)) !important;
+    }
+
+    /* --- 3. HOME: 4 PASTILLAS DE FILTRO RÁPIDO SIEMPRE EN GRILLA 2×2 --- */
+    .search-quick-tags {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      width: 100% !important;
+      max-width: 390px !important;
+      margin: -10px auto 20px auto !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .quick-tag-pill {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      padding: 7px 8px !important;
+      gap: 5px !important;
+      font-family: 'Outfit', sans-serif !important;
+      font-size: clamp(0.68rem, 3.2vw, 0.78rem) !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+
+    .quick-tag-pill span {
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    .qtag-3d-ic {
+      width: 20px !important;
+      height: 20px !important;
+      flex-shrink: 0 !important;
+      margin: -2px 0 !important;
+    }
+
+    /* Tarjetas Bento 2×2: resguardo contra desborde en anchos compactos */
+    .game-modes.ev2-bento-modes .game-card {
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* --- 4. HOME: BOTONES RETO DIARIO Y LIGA DE AMIGOS (CERO DESBORDE) --- */
+    .hero-shortcuts-row {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      width: 100% !important;
+      max-width: 440px !important;
+      margin: 16px auto 0 auto !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .hero-shortcuts-row .btn-reto-banner,
+    .hero-shortcuts-row .btn-liga-banner {
+      position: relative !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      flex: none !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      height: 62px !important;
+      min-height: 62px !important;
+      padding: 6px 8px 6px 42px !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+
+    .hero-shortcuts-row .reto-baul-img {
+      position: absolute !important;
+      width: 68px !important;
+      height: 68px !important;
+      left: -16px !important;
+      top: 50% !important;
+      transform: translateY(-50%) translateZ(0) !important;
+      object-fit: contain !important;
+      pointer-events: none !important;
+      z-index: 3 !important;
+    }
+
+    .hero-shortcuts-row .liga-banner-img {
+      position: absolute !important;
+      width: 46px !important;
+      height: 46px !important;
+      left: -4px !important;
+      top: 50% !important;
+      transform: translateY(-50%) translateZ(0) !important;
+      object-fit: contain !important;
+      pointer-events: none !important;
+      z-index: 3 !important;
+    }
+
+    .hero-shortcuts-row .reto-banner-text {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      gap: 3px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    .hero-shortcuts-row .reto-sub-desc,
+    .hero-shortcuts-row .sc-v2-eyebrow,
+    .hero-shortcuts-row .sc-v2-cta {
+      display: none !important;
+    }
+
+    .hero-shortcuts-row .reto-banner-text strong {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      font-size: clamp(0.64rem, 3.1vw, 0.76rem) !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      text-align: left !important;
+    }
+
+    .hero-shortcuts-row .reto-timer-chip,
+    .hero-shortcuts-row .reto-sub-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      height: 16px !important;
+      padding: 0 5px !important;
+      gap: 3px !important;
+      font-size: clamp(0.45rem, 2.2vw, 0.52rem) !important;
+      letter-spacing: 0.2px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      box-sizing: border-box !important;
+    }
+
+    .hero-shortcuts-row .reto-timer-chip span {
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .hero-shortcuts-row .sub-pill-img {
+      width: 12px !important;
+      height: 12px !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* --- 5. RANKINGS (SALÓN DE LA FAMA, LIGA AMIGOS Y CARRERA): CABECERA 2 COL --- */
+    #ranking-modal .modal-content,
+    #liga-amigos-modal .modal-content,
+    #ranking-carrera-modal .modal-content {
+      width: 95vw !important;
+      max-width: 95vw !important;
+      padding: 12px 10px !important;
+      box-sizing: border-box !important;
+    }
+
+    #ranking-modal .ranking-left-panel,
+    #liga-amigos-modal .ranking-left-panel,
+    #ranking-carrera-modal .ranking-left-panel {
+      display: grid !important;
+      grid-template-columns: minmax(84px, 0.85fr) minmax(0, 1.35fr) !important;
+      align-items: center !important;
+      column-gap: 8px !important;
+      row-gap: 8px !important;
+      width: 100% !important;
+      padding: 40px 8px 10px 8px !important;
+      margin-bottom: 4px !important;
+      box-sizing: border-box !important;
+    }
+
+    #ranking-modal .ranking-brand-box,
+    #liga-amigos-modal .ranking-brand-box,
+    #ranking-carrera-modal .ranking-brand-box {
+      grid-column: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      flex: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #ranking-modal .ranking-brand-box .trophy-main-img-box,
+    #liga-amigos-modal .ranking-brand-box .trophy-main-img-box,
+    #ranking-carrera-modal .ranking-brand-box .trophy-main-img-box {
+      width: clamp(82px, 26vw, 114px) !important;
+      height: clamp(82px, 26vw, 114px) !important;
+    }
+
+    #ranking-modal .ranking-brand-box .trophy-glow-backdrop,
+    #liga-amigos-modal .ranking-brand-box .trophy-glow-backdrop,
+    #ranking-carrera-modal .ranking-brand-box .trophy-glow-backdrop {
+      width: clamp(88px, 28vw, 120px) !important;
+      height: clamp(88px, 28vw, 120px) !important;
+    }
+
+    #ranking-modal .ranking-pills-column,
+    #liga-amigos-modal .ranking-pills-column,
+    #ranking-carrera-modal .ranking-pills-column {
+      grid-column: 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      flex: none !important;
+      margin: 0 !important;
+    }
+
+    #ranking-modal .ranking-pills-column .header-stat-pill,
+    #liga-amigos-modal .ranking-pills-column .header-stat-pill,
+    #ranking-carrera-modal .ranking-pills-column .header-stat-pill {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 5px 8px !important;
+      gap: 6px !important;
+      box-sizing: border-box !important;
+    }
+
+    #ranking-modal .ranking-pills-column .stat-pill-info span,
+    #liga-amigos-modal .ranking-pills-column .stat-pill-info span,
+    #ranking-carrera-modal .ranking-pills-column .stat-pill-info span {
+      font-size: clamp(0.46rem, 2.2vw, 0.52rem) !important;
+      width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    #ranking-modal .ranking-pills-column .stat-pill-info strong,
+    #liga-amigos-modal .ranking-pills-column .stat-pill-info strong,
+    #ranking-carrera-modal .ranking-pills-column .stat-pill-info strong {
+      font-size: clamp(0.68rem, 3.1vw, 0.80rem) !important;
+      width: 100% !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    #ranking-modal .ranking-sidebar-menu,
+    #liga-amigos-modal .ranking-sidebar-menu,
+    #ranking-carrera-modal .ranking-sidebar-menu {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      margin-top: 2px !important;
+    }
+
+    /* Pestañas 3 columnas en Ranking Carrera sin corte de texto */
+    #ranking-carrera-modal .carrera-v2-tab-btn {
+      padding: 4px 4px !important;
+      gap: 4px !important;
+      overflow: hidden !important;
+    }
+
+    #ranking-carrera-modal .carrera-v2-tab-btn .v2-tab-icon-wrap {
+      width: 24px !important;
+      height: 24px !important;
+      min-width: 24px !important;
+      max-width: 24px !important;
+      flex-shrink: 0 !important;
+    }
+
+    #ranking-carrera-modal .carrera-v2-tab-btn .v2-tab-img {
+      width: 18px !important;
+      height: 18px !important;
+    }
+
+    #ranking-carrera-modal .carrera-v2-tab-btn .v2-tab-info {
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+
+    #ranking-carrera-modal .carrera-v2-tab-btn .v2-tab-title {
+      font-size: clamp(0.56rem, 2.7vw, 0.70rem) !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    /* --- 6. STADIUMGUESSR 1v1 Y SOLO: VIDEO ENCUADRADO + EMOJIS FUERA DEL VIDEO --- */
+    #modal-card.stadium-guessr-layout {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      background: #050a12 !important;
+      overflow: hidden !important;
+    }
+
+    #video-modal .close-btn {
+      top: calc(10px + var(--ios-sat)) !important;
+    }
+
+    #game-ui.versus-active .versus-center-hud {
+      top: calc(10px + var(--ios-sat)) !important;
+    }
+
+    #modal-card.stadium-guessr-layout #guessr-solo-dock {
+      top: calc(10px + var(--ios-sat)) !important;
+    }
+
+    /* Altura de mapa adaptada a dvh real + safe-area inferior */
+    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box {
+      bottom: calc(8px + var(--ios-sab)) !important;
+      height: clamp(148px, 24dvh, 172px) !important;
+      min-height: 148px !important;
+    }
+
+    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.expanded,
+    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #guessr-floating-map-box.pinned {
+      height: 52dvh !important;
+    }
+
+    /* Barra de emojis 1v1 flotando siempre limpia justo encima del mapa (NUNCA dentro del video) */
+    #game-ui.versus-active #taunts-container.taunts-dock {
+      bottom: calc(clamp(148px, 24dvh, 172px) + 16px + var(--ios-sab)) !important;
+      padding: 4px 7px !important;
+      gap: 4px !important;
+    }
+
+    #game-ui.versus-active.sg2-map-expanded #taunts-container.taunts-dock {
+      bottom: calc(52dvh + 16px + var(--ios-sab)) !important;
+    }
+
+    #game-ui.versus-active #taunts-container.taunts-dock .taunt-btn {
+      width: 28px !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      font-size: 0.94rem !important;
+    }
+
+    .sg2-emote-toast {
+      bottom: calc(clamp(148px, 24dvh, 172px) + 16px + var(--ios-sab)) !important;
+    }
+
+    #modal-card.sg2-map-expanded .sg2-emote-toast {
+      bottom: calc(52dvh + 16px + var(--ios-sab)) !important;
+    }
+
+    /* Encuadre del contenedor de video 1v1 entre marcador superior y barra de emojis */
+    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved):not(.resultado-final-layout):has(#game-ui.versus-active) #modal-video-container {
+      position: absolute !important;
+      top: calc(134px + var(--ios-sat)) !important;
+      bottom: calc(clamp(148px, 24dvh, 172px) + 54px + var(--ios-sab)) !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      background: #050a12 !important;
+    }
+
+    /* Encuadre del video en Solo / Reto Diario por encima del mapa */
+    #modal-card.stadium-guessr-layout:not(.sg2-round-resolved):not(.resultado-final-layout):not(:has(#game-ui.versus-active)) #modal-video-container {
+      position: absolute !important;
+      top: calc(58px + var(--ios-sat)) !important;
+      bottom: calc(clamp(148px, 24dvh, 172px) + 18px + var(--ios-sab)) !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      background: #050a12 !important;
+    }
+
+    #modal-card.stadium-guessr-layout #modal-video-container .yt-title-mask {
+      height: 36px !important;
+    }
+
+    /* --- 7. PULIDO ADICIONAL EN ANCHOS COMPACTOS DE iPHONE (PIZARRA / PERFIL) --- */
+    #once-inicial-modal .pitch-form-tab {
+      white-space: nowrap !important;
+      font-size: clamp(0.62rem, 2.8vw, 0.74rem) !important;
+      padding: 6px 3px !important;
+    }
+
+    #profile-modal .modal-content {
+      overflow-x: hidden !important;
+      overflow-x: clip !important;
+    }
+  }
+}
