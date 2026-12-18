@@ -923,7 +923,7 @@ Le Classique de la Ligue 1: Orange Vélodrome en la Costa Azul vs Parc des Princ
             apodo: 'El Coloso de Santa Úrsula',
             capacidadNum: 83264,
             capacidadTexto: '83.264 esp.',
-            escudoFile: 'america.webp',
+            escudoFile: 'america1.webp',
             borderColor: '#f9d835',
             videoPath: "E:\\Google earth studio\\México\\Estadio Azteca.mp4",
             esGanador: true
