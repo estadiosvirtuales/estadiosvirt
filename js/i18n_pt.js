@@ -1224,6 +1224,22 @@
         '¿Querés vaciar el equipo completo (titulares y DT)?': 'Deseja esvaziar o elenco inteiro (titulares e técnico)?',
         '¿Seguro que querés abandonar o reiniciar esta liga? Se borrará el progreso de esta tabla.':
             'Tem certeza que deseja abandonar ou reiniciar esta liga? O progresso atual será apagado.',
+        '¿Confirmar acción?': 'Confirmar ação?',
+        'Confirmar': 'Confirmar',
+        '¿Reiniciar temporada?': 'Reiniciar temporada?',
+        'Se borrará el progreso actual de esta tabla y volverás al selector para elegir una nueva liga.':
+            'O progresso atual desta tabela será apagado e você voltará para escolher uma nova liga.',
+        'Sí, reiniciar': 'Sim, reiniciar',
+        '¿Simular toda la liga?': 'Simular toda a liga?',
+        'Se jugarán automáticamente todas las fechas restantes hasta el final de esta temporada.':
+            'Todas as rodadas restantes serão simuladas automaticamente até o final da temporada.',
+        'Límite: 1 sola liga simulada por día en total.': 'Limite: apenas 1 liga simulada por dia no total.',
+        'Recompensa de campeón reducida: 5 SP (en vez de 15 SP).': 'Prêmio de campeão reduzido: 5 SP (em vez de 15 SP).',
+        'Simular ahora': 'Simular agora',
+        '¿Vaciar equipo completo?': 'Esvaziar elenco inteiro?',
+        'Se quitarán todos los titulares y el DT de tu formación actual. Tus cartas seguirán guardadas en tu colección.':
+            'Todos os titulares e o técnico serão removidos da escalação. Suas cartas continuam na coleção.',
+        'Sí, vaciar': 'Sim, esvaziar',
         'Error al copiar. Seleccionalo de la barra de arriba.': 'Erro ao copiar. Selecione na barra acima.',
         'Error al cargar el estadio del versus 🚨': 'Erro ao carregar o estádio do duelo 🚨',
         'Error al cargar el estadio del reto diario 🚨': 'Erro ao carregar o estádio do desafio diário 🚨',

@@ -1238,6 +1238,22 @@
         '¿Querés vaciar el equipo completo (titulares y DT)?': 'Clear your entire squad (starters and manager)?',
         '¿Seguro que querés abandonar o reiniciar esta liga? Se borrará el progreso de esta tabla.':
             'Are you sure you want to leave or reset this league? Your current table progress will be erased.',
+        '¿Confirmar acción?': 'Confirm action?',
+        'Confirmar': 'Confirm',
+        '¿Reiniciar temporada?': 'Reset season?',
+        'Se borrará el progreso actual de esta tabla y volverás al selector para elegir una nueva liga.':
+            'Your current standings progress will be erased and you\'ll return to pick a new league.',
+        'Sí, reiniciar': 'Yes, reset',
+        '¿Simular toda la liga?': 'Quick-sim entire league?',
+        'Se jugarán automáticamente todas las fechas restantes hasta el final de esta temporada.':
+            'All remaining matchdays will be simulated automatically until the end of the season.',
+        'Límite: 1 sola liga simulada por día en total.': 'Limit: 1 quick-simmed league per day.',
+        'Recompensa de campeón reducida: 5 SP (en vez de 15 SP).': 'Reduced champion reward: 5 SP (instead of 15 SP).',
+        'Simular ahora': 'Sim now',
+        '¿Vaciar equipo completo?': 'Clear entire squad?',
+        'Se quitarán todos los titulares y el DT de tu formación actual. Tus cartas seguirán guardadas en tu colección.':
+            'All starters and your manager will be removed from the lineup. Your cards remain in your collection.',
+        'Sí, vaciar': 'Yes, clear',
         'Error al copiar. Seleccionalo de la barra de arriba.': 'Failed to copy. Select it from the address bar.',
         'Error al cargar el estadio del versus 🚨': 'Error loading duel stadium 🚨',
         'Error al cargar el estadio del reto diario 🚨': 'Error loading daily challenge stadium 🚨',

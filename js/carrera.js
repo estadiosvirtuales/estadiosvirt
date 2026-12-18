@@ -4596,9 +4596,17 @@ window.autocompletarOnceInicial = function() {
     showToast(agregados > 0 ? `¡Equipo completado con tus mejores futbolistas! 🔥` : "Tu formación ya está completa.", "ph-strategy", "success");
 };
 
-window.limpiarOnceInicial = function() {
-    const trC = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
-    if (!confirm(trC("¿Querés vaciar el equipo completo (titulares y DT)?"))) return;
+window.limpiarOnceInicial = async function() {
+    const confirmado = await evConfirmarModal({
+        titulo: "¿Vaciar equipo completo?",
+        mensaje: "Se quitarán todos los titulares y el DT de tu formación actual. Tus cartas seguirán guardadas en tu colección.",
+        icono: "ph-fill ph-trash",
+        variante: "danger",
+        textoConfirmar: "Sí, vaciar",
+        iconoConfirmar: "ph-bold ph-trash",
+        textoCancelar: "Cancelar"
+    });
+    if (!confirmado) return;
     userStats.onceInicial = {};
     userStats.onceCapitan = null;
     localStorage.removeItem('ev_once_capitan_' + getUserId());
@@ -7568,7 +7576,7 @@ function procesarFinDePartidoLiga(golesUser, golesRival) {
 }
 
 // ⚡ SIMULAR TODAS LAS FECHAS RESTANTES DE LA TEMPORADA
-window.simularTemporadaCompleta = function() {
+window.simularTemporadaCompleta = async function() {
     const id = getUserId();
     const guardadaRaw = localStorage.getItem('ev_liga_guardada_' + id);
     if (!guardadaRaw) return;
@@ -7586,13 +7594,20 @@ window.simularTemporadaCompleta = function() {
         return;
     }
 
-    const langSim = typeof window.evGetLang === 'function' ? window.evGetLang() : 'es';
-    const confirmSimMsg = langSim === 'en'
-        ? "⚡ Use your daily quick-sim to automatically finish this league season?\n\n• Limit: 1 league per day.\n• Reduced champion reward: 5 SP (instead of 15 SP)."
-        : langSim === 'pt'
-        ? "⚡ Deseja usar sua simulação rápida diária para concluir esta liga automaticamente?\n\n• Limite: 1 liga por dia.\n• Prêmio de campeão reduzido: 5 SP (em vez de 15 SP)."
-        : "⚡ ¿Querés usar tu simulación rápida diaria para completar esta liga automáticamente?\n\n• Límite: 1 sola liga por día en total.\n• Recompensa de campeón reducida: 5 SP (en vez de 15 SP).";
-    if (!confirm(confirmSimMsg)) {
+    const confirmadoSim = await evConfirmarModal({
+        titulo: "¿Simular toda la liga?",
+        mensaje: "Se jugarán automáticamente todas las fechas restantes hasta el final de esta temporada.",
+        detalles: [
+            "Límite: 1 sola liga simulada por día en total.",
+            "Recompensa de campeón reducida: 5 SP (en vez de 15 SP)."
+        ],
+        icono: "ph-fill ph-lightning",
+        variante: "warning",
+        textoConfirmar: "Simular ahora",
+        iconoConfirmar: "ph-bold ph-fast-forward",
+        textoCancelar: "Cancelar"
+    });
+    if (!confirmadoSim) {
         return;
     }
 
@@ -7711,10 +7726,130 @@ window.avanzarFechaLibreLiga = function() {
     renderizarHubLigaTemporada(liga);
     showToast(`Fecha ${liga.fechaActual - 1} simulada. ¡Turno de la siguiente fecha!`, "ph-check-circle", "info");
 };
-window.abandonarLigaTemporada = function() {
-    const trC = s => (typeof window.evTr === 'function' ? window.evTr(s) : s);
-    if (!confirm(trC("¿Seguro que querés abandonar o reiniciar esta liga? Se borrará el progreso de esta tabla."))) return;
+// 🛡️ MODAL DE CONFIRMACIÓN PROPIO DEL SITIO (REEMPLAZA EL confirm() DEL NAVEGADOR)
+window.evConfirmarModal = function(opts = {}) {
+    return new Promise((resolve) => {
+        const prev = document.getElementById('ev-confirm-modal-overlay');
+        if (prev) {
+            if (typeof prev._evCleanup === 'function') prev._evCleanup(false);
+            else prev.remove();
+        }
+
+        const trC = (s) => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+        const esc = (s) => String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        const variante = ['danger', 'warning', 'primary'].includes(opts.variante) ? opts.variante : 'danger';
+        const titulo = esc(trC(opts.titulo || '¿Confirmar acción?'));
+        const mensaje = esc(trC(opts.mensaje || ''));
+        const icono = opts.icono || 'ph-bold ph-warning-circle';
+        const textoConfirmar = esc(trC(opts.textoConfirmar || 'Confirmar'));
+        const textoCancelar = esc(trC(opts.textoCancelar || 'Cancelar'));
+        const iconoConfirmar = opts.iconoConfirmar || '';
+        const detalles = Array.isArray(opts.detalles) ? opts.detalles : [];
+        const badgeHtml = opts.badgeHtml ? `<div class="ev-confirm-meta-pill">${opts.badgeHtml}</div>` : '';
+
+        const detallesHtml = detalles.length
+            ? `<ul class="ev-confirm-bullets">${detalles.map(d => `<li><i class="ph-fill ph-sparkle"></i><span>${esc(trC(d))}</span></li>`).join('')}</ul>`
+            : '';
+
+        const overlay = document.createElement('div');
+        overlay.id = 'ev-confirm-modal-overlay';
+        overlay.className = 'ev-confirm-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.innerHTML = `
+            <div class="ev-confirm-card variant-${variante}">
+                <button type="button" class="ev-confirm-close" data-ev-confirm="cancel" aria-label="${textoCancelar}">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+                <div class="ev-confirm-icon-wrap">
+                    <i class="${icono}"></i>
+                </div>
+                <h3 class="ev-confirm-title">${titulo}</h3>
+                ${badgeHtml}
+                <p class="ev-confirm-msg">${mensaje}</p>
+                ${detallesHtml}
+                <div class="ev-confirm-actions">
+                    <button type="button" class="ev-confirm-btn cancel" data-ev-confirm="cancel">${textoCancelar}</button>
+                    <button type="button" class="ev-confirm-btn confirm ${variante}" data-ev-confirm="ok">
+                        ${iconoConfirmar ? `<i class="${iconoConfirmar}"></i>` : ''}
+                        <span>${textoConfirmar}</span>
+                    </button>
+                </div>
+            </div>
+        `;
+
+        let resuelto = false;
+        const cerrar = (valor) => {
+            if (resuelto) return;
+            resuelto = true;
+            document.removeEventListener('keydown', onKey);
+            if (typeof reproducirSonido === 'function') reproducirSonido('click');
+            overlay.remove();
+            resolve(Boolean(valor));
+        };
+        overlay._evCleanup = cerrar;
+
+        const onKey = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                cerrar(false);
+            }
+        };
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                cerrar(false);
+                return;
+            }
+            const btn = e.target.closest('[data-ev-confirm]');
+            if (!btn) return;
+            cerrar(btn.getAttribute('data-ev-confirm') === 'ok');
+        });
+
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+
+        const cancelBtn = overlay.querySelector('.ev-confirm-btn.cancel');
+        if (cancelBtn) {
+            try { cancelBtn.focus({ preventScroll: true }); } catch (_) {}
+        }
+    });
+};
+
+window.abandonarLigaTemporada = async function() {
     const id = getUserId();
+    const trC = (s) => (typeof window.evTr === 'function' ? window.evTr(s) : s);
+    let badgeHtml = '';
+    try {
+        const guardadaRaw = localStorage.getItem('ev_liga_guardada_' + id);
+        if (guardadaRaw) {
+            const liga = JSON.parse(guardadaRaw);
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const fechaMostrar = Math.min(Number(liga.fechaActual) || 1, Number(liga.totalFechas) || 1);
+            const totalMostrar = Number(liga.totalFechas) || 1;
+            const flagImg = liga.bandera ? `<img src="https://flagcdn.com/w40/${esc(liga.bandera)}.png" alt="">` : '';
+            const fechaLabel = esc(trC('Fecha'));
+            badgeHtml = `${flagImg}<span>${esc(liga.nombre || '')} · ${fechaLabel} ${fechaMostrar}/${totalMostrar}</span>`;
+        }
+    } catch (_) {}
+
+    const confirmado = await evConfirmarModal({
+        titulo: "¿Reiniciar temporada?",
+        mensaje: "Se borrará el progreso actual de esta tabla y volverás al selector para elegir una nueva liga.",
+        badgeHtml,
+        icono: "ph-bold ph-arrows-clockwise",
+        variante: "danger",
+        textoConfirmar: "Sí, reiniciar",
+        iconoConfirmar: "ph-bold ph-arrows-clockwise",
+        textoCancelar: "Cancelar"
+    });
+    if (!confirmado) return;
+
     localStorage.removeItem('ev_liga_guardada_' + id);
     renderizarSelectorLigasDisponibles();
     showToast("Temporada reiniciada. Podés elegir una nueva liga.", "ph-trash", "info");
@@ -8507,6 +8642,7 @@ window.jugarPartidoFechaLiga = jugarPartidoFechaLiga;
 window.simularTemporadaCompleta = simularTemporadaCompleta;
 window.avanzarFechaLibreLiga = avanzarFechaLibreLiga;
 window.abandonarLigaTemporada = abandonarLigaTemporada;
+window.evConfirmarModal = evConfirmarModal;
 window.mostrarCofreTemporada = mostrarCofreTemporada;
 window.animarAperturaCofreTemporada = animarAperturaCofreTemporada;
 window.reclamarRecompensaCofreTemporada = reclamarRecompensaCofreTemporada;
