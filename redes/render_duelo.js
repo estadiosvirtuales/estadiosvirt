@@ -925,7 +925,7 @@ Le Classique de la Ligue 1: Orange Vélodrome en la Costa Azul vs Parc des Princ
             capacidadTexto: '83.264 esp.',
             escudoFile: 'america1.webp',
             borderColor: '#f9d835',
-            videoPath: "E:\\Google earth studio\\México\\Estadio Azteca.mp4",
+            videoPath: "E:\\Google earth studio\\Videos Sitio\\México\\Estadio Azteca.mp4",
             esGanador: true
         },
         team2: {
@@ -937,7 +937,7 @@ Le Classique de la Ligue 1: Orange Vélodrome en la Costa Azul vs Parc des Princ
             capacidadTexto: '46.232 esp.',
             escudoFile: 'guadalajara.webp',
             borderColor: '#c8102e',
-            videoPath: "E:\\Google earth studio\\México\\Estadio Guadalajara Ubicación Zapopan, Jalisco, México.mp4",
+            videoPath: "E:\\Google earth studio\\Videos Sitio\\México\\Estadio Guadalajara Ubicación Zapopan, Jalisco, México.mp4",
             esGanador: false
         },
         copy: `🥊 DUELO DE CAPACIDAD: ¿AMÉRICA O CHIVAS? 🏟️🔥
