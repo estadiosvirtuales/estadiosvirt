@@ -810,6 +810,7 @@ const AVATARES_LISTA = [
     { id: '27.webp', label: 'El Apache', nivel: 35 },        // Carlos Tevez
     { id: 'Jurgen Klopp.webp', label: 'Jürgen', nivel: 35 },
     { id: '49.webp', label: 'Special One', nivel: 36 },      // José Mourinho (DT)
+    { id: 'Gareth Bale.webp', label: 'El Expreso de Cardiff', nivel: 36 }, // Gareth Bale
     { id: '47.webp', label: 'Carletto', nivel: 37 },         // Carlo Ancelotti (DT)
     { id: 'Virgil Van Dijk.webp', label: 'El Titán', nivel: 37 },
     { id: '41.webp', label: 'El León Sueco', nivel: 38 },    // Zlatan Ibrahimović
@@ -830,6 +831,7 @@ const AVATARES_LISTA = [
     { id: 'Manuel Neuer.webp', label: 'El Muro Bávaro', nivel: 46 },
     { id: '34.webp', label: 'Il Pendolino', nivel: 46 },     // Cafú
     { id: '33.webp', label: 'El Hombre Bala', nivel: 47 },   // Roberto Carlos
+    { id: 'Karim Benzema.webp', label: 'El Gato', nivel: 47 }, // Karim Benzema
     { id: 'Marcelo.webp', label: 'La Magia Carioca', nivel: 48 },
     { id: '50.webp', label: 'Mago de Marsella', nivel: 48 }, // Zinedine Zidane
     { id: '31.webp', label: 'Dinho', nivel: 49 },            // Ronaldinho
@@ -850,6 +852,7 @@ const AVATARES_LISTA = [
 
     // 💎 NIVELES 61 A 85 (ÉLITE CLÁSICA, BALONES DE ORO & DTs DE LEYENDA)
     { id: '64.webp', label: 'Tiburón', nivel: 61 },          // Carles Puyol
+    { id: 'Hugo Sanchez.webp', label: 'Pentapichichi', nivel: 61 }, // Hugo Sánchez
     { id: '65.webp', label: 'El Santo', nivel: 62 },         // Iker Casillas
     { id: 'Philip Lahm.webp', label: 'El Reloj Alemán', nivel: 63 },
     { id: '66.webp', label: 'Sir David', nivel: 64 },        // David Beckham
@@ -872,6 +875,7 @@ const AVATARES_LISTA = [
     { id: 'Luis Figo.webp', label: 'El Extremo de Oro', nivel: 78 },
     { id: 'Fabio Cannavaro.webp', label: 'El Defensor de Oro', nivel: 79 }, // Fabio Cannavaro
     { id: 'Xabi Alonso.webp', label: 'La Brújula', nivel: 80 },
+    { id: 'Romario.webp', label: 'O Baixinho', nivel: 81 }, // Romário
     { id: 'Firefly (3).webp', label: 'El Tulipán Negro', nivel: 82 }, // Ruud Gullit
     { id: 'Franco Baresi.webp', label: 'El Líbero', nivel: 83 }, // Franco Baresi
     { id: 'Mario Kempes.webp', label: 'El Matador', nivel: 84 }, // Mario Kempes
@@ -880,6 +884,8 @@ const AVATARES_LISTA = [
     // 👑 NIVELES 86 A 100 (INMORTALES DEL FÚTBOL)
     { id: 'Lev Yashin.webp', label: 'La Araña Negra', nivel: 86 }, // Lev Yashin
     { id: 'Franz Beckenbauer.webp', label: 'Der Kaiser', nivel: 88 }, // Franz Beckenbauer
+    { id: 'Marco van Basten.webp', label: 'El Cisne de Utrecht', nivel: 90 }, // Marco van Basten
+    { id: 'Eusebio.webp', label: 'La Pantera Negra', nivel: 92 }, // Eusébio
     { id: 'Alfredo Di Stefano.webp', label: 'La Saeta Rubia', nivel: 95 } // Alfredo Di Stéfano
 ];
 

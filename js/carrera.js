@@ -5057,7 +5057,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Gabriel Batistuta.webp': 'ARG',      // El Rey León (Gabriel Batistuta / Argentina)
         'Enzo Francescoli.webp': 'URU',       // El Príncipe Celeste (Enzo Francescoli / Uruguay)
         'Mario Kempes.webp': 'ARG',           // El Matador (Mario Kempes / Argentina)
-        'Alfredo Di Stefano.webp': 'ARG'      // La Saeta Rubia (Alfredo Di Stéfano / Argentina)
+        'Alfredo Di Stefano.webp': 'ARG',     // La Saeta Rubia (Alfredo Di Stéfano / Argentina)
+
+        // 🌟 TANDA 4 — LEYENDAS Y CRACKS MUNDIALES
+        'Gareth Bale.webp': 'WAL',            // El Expreso de Cardiff (Gareth Bale / Gales)
+        'Karim Benzema.webp': 'FRA',          // El Gato (Karim Benzema / Francia)
+        'Hugo Sanchez.webp': 'MEX',           // Pentapichichi (Hugo Sánchez / México)
+        'Romario.webp': 'BRA',                // O Baixinho (Romário / Brasil)
+        'Marco van Basten.webp': 'NED',       // El Cisne de Utrecht (Marco van Basten / Países Bajos)
+        'Eusebio.webp': 'POR'                 // La Pantera Negra (Eusébio / Portugal)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5198,7 +5206,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Gabriel Batistuta.webp': ['fiorentina', 'roma', 'intermilan', 'boca', 'river', 'newells'],
         'Enzo Francescoli.webp': ['river', 'marseille', 'cagliari', 'torino'],
         'Mario Kempes.webp': ['valencia', 'rosariocentral', 'river', 'instituto'],
-        'Alfredo Di Stefano.webp': ['realmadrid', 'river', 'millonarios']
+        'Alfredo Di Stefano.webp': ['realmadrid', 'river', 'millonarios'],
+
+        // 🌟 TANDA 4 — LEYENDAS Y CRACKS MUNDIALES
+        'Gareth Bale.webp': ['realmadrid', 'tottenham'],
+        'Karim Benzema.webp': ['realmadrid', 'lyon'],
+        'Hugo Sanchez.webp': ['realmadrid', 'atletico', 'pumas', 'america'],
+        'Romario.webp': ['barca', 'psv', 'flamengo', 'vasco', 'fluminense', 'valencia'],
+        'Marco van Basten.webp': ['milan', 'ajax'],
+        'Eusebio.webp': ['benfica']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
