@@ -1767,6 +1767,35 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
 [data-theme="light"] .cat-main-title .text-accent {
   color: #059669 !important;
 }
+html[data-theme="light"] .cat-active-pill {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme="light"] .cat-active-pill .active-pill-text {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+html[data-theme="light"] .cat-active-pill .active-pill-count {
+  color: #475569 !important;
+  border-left-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .btn-cat-action {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme="light"] .btn-cat-action:hover {
+  background: #f0fdf4 !important;
+  border-color: #10b981 !important;
+  color: #047857 !important;
+}
+html[data-theme="light"] .btn-cat-action.close:hover {
+  background: #fef2f2 !important;
+  border-color: #ef4444 !important;
+  color: #dc2626 !important;
+}
 [data-theme="light"] .ligas-dropdown-panel .ligas-panel-inner,
 [data-theme="light"] .section-ligas .ligas-panel-inner {
   background: #ffffff !important;
@@ -1776,10 +1805,80 @@ html:not([data-theme="light"]) .escudo-tab-btn.active {
 [data-theme="light"] .ligas-panel-label {
   color: #475569 !important;
 }
-[data-theme="light"] .liga-country-btn .country-name,
-[data-theme="light"] .liga-country-btn .chevron {
-  color: #f8fafc !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1.5px solid #dbe4ee !important;
+  border-top: 1.5px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  filter: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn::before {
+  display: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn .country-name {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn .chevron {
+  color: #64748b !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn:hover {
+  background: #f0fdf4 !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14) !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn:hover .country-name,
+html[data-theme="light"] .ligas-panel-inner .liga-country-group .liga-country-btn:hover .chevron {
+  color: #047857 !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group.open .liga-country-btn {
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  border: 1.5px solid #10b981 !important;
+  border-top: 2px solid #059669 !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18) !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-group.open .liga-country-btn .country-name,
+html[data-theme="light"] .ligas-panel-inner .liga-country-group.open .liga-country-btn .chevron {
+  color: #065f46 !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab {
+  background: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-top: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab::before {
+  display: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab .tab-name {
+  color: #1e293b !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab:hover:not(.active) {
+  background: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.12) !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab:hover:not(.active) .tab-name {
+  color: #047857 !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab.active {
+  background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%) !important;
+  border: 1.5px solid #059669 !important;
+  border-top: 2px solid #059669 !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2) !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab.active .tab-name {
+  color: #064e3b !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .ligas-panel-inner .liga-country-leagues .tab.active .tab-dot {
+  background: #059669 !important;
+  box-shadow: 0 0 8px rgba(5, 150, 105, 0.55) !important;
 }
 [data-theme="light"] .card h2.card-title,
 [data-theme="light"] .card .card-title,
