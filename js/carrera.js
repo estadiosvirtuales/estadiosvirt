@@ -271,7 +271,11 @@ window.iniciarDesafioOnceRivalDirecto = function() {
         'Jurgen Klopp.webp': 'Jürgen Klopp',
         '49.webp': 'José Mourinho',
         '47.webp': 'Carlo Ancelotti',
-        'Alex Ferguson.webp': 'Sir Alex Ferguson'
+        'Alex Ferguson.webp': 'Sir Alex Ferguson',
+        'Marcelo Bielsa.webp': 'El Loco',
+        'Carlos Bianchi.webp': 'El Virrey',
+        'Carlos Bilardo.webp': 'El Doctor',
+        'Cesar Luis Menotti.webp': 'El Flaco'
     };
     let nombreDTRival = dtRivalId
         ? (MAPA_DTS_DESAFIO[dtRivalId] || (typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtRivalId) : null))
@@ -1246,7 +1250,11 @@ function prepararVistaPartidoCopa() {
         'Jurgen Klopp.webp': 'Jürgen Klopp',
         '49.webp': 'José Mourinho',
         '47.webp': 'Carlo Ancelotti',
-        'Alex Ferguson.webp': 'Sir Alex Ferguson'
+        'Alex Ferguson.webp': 'Sir Alex Ferguson',
+        'Marcelo Bielsa.webp': 'El Loco',
+        'Carlos Bianchi.webp': 'El Virrey',
+        'Carlos Bilardo.webp': 'El Doctor',
+        'Cesar Luis Menotti.webp': 'El Flaco'
     };
     let nombreDTUser = '';
     if (dtId) {
@@ -5065,7 +5073,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Hugo Sanchez.webp': 'MEX',           // Pentapichichi (Hugo Sánchez / México)
         'Romario.webp': 'BRA',                // O Baixinho (Romário / Brasil)
         'Marco van Basten.webp': 'NED',       // El Cisne de Utrecht (Marco van Basten / Países Bajos)
-        'Eusebio.webp': 'POR'                 // La Pantera Negra (Eusébio / Portugal)
+        'Eusebio.webp': 'POR',                // La Pantera Negra (Eusébio / Portugal)
+
+        // 🧤 TANDA 5 — ARQUEROS HISTÓRICOS Y DTs DE LEYENDA
+        'Marcelo Bielsa.webp': 'ARG',         // El Loco (Marcelo Bielsa / Argentina)
+        'Edwin van der Sar.webp': 'NED',      // El Gigante Naranja (Edwin van der Sar / Países Bajos)
+        'Oliver Kahn.webp': 'GER',            // El Volcán (Oliver Kahn / Alemania)
+        'Carlos Bianchi.webp': 'ARG',         // El Virrey (Carlos Bianchi / Argentina)
+        'Carlos Bilardo.webp': 'ARG',         // El Doctor (Carlos Bilardo / Argentina)
+        'Cesar Luis Menotti.webp': 'ARG'      // El Flaco (César Luis Menotti / Argentina)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5214,7 +5230,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Hugo Sanchez.webp': ['realmadrid', 'atletico', 'pumas', 'america'],
         'Romario.webp': ['barca', 'psv', 'flamengo', 'vasco', 'fluminense', 'valencia'],
         'Marco van Basten.webp': ['milan', 'ajax'],
-        'Eusebio.webp': ['benfica']
+        'Eusebio.webp': ['benfica'],
+
+        // 🧤 TANDA 5 — ARQUEROS HISTÓRICOS Y DTs DE LEYENDA
+        'Marcelo Bielsa.webp': ['newells', 'velez', 'leeds', 'marseille', 'athletic'],
+        'Edwin van der Sar.webp': ['mufc', 'ajax', 'juventus', 'fulham'],
+        'Oliver Kahn.webp': ['bayern'],
+        'Carlos Bianchi.webp': ['boca', 'velez', 'roma', 'atletico'],
+        'Carlos Bilardo.webp': ['estudiantes', 'boca', 'sevillafc', 'sanlorenzo'],
+        'Cesar Luis Menotti.webp': ['huracan', 'barca', 'river', 'boca', 'rosariocentral', 'independiente']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)

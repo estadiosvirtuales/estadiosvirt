@@ -818,6 +818,7 @@ const AVATARES_LISTA = [
     { id: '3.webp', label: 'O Menino', nivel: 39 },          // Neymar Jr
     { id: 'Javier Mascherano.webp', label: 'El Jefecito', nivel: 39 }, // Javier Mascherano
     { id: '2.webp', label: 'El Bicho', nivel: 40 },          // Cristiano Ronaldo
+    { id: 'Marcelo Bielsa.webp', label: 'El Loco', nivel: 40 }, // Marcelo Bielsa (DT)
 
     // 👑 NIVELES 41 A 50 (MAGOS & LIONEL MESSI)
     { id: '39.webp', label: 'El Arquitecto', nivel: 41 },    // Xavi Hernández
@@ -862,7 +863,9 @@ const AVATARES_LISTA = [
     { id: '67.webp', label: 'El Príncipe', nivel: 66 },      // Kaká
     { id: 'Enzo Francescoli.webp', label: 'El Príncipe Celeste', nivel: 66 }, // Enzo Francescoli
     { id: 'Steven Gerard.webp', label: 'Stevie G', nivel: 67 },
+    { id: 'Edwin van der Sar.webp', label: 'El Gigante Naranja', nivel: 67 }, // Edwin van der Sar
     { id: '68.webp', label: 'Superman', nivel: 68 },         // Gianluigi Buffon
+    { id: 'Oliver Kahn.webp', label: 'El Volcán', nivel: 68 }, // Oliver Kahn
     { id: 'Didier Drogba.webp', label: 'El Elefante', nivel: 69 },
     { id: '69.webp', label: 'Il Capitano', nivel: 70 },      // Francesco Totti
     { id: '70.webp', label: 'Pepo', nivel: 71 },             // Rivaldo
@@ -883,8 +886,11 @@ const AVATARES_LISTA = [
 
     // 👑 NIVELES 86 A 100 (INMORTALES DEL FÚTBOL)
     { id: 'Lev Yashin.webp', label: 'La Araña Negra', nivel: 86 }, // Lev Yashin
+    { id: 'Carlos Bianchi.webp', label: 'El Virrey', nivel: 87 }, // Carlos Bianchi (DT)
     { id: 'Franz Beckenbauer.webp', label: 'Der Kaiser', nivel: 88 }, // Franz Beckenbauer
+    { id: 'Carlos Bilardo.webp', label: 'El Doctor', nivel: 89 }, // Carlos Bilardo (DT)
     { id: 'Marco van Basten.webp', label: 'El Cisne de Utrecht', nivel: 90 }, // Marco van Basten
+    { id: 'Cesar Luis Menotti.webp', label: 'El Flaco', nivel: 91 }, // César Luis Menotti (DT)
     { id: 'Eusebio.webp', label: 'La Pantera Negra', nivel: 92 }, // Eusébio
     { id: 'Alfredo Di Stefano.webp', label: 'La Saeta Rubia', nivel: 95 } // Alfredo Di Stéfano
 ];
@@ -903,8 +909,12 @@ const AVATARES_DTS = new Set([
     'Diego Simeone.webp',   // El Cholo (Diego Simeone)
     'Jurgen Klopp.webp',    // Jürgen (Jürgen Klopp)
     '49.webp',              // Special One (José Mourinho)
-    '47.webp',              // Carletto (Carlo Ancelotti)
-    'Alex Ferguson.webp'    // Sir Alex (Alex Ferguson)
+    '47.webp',                 // Carletto (Carlo Ancelotti)
+    'Alex Ferguson.webp',      // Sir Alex (Alex Ferguson)
+    'Marcelo Bielsa.webp',     // El Loco (Marcelo Bielsa)
+    'Carlos Bianchi.webp',     // El Virrey (Carlos Bianchi)
+    'Carlos Bilardo.webp',     // El Doctor (Carlos Bilardo)
+    'Cesar Luis Menotti.webp'  // El Flaco (César Luis Menotti)
 ]);
 window.AVATARES_DTS = AVATARES_DTS;
 
