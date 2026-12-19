@@ -4112,3 +4112,161 @@ header .lang-menu-opt.active .lang-opt-code {
     bottom: -18px !important;
   }
 }
+
+/* ==========================================================================
+   PUNTO 3 — MICRO-BUGS VISUALES OBJETIVOS (RANKING CARRERA, ORDENAR, ESCUDOS, FAB MÓVIL)
+   ========================================================================== */
+
+/* 3A. Ranking Carrera PC: columna DT/CLUB más amplia + ellipsis real + fila fija sin pisar filas */
+@media (min-width: 769px) {
+  #ranking-carrera-modal .carrera-table-header.carrera-tab-copas,
+  #ranking-carrera-modal .carrera-rank-row.carrera-tab-copas {
+    grid-template-columns: 32px minmax(185px, 1fr) 54px 48px 74px 54px 50px 76px !important;
+    gap: 6px !important;
+  }
+  #ranking-carrera-modal .carrera-table-header {
+    font-size: 0.64rem !important;
+    letter-spacing: 0.25px !important;
+  }
+}
+#ranking-carrera-modal .carrera-col-dt {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+#ranking-carrera-modal .carrera-user-info {
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+}
+#ranking-carrera-modal .carrera-user-name {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#ranking-carrera-modal .liga-table-card {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#ranking-carrera-modal #carrera-ranking-scroll-box,
+#ranking-carrera-modal .carrera-ranking-scroll {
+  max-height: 44vh !important;
+  padding: 0 4px 10px 0 !important;
+}
+#ranking-carrera-modal .sticky-user-row {
+  position: relative !important;
+  bottom: auto !important;
+  flex-shrink: 0 !important;
+  margin-top: 6px !important;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 3B. Ordenar Estadios: botón móvil centrado + ellipsis en subtítulos largos + estatuilla más viva */
+#order-modal .order-btn-confirm-mobile {
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+}
+#order-modal .order-slot-info {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+#order-modal .order-slot-sub {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+#order-modal .order-slot-sub .order-slot-club-escudo {
+  flex-shrink: 0 !important;
+}
+#order-modal .order-slot-sub span {
+  display: block !important;
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html:not([data-theme="light"]) #order-modal .btn-opt-capacidad .guessr-option-icon img {
+  filter: brightness(1.22) contrast(1.06) drop-shadow(0 6px 14px rgba(251, 191, 36, 0.32)) !important;
+}
+
+/* 3C. Selector de Escudos (scrim inferior oscuro en banderas claras) + halo sutil en escudos oscuros */
+#selector-escudos-modal .escudo-card-item {
+  position: relative !important;
+  overflow: hidden !important;
+}
+#selector-escudos-modal .escudo-card-item::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(
+    to top,
+    rgba(2, 6, 23, 0.84) 0%,
+    rgba(2, 6, 23, 0.36) 38%,
+    transparent 68%
+  ) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+#selector-escudos-modal .escudo-card-item img,
+#selector-escudos-modal .escudo-card-item span {
+  position: relative !important;
+  z-index: 2 !important;
+}
+#selector-escudos-modal .escudo-card-item span {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8) !important;
+}
+html:not([data-theme="light"]) .lt-card-mini-shield,
+html:not([data-theme="light"]) .carrera-mini-shield,
+html:not([data-theme="light"]) .lt-match-shield {
+  filter: drop-shadow(0 0 1.8px rgba(255, 255, 255, 0.62)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5)) !important;
+}
+
+/* 3D. Botón flotante Sugerencias en móvil: sin pisar Liga de Amigos ni tarjetas del Catálogo */
+@media (max-width: 768px) {
+  .welcome-logo-wrapper,
+  .hero-logo-box {
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+  }
+  .game-modes.ev2-bento-modes {
+    margin-top: 8px !important;
+    gap: 8px !important;
+  }
+  .game-modes.ev2-bento-modes .game-card {
+    min-height: 140px !important;
+    padding: 9px 9px 9px !important;
+    gap: 4px !important;
+  }
+  .hero-shortcuts-row {
+    margin-top: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .hero-shortcuts-row .reto-banner-text strong {
+    font-size: 0.72rem !important;
+    letter-spacing: 0px !important;
+  }
+  .hero-shortcuts-row .btn-liga-banner .reto-banner-text strong {
+    font-size: 0.65rem !important;
+    letter-spacing: -0.2px !important;
+  }
+  #welcome-view,
+  #catalog-view,
+  .grid {
+    padding-bottom: 68px !important;
+  }
+  #sugerencias-container {
+    bottom: 8px !important;
+    right: 10px !important;
+  }
+  #sugerencias-container > .social-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1rem !important;
+    opacity: 0.9 !important;
+  }
+}
