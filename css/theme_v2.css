@@ -4509,3 +4509,78 @@ html[data-theme="light"] .b-trivia-action-btn.secondary {
   font-weight: 600 !important;
   opacity: 0.7 !important;
 }
+
+/* ==========================================================================
+   PUNTO 5 — MODO CARRERA: SIMULADOR 2D, TABLA LIGA PC, COPAS PC Y PIZARRA
+   ========================================================================== */
+
+/* 5A. Simulador 2D: unificar color rival a rojo/rosa (igual que los puntos en cancha) y ocultar stats en 0 en Previa */
+.sim-pos-num.rival,
+.metric-val.rival {
+  color: #fb7185 !important;
+}
+html[data-theme="light"] .sim-pos-num.rival,
+html[data-theme="light"] .metric-val.rival {
+  color: #e11d48 !important;
+}
+.sim-pos-bar-fill-rival {
+  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%) !important;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.55) !important;
+}
+#simulador-partido-modal .sim-team.rival .sim-team-shield-wrap {
+  border-color: rgba(244, 63, 94, 0.72) !important;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.28) !important;
+}
+#simulador-partido-modal .sim-pitch-team-badge.right {
+  border-color: rgba(244, 63, 94, 0.58) !important;
+  color: #fda4af !important;
+  box-shadow: 0 2px 10px rgba(244, 63, 94, 0.24) !important;
+}
+#simulador-partido-modal:has(.sim-lineups-previa) .sim-stats-live-bar,
+#simulador-partido-modal:has(.has-lineups-previa) .sim-stats-live-bar {
+  display: none !important;
+}
+
+/* 5B. Tabla Liga PC: proporciones limpias en cruce de clubes y botón JUGAR FECHA */
+@media (min-width: 769px) {
+  .lt-match-banner-desk .lt-match-clash {
+    max-width: 680px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .lt-match-banner-desk .lt-match-actions-bar {
+    max-width: 520px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+  }
+}
+
+/* 5C. Circuito de Copas PC: alinear títulos/descripciones y mejorar legibilidad de copas bloqueadas */
+@media (min-width: 769px) {
+  .torneo-tier-card .tier-title {
+    min-height: 2.55em !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1.2 !important;
+  }
+}
+.torneo-tier-card.tier-locked {
+  opacity: 0.86 !important;
+  filter: grayscale(22%) !important;
+}
+html:not([data-theme="light"]) .torneo-tier-card.tier-locked .tier-desc {
+  color: #cbd5e1 !important;
+}
+html[data-theme="light"] .torneo-tier-card.tier-locked .tier-desc {
+  color: #334155 !important;
+}
+
+/* 5D. Pizarra Táctica PC: despegar banquillo de DT de la línea inferior de la cancha */
+@media (min-width: 769px) {
+  .once-dt-bench {
+    bottom: 12px !important;
+    right: 12px !important;
+  }
+}
