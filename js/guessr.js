@@ -7034,12 +7034,14 @@ async function abrirModalLigaAmigosPrivada() {
     // Acceso total: los invitados usan su ID y apodo local
 
     const nombreLiga = localStorage.getItem('ev_codigo_liga_amigos');
+    const modalContentLiga = modal ? modal.querySelector('.modal-content') : null;
 
-    // CASO 1: Todavía no pertenezco a ninguna liga -> mostramos el formulario de crear/unirse
+    // CASO 1: Todavía no pertenezco a ninguna liga -> mostramos el formulario de crear/unirse compacto
     if (!nombreLiga) {
+        if (modalContentLiga) modalContentLiga.classList.add('liga-amigos-compact');
         if (body) {
             body.innerHTML = `
-            <div style="max-width:440px; margin:20px auto; text-align:center;">
+            <div style="max-width:440px; margin:8px auto; text-align:center;">
                 <div class="trophy-stage-wrapper" style="margin-bottom:10px;">
                     <div class="trophy-glow-backdrop glow-green"></div>
                     <div class="trophy-main-img-box">
@@ -7049,7 +7051,7 @@ async function abrirModalLigaAmigosPrivada() {
                 <h2 class="liga-modal-title" style="margin-bottom:6px;">Liga Privada de Amigos</h2>
                 <p style="font-size:.85rem; color:var(--text-muted); margin-bottom:20px; line-height:1.4;">Creá un torneo con tus amigos o ingresá con el nombre exacto de la liga.</p>
                 
-                <input id="input-codigo-liga" maxlength="20" placeholder="NOMBRE_DE_LA_LIGA"
+                <input id="input-codigo-liga" maxlength="20" placeholder="Ej: Los Pibes del Fútbol"
                        style="width:100%; padding:14px; border-radius:14px; border:2px solid var(--border-strong); background:var(--bg-color); color:var(--text-main); font-size:1rem; font-weight:800; text-align:center; text-transform:uppercase; margin-bottom:14px; outline:none; box-sizing:border-box;">
                 <div style="display:flex; gap:10px;">
                     <button onclick="crearOCargarLigaAmigos(true)" class="btn-3d primary" style="flex:1; padding:14px; font-size:0.92rem;">Crear liga</button>
@@ -7064,6 +7066,7 @@ async function abrirModalLigaAmigosPrivada() {
     }
 
     // CASO 2: Ya pertenezco a una liga -> traemos el ranking y conectamos la presencia en vivo
+    if (modalContentLiga) modalContentLiga.classList.remove('liga-amigos-compact');
     nombreLigaActivaCache = nombreLiga;
     vistaLigaActual = 'puntaje';   // Siempre arrancamos en la pestaña de puntaje al reabrir el modal
     cacheTriunfosLiga = null;      // Invalidamos el cache de triunfos: se vuelve a pedir si el usuario abre esa pestaña

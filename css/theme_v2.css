@@ -4270,3 +4270,242 @@ html:not([data-theme="light"]) .lt-match-shield {
     opacity: 0.9 !important;
   }
 }
+
+/* ==========================================================================
+   PUNTO 4 — CATÁLOGO PC (3 COL, FOTOS AÉREAS, TRIVIA RICA, ESTRELLAS) + LIGA AMIGOS COMPACTA
+   ========================================================================== */
+
+/* 4A. Catálogo PC: 2 paneles limpios (sidebar sticky + grilla 3 columnas real) + badge EXPLORADOR sin recorte */
+.catalogo-layout {
+  scroll-margin-top: 86px !important;
+}
+@media (min-width: 1160px) {
+  .catalogo-layout {
+    max-width: 1380px !important;
+    margin-top: 96px !important;
+  }
+  .catalogo-layout.open {
+    display: grid !important;
+    grid-template-columns: 310px minmax(0, 1fr) !important;
+    gap: 22px !important;
+    align-items: start !important;
+  }
+  .catalogo-layout .section-ligas {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    position: sticky !important;
+    top: 82px !important;
+    max-height: calc(100vh - 98px) !important;
+    overflow-y: auto !important;
+    padding-top: 6px !important;
+    scrollbar-width: thin !important;
+  }
+  .catalogo-layout .grid {
+    display: grid !important;
+    grid-column: 2 !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+}
+@media (min-width: 992px) and (max-width: 1159px) {
+  .catalogo-layout.open {
+    display: grid !important;
+    grid-template-columns: 290px minmax(0, 1fr) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+  .catalogo-layout .section-ligas {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    padding-top: 6px !important;
+  }
+  .catalogo-layout .grid {
+    display: grid !important;
+    grid-column: 2 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+
+/* 4B. Fotos aéreas reales integradas sutilmente detrás del escudo en las tarjetas del Catálogo */
+.estadio-foto-container {
+  position: relative !important;
+  overflow: hidden !important;
+}
+.estadio-foto-container.has-aerial::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(6, 11, 22, 0.24) 0%, rgba(6, 11, 22, 0.62) 100%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+.estadio-foto-container .card-aerial-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  opacity: 0.48 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  transition: transform 0.4s ease, opacity 0.28s ease !important;
+}
+.card:hover .estadio-foto-container .card-aerial-bg {
+  transform: scale(1.07) !important;
+  opacity: 0.66 !important;
+}
+.estadio-foto-container .card-img-logo,
+.estadio-foto-container .placeholder-text {
+  position: relative !important;
+  z-index: 2 !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.25)) !important;
+}
+.estadio-foto-container .trivia-hint {
+  z-index: 3 !important;
+}
+
+/* 4C. Dorso TRIVIA · MAPA enriquecido (sin vacío negro del 70%) */
+.card > .trivia-balloon .b-trivia.active {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.card > .trivia-balloon .b-trivia-header {
+  margin-bottom: 0 !important;
+  padding-bottom: 5px !important;
+}
+.b-trivia-hero {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+.b-trivia-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.b-trivia-cap-pill {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(6, 11, 22, 0.84);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #ecfdf5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+.b-trivia-cap-pill.inline {
+  position: static;
+}
+.b-trivia-fact {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  border-left: 3px solid #10b981;
+  border-radius: 10px;
+  padding: 10px 12px;
+  flex: 1 1 auto;
+}
+html[data-theme="light"] .b-trivia-fact {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  border-left-color: #059669;
+}
+.b-trivia-fact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.65rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #34d399;
+  margin-bottom: 5px;
+}
+html[data-theme="light"] .b-trivia-fact-label {
+  color: #047857;
+}
+.b-trivia-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+.b-trivia-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  background: linear-gradient(180deg, rgba(13, 48, 36, 0.95), rgba(7, 26, 20, 0.99));
+  color: #ecfdf5;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+.b-trivia-action-btn.secondary {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+html[data-theme="light"] .b-trivia-action-btn {
+  background: #059669;
+  border-color: #047857;
+  color: #ffffff;
+}
+html[data-theme="light"] .b-trivia-action-btn.secondary {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+.b-trivia-action-btn:hover {
+  filter: brightness(1.1);
+}
+
+/* 4D. Estrellas de calificación parciales sin recorte vertical */
+.stars-precise-container {
+  padding: 2px 0 !important;
+}
+.stars-bg,
+.stars-fill-inner {
+  line-height: 1.15 !important;
+  gap: 3px !important;
+}
+.stars-fill {
+  top: 2px !important;
+  bottom: 2px !important;
+  height: auto !important;
+}
+
+/* 4E. Liga Privada de Amigos PC: modal compacto cuando aún no ingresaste a una liga */
+#liga-amigos-modal .modal-content.liga-amigos-compact {
+  max-width: 500px !important;
+  width: 92% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 90vh !important;
+  padding: 26px 24px 24px !important;
+}
+#liga-amigos-modal .modal-content.liga-amigos-compact #input-codigo-liga::placeholder {
+  text-transform: none !important;
+  font-weight: 600 !important;
+  opacity: 0.7 !important;
+}

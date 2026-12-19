@@ -625,7 +625,17 @@ window.abrirCatalogo = function() {
     const cat = document.getElementById('catalogo-layout');
     if (cat) {
         cat.classList.add('open');
-        cat.scrollIntoView({ behavior: 'smooth' });
+        cat.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const gr = cat.querySelector('.grid');
+        const tieneTarjetas = gr && gr.querySelector('.card');
+        if (window.innerWidth > 768 && !tieneTarjetas) {
+            const tabArg = cat.querySelector('.tab[data-gid="0"]');
+            if (tabArg) {
+                const grp = tabArg.closest('.liga-country-group');
+                if (grp) grp.classList.add('open');
+                tabArg.click();
+            }
+        }
     }
 };
 
@@ -1110,6 +1120,11 @@ function renderizarTarjetas(lista) {
                 </div>
             </div>`;
         const lRating = 'Calificá';
+        const ytMatch = linkVideo ? linkVideo.match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|v\/)|youtu\.be\/)([\w\-]{11})/i) : null;
+        const aerialUrl = ytMatch && ytMatch[1] ? `https://img.youtube.com/vi/${ytMatch[1]}/mqdefault.jpg` : '';
+        const aerialBgHTML = aerialUrl
+            ? `<img class="card-aerial-bg" src="${aerialUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+            : '';
         const imgHTML = urlFoto 
             ? `<img class="card-img-logo" src="${urlFoto}" alt="${clubSafe}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="placeholder-text" style="display:none;">${club}</div>` 
             : `<div class="placeholder-text">${club}</div>`;
@@ -1122,12 +1137,15 @@ function renderizarTarjetas(lista) {
             ? `<div class="card-cap-meta"><span>Capacidad</span><strong>${capNum.toLocaleString('es-AR')}</strong></div>`
             : '';
         const ratingHeaderTxt = prom5 > 0 ? `${lRating} · ${prom5.toFixed(1)}` : lRating;
+        const triviaThumbHTML = aerialUrl
+            ? `<div class="b-trivia-hero"><img src="${aerialUrl}" alt="${estadioSafe}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">${capNum > 0 ? `<span class="b-trivia-cap-pill"><i class="ph-bold ph-users-three"></i> ${capNum.toLocaleString('es-AR')}</span>` : ''}</div>`
+            : (capNum > 0 ? `<div class="b-trivia-meta-row"><span class="b-trivia-cap-pill inline"><i class="ph-bold ph-users-three"></i> ${capNum.toLocaleString('es-AR')} espectadores</span></div>` : '');
 
         const t = document.createElement('article');
         t.className = 'card animate-fade-up';
         t.style.animationDelay = `${idx * .04}s`;
         t.dataset.linkVideo = linkVideo;
-        t.innerHTML = `<div class="estadio-foto-container" style="background:${fond};" onclick="toggleTriviaPopup(event,this)"><div class="trivia-hint" title="Ver dato curioso y ubicación en el mapa">TRIVIA · MAPA</div>${imgHTML}</div><div class="trivia-balloon" onclick="event.stopPropagation()"><div class="balloon-tabs"><button type="button" class="b-tab active" onclick="switchTab(event,this,'trivia')">Trivia</button><button type="button" class="b-tab" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="switchTabMapa(event,this)">Mapa</button><button type="button" class="b-close" onclick="cerrarTriviasCard(event)" title="Cerrar"><i class="ph-bold ph-x"></i></button></div><div class="b-content b-trivia active"><div class="b-trivia-header"><strong>${estadio}</strong><span>${club} · ${pais}</span></div><p>${datoL}</p></div><div class="b-content b-mapa"></div></div><div class="card-content"><h2 class="card-title">${estadio}</h2><p class="card-subtitle">${club} · ${pais}</p>${capMetaHTML}<button onclick="abrirVideoDesdeCard(event,this)" class="btn-view">Ver Estadio</button><div class="fan-checklist-row"><button type="button" class="fan-badge-btn fan-fui ${yaFui ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'yaFui')"><span>Ya fui</span></button><button type="button" class="fan-badge-btn fan-quiero ${quieroIr ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'quieroIr')"><span>Quiero ir</span></button></div><div class="rating-box"><span class="rating-title">${ratingHeaderTxt}</span>${estrellasHTML}</div></div>`;
+        t.innerHTML = `<div class="estadio-foto-container ${aerialUrl ? 'has-aerial' : ''}" style="background:${fond};" onclick="toggleTriviaPopup(event,this)">${aerialBgHTML}<div class="trivia-hint" title="Ver dato curioso y ubicación en el mapa">TRIVIA · MAPA</div>${imgHTML}</div><div class="trivia-balloon" onclick="event.stopPropagation()"><div class="balloon-tabs"><button type="button" class="b-tab active" onclick="switchTab(event,this,'trivia')">Trivia</button><button type="button" class="b-tab" data-estadio="${estadioSafe}" data-pais="${paisSafe}" data-lat="${latR}" data-lng="${lngR}" onclick="switchTabMapa(event,this)">Mapa</button><button type="button" class="b-close" onclick="cerrarTriviasCard(event)" title="Cerrar"><i class="ph-bold ph-x"></i></button></div><div class="b-content b-trivia active"><div class="b-trivia-header"><strong>${estadio}</strong><span>${club} · ${pais}</span></div>${triviaThumbHTML}<div class="b-trivia-fact"><span class="b-trivia-fact-label"><i class="ph-fill ph-sparkle"></i> Dato curioso</span><p>${datoL}</p></div><div class="b-trivia-actions"><button type="button" class="b-trivia-action-btn" onclick="abrirVideoDesdeCard(event,this)"><i class="ph-fill ph-play-circle"></i> Ver video</button><button type="button" class="b-trivia-action-btn secondary" onclick="const mBtn=this.closest('.trivia-balloon')?.querySelector('.b-tab[data-estadio]'); if(mBtn) mBtn.click();"><i class="ph-bold ph-map-pin"></i> Ver mapa</button></div></div><div class="b-content b-mapa"></div></div><div class="card-content"><h2 class="card-title">${estadio}</h2><p class="card-subtitle">${club} · ${pais}</p>${capMetaHTML}<button onclick="abrirVideoDesdeCard(event,this)" class="btn-view">Ver Estadio</button><div class="fan-checklist-row"><button type="button" class="fan-badge-btn fan-fui ${yaFui ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'yaFui')"><span>Ya fui</span></button><button type="button" class="fan-badge-btn fan-quiero ${quieroIr ? 'active' : ''}" onclick="toggleFanChecklist(event, '${estadioSafe}', 'quieroIr')"><span>Quiero ir</span></button></div><div class="rating-box"><span class="rating-title">${ratingHeaderTxt}</span>${estrellasHTML}</div></div>`;
         gr.appendChild(t);
     });
 }
