@@ -5046,10 +5046,18 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         // 🏛️ TANDA 2 — CENTRALES Y ARQUEROS DE LEYENDA
         'Jose Luis Chilavert.webp': 'PAR',    // El Bulldog (José Luis Chilavert / Paraguay)
         'Alessandro Nesta.webp': 'ITA',       // El Elegante (Alessandro Nesta / Italia)
-        'Fabio Cannavaro.webp': 'ITA',        // El Muro de Berlín (Fabio Cannavaro / Italia)
+        'Fabio Cannavaro.webp': 'ITA',        // El Defensor de Oro (Fabio Cannavaro / Italia)
         'Franco Baresi.webp': 'ITA',          // El Líbero (Franco Baresi / Italia)
         'Lev Yashin.webp': 'RUS',             // La Araña Negra (Lev Yashin / Rusia)
-        'Franz Beckenbauer.webp': 'GER'       // Der Kaiser (Franz Beckenbauer / Alemania)
+        'Franz Beckenbauer.webp': 'GER',      // Der Kaiser (Franz Beckenbauer / Alemania)
+
+        // 🏆 TANDA 3 — ÍDOLOS ARGENTINOS Y SUDAMERICANOS
+        'Javier Mascherano.webp': 'ARG',      // El Jefecito (Javier Mascherano / Argentina)
+        'Martin Palermo.webp': 'ARG',         // El Optimista del Gol (Martín Palermo / Argentina)
+        'Gabriel Batistuta.webp': 'ARG',      // El Rey León (Gabriel Batistuta / Argentina)
+        'Enzo Francescoli.webp': 'URU',       // El Príncipe Celeste (Enzo Francescoli / Uruguay)
+        'Mario Kempes.webp': 'ARG',           // El Matador (Mario Kempes / Argentina)
+        'Alfredo Di Stefano.webp': 'ARG'      // La Saeta Rubia (Alfredo Di Stéfano / Argentina)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5182,7 +5190,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Fabio Cannavaro.webp': ['juventus', 'realmadrid', 'intermilan', 'napoli', 'parma'],
         'Franco Baresi.webp': ['milan'],
         'Lev Yashin.webp': ['dinamomoscu'],
-        'Franz Beckenbauer.webp': ['bayern']
+        'Franz Beckenbauer.webp': ['bayern'],
+
+        // 🏆 TANDA 3 — ÍDOLOS ARGENTINOS Y SUDAMERICANOS
+        'Javier Mascherano.webp': ['barca', 'liverpool', 'river', 'estudiantes', 'corinthians', 'westham'],
+        'Martin Palermo.webp': ['boca', 'estudiantes', 'villarreal', 'betis'],
+        'Gabriel Batistuta.webp': ['fiorentina', 'roma', 'intermilan', 'boca', 'river', 'newells'],
+        'Enzo Francescoli.webp': ['river', 'marseille', 'cagliari', 'torino'],
+        'Mario Kempes.webp': ['valencia', 'rosariocentral', 'river', 'instituto'],
+        'Alfredo Di Stefano.webp': ['realmadrid', 'river', 'millonarios']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)

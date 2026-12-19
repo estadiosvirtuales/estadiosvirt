@@ -815,6 +815,7 @@ const AVATARES_LISTA = [
     { id: '41.webp', label: 'El León Sueco', nivel: 38 },    // Zlatan Ibrahimović
     { id: 'Mohamed Salah.webp', label: 'El Faraón', nivel: 38 },
     { id: '3.webp', label: 'O Menino', nivel: 39 },          // Neymar Jr
+    { id: 'Javier Mascherano.webp', label: 'El Jefecito', nivel: 39 }, // Javier Mascherano
     { id: '2.webp', label: 'El Bicho', nivel: 40 },          // Cristiano Ronaldo
 
     // 👑 NIVELES 41 A 50 (MAGOS & LIONEL MESSI)
@@ -840,6 +841,7 @@ const AVATARES_LISTA = [
     { id: 'Diego Forlán.webp', label: 'Cachavacha', nivel: 53 },
     { id: '62.webp', label: 'Bam-Bam', nivel: 54 },          // Iván Zamorano
     { id: 'Rafa Marquez.webp', label: 'Káiser de Michoacán', nivel: 55 },
+    { id: 'Martin Palermo.webp', label: 'El Optimista del Gol', nivel: 55 }, // Martín Palermo
     { id: '63.webp', label: 'Gran Matador', nivel: 56 },     // Marcelo Salas
     { id: 'Javier Zanetti.webp', label: 'El Pupi', nivel: 57 },
     { id: '32.webp', label: 'El Fenómeno', nivel: 58 },      // Ronaldo Nazário
@@ -853,7 +855,9 @@ const AVATARES_LISTA = [
     { id: '66.webp', label: 'Sir David', nivel: 64 },        // David Beckham
     { id: 'Jose Luis Chilavert.webp', label: 'El Bulldog', nivel: 64 }, // José Luis Chilavert
     { id: 'Rio Ferdinand.webp', label: 'El Káiser Inglés', nivel: 65 },
+    { id: 'Gabriel Batistuta.webp', label: 'El Rey León', nivel: 65 }, // Gabriel Batistuta
     { id: '67.webp', label: 'El Príncipe', nivel: 66 },      // Kaká
+    { id: 'Enzo Francescoli.webp', label: 'El Príncipe Celeste', nivel: 66 }, // Enzo Francescoli
     { id: 'Steven Gerard.webp', label: 'Stevie G', nivel: 67 },
     { id: '68.webp', label: 'Superman', nivel: 68 },         // Gianluigi Buffon
     { id: 'Didier Drogba.webp', label: 'El Elefante', nivel: 69 },
@@ -866,15 +870,17 @@ const AVATARES_LISTA = [
     { id: 'Alessandro del piero.webp', label: 'Pinturicchio', nivel: 76 },
     { id: 'Alessandro Nesta.webp', label: 'El Elegante', nivel: 77 }, // Alessandro Nesta
     { id: 'Luis Figo.webp', label: 'El Extremo de Oro', nivel: 78 },
-    { id: 'Fabio Cannavaro.webp', label: 'El Muro de Berlín', nivel: 79 }, // Fabio Cannavaro
+    { id: 'Fabio Cannavaro.webp', label: 'El Defensor de Oro', nivel: 79 }, // Fabio Cannavaro
     { id: 'Xabi Alonso.webp', label: 'La Brújula', nivel: 80 },
     { id: 'Firefly (3).webp', label: 'El Tulipán Negro', nivel: 82 }, // Ruud Gullit
     { id: 'Franco Baresi.webp', label: 'El Líbero', nivel: 83 }, // Franco Baresi
+    { id: 'Mario Kempes.webp', label: 'El Matador', nivel: 84 }, // Mario Kempes
     { id: 'Alex Ferguson.webp', label: 'Sir Alex', nivel: 85 },
 
     // 👑 NIVELES 86 A 100 (INMORTALES DEL FÚTBOL)
     { id: 'Lev Yashin.webp', label: 'La Araña Negra', nivel: 86 }, // Lev Yashin
-    { id: 'Franz Beckenbauer.webp', label: 'Der Kaiser', nivel: 88 } // Franz Beckenbauer
+    { id: 'Franz Beckenbauer.webp', label: 'Der Kaiser', nivel: 88 }, // Franz Beckenbauer
+    { id: 'Alfredo Di Stefano.webp', label: 'La Saeta Rubia', nivel: 95 } // Alfredo Di Stéfano
 ];
 
 function obtenerNombreAvatar(id) {
