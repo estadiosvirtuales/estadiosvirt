@@ -4568,13 +4568,6 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
     const u = obtenerUsuarioLogueado();
     const miNombre = getPref('ev_custom_nick', '') || (u ? u.name.split(' ')[0] : 'Vos');
 
-    const estiloDiarioBtn = activeDiario
-        ? 'background: linear-gradient(180deg, rgba(64, 34, 10, 0.96) 0%, rgba(30, 16, 5, 0.99) 100%) !important; border: 1.5px solid rgba(251, 146, 60, 0.82) !important; border-top-color: rgba(254, 215, 170, 0.85) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(249, 115, 22, 0.25) !important;'
-        : 'border: 1px solid rgba(251, 146, 60, 0.34) !important; background: rgba(249, 115, 22, 0.06) !important;';
-    const estiloDiarioTxt = activeDiario
-        ? 'color: #ffedd5 !important; font-weight: 800 !important; text-shadow: none !important;'
-        : 'color: #fdba74 !important; font-weight: 800 !important;';
-
     let subMenuHTML = `
     <div class="liga-tabs-row ranking-tabs-row">
         <button class="liga-tab-btn tab-btn-solo ${activeSolo}" onclick="abrirModalRanking('solo', '${diffActual || 'medio'}')">
@@ -4586,9 +4579,9 @@ async function abrirModalRanking(modoEspecifico = 'solo', subDificultad = null) 
         <button class="liga-tab-btn tab-btn-semanal ${activeVSem}" onclick="abrirModalRanking('v_semanal')">
             <img src="ranking-icon-semanal.webp" alt="Semanal" class="ranking-tab-img"> <span>Semanal</span>
         </button>
-        <button class="liga-tab-btn tab-btn-diario ${activeDiario}" onclick="abrirModalRanking('diario')" style="${estiloDiarioBtn}">
+        <button class="liga-tab-btn tab-btn-diario ${activeDiario}" onclick="abrirModalRanking('diario')">
             <img src="fuego.webp" alt="Reto Diario" class="ranking-tab-img"> 
-            <span style="${estiloDiarioTxt}">Reto Diario</span>
+            <span>Reto Diario</span>
         </button>
     </div>`;
 
