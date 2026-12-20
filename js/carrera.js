@@ -212,12 +212,12 @@ window.iniciarDesafioOnceRivalDirecto = function() {
     if (dtRivalId) usadosRival.add(dtRivalId);
 
     const poolDesbloqueadosCampo = (typeof AVATARES_LISTA !== 'undefined')
-        ? AVATARES_LISTA.filter(a => (rival.nivelActual || 0) >= a.nivel && (typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)))
+        ? AVATARES_LISTA.filter(a => !a.exclusivo && (rival.nivelActual || 0) >= a.nivel && (typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)))
             .sort((a, b) => b.nivel - a.nivel)
         : [];
     const poolFallbackCampo = poolDesbloqueadosCampo.length >= 11
         ? poolDesbloqueadosCampo
-        : ((typeof AVATARES_LISTA !== 'undefined') ? AVATARES_LISTA.filter(a => typeof esAvatarDT !== 'function' || !esAvatarDT(a.id)) : []);
+        : ((typeof AVATARES_LISTA !== 'undefined') ? AVATARES_LISTA.filter(a => !a.exclusivo && (typeof esAvatarDT !== 'function' || !esAvatarDT(a.id))) : []);
 
     let sumaOvr = 0;
     let mejorOvrTitular = -1;
@@ -4532,7 +4532,13 @@ window.asignarJugadorAOnce = function(avatarId) {
 
     const nivelReq = obtenerNivelAvatar(avatarId);
     const nivelUser = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
-    if (nivelUser < nivelReq) {
+    const esExclOnce = typeof esAvatarExclusivo === 'function' && esAvatarExclusivo(avatarLimpio);
+    const permisoExclOnce = esExclOnce && typeof esCuentaEspecialActiva === 'function' && esCuentaEspecialActiva();
+    if (esExclOnce && !permisoExclOnce) {
+        showToast("Este futbolista no está disponible para tu cuenta.", "ph-lock-key", "warning");
+        return;
+    }
+    if (!permisoExclOnce && nivelUser < nivelReq) {
         showToast(`¡Este futbolista se desbloquea en el Nivel ${nivelReq}!`, "ph-lock-key", "warning");
         return;
     }
@@ -4584,7 +4590,9 @@ window.quitarJugadorDeOnce = function(idx, event) {
 
 window.autocompletarOnceInicial = function() {
     const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
-    const desbloqueados = AVATARES_LISTA.filter(a => miNivel >= a.nivel).sort((a, b) => b.nivel - a.nivel);
+    const cuentaEspAuto = typeof esCuentaEspecialActiva === 'function' && esCuentaEspecialActiva();
+    const baseAuto = (typeof obtenerAvataresVisibles === 'function') ? obtenerAvataresVisibles() : AVATARES_LISTA;
+    const desbloqueados = baseAuto.filter(a => (a.exclusivo && cuentaEspAuto) || (!a.exclusivo && miNivel >= a.nivel)).sort((a, b) => b.nivel - a.nivel);
     if (!desbloqueados.length) {
         showToast("No tenés futbolistas desbloqueados suficientes.", "ph-warning-circle", "warning");
         return;
@@ -5081,7 +5089,8 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Oliver Kahn.webp': 'GER',            // El Volcán (Oliver Kahn / Alemania)
         'Carlos Bianchi.webp': 'ARG',         // El Virrey (Carlos Bianchi / Argentina)
         'Carlos Bilardo.webp': 'ARG',         // El Doctor (Carlos Bilardo / Argentina)
-        'Cesar Luis Menotti.webp': 'ARG'      // El Flaco (César Luis Menotti / Argentina)
+        'Cesar Luis Menotti.webp': 'ARG',     // El Flaco (César Luis Menotti / Argentina)
+        'Guido Carrillo.webp': 'ARG'          // Guido (Argentina)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5238,7 +5247,8 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Oliver Kahn.webp': ['bayern'],
         'Carlos Bianchi.webp': ['boca', 'velez', 'roma', 'atletico'],
         'Carlos Bilardo.webp': ['estudiantes', 'boca', 'sevillafc', 'sanlorenzo'],
-        'Cesar Luis Menotti.webp': ['huracan', 'barca', 'river', 'boca', 'rosariocentral', 'independiente']
+        'Cesar Luis Menotti.webp': ['huracan', 'barca', 'river', 'boca', 'rosariocentral', 'independiente'],
+        'Guido Carrillo.webp': ['estudiantes', 'monaco', 'elche', 'southampton', 'leganes']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
@@ -5652,18 +5662,24 @@ function renderizarOnceInicial() {
     const jugadoresEnCancha = new Set(Object.values(once));
     const esSeleccionandoDt = slotActivoOnce === 'DT';
 
-    // Si estamos eligiendo DT, mostramos primero los DTs oficiales
-    const listaOrdenada = [...AVATARES_LISTA].sort((a, b) => {
+    // Si estamos eligiendo DT, mostramos primero los DTs oficiales (y exclusivos primero para su dueño)
+    const cuentaEspDrawer = typeof esCuentaEspecialActiva === 'function' && esCuentaEspecialActiva();
+    const baseDrawer = (typeof obtenerAvataresVisibles === 'function') ? obtenerAvataresVisibles() : AVATARES_LISTA;
+    const listaOrdenada = [...baseDrawer].sort((a, b) => {
         if (esSeleccionandoDt) {
             const dtA = (typeof esAvatarDT === 'function' && esAvatarDT(a.id)) ? 1 : 0;
             const dtB = (typeof esAvatarDT === 'function' && esAvatarDT(b.id)) ? 1 : 0;
             if (dtB !== dtA) return dtB - dtA;
+        } else {
+            const exA = a.exclusivo ? 1 : 0;
+            const exB = b.exclusivo ? 1 : 0;
+            if (exB !== exA) return exB - exA;
         }
         return 0;
     });
 
     drawerContainer.innerHTML = listaOrdenada.map(item => {
-        const isLocked = miNivel < item.nivel;
+        const isLocked = item.exclusivo ? !cuentaEspDrawer : (miNivel < item.nivel);
         const yaEnCancha = jugadoresEnCancha.has(item.id);
         const ovrCarta = obtenerOvrJugador(item.id);
         const esDt = typeof esAvatarDT === 'function' && esAvatarDT(item.id);
@@ -6129,7 +6145,7 @@ window.abrirModalRankingCarrera = async function(tabInicial = 'copas') {
                     ovr = Math.min(99, ovr);
                 } else {
                     const poolDesbloqueados = (typeof AVATARES_LISTA !== 'undefined')
-                        ? AVATARES_LISTA.filter(a => nivelDt >= a.nivel).sort((a, b) => b.nivel - a.nivel)
+                        ? AVATARES_LISTA.filter(a => !a.exclusivo && nivelDt >= a.nivel).sort((a, b) => b.nivel - a.nivel)
                         : [];
                     const mejores11 = poolDesbloqueados.slice(0, 11);
                     if (mejores11.length >= 11) {

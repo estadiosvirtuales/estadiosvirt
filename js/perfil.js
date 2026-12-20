@@ -20,6 +20,59 @@ window.cacheAvataresNivel = window.cacheAvataresNivel || {};
 var cacheAvataresNivel = window.cacheAvataresNivel;
 
 
+// --- Acceso privado por hash irreversible (cero datos personales en código) ---
+const _EV_ACCESO_DIGEST = 'aca1bc5b2273f2cdd5b5ae3bdbd8b623';
+function _evDigestCuenta(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (!s) return '';
+    const salts = ['ev::a1::7c9e', 'ev::b2::4f11', 'ev::c3::90d4', 'ev::d4::2e8b'];
+    return salts.map((salt, idx) => {
+        const str = salt + '|' + s + '|' + (idx * 31 + 17);
+        let h = (0x811c9dc5 ^ (idx * 0x9e3779b9)) >>> 0;
+        for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 0x01000193) >>> 0;
+            h ^= h >>> 13;
+        }
+        h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+        h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+        return ((h ^ (h >>> 16)) >>> 0).toString(16).padStart(8, '0');
+    }).join('');
+}
+
+function esCuentaEspecialActiva() {
+    try {
+        const u = (typeof obtenerUsuarioLogueado === 'function') ? obtenerUsuarioLogueado() : null;
+        if (!u || !u.email) return false;
+        return _evDigestCuenta(u.email) === _EV_ACCESO_DIGEST;
+    } catch (e) {
+        return false;
+    }
+}
+window.esCuentaEspecialActiva = esCuentaEspecialActiva;
+
+function esAvatarExclusivo(id) {
+    if (!id || typeof AVATARES_LISTA === 'undefined') return false;
+    const cleanId = String(id).replace(/\.png$/i, '.webp').trim().toLowerCase();
+    const item = AVATARES_LISTA.find(a => a.id.toLowerCase() === cleanId);
+    return !!(item && item.exclusivo);
+}
+window.esAvatarExclusivo = esAvatarExclusivo;
+
+function obtenerAvataresVisibles() {
+    if (typeof AVATARES_LISTA === 'undefined') return [];
+    const permitido = esCuentaEspecialActiva();
+    return AVATARES_LISTA.filter(a => !a.exclusivo || permitido);
+}
+window.obtenerAvataresVisibles = obtenerAvataresVisibles;
+
+function obtenerTemasVisibles() {
+    if (typeof TEMAS_LISTA === 'undefined') return [];
+    const permitido = esCuentaEspecialActiva();
+    return TEMAS_LISTA.filter(t => !t.exclusivo || permitido);
+}
+window.obtenerTemasVisibles = obtenerTemasVisibles;
+
 // --- Generador de Avatares HTML ---
 
 function normalizarAvatarId(raw) {
@@ -37,6 +90,10 @@ function normalizarAvatarId(raw) {
 
 function esAvatarBloqueado(avatarImg, nivelOverride = null) {
     const imgNombre = normalizarAvatarId(avatarImg);
+    if (esAvatarExclusivo(imgNombre)) {
+        if (nivelOverride !== null && nivelOverride !== undefined) return false;
+        return !esCuentaEspecialActiva();
+    }
     const nivelReq = obtenerNivelAvatar(imgNombre);
     const nivelReal = (nivelOverride !== null && nivelOverride !== undefined && !isNaN(Number(nivelOverride)))
         ? Number(nivelOverride)
@@ -497,7 +554,7 @@ function renderizarModalInspeccion(datosRival) {
 
             const onceR = (datosRival.onceInicial && typeof datosRival.onceInicial === 'object') ? { ...datosRival.onceInicial } : {};
             const poolDesbloqueados = (typeof AVATARES_LISTA !== 'undefined')
-                ? AVATARES_LISTA.filter(a => a.nivel <= datosRival.nivelActual && !(typeof esAvatarDT === 'function' && esAvatarDT(a.id)))
+                ? AVATARES_LISTA.filter(a => !a.exclusivo && a.nivel <= datosRival.nivelActual && !(typeof esAvatarDT === 'function' && esAvatarDT(a.id)))
                 : [];
             const yaUsados = new Set(Object.values(onceR).map(v => String(v).replace(/\.png$/i, '.webp')));
             let poolIdx = 0;
@@ -640,6 +697,9 @@ function cerrarModalPerfil(){
 // --- Catálogo de Temas, Futbolistas, Sobres, Tácticas, Perfil y Logros ---
 
 const TEMAS_LISTA = [
+    { k: 'obsidiana', l: 'OBS', nombre: 'Obsidiana & Oro', exclusivo: true },
+    { k: 'rubi', l: 'RUB', nombre: 'Rubí Imperial', exclusivo: true },
+    { k: 'ebano', l: 'EBA', nombre: 'Ébano Holográfico', exclusivo: true },
     { k: 'ger', l: 'GER', nombre: 'Alemania' },
     { k: 'ksa', l: 'KSA', nombre: 'Arabia Saudita' },
     { k: 'alg', l: 'ALG', nombre: 'Argelia' },
@@ -704,18 +764,20 @@ window.cambiarTemaPaso = function(direccion) {
     const input = document.getElementById('card-theme-input');
     const badge = document.getElementById('theme-current-badge');
     if (!input) return;
+    const listaTemas = obtenerTemasVisibles();
+    if (!listaTemas.length) return;
     let valActual = input.value || 'arg';
-    let idx = TEMAS_LISTA.findIndex(t => t.k === valActual);
+    let idx = listaTemas.findIndex(t => t.k === valActual);
     if (idx === -1) idx = 0;
-    idx = (idx + direccion + TEMAS_LISTA.length) % TEMAS_LISTA.length;
-    const nuevo = TEMAS_LISTA[idx];
+    idx = (idx + direccion + listaTemas.length) % listaTemas.length;
+    const nuevo = listaTemas[idx];
     input.value = nuevo.k;
     if (badge) {
         badge.className = `theme-dot td-${nuevo.k} active`;
         badge.dataset.tema = nuevo.k;
     }
     const counter = document.getElementById('evc-theme-counter');
-    if (counter) counter.textContent = `${idx + 1} / ${TEMAS_LISTA.length}`;
+    if (counter) counter.textContent = `${idx + 1} / ${listaTemas.length}`;
     previsualizarTema(nuevo.k);
 };
 
@@ -868,6 +930,7 @@ const AVATARES_LISTA = [
     { id: 'Oliver Kahn.webp', label: 'El Volcán', nivel: 68 }, // Oliver Kahn
     { id: 'Didier Drogba.webp', label: 'El Elefante', nivel: 69 },
     { id: '69.webp', label: 'Il Capitano', nivel: 70 },      // Francesco Totti
+    { id: 'Guido Carrillo.webp', label: 'Guido', nivel: 70, exclusivo: true }, // Edición privada (90 OVR base)
     { id: '70.webp', label: 'Pepo', nivel: 71 },             // Rivaldo
     { id: '71.webp', label: 'Tití', nivel: 72 },             // Thierry Henry
     { id: 'Wayne Rooney.webp', label: 'Bad Boy', nivel: 73 },
@@ -1151,7 +1214,7 @@ function animarAperturaSobre() {
         contenedorGrilla.innerHTML = '';
 
         // Filtrar los 6 jugadores de Nivel 0
-        const iniciales = AVATARES_LISTA.filter(a => a.nivel === 0);
+        const iniciales = AVATARES_LISTA.filter(a => a.nivel === 0 && !a.exclusivo);
         iniciales.forEach(jugador => {
             const item = document.createElement('div');
             item.className = 'ev-card-pick';
@@ -1297,13 +1360,14 @@ function comprobarRecompensaNivel(nivelActual, nivelAnterior = null) {
 
     // Marcamos automáticamente como vistos todos los avatares de niveles <= pisoFinal
     AVATARES_LISTA.forEach(a => {
-        if (a.nivel > 0 && a.nivel <= pisoFinal) {
+        if (!a.exclusivo && a.nivel > 0 && a.nivel <= pisoFinal) {
             recompensasVistasSet.add(normId(a.id));
         }
     });
 
     // Buscar ÚNICAMENTE avatares recién desbloqueados en el rango (pisoFinal, nivelNum]
     const nuevoFichaje = AVATARES_LISTA.find(a =>
+        !a.exclusivo &&
         a.nivel > pisoFinal &&
         a.nivel <= nivelNum &&
         !recompensasVistasSet.has(normId(a.id))
@@ -1332,6 +1396,7 @@ function comprobarRecompensaNivel(nivelActual, nivelAnterior = null) {
     if (typeof userStats !== 'undefined') {
         userStats.recompensasVistas = arrActualizado;
         const quedanEnEsteNivel = AVATARES_LISTA.some(a =>
+            !a.exclusivo &&
             a.nivel > pisoFinal &&
             a.nivel <= nuevoFichaje.nivel &&
             !recompensasVistasSet.has(normId(a.id))
@@ -1447,11 +1512,13 @@ function obtenerNivelAvatar(id) {
 window.cambiarAvatarPaso = function(direccion) {
     const input = document.getElementById('avatar-hair-input');
     if (!input) return;
+    const lista = obtenerAvataresVisibles();
+    if (!lista.length) return;
     let valActual = (input.value || '1.webp').replace(/\.png$/i, '.webp');
-    let idx = AVATARES_LISTA.findIndex(a => a.id === valActual);
+    let idx = lista.findIndex(a => a.id === valActual);
     if (idx === -1) idx = 0;
-    idx = (idx + direccion + AVATARES_LISTA.length) % AVATARES_LISTA.length;
-    const nuevo = AVATARES_LISTA[idx];
+    idx = (idx + direccion + lista.length) % lista.length;
+    const nuevo = lista[idx];
     input.value = nuevo.id;
     actualizarAvatarLive();
 };
@@ -1475,15 +1542,18 @@ function renderizarAvataresGrid() {
 
     const actual = (document.getElementById('avatar-hair-input')?.value || '1.webp').replace(/\.png$/i, '.webp');
     const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
-    const desbloqueadosCount = AVATARES_LISTA.filter(a => miNivel >= a.nivel).length;
+    const visibles = obtenerAvataresVisibles();
+    const cuentaEsp = esCuentaEspecialActiva();
+    const ordenados = [...visibles].sort((a, b) => (b.exclusivo ? 1 : 0) - (a.exclusivo ? 1 : 0));
+    const desbloqueadosCount = visibles.filter(a => (a.exclusivo && cuentaEsp) || (!a.exclusivo && miNivel >= a.nivel)).length;
 
     if (subInfo) {
-        subInfo.innerHTML = `Tu rango: <b>Nivel ${miNivel}</b> · Desbloqueados: <b style="color:var(--accent-color);">${desbloqueadosCount} / ${AVATARES_LISTA.length}</b>`;
+        subInfo.innerHTML = `Tu rango: <b>Nivel ${miNivel}</b> · Desbloqueados: <b style="color:var(--accent-color);">${desbloqueadosCount} / ${visibles.length}</b>`;
     }
 
-    container.innerHTML = AVATARES_LISTA.map(item => {
+    container.innerHTML = ordenados.map(item => {
         const isSel = item.id === actual;
-        const isLocked = miNivel < item.nivel;
+        const isLocked = item.exclusivo ? !cuentaEsp : (miNivel < item.nivel);
         
         let overlayHTML = '';
         if (isLocked) {
@@ -1508,7 +1578,10 @@ function renderizarAvataresGrid() {
 
 window.seleccionarAvatarDirecto = function(id, nivelReq) {
     const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
-    if (miNivel < nivelReq) {
+    const esExcl = esAvatarExclusivo(id);
+    if (esExcl) {
+        if (!esCuentaEspecialActiva()) return;
+    } else if (miNivel < nivelReq) {
         showToast(`¡Este futbolista se desbloquea en el Nivel ${nivelReq}! 🔒`, 'ph-lock-key', 'warning');
         return;
     }
@@ -1772,11 +1845,17 @@ async function guardarPersonalizacion(){
         const nivelReq = obtenerNivelAvatar(avElegido);
         const nivelUser = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
         const esMismoODefault = (avElegido === avPrevio || avElegido === '1.webp');
-        if (nivelUser < nivelReq && !esMismoODefault) {
+        const esExclAv = esAvatarExclusivo(avElegido);
+        const permisoExclAv = esExclAv && esCuentaEspecialActiva();
+        if (esExclAv && !permisoExclAv) {
+            showToast('Este futbolista no está disponible para tu cuenta 🔒', 'ph-lock-key', 'warning');
+            return;
+        }
+        if (!permisoExclAv && nivelUser < nivelReq && !esMismoODefault) {
             showToast(`¡Este futbolista se desbloquea en el Nivel ${nivelReq}! Seguí sumando XP 🔒`, 'ph-lock-key', 'warning');
             return;
         }
-        if (nivelUser >= nivelReq || esMismoODefault) {
+        if (permisoExclAv || nivelUser >= nivelReq || esMismoODefault) {
             avatarFinalGuardar = avElegido;
         }
     }
@@ -1791,7 +1870,9 @@ async function guardarPersonalizacion(){
 
     const themeInput = document.getElementById('card-theme-input');
     if (themeInput) {
-        setPref('ev_card_theme', themeInput.value);
+        const temasPermitidos = obtenerTemasVisibles().map(t => t.k);
+        const thFinal = temasPermitidos.includes(themeInput.value) ? themeInput.value : 'arg';
+        setPref('ev_card_theme', thFinal);
     }
     
     setPref('ev_custom_nick', nickNuevo);
@@ -1832,7 +1913,7 @@ async function guardarPersonalizacion(){
     const cardEl = document.getElementById('fut-card-main');
     if (cardEl) {
         let th = getPref('ev_card_theme', 'arg');
-        const validThemes = TEMAS_LISTA.map(t => t.k);
+        const validThemes = obtenerTemasVisibles().map(t => t.k);
         if (!validThemes.includes(th)) th = 'arg';
         cardEl.className = 'fut-card ' + th;
     }
@@ -2009,9 +2090,10 @@ const xpFaltante = nivelSig.min === Infinity ? 0 : Math.max(0, nivelSig.min - us
 const xpPct = nivelIdx === NIVELES.length - 1 ? 100 : Math.min(100, Math.round((xpEnNivel / xpNivelTotal) * 100));
 
 const savedNick=getPref('ev_custom_nick',''),savedPos=getPref('ev_user_pos','DT');let savedTheme=getPref('ev_card_theme','arg');
-const validThemes = TEMAS_LISTA.map(t => t.k);
+const temasVisiblesPerfil = obtenerTemasVisibles();
+const validThemes = temasVisiblesPerfil.map(t => t.k);
 if (!validThemes.includes(savedTheme)) savedTheme = 'arg';
-const currentTemaObj = TEMAS_LISTA.find(t => t.k === savedTheme) || { k: 'arg', l: 'ARG', nombre: 'Argentina' };
+const currentTemaObj = temasVisiblesPerfil.find(t => t.k === savedTheme) || { k: 'arg', l: 'ARG', nombre: 'Argentina' };
 const savedHair = getPref('ev_avatar_hair', '1.webp');const savedShirt = getPref('ev_avatar_shirt', 'solid');const savedColor = getPref('ev_avatar_color', '#00e676');const savedColor2 = getPref('ev_avatar_color2', '#ffffff');const savedNum = getPref('ev_avatar_num', '10');const savedLogo = getPref('ev_avatar_logo', 'ev');
 const activeCardClass=savedTheme;
 
@@ -2190,7 +2272,7 @@ document.getElementById('profile-modal-body').innerHTML=`
                     <div class="evc-field">
                         <div class="evc-field-head">
                             <span class="evc-label">Diseño de carta</span>
-                            <span class="evc-meta-pill" id="evc-theme-counter">${Math.max(1, TEMAS_LISTA.findIndex(t => t.k === savedTheme) + 1)} / ${TEMAS_LISTA.length}</span>
+                            <span class="evc-meta-pill" id="evc-theme-counter">${Math.max(1, temasVisiblesPerfil.findIndex(t => t.k === savedTheme) + 1)} / ${temasVisiblesPerfil.length}</span>
                         </div>
                         <div class="evc-theme-row">
                             <button type="button" class="evc-step-btn" onclick="cambiarTemaPaso(-1)" aria-label="Diseño anterior"><i class="ph-bold ph-caret-left"></i></button>
@@ -2646,7 +2728,7 @@ const tieneMundial = copasGanadasArray.some(c => c.tier === 'mundial');
 
 let maxOvrIndividual = 0;
 if (typeof AVATARES_LISTA !== 'undefined') {
-    AVATARES_LISTA.forEach(a => {
+    obtenerAvataresVisibles().forEach(a => {
         const ovr = obtenerOvrJugador(a.id);
         if (ovr > maxOvrIndividual) maxOvrIndividual = ovr;
     });

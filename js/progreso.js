@@ -433,7 +433,7 @@ function mostrarLevelUp(nivel) {
     const desde = salto ? Number(salto.desde) : Math.max(0, lvlIdx - 1);
     const hasta = salto ? Number(salto.hasta) : lvlIdx;
     const tieneSobreNuevo = (typeof AVATARES_LISTA !== 'undefined' && Array.isArray(AVATARES_LISTA))
-        ? AVATARES_LISTA.some(a => a.nivel > desde && a.nivel <= hasta)
+        ? AVATARES_LISTA.some(a => !a.exclusivo && a.nivel > desde && a.nivel <= hasta)
         : false;
 
     const packLbl = document.getElementById('levelup-stat-pack-lbl');
