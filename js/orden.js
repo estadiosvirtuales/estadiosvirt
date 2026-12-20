@@ -22,6 +22,9 @@ function cerrarModalOrden() {
     if (typeof touchOriginIdxOrden !== 'undefined') touchOriginIdxOrden = null;
     if (typeof dragSourceIdxOrden !== 'undefined') dragSourceIdxOrden = null;
     if (typeof _orderResuelto !== 'undefined') _orderResuelto = false;
+    if (typeof window.limpiarDueloCapacidad1v1AlCerrar === 'function') {
+        try { window.limpiarDueloCapacidad1v1AlCerrar(); } catch (_) {}
+    }
 
     const zoomM = document.getElementById('order-photo-zoom-modal');
     if (zoomM) zoomM.style.display = 'none';
@@ -43,6 +46,8 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
     const body = document.getElementById('ranking-modal-body');
     if (!body) return;
     const esDuelo = (modo === 'duelo');
+    const esDuelo1v1 = (modo === 'duelo_1v1');
+    const esCapacidad = !esDuelo && !esDuelo1v1;
     body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted);"><i class="ph-duotone ph-circle-notch" style="font-size:2.5rem;color:var(--accent-color);animation:spinSlow 1s linear infinite;"></i><br><br>Conectando...</div>';
     document.getElementById('ranking-modal').style.display = 'flex';
 
@@ -56,7 +61,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         let recordReal = 0;
         let cantPartidas = 0;
 
-        if (!esDuelo) {
+        if (esCapacidad) {
             const { data: rankingRaw, error } = await supabaseClient
                 .from('ranking')
                 .select('nombre, puntaje')
@@ -123,27 +128,34 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
 
             if (error) throw error;
 
-            const mejorRachaPorJugador = {};
+            const mejorPorJugador = {};
             (perfilesRaw || []).forEach(r => {
                 const dj = r.datos_juego || {};
-                const racha = Number(dj.mejorRachaCapacidad || 0);
-                if (racha <= 0) return;
+                const val = esDuelo1v1
+                    ? Number(dj.dueloCap1v1Ganadas || 0)
+                    : Number(dj.mejorRachaCapacidad || 0);
+                if (val <= 0) return;
                 const n = (dj.preferencias && dj.preferencias.custom_nick) ? dj.preferencias.custom_nick.trim() : '';
                 if (!n || ['anónimo', 'anonimo', 'jugador', 'invitado'].includes(n.toLowerCase())) return;
                 const clave = n.toLowerCase();
                 if (clave.includes('test') || clave.includes('prueba')) return;
-                if (!mejorRachaPorJugador[clave] || racha > mejorRachaPorJugador[clave].puntaje) {
-                    mejorRachaPorJugador[clave] = { nombre: n, puntaje: racha };
+                if (!mejorPorJugador[clave] || val > mejorPorJugador[clave].puntaje) {
+                    mejorPorJugador[clave] = { nombre: n, puntaje: val };
                 }
             });
 
-            todosOrdenados = Object.values(mejorRachaPorJugador).sort((a, b) => b.puntaje - a.puntaje);
-            recordReal = (typeof userStats !== 'undefined' && userStats.mejorRachaCapacidad) ? Number(userStats.mejorRachaCapacidad) : 0;
+            todosOrdenados = Object.values(mejorPorJugador).sort((a, b) => b.puntaje - a.puntaje);
+            if (esDuelo1v1) {
+                recordReal = (typeof userStats !== 'undefined' && userStats.dueloCap1v1Ganadas) ? Number(userStats.dueloCap1v1Ganadas) : 0;
+                cantPartidas = Number((typeof userStats !== 'undefined' && userStats.dueloCap1v1Jugadas) ? userStats.dueloCap1v1Jugadas : 0);
+            } else {
+                recordReal = (typeof userStats !== 'undefined' && userStats.mejorRachaCapacidad) ? Number(userStats.mejorRachaCapacidad) : 0;
+                cantPartidas = Number((typeof userStats !== 'undefined' && userStats['partidas_duelo_capacidad']) ? userStats['partidas_duelo_capacidad'] : 0);
+            }
             const miPuestoTmp = todosOrdenados.findIndex(r => r.nombre.toLowerCase() === miApodo);
             if (miPuestoTmp !== -1 && todosOrdenados[miPuestoTmp].puntaje > recordReal) {
                 recordReal = todosOrdenados[miPuestoTmp].puntaje;
             }
-            cantPartidas = Number(userStats['partidas_duelo_capacidad'] || 0);
         }
 
         const ranking = todosOrdenados.slice(0, 50);
@@ -155,12 +167,29 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
 
         const miPuestoIdx = esApodoValido ? todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo) : -1;
         const textoRecord = recordReal > 0
-            ? (esDuelo ? recordReal.toLocaleString('es-AR') : `${recordReal.toLocaleString('es-AR')} pts`)
-            : 'Sin récord';
+            ? ((esDuelo || esDuelo1v1) ? recordReal.toLocaleString('es-AR') : `${recordReal.toLocaleString('es-AR')} pts`)
+            : (esDuelo1v1 ? '0' : 'Sin récord');
         const textoPosicion = miPuestoIdx !== -1 ? `#${miPuestoIdx + 1}` : (recordReal > 0 ? '+50' : 'Sin clasif.');
         const textoPartidas = `${cantPartidas} ${cantPartidas === 1 ? 'Jugada' : 'Jugadas'}`;
 
-        const headerConfig = esDuelo ? {
+        const headerConfig = esDuelo1v1 ? {
+            img: 'icono-1v1.webp',
+            fallback: 'duelo-capacidad.webp',
+            glowClass: 'glow-gold',
+            badgeImg: 'icono-1v1.webp',
+            badgeTitle: 'Top 50 Global',
+            badgeSub: '1 vs 1 Capacidad',
+            badgeColor: '#fbbf24',
+            pill1Label: 'VICTORIAS 1V1',
+            pill1Val: textoRecord,
+            pill1Icon: 'ph-trophy',
+            pill2Label: 'POSICIÓN',
+            pill2Val: textoPosicion,
+            pill2Icon: 'ph-hash',
+            pill3Label: 'PARTIDAS',
+            pill3Val: textoPartidas,
+            pill3Icon: 'ph-game-controller'
+        } : esDuelo ? {
             img: 'duelo-capacidad.webp',
             fallback: 'capacidad.webp',
             glowClass: 'glow-gold',
@@ -197,12 +226,15 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         };
 
         const subMenuHTML = `
-        <div class="liga-tabs-row ranking-tabs-row">
-            <button class="liga-tab-btn tab-btn-solo ${!esDuelo ? 'active' : ''}" onclick="abrirModalRankingOrden('capacidad')">
-                <img src="capacidad.webp" alt="Ordenar Top 5" class="ranking-tab-img"> <span>Ordenar Top 5</span>
+        <div class="liga-tabs-row ranking-tabs-row tabs-3">
+            <button class="liga-tab-btn tab-btn-cap-gold ${esCapacidad ? 'active' : ''}" onclick="abrirModalRankingOrden('capacidad')">
+                <img src="capacidad.webp" alt="Ordenar Top 5" class="ranking-tab-img"> <span>Top 5</span>
             </button>
-            <button class="liga-tab-btn tab-btn-diario ${esDuelo ? 'active' : ''}" onclick="abrirModalRankingOrden('duelo')">
-                <img src="duelo-capacidad.webp" alt="¿Cuál es más grande?" class="ranking-tab-img"> <span>¿Cuál es más grande?</span>
+            <button class="liga-tab-btn tab-btn-cap-gold ${esDuelo ? 'active' : ''}" onclick="abrirModalRankingOrden('duelo')">
+                <img src="duelo-capacidad.webp" alt="Racha Individual" class="ranking-tab-img"> <span>Individual</span>
+            </button>
+            <button class="liga-tab-btn tab-btn-cap-1v1 ${esDuelo1v1 ? 'active' : ''}" onclick="abrirModalRankingOrden('duelo_1v1')">
+                <img src="icono-1v1.webp" alt="1 vs 1 Capacidad" class="ranking-tab-img"> <span>1 vs 1 Cap.</span>
             </button>
         </div>`;
 
@@ -221,8 +253,8 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
             return `<span class="ranking-pos-slot"><span class="ranking-pos-num">${idx + 1}</span></span>`;
         };
 
-        const colHeaderHTML = esDuelo
-            ? `<div class="liga-row-item" style="padding:8px 14px;font-size:0.7rem;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border-subtle);pointer-events:none;"><span>Jugador</span><span>Mejor Racha</span></div>`
+        const colHeaderHTML = (esDuelo || esDuelo1v1)
+            ? `<div class="liga-row-item" style="padding:8px 14px;font-size:0.7rem;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border-subtle);pointer-events:none;"><span>Jugador</span><span>${esDuelo1v1 ? 'Victorias' : 'Mejor Racha'}</span></div>`
             : '';
         let htmlContenido = `<div class="liga-table-card">${colHeaderHTML}<div class="ranking-rows-scroll">`;
         if (!ranking || !ranking.length) {
@@ -232,7 +264,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                 const med = renderRankSlot(i);
                 const nombreJugador = (f.nombre || 'Anónimo').trim();
                 const esPropio = miNombre && nombreJugador.toLowerCase() === miNombre.toLowerCase();
-                const valorHtml = esDuelo
+                const valorHtml = (esDuelo || esDuelo1v1)
                     ? `${(f.puntaje || 0).toLocaleString('es-AR')}`
                     : `${(f.puntaje || 0).toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>`;
 
@@ -250,7 +282,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         htmlContenido += '</div>';
 
         if (miPuestoIdx >= 50 && recordReal > 0) {
-            const valorStickyHtml = esDuelo
+            const valorStickyHtml = (esDuelo || esDuelo1v1)
                 ? `${recordReal.toLocaleString('es-AR')}`
                 : `${recordReal.toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>`;
             htmlContenido += `
@@ -368,13 +400,13 @@ function abrirModalOrden() {
                 </div>
             </button>
 
-            <button onclick="iniciarDueloCapacidad()" class="guessr-option-btn btn-opt-capacidad btn-opt-duelo-cap" style="padding: 15px 18px;">
+            <button onclick="if(typeof abrirSubHubDueloCapacidad==='function'){abrirSubHubDueloCapacidad();}else{iniciarDueloCapacidad();}" class="guessr-option-btn btn-opt-capacidad btn-opt-duelo-cap" style="padding: 15px 18px;">
                 <div class="guessr-option-icon">
                     <img src="duelo-capacidad.webp" alt="¿Cuál es más grande?" style="width: 130%; height: 130%; object-fit: contain; transform: scale(1.25);">
                 </div>
                 <div class="guessr-option-text">
-                    <strong style="font-size: 1.02rem; color: #fbbf24;">¿Cuál es más grande? <em class="ev-new-pill">NUEVO</em></strong>
-                    <span>Elegí el de mayor aforo y sumá racha · Récord: <b>${mejorRacha}</b></span>
+                    <strong style="font-size: 1.02rem; color: #fbbf24;">¿Cuál es más grande? <em class="ev-new-pill">1 VS 1</em></strong>
+                    <span>Individual, 1 vs 1 en Vivo y Sala Privada · Récord: <b>${mejorRacha}</b></span>
                 </div>
             </button>
         </div>
@@ -1139,6 +1171,7 @@ function _dcConstruirPool() {
     });
     return out;
 }
+window._dcConstruirPool = _dcConstruirPool;
 
 function _dcSacarParNuevo() {
     let disp = _dcPool.filter(s => !_dcUsados.has(s.estadio));

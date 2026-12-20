@@ -492,13 +492,31 @@
         const pct = totalCat > 0 ? Math.round((visitados.length / totalCat) * 100) : 0;
         const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
         const nick = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u ? u.name.split(' ')[0] : 'Hincha');
+        const lang = typeof window.evGetLang === 'function' ? window.evGetLang() : 'es';
         const ejemplos = visitados.slice(0, 5).join(', ');
-        const txt = visitados.length
-            ? `Pasaporte Futbolero de ${nick} en Estadios Virtuales:\nYa pisé ${visitados.length} estadio${visitados.length === 1 ? '' : 's'}${totalCat ? ` (${pct}% del catálogo mundial)` : ''}: ${ejemplos}${visitados.length > 5 ? ` y ${visitados.length - 5} más` : ''}.\nArmá el tuyo gratis en https://www.estadiosvirtuales.com`
-            : `Estoy armando mi Pasaporte de Estadios en https://www.estadiosvirtuales.com — Marcá las canchas que pisaste en el Atlas Mundial.`;
+        let txt = '';
+        let titleShare = 'Mi Pasaporte de Estadios';
+        let urlShare = 'https://www.estadiosvirtuales.com';
+        if (lang === 'en') {
+            titleShare = 'My Stadium Passport';
+            urlShare = 'https://www.estadiosvirtuales.com/?lang=en';
+            txt = visitados.length
+                ? `${nick}'s Stadium Passport on Estadios Virtuales:\nVisited ${visitados.length} stadium${visitados.length === 1 ? '' : 's'}${totalCat ? ` (${pct}% of the world catalog)` : ''}: ${ejemplos}${visitados.length > 5 ? ` and ${visitados.length - 5} more` : ''}.\nBuild yours free at ${urlShare}`
+                : `I'm building my Stadium Passport at ${urlShare} — Stamp the stadiums you've visited in the World Atlas.`;
+        } else if (lang === 'pt') {
+            titleShare = 'Meu Passaporte de Estádios';
+            urlShare = 'https://www.estadiosvirtuales.com/?lang=pt';
+            txt = visitados.length
+                ? `Passaporte de Estádios de ${nick} no Estadios Virtuales:\nJá visitei ${visitados.length} estádio${visitados.length === 1 ? '' : 's'}${totalCat ? ` (${pct}% do catálogo mundial)` : ''}: ${ejemplos}${visitados.length > 5 ? ` e mais ${visitados.length - 5}` : ''}.\nMonte o seu grátis em ${urlShare}`
+                : `Estou montando meu Passaporte de Estádios em ${urlShare} — Carimbe os estádios que você visitou no Atlas Mundial.`;
+        } else {
+            txt = visitados.length
+                ? `Pasaporte Futbolero de ${nick} en Estadios Virtuales:\nYa pisé ${visitados.length} estadio${visitados.length === 1 ? '' : 's'}${totalCat ? ` (${pct}% del catálogo mundial)` : ''}: ${ejemplos}${visitados.length > 5 ? ` y ${visitados.length - 5} más` : ''}.\nArmá el tuyo gratis en https://www.estadiosvirtuales.com`
+                : `Estoy armando mi Pasaporte de Estadios en https://www.estadiosvirtuales.com — Marcá las canchas que pisaste en el Atlas Mundial.`;
+        }
 
         if (navigator.share) {
-            navigator.share({ title: 'Mi Pasaporte de Estadios', text: txt, url: 'https://www.estadiosvirtuales.com' }).catch(() => {});
+            navigator.share({ title: titleShare, text: txt, url: urlShare }).catch(() => {});
             return;
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {

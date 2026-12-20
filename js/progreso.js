@@ -218,6 +218,8 @@ if(!Array.isArray(userStats.estadiosDeseados)) {
     try { userStats.estadiosDeseados = JSON.parse(localStorage.getItem('ev_estadios_deseados') || '[]'); } catch(_) { userStats.estadiosDeseados = []; }
 }
 if(userStats.mejorRachaCapacidad===undefined) userStats.mejorRachaCapacidad = 0;
+if(userStats.dueloCap1v1Ganadas===undefined) userStats.dueloCap1v1Ganadas = 0;
+if(userStats.dueloCap1v1Jugadas===undefined) userStats.dueloCap1v1Jugadas = 0;
 if(!userStats.precisionRegiones || typeof userStats.precisionRegiones !== 'object') userStats.precisionRegiones = {};
 userStats.nivelActual=calcularNivelIdx(userStats.xpTotal);
 window.userStats = userStats;

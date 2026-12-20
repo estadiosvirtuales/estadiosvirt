@@ -316,6 +316,8 @@ async function cargarProgresoDesdeSupabase() {
                     estadiosVisitados: unionArr(prev.estadiosVisitados, dj.estadiosVisitados),
                     estadiosDeseados: unionArr(prev.estadiosDeseados, dj.estadiosDeseados),
                     mejorRachaCapacidad: Math.max(Number(prev.mejorRachaCapacidad || 0), Number(dj.mejorRachaCapacidad || 0)),
+                    dueloCap1v1Ganadas: maxNum('dueloCap1v1Ganadas'),
+                    dueloCap1v1Jugadas: maxNum('dueloCap1v1Jugadas'),
                     tiroMasFino: (() => {
                         const a = prev.tiroMasFino, b = dj.tiroMasFino;
                         if (a && typeof a.km === 'number' && b && typeof b.km === 'number') return a.km <= b.km ? a : b;
