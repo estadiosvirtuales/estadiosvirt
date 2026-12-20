@@ -1427,6 +1427,8 @@
         'VICTORIA POR ABANDONO': 'VITÓRIA POR W.O.',
         'DERROTA EN EL DUELO': 'DERROTA NO DUELO',
         'RESUMEN DE RONDAS': 'RESUMO DAS RODADAS',
+        'Aciertos:': 'Acertos:',
+        'Victorias 1v1:': 'Vitórias 1v1:',
         'VOS / RIVAL': 'VOCÊ / RIVAL',
         'Nueva Sala': 'Nova Sala',
         'Nuevo 1 vs 1': 'Novo 1 vs 1',
@@ -1777,6 +1779,8 @@
             (_, pais, club) => `${PAISES_PT[pais] || pais} · ${club}`],
         // Duelo de Capacidad 1 vs 1 + Misiones Diarias + Atlas
         [/^RONDA (\d+) \/ (\d+)$/, 'RODADA $1 / $2'],
+        [/^RESUMEN DE RONDAS \((\d+)\)$/, 'RESUMO DAS RODADAS ($1)'],
+        [/^MS · R(\d+)$/, 'MS · R$1'],
         [/^MUERTE SÚBITA · R(\d+)$/, 'MORTE SÚBITA · R$1'],
         [/^CONECTANDO A SALA #([A-Z0-9-]+)$/i, 'CONECTANDO À SALA #$1'],
         [/^(.+) se unió\. Iniciando duelo\.\.\.$/, '$1 entrou. Iniciando duelo...'],

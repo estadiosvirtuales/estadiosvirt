@@ -173,10 +173,10 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         const textoPartidas = `${cantPartidas} ${cantPartidas === 1 ? 'Jugada' : 'Jugadas'}`;
 
         const headerConfig = esDuelo1v1 ? {
-            img: 'icono-1v1.webp',
+            img: 'cap-1v1-gold.webp',
             fallback: 'duelo-capacidad.webp',
             glowClass: 'glow-gold',
-            badgeImg: 'icono-1v1.webp',
+            badgeImg: 'cap-1v1-gold.webp',
             badgeTitle: 'Top 50 Global',
             badgeSub: '1 vs 1 Capacidad',
             badgeColor: '#fbbf24',
@@ -234,7 +234,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                 <img src="duelo-capacidad.webp" alt="Racha Individual" class="ranking-tab-img"> <span>Individual</span>
             </button>
             <button class="liga-tab-btn tab-btn-cap-1v1 ${esDuelo1v1 ? 'active' : ''}" onclick="abrirModalRankingOrden('duelo_1v1')">
-                <img src="icono-1v1.webp" alt="1 vs 1 Capacidad" class="ranking-tab-img"> <span>1 vs 1 Cap.</span>
+                <img src="cap-1v1-gold.webp" alt="1 vs 1 Capacidad" class="ranking-tab-img"> <span>1 vs 1 Cap.</span>
             </button>
         </div>`;
 
@@ -383,16 +383,16 @@ function abrirModalOrden() {
             <div style="width: 118px; height: 100px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 18px rgba(234, 179, 8, 0.75));">
                 <img src="podio.webp" alt="Desafíos de Capacidad" style="width: 100%; height: 100%; object-fit: contain;">
             </div>
-            <h2 style="font-size: 1.4rem; font-weight: 900; text-transform: uppercase; letter-spacing: -0.5px; margin-bottom: 5px;">DESAFÍOS DE <span style="color:#00e676; text-shadow:0 0 16px rgba(0,230,118,0.6);">CAPACIDAD</span></h2>
+            <h2 style="font-size: 1.4rem; font-weight: 900; text-transform: uppercase; letter-spacing: -0.5px; margin-bottom: 5px;">DESAFÍOS DE <span style="color:#fbbf24; text-shadow:0 0 16px rgba(245,158,11,0.55);">CAPACIDAD</span></h2>
             <p style="color: var(--text-muted); font-size: 0.84rem; max-width: 400px; line-height: 1.42; margin: 0 auto;">
                 Elegí tu desafío y demostrá cuánto sabés del aforo real de las canchas del mundo.
             </p>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 11px; width: 100%; max-width: 410px; margin-bottom: 16px;">
-            <button onclick="iniciarJuegoOrden('capacidad')" class="guessr-option-btn btn-opt-capacidad" style="padding: 15px 18px;">
-                <div class="guessr-option-icon">
-                    <img src="capacidad.webp" alt="Ordenar Top 5" style="width: 130%; height: 130%; object-fit: contain; transform: scale(1.38);">
+        <div style="display: flex; flex-direction: column; gap: 11px; width: 100%; max-width: 420px; margin-bottom: 16px;">
+            <button onclick="iniciarJuegoOrden('capacidad')" class="guessr-option-btn btn-opt-capacidad dc-hub-opt-btn">
+                <div class="guessr-option-icon dc-hub-opt-icon">
+                    <img src="capacidad.webp" alt="Ordenar Top 5" class="dc-hub-opt-img is-wide">
                 </div>
                 <div class="guessr-option-text">
                     <strong style="font-size: 1.02rem; color: #fbbf24;">Ordenar Top 5</strong>
@@ -400,9 +400,9 @@ function abrirModalOrden() {
                 </div>
             </button>
 
-            <button onclick="if(typeof abrirSubHubDueloCapacidad==='function'){abrirSubHubDueloCapacidad();}else{iniciarDueloCapacidad();}" class="guessr-option-btn btn-opt-capacidad btn-opt-duelo-cap" style="padding: 15px 18px;">
-                <div class="guessr-option-icon">
-                    <img src="duelo-capacidad.webp" alt="¿Cuál es más grande?" style="width: 130%; height: 130%; object-fit: contain; transform: scale(1.25);">
+            <button onclick="if(typeof abrirSubHubDueloCapacidad==='function'){abrirSubHubDueloCapacidad();}else{iniciarDueloCapacidad();}" class="guessr-option-btn btn-opt-capacidad btn-opt-duelo-cap dc-hub-opt-btn">
+                <div class="guessr-option-icon dc-hub-opt-icon">
+                    <img src="duelo-capacidad.webp" alt="¿Cuál es más grande?" class="dc-hub-opt-img is-padded">
                 </div>
                 <div class="guessr-option-text">
                     <strong style="font-size: 1.02rem; color: #fbbf24;">¿Cuál es más grande? <em class="ev-new-pill">1 VS 1</em></strong>
@@ -411,7 +411,7 @@ function abrirModalOrden() {
             </button>
         </div>
 
-        <div style="width: 100%; max-width: 410px; border-top: 1px dashed var(--border-subtle); padding-top: 13px;">
+        <div style="width: 100%; max-width: 420px; border-top: 1px dashed var(--border-subtle); padding-top: 13px;">
             <button onclick="abrirModalRankingOrden('capacidad')" class="btn-3d btn-order-ranking-gold" style="width: 100%; padding: 12px; font-size: 0.88rem; font-weight: 800; gap: 8px;">
                 <img src="medalla-oro.webp" alt="Ranking" style="width: 24px; height: 24px; object-fit: contain;"> Ranking Global de Capacidad
             </button>
@@ -1163,15 +1163,40 @@ function _dcConstruirPool() {
         vistos.add(k);
         const linkVideo = (bscarPropiedad(f, 'Link del Video') || '').trim();
         const m = linkVideo.match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|v\/)|youtu\.be\/)([\w\-]{11})/i);
-        const thumb = (m && m[1]) ? `https://img.youtube.com/vi/${m[1]}/mqdefault.jpg` : '';
+        const ytId = (m && m[1]) ? m[1] : '';
+        const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : '';
+        const thumbHq = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
+        const thumbMq = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : '';
         const fotoDb = (bscarPropiedad(f, 'Foto') || '').trim();
         const gid = String(bscarPropiedad(f, 'GID') || '').trim();
         const escudo = (typeof resolverUrlFotoClub === 'function') ? resolverUrlFotoClub(club, pais, fotoDb, gid) : '';
-        out.push({ estadio, club, pais, cap, thumb, escudo });
+        out.push({ estadio, club, pais, cap, ytId, thumb, thumbHq, thumbMq, escudo });
     });
     return out;
 }
 window._dcConstruirPool = _dcConstruirPool;
+
+window._dcThumbCheck = function(img) {
+    if (!img) return;
+    if (img.naturalWidth > 0 && img.naturalWidth <= 120) {
+        window._dcThumbFallback(img);
+    }
+};
+window._dcThumbFallback = function(img) {
+    if (!img) return;
+    const step = Number(img.dataset.fbStep || 0);
+    if (step === 0 && img.dataset.hq) {
+        img.dataset.fbStep = '1';
+        img.classList.add('dc-bg-crop43');
+        img.src = img.dataset.hq;
+    } else if (step <= 1 && img.dataset.mq) {
+        img.dataset.fbStep = '2';
+        img.classList.remove('dc-bg-crop43');
+        img.src = img.dataset.mq;
+    } else {
+        img.remove();
+    }
+};
 
 function _dcSacarParNuevo() {
     let disp = _dcPool.filter(s => !_dcUsados.has(s.estadio));
@@ -1237,7 +1262,9 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
             else if (esElegido && !acierto) clsEstado = 'fail';
             else clsEstado = 'dim';
         }
-        const bg = st.thumb ? `<img src="${st.thumb}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        const bg = st.thumb
+            ? `<img src="${st.thumb}" data-hq="${st.thumbHq || ''}" data-mq="${st.thumbMq || ''}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onload="_dcThumbCheck(this)" onerror="_dcThumbFallback(this)">`
+            : '';
         const logo = st.escudo ? `<img src="${st.escudo}" class="dc-club-logo" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
         const capArea = estado === 'play'
             ? `<div class="dc-pick-cta"><i class="ph-bold ph-hand-pointing"></i> Elegir como más grande</div>`
@@ -1272,7 +1299,7 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
         <div class="dc-gameover-wrap">
             <div class="dc-res-pill fail"><i class="ph-bold ph-x-circle"></i> Diferencia de ${diff} espectadores · Racha final: <b>${_dcRacha}</b></div>
             <div class="dc-gameover-row">
-                <button type="button" class="btn-3d" onclick="iniciarDueloCapacidad()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Jugar de nuevo</button>
+                <button type="button" class="btn-3d btn-order-ranking-gold" onclick="iniciarDueloCapacidad()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Jugar de nuevo</button>
                 <button type="button" class="btn-3d secondary" onclick="abrirModalRankingOrden('duelo')"><i class="ph-bold ph-trophy"></i> Ver Ranking</button>
             </div>
         </div>`;

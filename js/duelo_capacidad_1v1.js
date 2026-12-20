@@ -367,9 +367,9 @@
             </div>
 
             <div class="dc1v1-subhub-options">
-                <button type="button" onclick="iniciarDueloCapacidad()" class="guessr-option-btn btn-opt-capacidad dc1v1-opt-btn">
-                    <div class="guessr-option-icon">
-                        <img src="duelo-capacidad.webp" alt="Individual">
+                <button type="button" onclick="iniciarDueloCapacidad()" class="guessr-option-btn btn-opt-capacidad dc-hub-opt-btn dc1v1-opt-btn">
+                    <div class="guessr-option-icon dc-hub-opt-icon">
+                        <img src="duelo-capacidad.webp" alt="Individual" class="dc-hub-opt-img is-padded">
                     </div>
                     <div class="guessr-option-text">
                         <strong>Individual (Racha infinita)</strong>
@@ -377,9 +377,9 @@
                     </div>
                 </button>
 
-                <button type="button" onclick="iniciarMatchmakingDueloCapacidad1v1()" class="guessr-option-btn btn-opt-capacidad dc1v1-opt-btn">
-                    <div class="guessr-option-icon">
-                        <img src="icono-1v1.webp" alt="1 vs 1 en Vivo">
+                <button type="button" onclick="iniciarMatchmakingDueloCapacidad1v1()" class="guessr-option-btn btn-opt-capacidad dc-hub-opt-btn dc1v1-opt-btn">
+                    <div class="guessr-option-icon dc-hub-opt-icon">
+                        <img src="cap-1v1-gold.webp" alt="1 vs 1 en Vivo" class="dc-hub-opt-img">
                     </div>
                     <div class="guessr-option-text">
                         <strong>1 vs 1 en Vivo <em class="ev-new-pill">7 RONDAS</em></strong>
@@ -387,9 +387,9 @@
                     </div>
                 </button>
 
-                <button type="button" onclick="crearSalaPrivadaDueloCapacidad1v1()" class="guessr-option-btn btn-opt-capacidad dc1v1-opt-btn">
-                    <div class="guessr-option-icon">
-                        <img src="icono-privada.webp" alt="Sala Privada">
+                <button type="button" onclick="crearSalaPrivadaDueloCapacidad1v1()" class="guessr-option-btn btn-opt-capacidad dc-hub-opt-btn dc1v1-opt-btn">
+                    <div class="guessr-option-icon dc-hub-opt-icon">
+                        <img src="cap-privada-gold.webp" alt="Sala Privada" class="dc-hub-opt-img">
                     </div>
                     <div class="guessr-option-text">
                         <strong>Sala Privada con Amigo</strong>
@@ -407,7 +407,7 @@
 
             <div class="dc1v1-subhub-footer">
                 <button type="button" onclick="abrirModalRankingOrden('duelo_1v1')" class="btn-3d btn-order-ranking-gold dc1v1-rank-btn">
-                    <img src="icono-1v1.webp" alt="Ranking 1v1"> Ranking 1 vs 1 Capacidad
+                    <img src="cap-1v1-gold.webp" alt="Ranking 1v1"> Ranking 1 vs 1 Capacidad
                 </button>
             </div>
         </div>`;
@@ -585,12 +585,12 @@
         <div class="dc1v1-lobby-shell">
             <div class="dc1v1-lobby-card">
                 <div class="dc1v1-lobby-badge">
-                    <img src="icono-1v1.webp" alt="1 vs 1">
+                    <img src="cap-1v1-gold.webp" alt="1 vs 1">
                     <span>MATCHMAKING EN VIVO</span>
                 </div>
                 <div class="dc1v1-radar-wrap">
                     <div class="dc1v1-radar-ring"></div>
-                    <img src="icono-1v1.webp" alt="Buscando rival" class="dc1v1-radar-icon">
+                    <img src="cap-1v1-gold.webp" alt="Buscando rival" class="dc1v1-radar-icon">
                 </div>
                 <h3>Buscando rival en línea...</h3>
                 <p>7 rondas de capacidad cara a cara con desempate por Muerte Súbita.</p>
@@ -691,7 +691,7 @@
             <div class="dc1v1-lobby-card private">
                 <div class="dc1v1-priv-top">
                     <div class="dc1v1-priv-brand">
-                        <img src="icono-privada.webp" alt="Sala Privada">
+                        <img src="cap-privada-gold.webp" alt="Sala Privada">
                         <div>
                             <strong>SALA PRIVADA 1 VS 1</strong>
                             <span class="dc1v1-code-badge">SALA #${_esc(codigo)}</span>
@@ -699,8 +699,8 @@
                     </div>
                 </div>
 
-                <div id="dc1v1-priv-status" class="private-lobby-status waiting">
-                    <span class="private-lobby-dot"></span> Sala activa · Esperando a tu rival...
+                <div id="dc1v1-priv-status" class="dc1v1-priv-status waiting">
+                    <span class="dc1v1-priv-dot"></span> Sala activa · Esperando a tu rival...
                 </div>
 
                 <p class="dc1v1-priv-desc">Compartile este link o código a tu amigo para jugar 7 rondas de capacidad en vivo:</p>
@@ -710,7 +710,7 @@
                 </div>
 
                 <div class="dc1v1-priv-actions">
-                    <button id="dc1v1-btn-share" type="button" class="btn-3d btn-private-invite" onclick="compartirLinkDueloCapacidad1v1('${_esc(link)}', '${_esc(codigo)}')">
+                    <button id="dc1v1-btn-share" type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="compartirLinkDueloCapacidad1v1('${_esc(link)}', '${_esc(codigo)}')">
                         <i class="ph-bold ph-share-network"></i> Invitar a sala privada
                     </button>
                     <button type="button" class="btn-3d secondary dc1v1-cancel-btn" onclick="cancelarDueloCapacidad1v1()">
@@ -724,8 +724,8 @@
     function _actualizarEstadoLobbyPrivado(texto, tipo = 'waiting') {
         const el = document.getElementById('dc1v1-priv-status');
         if (!el) return;
-        el.className = `private-lobby-status ${tipo}`;
-        el.innerHTML = `<span class="private-lobby-dot"></span> ${_esc(texto)}`;
+        el.className = `dc1v1-priv-status ${tipo}`;
+        el.innerHTML = `<span class="dc1v1-priv-dot"></span> ${_esc(texto)}`;
     }
 
     window.compartirLinkDueloCapacidad1v1 = async function (link, codigo) {
@@ -856,15 +856,15 @@
             <div class="dc1v1-lobby-card private">
                 <div class="dc1v1-priv-top">
                     <div class="dc1v1-priv-brand">
-                        <img src="icono-privada.webp" alt="Sala Privada">
+                        <img src="cap-privada-gold.webp" alt="Sala Privada">
                         <div>
                             <strong>CONECTANDO A SALA #${_esc(codigo)}</strong>
                             <span class="dc1v1-code-badge">${_esc(_estado.rivalNombre || 'Rival')}</span>
                         </div>
                     </div>
                 </div>
-                <div id="dc1v1-priv-status" class="private-lobby-status waiting">
-                    <span class="private-lobby-dot"></span> Sincronizando con el creador de la sala...
+                <div id="dc1v1-priv-status" class="dc1v1-priv-status waiting">
+                    <span class="dc1v1-priv-dot"></span> Sincronizando con el creador de la sala...
                 </div>
                 <button type="button" class="btn-3d secondary dc1v1-cancel-btn" onclick="cancelarDueloCapacidad1v1()">
                     <i class="ph-bold ph-x"></i> Cancelar
@@ -1072,14 +1072,16 @@
             })
             .on('presence', { event: 'leave' }, ({ leftPresences }) => {
                 if (canal !== _estado.salaChannel) return;
-                if ((_estado.fase !== 'playing' && _estado.fase !== 'reveal') || _estado.modo === 'bot') return;
+                const yaDecidido = (_estado.fase === 'reveal' && _estado.ronda >= TOTAL_RONDAS && _estado.miScore !== _estado.rivalScore);
+                if ((_estado.fase !== 'playing' && _estado.fase !== 'reveal') || yaDecidido || _estado.modo === 'bot') return;
                 const rivalSeFue = Array.isArray(leftPresences) && leftPresences.some(p => p && p.id && p.id !== idRed);
                 if (!rivalSeFue) return;
 
                 if (_estado.abandonoGraceTimer) clearTimeout(_estado.abandonoGraceTimer);
                 _estado.abandonoGraceTimer = setTimeout(() => {
                     _estado.abandonoGraceTimer = null;
-                    if ((_estado.fase !== 'playing' && _estado.fase !== 'reveal') || _estado.modo === 'bot' || canal !== _estado.salaChannel) return;
+                    const yaDecididoNow = (_estado.fase === 'reveal' && _estado.ronda >= TOTAL_RONDAS && _estado.miScore !== _estado.rivalScore);
+                    if ((_estado.fase !== 'playing' && _estado.fase !== 'reveal') || yaDecididoNow || _estado.modo === 'bot' || canal !== _estado.salaChannel) return;
                     let rivalPresente = false;
                     try {
                         const st = canal.presenceState ? canal.presenceState() : {};
@@ -1346,7 +1348,8 @@
 
     function _procesarEventoRival(data) {
         if (data.tipo === 'abandono') {
-            if (_estado.fase === 'playing' || _estado.fase === 'reveal') {
+            const yaDecidido = (_estado.fase === 'reveal' && _estado.ronda >= TOTAL_RONDAS && _estado.miScore !== _estado.rivalScore);
+            if ((_estado.fase === 'playing' || _estado.fase === 'reveal') && !yaDecidido) {
                 _manejarAbandonoRival();
             }
             return;
@@ -1488,7 +1491,9 @@
                 cls = 'dc1v1-picked';
             }
 
-            const bg = st.thumb ? `<img src="${_esc(st.thumb)}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+            const bg = st.thumb
+                ? `<img src="${_esc(st.thumb)}" data-hq="${_esc(st.thumbHq || '')}" data-mq="${_esc(st.thumbMq || '')}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onload="if(typeof _dcThumbCheck==='function')_dcThumbCheck(this)" onerror="if(typeof _dcThumbFallback==='function'){_dcThumbFallback(this)}else{this.remove()}">`
+                : '';
             const logo = st.escudo ? `<img src="${_esc(st.escudo)}" class="dc-club-logo" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
             const disabledAttr = (_estado.fase !== 'playing' || _estado.miRespuesta) ? 'disabled' : '';
 
@@ -1641,21 +1646,32 @@
             ? 'VICTORIA POR ABANDONO'
             : (gano ? 'VICTORIA EN EL 1 VS 1' : 'DERROTA EN EL DUELO');
 
+        const totalJugadas = _estado.historial.length;
         const sub = porAbandono
             ? `${_esc(_estado.rivalNombre)} abandonó el encuentro antes de tiempo.`
             : (_estado.esMuerteSubita
                 ? `Definido en Muerte Súbita (Ronda ${_estado.ronda}).`
-                : `Resultado final tras ${_estado.historial.length} rondas.`);
+                : `Resultado final tras ${totalJugadas} rondas.`);
+
+        const modeTag = _estado.modo === 'privada'
+            ? `SALA #${_esc(_estado.codigoPriv)}`
+            : '1 VS 1 EN VIVO';
+
+        const pctPrecision = totalJugadas > 0 ? Math.round((_estado.miScore / totalJugadas) * 100) : 0;
 
         let filasHtml = '';
         _estado.historial.forEach(item => {
             const mayor = item.izq.cap >= item.der.cap ? item.izq : item.der;
             const menor = item.izq.cap >= item.der.cap ? item.der : item.izq;
+            const crest = mayor.escudo
+                ? `<img src="${_esc(mayor.escudo)}" class="dc1v1-end-crest" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+                : '';
             filasHtml += `
             <div class="dc1v1-end-row ${item.miAcierto ? 'ok' : 'fail'}">
-                <span class="dc1v1-end-rbadge ${item.esMuerteSubita ? 'sd' : ''}">R${item.ronda}</span>
+                <span class="dc1v1-end-rbadge ${item.esMuerteSubita ? 'sd' : ''}">${item.esMuerteSubita ? `MS · R${item.ronda}` : `R${item.ronda}`}</span>
+                ${crest}
                 <div class="dc1v1-end-matchup">
-                    <strong>${_esc(mayor.estadio)} (${mayor.cap.toLocaleString('es-AR')})</strong>
+                    <strong>${_esc(mayor.estadio)} <em>${mayor.cap.toLocaleString('es-AR')}</em></strong>
                     <span>vs ${_esc(menor.estadio)} (${menor.cap.toLocaleString('es-AR')})</span>
                 </div>
                 <div class="dc1v1-end-picks">
@@ -1666,44 +1682,70 @@
         });
 
         const btnPrincipal = _estado.modo === 'privada'
-            ? `<button type="button" class="btn-3d btn-order-ranking-gold" onclick="crearSalaPrivadaDueloCapacidad1v1()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Nueva Sala</button>`
-            : `<button type="button" class="btn-3d btn-order-ranking-gold" onclick="iniciarMatchmakingDueloCapacidad1v1()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Nuevo 1 vs 1</button>`;
+            ? `<button type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); crearSalaPrivadaDueloCapacidad1v1()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Nueva Sala</button>`
+            : `<button type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); iniciarMatchmakingDueloCapacidad1v1()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Nuevo 1 vs 1</button>`;
+
+        const tieneResumen = Boolean(filasHtml);
 
         body.innerHTML = `
-        <div class="dc1v1-end-shell">
-            <div class="dc1v1-end-hero ${gano ? 'win' : 'loss'}">
-                <img src="${gano ? 'medalla-oro.webp' : 'duelo-capacidad.webp'}" alt="Resultado" class="dc1v1-end-medal">
-                <h2>${titulo}</h2>
-                <p>${sub}</p>
-            </div>
+        <div class="dc1v1-end-shell ${tieneResumen ? 'has-summary' : 'compact'}">
+            <div class="dc1v1-end-grid ${tieneResumen ? '' : 'single'}">
+                <div class="dc1v1-end-left">
+                    <div class="dc1v1-end-hero ${gano ? 'win' : 'loss'}">
+                        <span class="dc1v1-end-mode-pill">${modeTag}</span>
+                        <img src="${gano ? 'medalla-oro.webp' : 'cap-1v1-gold.webp'}" alt="Resultado" class="dc1v1-end-medal">
+                        <h2>${titulo}</h2>
+                        <p>${sub}</p>
+                    </div>
 
-            <div class="dc1v1-end-board">
-                <div class="dc1v1-end-player">
-                    ${_obtenerAvatarHtml(_estado.miNombre, _estado.miAvatar, true)}
-                    <span data-no-i18n="true">${_esc(_estado.miNombre)}</span>
-                    <strong class="${gano ? 'win' : ''}">${_estado.miScore}</strong>
-                </div>
-                <div class="dc1v1-end-vs">
-                    <span>VS</span>
-                    <em class="dc1v1-xp-pill">+${xpGanada} XP</em>
-                </div>
-                <div class="dc1v1-end-player">
-                    ${_obtenerAvatarHtml(_estado.rivalNombre, _estado.rivalAvatar, false)}
-                    <span data-no-i18n="true">${_esc(_estado.rivalNombre)}</span>
-                    <strong class="${!gano ? 'win' : ''}">${_estado.rivalScore}</strong>
-                </div>
-            </div>
+                    <div class="dc1v1-end-board">
+                        <div class="dc1v1-end-player ${gano ? 'winner' : ''}">
+                            ${_obtenerAvatarHtml(_estado.miNombre, _estado.miAvatar, true)}
+                            <span data-no-i18n="true">${_esc(_estado.miNombre)}</span>
+                            <strong class="${gano ? 'win' : ''}">${_estado.miScore}</strong>
+                        </div>
+                        <div class="dc1v1-end-vs">
+                            <span>VS</span>
+                            <em class="dc1v1-xp-pill">+${xpGanada} XP</em>
+                        </div>
+                        <div class="dc1v1-end-player ${!gano ? 'winner' : ''}">
+                            ${_obtenerAvatarHtml(_estado.rivalNombre, _estado.rivalAvatar, false)}
+                            <span data-no-i18n="true">${_esc(_estado.rivalNombre)}</span>
+                            <strong class="${!gano ? 'win' : ''}">${_estado.rivalScore}</strong>
+                        </div>
+                    </div>
 
-            ${filasHtml ? `<div class="dc1v1-end-list-head"><span>RESUMEN DE RONDAS</span><span>VOS / RIVAL</span></div><div class="dc1v1-end-list">${filasHtml}</div>` : ''}
+                    ${totalJugadas > 0 ? `
+                    <div class="dc1v1-end-stats-row">
+                        <div class="dc1v1-end-stat-chip">
+                            <i class="ph-bold ph-target"></i>
+                            <span>Aciertos: <b>${_estado.miScore}/${totalJugadas}</b> (${pctPrecision}%)</span>
+                        </div>
+                        <div class="dc1v1-end-stat-chip">
+                            <i class="ph-bold ph-trophy"></i>
+                            <span>Victorias 1v1: <b>${(typeof userStats !== 'undefined' && userStats.dueloCap1v1Ganadas) ? Number(userStats.dueloCap1v1Ganadas) : 0}</b></span>
+                        </div>
+                    </div>` : ''}
 
-            <div class="dc1v1-end-actions">
-                ${btnPrincipal}
-                <button type="button" class="btn-3d secondary" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); abrirModalRankingOrden('duelo_1v1')">
-                    <img src="icono-1v1.webp" alt="Ranking" style="width:20px;height:20px;object-fit:contain;"> Ver Ranking
-                </button>
-                <button type="button" class="btn-3d secondary" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); abrirSubHubDueloCapacidad()">
-                    Modos
-                </button>
+                    <div class="dc1v1-end-actions">
+                        ${btnPrincipal}
+                        <button type="button" class="btn-3d btn-order-ranking-gold" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); abrirModalRankingOrden('duelo_1v1')">
+                            <img src="cap-1v1-gold.webp" alt="Ranking" style="width:20px;height:20px;object-fit:contain;"> Ver Ranking
+                        </button>
+                        <button type="button" class="btn-3d secondary" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); abrirSubHubDueloCapacidad()">
+                            Modos
+                        </button>
+                    </div>
+                </div>
+
+                ${tieneResumen ? `
+                <div class="dc1v1-end-right">
+                    <div class="dc1v1-end-list-head">
+                        <span>RESUMEN DE RONDAS (${totalJugadas})</span>
+                        <span>VOS / RIVAL</span>
+                    </div>
+                    <div class="dc1v1-end-list">${filasHtml}</div>
+                </div>` : ''}
             </div>
         </div>`;
     }

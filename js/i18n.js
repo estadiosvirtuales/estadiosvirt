@@ -1391,6 +1391,8 @@
         'VICTORIA POR ABANDONO': 'VICTORY BY FORFEIT',
         'DERROTA EN EL DUELO': 'DUEL DEFEAT',
         'RESUMEN DE RONDAS': 'ROUND SUMMARY',
+        'Aciertos:': 'Hits:',
+        'Victorias 1v1:': '1v1 Wins:',
         'VOS / RIVAL': 'YOU / RIVAL',
         'Nueva Sala': 'New Room',
         'Nuevo 1 vs 1': 'New 1 vs 1',
@@ -1855,6 +1857,8 @@
             (_, pais, club) => `${PAISES_EN[pais] || pais} · ${club}`],
         // Duelo de Capacidad 1 vs 1 + Misiones Diarias + Atlas
         [/^RONDA (\d+) \/ (\d+)$/, 'ROUND $1 / $2'],
+        [/^RESUMEN DE RONDAS \((\d+)\)$/, 'ROUND SUMMARY ($1)'],
+        [/^MS · R(\d+)$/, 'SD · R$1'],
         [/^MUERTE SÚBITA · R(\d+)$/, 'SUDDEN DEATH · R$1'],
         [/^CONECTANDO A SALA #([A-Z0-9-]+)$/i, 'CONNECTING TO ROOM #$1'],
         [/^(.+) se unió\. Iniciando duelo\.\.\.$/, '$1 joined. Starting duel...'],
