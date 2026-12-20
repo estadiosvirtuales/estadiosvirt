@@ -154,8 +154,9 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         }
 
         const miPuestoIdx = esApodoValido ? todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo) : -1;
-        const unidadTxt = esDuelo ? 'racha' : 'pts';
-        const textoRecord = recordReal > 0 ? `${recordReal.toLocaleString('es-AR')} ${unidadTxt}` : 'Sin récord';
+        const textoRecord = recordReal > 0
+            ? (esDuelo ? recordReal.toLocaleString('es-AR') : `${recordReal.toLocaleString('es-AR')} pts`)
+            : 'Sin récord';
         const textoPosicion = miPuestoIdx !== -1 ? `#${miPuestoIdx + 1}` : (recordReal > 0 ? '+50' : 'Sin clasif.');
         const textoPartidas = `${cantPartidas} ${cantPartidas === 1 ? 'Jugada' : 'Jugadas'}`;
 
@@ -220,7 +221,10 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
             return `<span class="ranking-pos-slot"><span class="ranking-pos-num">${idx + 1}</span></span>`;
         };
 
-        let htmlContenido = `<div class="liga-table-card"><div class="ranking-rows-scroll">`;
+        const colHeaderHTML = esDuelo
+            ? `<div class="liga-row-item" style="padding:8px 14px;font-size:0.7rem;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border-subtle);pointer-events:none;"><span>Jugador</span><span>Mejor Racha</span></div>`
+            : '';
+        let htmlContenido = `<div class="liga-table-card">${colHeaderHTML}<div class="ranking-rows-scroll">`;
         if (!ranking || !ranking.length) {
             htmlContenido += `<p style="color:var(--text-muted);text-align:center;padding:36px 20px;font-size:0.85rem;">Aún no hay récords registrados en este modo.</p>`;
         } else {
@@ -228,14 +232,17 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                 const med = renderRankSlot(i);
                 const nombreJugador = (f.nombre || 'Anónimo').trim();
                 const esPropio = miNombre && nombreJugador.toLowerCase() === miNombre.toLowerCase();
+                const valorHtml = esDuelo
+                    ? `${(f.puntaje || 0).toLocaleString('es-AR')}`
+                    : `${(f.puntaje || 0).toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>`;
 
                 htmlContenido += `
                 <div class="liga-row-item ${esPropio ? 'es-propio' : ''}">
                     <span class="inspect-clickable-user" onclick="inspeccionarPerfilRival('${nombreJugador.replace(/'/g, "\\'")}')" title="Ver carta de ${sanitizarHTML(nombreJugador)}">
                         ${med} ${obtenerAvatarCirculoHTML(nombreJugador)} <span class="ranking-user-name">${sanitizarHTML(nombreJugador)}</span>
                     </span>
-                    <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem;">
-                        ${(f.puntaje || 0).toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">${unidadTxt}</span>
+                    <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem; font-variant-numeric:tabular-nums;">
+                        ${valorHtml}
                     </span>
                 </div>`;
             });
@@ -243,13 +250,16 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         htmlContenido += '</div>';
 
         if (miPuestoIdx >= 50 && recordReal > 0) {
+            const valorStickyHtml = esDuelo
+                ? `${recordReal.toLocaleString('es-AR')}`
+                : `${recordReal.toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>`;
             htmlContenido += `
             <div class="liga-row-item sticky-user-row es-propio">
                 <span class="inspect-clickable-user" onclick="inspeccionarPerfilRival('${miNombre.replace(/'/g, "\\'")}')" title="Tu posición">
                     ${renderRankSlot(0, true, miPuestoIdx + 1)} ${obtenerAvatarCirculoHTML(miNombre)} <span class="ranking-user-name"><b>${sanitizarHTML(miNombre)} (Vos)</b></span>
                 </span>
-                <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem;">
-                    ${recordReal.toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">${unidadTxt}</span>
+                <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem; font-variant-numeric:tabular-nums;">
+                    ${valorStickyHtml}
                 </span>
             </div>`;
         }
