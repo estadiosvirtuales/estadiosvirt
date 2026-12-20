@@ -313,11 +313,52 @@ async function cargarProgresoDesdeSupabase() {
                     desafiosCreados: unionArr(prev.desafiosCreados, dj.desafiosCreados).slice(-20),
                     desafiosVistos: unionArr(prev.desafiosVistos, dj.desafiosVistos).slice(-60),
                     desafiosGanadosRegistrados: unionArr(prev.desafiosGanadosRegistrados, dj.desafiosGanadosRegistrados).slice(-60),
+                    estadiosVisitados: unionArr(prev.estadiosVisitados, dj.estadiosVisitados),
+                    estadiosDeseados: unionArr(prev.estadiosDeseados, dj.estadiosDeseados),
+                    mejorRachaCapacidad: Math.max(Number(prev.mejorRachaCapacidad || 0), Number(dj.mejorRachaCapacidad || 0)),
+                    tiroMasFino: (() => {
+                        const a = prev.tiroMasFino, b = dj.tiroMasFino;
+                        if (a && typeof a.km === 'number' && b && typeof b.km === 'number') return a.km <= b.km ? a : b;
+                        return (a && typeof a.km === 'number') ? a : ((b && typeof b.km === 'number') ? b : null);
+                    })(),
+                    precisionRegiones: (() => {
+                        const out = {};
+                        const pa = (prev.precisionRegiones && typeof prev.precisionRegiones === 'object') ? prev.precisionRegiones : {};
+                        const pb = (dj.precisionRegiones && typeof dj.precisionRegiones === 'object') ? dj.precisionRegiones : {};
+                        ['sud','eur','con','asi','afr'].forEach(k => {
+                            const ra = pa[k], rb = pb[k];
+                            const na = ra ? Number(ra.n || 0) : 0;
+                            const nb = rb ? Number(rb.n || 0) : 0;
+                            if (na > 0 || nb > 0) out[k] = na >= nb ? ra : rb;
+                        });
+                        return out;
+                    })(),
+                    misionesDiarias: (() => {
+                        const ma = prev.misionesDiarias, mb = dj.misionesDiarias;
+                        if (!ma && !mb) return null;
+                        if (!ma) return mb;
+                        if (!mb) return ma;
+                        if (ma.fecha !== mb.fecha) return (String(ma.fecha || '') >= String(mb.fecha || '')) ? ma : mb;
+                        const prog = { ...(mb.progreso || {}) };
+                        Object.keys(ma.progreso || {}).forEach(k => { prog[k] = Math.max(Number(prog[k] || 0), Number(ma.progreso[k] || 0)); });
+                        return {
+                            fecha: ma.fecha,
+                            progreso: prog,
+                            reclamadas: Array.from(new Set([...(ma.reclamadas || []), ...(mb.reclamadas || [])])),
+                            cofreReclamado: Boolean(ma.cofreReclamado || mb.cofreReclamado)
+                        };
+                    })(),
                     puntosHabilidad: spFinal,
                     mejorasJugadores: mejorasMerged,
                     copasGanadas: Array.from(copasMap.values())
                 };
                 window.userStats = userStats;
+                if (Array.isArray(userStats.estadiosVisitados) && userStats.estadiosVisitados.length) {
+                    localStorage.setItem('ev_estadios_visitados', JSON.stringify(userStats.estadiosVisitados));
+                }
+                if (Array.isArray(userStats.estadiosDeseados) && userStats.estadiosDeseados.length) {
+                    localStorage.setItem('ev_estadios_deseados', JSON.stringify(userStats.estadiosDeseados));
+                }
 
                 // Espejar premios reclamados de la nube al almacenamiento local
                 (userStats.premiosReclamados || []).forEach(pk => {

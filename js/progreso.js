@@ -211,6 +211,14 @@ if(userStats.partidasVersus===undefined) {
 if(userStats.puntosHabilidad===undefined) userStats.puntosHabilidad = 0;
 if(!userStats.mejorasJugadores || typeof userStats.mejorasJugadores !== 'object') userStats.mejorasJugadores = {};
 if(!Array.isArray(userStats.premiosReclamados)) userStats.premiosReclamados = [];
+if(!Array.isArray(userStats.estadiosVisitados)) {
+    try { userStats.estadiosVisitados = JSON.parse(localStorage.getItem('ev_estadios_visitados') || '[]'); } catch(_) { userStats.estadiosVisitados = []; }
+}
+if(!Array.isArray(userStats.estadiosDeseados)) {
+    try { userStats.estadiosDeseados = JSON.parse(localStorage.getItem('ev_estadios_deseados') || '[]'); } catch(_) { userStats.estadiosDeseados = []; }
+}
+if(userStats.mejorRachaCapacidad===undefined) userStats.mejorRachaCapacidad = 0;
+if(!userStats.precisionRegiones || typeof userStats.precisionRegiones !== 'object') userStats.precisionRegiones = {};
 userStats.nivelActual=calcularNivelIdx(userStats.xpTotal);
 window.userStats = userStats;
 // 🛡️ Blindaje de recompensas de nivel ya vistas (evita reabrir sobres desde Nivel 1 tras actualizaciones o cambio de dispositivo)
@@ -250,6 +258,7 @@ function guardarStats(){
         }
     }
     if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
+    if (typeof actualizarBadgeMisionesHome === 'function') actualizarBadgeMisionesHome();
 }
 
 function calcularNivelIdx(xp){for(let i=NIVELES.length-1;i>=0;i--){if(xp>=NIVELES[i].min)return i;}return 0;}

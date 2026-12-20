@@ -2693,6 +2693,7 @@ function mostrarResultadosMutuosVersus() {
 
     if (!isNaN(miDist) && miDist < 5) userStats.medallaLocalista = true;
     if (!isNaN(miDist) && miDist < 1) userStats.guessrUnKm = true;
+    if (typeof registrarTiroGuessrRadarYMision === 'function') registrarTiroGuessrRadarYMision(guessrEstadioCorrecto, miDist, misPts);
     actualizarDotsProgreso();
 
     const modalCardRes = document.getElementById('modal-card');
@@ -3774,7 +3775,7 @@ guessrHistorialCoordenadas.push({
     lng: guessrSelectedLatLng.lng
 });
 // 👆 FIN DEL BLOQUE 👇
-if(!isNaN(dist)&&dist<5)userStats.medallaLocalista=true;if(!isNaN(dist)&&dist<1)userStats.guessrUnKm=true;actualizarDotsProgreso();
+if(!isNaN(dist)&&dist<5)userStats.medallaLocalista=true;if(!isNaN(dist)&&dist<1)userStats.guessrUnKm=true;if(typeof registrarTiroGuessrRadarYMision==='function')registrarTiroGuessrRadarYMision(guessrEstadioCorrecto,dist,pts);actualizarDotsProgreso();
 
 const modalCardSolo = document.getElementById('modal-card');
 

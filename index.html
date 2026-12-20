@@ -239,7 +239,7 @@
 <link rel="stylesheet" href="css/guessr_v2.css?v=20261213_3">
 <link rel="stylesheet" href="css/perfil.css?v=20261220_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261203_1">
-<link rel="stylesheet" href="css/theme_v2.css?v=20261220_1">
+<link rel="stylesheet" href="css/theme_v2.css?v=20261220_3">
 <link rel="stylesheet" href="css/sobres_v2.css?v=20261203_1">
 <link rel="stylesheet" href="css/sponsors.css">
 <link rel="stylesheet" href="css/ios_fix.css?v=20261218_2">
@@ -713,11 +713,11 @@ Aceptar y Continuar
 
 <button class="game-card btn-order" onclick="abrirModalOrden()">
     <div class="gc-v2-top">
-        <img src="podio.webp" alt="Ordenar Estadios" class="game-3d-icon">
+        <img src="podio.webp" alt="Desafíos de Capacidad" class="game-3d-icon">
     </div>
     <div class="game-card-text">
-        <strong>Ordenar Estadios</strong>
-        <span>Ordená 5 canchas del mundo de mayor a menor aforo de espectadores</span>
+        <strong>Desafíos de Capacidad</strong>
+        <span>Ordená 5 canchas o jugá ¿Cuál es más grande?</span>
     </div>
     <span class="gc-v2-cta au">JUGAR</span>
 </button>
@@ -764,6 +764,31 @@ Aceptar y Continuar
         <span class="sc-v2-cta au">MI LIGA</span>
     </button>
 </div>
+
+<!-- 🗳️🎯 STRIP COMUNIDAD Y MISIONES DIARIAS -->
+<div class="hero-community-strip">
+    <button type="button" class="ev-strip-btn copa" onclick="abrirModalCopaEstadios()">
+        <div class="ev-strip-left">
+            <div class="ev-strip-ic"><i class="ph-duotone ph-trophy"></i></div>
+            <div class="ev-strip-txt">
+                <strong>Copa de Estadios</strong>
+                <span>Votá los cruces de Playoffs en vivo</span>
+            </div>
+        </div>
+        <span class="ev-strip-badge">VOTAR</span>
+    </button>
+
+    <button type="button" class="ev-strip-btn misiones" onclick="abrirModalMisiones()">
+        <div class="ev-strip-left">
+            <div class="ev-strip-ic"><i class="ph-duotone ph-target"></i></div>
+            <div class="ev-strip-txt">
+                <strong>Misiones de Hoy</strong>
+                <span>Completá 3 objetivos y abrí el cofre bonus</span>
+            </div>
+        </div>
+        <span class="ev-strip-badge"><span id="home-misiones-dot" class="ev-strip-dot" style="display:none;"></span><span id="home-misiones-count">0/3</span></span>
+    </button>
+</div>
 </section>
 <div class="catalogo-layout" id="catalogo-layout">
 <section class="section-ligas">
@@ -783,6 +808,9 @@ Aceptar y Continuar
     <div class="liga-elegida-badge" id="liga-elegida-badge" style="display:none;"><div class="badge-dot" id="liga-badge-dot"></div><span id="liga-badge-nombre"></span></div>
 </div>
 <div class="cat-header-actions">
+    <button id="btn-vista-atlas" class="btn-cat-action atlas" onclick="abrirModalAtlas()" title="Ver todos los estadios en el Atlas Mundial">
+        <i class="ph-bold ph-map-trifold"></i> <span>Atlas</span>
+    </button>
     <button id="btn-cambiar-liga-mobile" class="btn-cat-action secondary" onclick="toggleSelectorLigasMobile()" title="Elegir liga">
         <span id="txt-btn-cambiar-liga">Elegir Liga</span>
     </button>
@@ -1665,18 +1693,69 @@ Aceptar y Continuar
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-<script src="js/supabase.js?v=20261220_2"></script>
-<script src="js/progreso.js?v=20261220_1"></script>
+<!-- 🗺️ MODAL ATLAS MUNDIAL DE ESTADIOS + PASAPORTE REAL -->
+<div id="atlas-modal" class="modal-overlay" style="display:none; z-index:10062;" onclick="cerrarModalAtlas()">
+    <div class="modal-content ev-feat-box" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="cerrarModalAtlas()"><i class="ph-bold ph-x"></i></button>
+        <div class="ev-feat-modal-head">
+            <div>
+                <span class="ev-feat-eyebrow">EXPLORADOR INTERACTIVO · PASAPORTE DEL HINCHA</span>
+                <h2><i class="ph-duotone ph-globe-hemisphere-west" style="color:#00e676;"></i> Atlas Mundial de Estadios</h2>
+            </div>
+            <button type="button" class="ev-mini-action-btn primary" onclick="compartirPasaporteReal()"><i class="ph-bold ph-share-network"></i> Compartir Pasaporte</button>
+        </div>
+        <div class="atlas-controls-row">
+            <div class="atlas-pills-group">
+                <button type="button" class="atlas-filter-pill active" data-filter="all" onclick="filtrarAtlas('all')">Todos</button>
+                <button type="button" class="atlas-filter-pill" id="atlas-f-visited" data-filter="visited" onclick="filtrarAtlas('visited')">Ya fui (0)</button>
+                <button type="button" class="atlas-filter-pill" id="atlas-f-wanted" data-filter="wanted" onclick="filtrarAtlas('wanted')">Quiero ir (0)</button>
+                <button type="button" class="atlas-filter-pill" data-filter="pending" onclick="filtrarAtlas('pending')">Sin visitar</button>
+            </div>
+            <div class="atlas-pills-group">
+                <button type="button" class="atlas-reg-pill" onclick="enfocarRegionAtlas('mundo')">🌍 Mundo</button>
+                <button type="button" class="atlas-reg-pill" onclick="enfocarRegionAtlas('arg')">🇦🇷 Argentina</button>
+                <button type="button" class="atlas-reg-pill" onclick="enfocarRegionAtlas('sud')">🌎 Sudamérica</button>
+                <button type="button" class="atlas-reg-pill" onclick="enfocarRegionAtlas('eur')">🇪🇺 Europa</button>
+                <button type="button" class="atlas-reg-pill" onclick="enfocarRegionAtlas('con')">🌎 Norteamérica</button>
+            </div>
+        </div>
+        <div id="atlas-leaflet-map"></div>
+        <div class="atlas-bottom-bar">
+            <div id="atlas-passport-stats"><span>Cargando estadios...</span></div>
+            <span>🟡 Ya fui · 🔵 Quiero ir · 🟢 Por explorar</span>
+        </div>
+    </div>
+</div>
+
+<!-- 🗳️ MODAL COPA DE ESTADIOS EN VIVO -->
+<div id="copa-estadios-modal" class="modal-overlay" style="display:none; z-index:10063;" onclick="cerrarModalCopaEstadios()">
+    <div class="modal-content ev-feat-box" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="cerrarModalCopaEstadios()"><i class="ph-bold ph-x"></i></button>
+        <div id="copa-estadios-modal-body"></div>
+    </div>
+</div>
+
+<!-- 🎯 MODAL MISIONES DIARIAS -->
+<div id="misiones-modal" class="modal-overlay" style="display:none; z-index:10064;" onclick="cerrarModalMisiones()">
+    <div class="modal-content ev-feat-box compact" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="cerrarModalMisiones()"><i class="ph-bold ph-x"></i></button>
+        <div id="misiones-modal-body"></div>
+    </div>
+</div>
+
+<script src="js/supabase.js?v=20261220_3"></script>
+<script src="js/progreso.js?v=20261220_3"></script>
 <script src="js/sponsors.js?v=20261121_1"></script>
 <script src="js/audio.js?v=20261202_1"></script>
-<script src="js/catalogo.js?v=20261219_1"></script>
+<script src="js/catalogo.js?v=20261220_3"></script>
 <script src="js/escudos.js?v=20261220_2"></script>
-<script src="js/perfil.js?v=20261220_2"></script>
-<script src="js/guessr.js?v=20261219_2"></script>
+<script src="js/perfil.js?v=20261220_3"></script>
+<script src="js/guessr.js?v=20261220_3"></script>
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261220_1"></script>
 <script src="juego.js?v=20261220_2"></script>
-<script src="js/orden.js?v=20261218_2"></script>
+<script src="js/orden.js?v=20261220_3"></script>
+<script src="js/atlas_copa_misiones.js?v=20261220_3"></script>
 
 
 

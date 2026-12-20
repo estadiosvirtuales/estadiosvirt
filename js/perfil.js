@@ -2143,12 +2143,14 @@ async function calcularEstatusComunidadReal(miXp, miOvr) {
                 .from('perfiles')
                 .select('*', { count: 'exact', head: true })
                 .not('id_usuario', 'like', 'desafio_%')
-                .not('id_usuario', 'like', 'sala_priv_%'),
+                .not('id_usuario', 'like', 'sala_priv_%')
+                .not('id_usuario', 'like', 'copa_%'),
             supabaseClient
                 .from('perfiles')
                 .select('*', { count: 'exact', head: true })
                 .not('id_usuario', 'like', 'desafio_%')
                 .not('id_usuario', 'like', 'sala_priv_%')
+                .not('id_usuario', 'like', 'copa_%')
                 .gt('experiencia', xpActual)
         ]);
 
@@ -2557,6 +2559,8 @@ document.getElementById('profile-modal-body').innerHTML=`
                     </span>
                 </div>
             </div>
+
+            ${typeof generarHtmlExtrasPerfilV2 === 'function' ? generarHtmlExtrasPerfilV2() : ''}
 
 
             <div class="geoguessr-dash-box logros-box-mobile" style="flex:1; display:flex; flex-direction:column;">

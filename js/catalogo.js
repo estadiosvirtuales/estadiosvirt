@@ -582,6 +582,7 @@ async function registrarVoto(event, estadio, club, puntuacion) {
     }
 
     if (typeof showToast === 'function') showToast(`¡Calificaste ${estadio} con ${puntuacion}★! (+50 XP)`);
+    if (typeof registrarProgresoMision === 'function') registrarProgresoMision('comunidad_explora', 1);
     // Una sola escritura atómica (agregarXP ya llama a guardarStats)
     if (typeof agregarXP === 'function') agregarXP(50);
     else if (typeof guardarStats === 'function') guardarStats();
@@ -1191,6 +1192,13 @@ function toggleFanChecklist(event, estadio, tipo) {
         }
     }
     localStorage.setItem(key, JSON.stringify(lista));
+    if (typeof sincronizarChecklistEstadiosStats === 'function') {
+        if (tipo === 'yaFui') sincronizarChecklistEstadiosStats(lista, null);
+        else sincronizarChecklistEstadiosStats(null, lista);
+    }
+    if (tipo === 'yaFui' && idx < 0 && typeof registrarProgresoMision === 'function') {
+        registrarProgresoMision('comunidad_explora', 1);
+    }
 }
 window.toggleFanChecklist = toggleFanChecklist;
 
