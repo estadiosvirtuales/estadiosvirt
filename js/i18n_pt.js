@@ -164,8 +164,8 @@
 
         // --- FAQ & FOOTER ---
         'Preguntas Frecuentes y Guía de Juego': 'Perguntas Frequentes e Guia do Jogo',
-        'Estadios Virtuales es un juego web gratuito para poner a prueba cuánto conocés las canchas del fútbol argentino y mundial. Mirá los sobrevuelos aéreos, adiviná la ubicación en StadiumGuessr, jugá el Reto Diario y armá tu once ideal con amigos.':
-            'Estadios Virtuales é um jogo web gratuito para testar quanto você conhece os estádios do futebol brasileiro e mundial. Assista aos sobrevoos aéreos, acerte a localização no StadiumGuessr, jogue o Desafio Diário e monte seu time ideal com amigos.',
+        'Estadios Virtuales es un juego web gratuito para poner a prueba cuánto conocés las canchas del fútbol argentino y mundial. Mirá los sobrevuelos aéreos, adiviná la ubicación en StadiumGuessr, competí en Desafíos de Capacidad 1 vs 1, recorré el Atlas Mundial y armá tu once ideal con amigos.':
+            'Estadios Virtuales é um jogo web gratuito para testar quanto você conhece os estádios do futebol brasileiro e mundial. Assista aos sobrevoos aéreos, acerte a localização no StadiumGuessr, dispute Desafios de Capacidade 1 vs 1, explore o Atlas Mundial e monte seu time ideal com amigos.',
         '¿Qué es StadiumGuessr y cómo se juega?': 'O que é StadiumGuessr e como jogar?',
         'Es un juego de geolocalización donde mirás un video aéreo sin marcas de un estadio y tenés que clavar un pin en el mapa satelital lo más cerca posible para sumar hasta 5.000 puntos por ronda.':
             'É um jogo de geolocalização onde você assiste a um vídeo aéreo de um estádio e precisa marcar o pino no mapa o mais perto possível para somar até 5.000 pontos por rodada.',
@@ -173,11 +173,17 @@
         'Sí, podés jugar en solitario, el Reto Diario de 5 canchas o crear salas privadas con amigos de forma libre y sin instalar nada.':
             'Sim! Você pode jogar no modo Solo, o Desafio Diário de 5 estádios ou criar salas privadas com amigos de graça e sem instalar nada.',
         '¿Qué estadios y ligas incluye?': 'Quais estádios e ligas estão incluídos?',
-        'Más de 250 estadios de Argentina (Primera y Ascenso), España, Inglaterra, Italia, Brasil, Chile, México, Estados Unidos, copas y sedes del Mundial 2026.':
-            'Mais de 250 estádios do Brasil (Brasileirão), Portugal, Argentina, Inglaterra, Espanha, Itália, Alemanha, França, México, EUA, copas e sedes da Copa do Mundo 2026.',
+        'Más de 290 estadios de Argentina (Primera y Ascenso), España, Inglaterra, Italia, Brasil, Chile, México, Estados Unidos, copas y sedes del Mundial 2026.':
+            'Mais de 290 estádios do Brasil (Brasileirão), Portugal, Argentina, Inglaterra, Espanha, Itália, Alemanha, França, México, EUA, copas e sedes da Copa do Mundo 2026.',
+        '¿Qué son los Desafíos de Capacidad y las Misiones Diarias?': 'O que são os Desafios de Capacidade e as Missões Diárias?',
+        'En Desafíos de Capacidad podés ordenar 5 canchas por cantidad de espectadores (Top 5) o competir en ¿Cuál es más grande? en racha individual, 1 vs 1 en vivo a 7 rondas con Muerte Súbita o en sala privada con amigos. Además, cada día tenés 3 Misiones Diarias para sumar XP extra.':
+            'Nos Desafios de Capacidade você pode ordenar 5 estádios por capacidade de público (Top 5) ou competir em Qual é Maior? em sequência individual, 1 vs 1 ao vivo de 7 rodadas com Morte Súbita ou em sala privada com amigos. Além disso, 3 Missões Diárias se renovam todo dia para ganhar XP extra.',
         '¿Qué es el Modo Carrera y las cartas?': 'O que são o Modo Carreira e as cartas?',
         'Te permite armar tu club, elegir tu DT con sinergias tácticas y desbloquear cartas coleccionables de jugadores a medida que sumás experiencia (XP).':
             'Permite montar seu clube, escolher seu técnico com sinergias táticas e desbloquear cartas colecionáveis de jogadores conforme você acumula XP.',
+        '¿En qué idiomas se puede jugar?': 'Em quais idiomas dá para jogar?',
+        'La plataforma está disponible en Español, Inglés y Portugués. Podés cambiar de idioma en cualquier momento desde el selector de la barra superior.':
+            'A plataforma está disponível em Espanhol, Inglês e Português. Você pode trocar o idioma a qualquer momento pelo seletor na barra superior.',
         '¿Se puede jugar desde el celular?': 'Dá para jogar no celular?',
         'Sí, funciona directamente en cualquier navegador móvil (Chrome, Safari) adaptado para jugar en pantalla vertical.':
             'Sim, funciona direto em qualquer navegador móvel (Chrome, Safari), adaptado para jogar na vertical.',
@@ -1072,6 +1078,41 @@
         'Contacto Comercial': 'Contato Comercial',
         'Notas de Versión': 'Notas da Versão',
         'Novedades, desarrollo y evolución de la plataforma.': 'Novidades, atualizações e evolução da plataforma.',
+        // Notas da Versão v1.4
+        'v1.4 — Desafíos de Capacidad 1 vs 1, Atlas Mundial, Misiones y Multi-idioma':
+            'v1.4 — Desafios de Capacidade 1 vs 1, Atlas Mundial, Missões e Multi-idioma',
+        'Llegó la actualización más grande hasta hoy: duelos 1 vs 1 de capacidad en tiempo real, mapa interactivo mundial con Pasaporte, misiones todos los días y soporte completo en tres idiomas.':
+            'Chegou a maior atualização até hoje: duelos 1 vs 1 de capacidade em tempo real, mapa mundial interativo com Passaporte, missões todos os dias e suporte completo em três idiomas.',
+        'Desafíos de Capacidad y 1 vs 1 en Vivo': 'Desafios de Capacidade e 1 vs 1 Ao Vivo',
+        '¿Cuál es más grande? 1 vs 1:': 'Qual é Maior? 1 vs 1:',
+        'Competí en vivo a 7 rondas sincronizadas con Muerte Súbita en caso de empate, matchmaking automático o Salas Privadas por link y código para desafiar amigos.':
+            'Dispute ao vivo em 7 rodadas sincronizadas com Morte Súbita em caso de empate, matchmaking automático ou Salas Privadas por link e código para desafiar amigos.',
+        'Dos formas de jugar:': 'Várias formas de jogar:',
+        'Elegí entre la racha infinita en solitario, el duelo 1 vs 1 en vivo o el clásico Ordenar Top 5 por cantidad de espectadores.':
+            'Escolha entre sequência individual infinita, duelo 1 vs 1 ao vivo ou o clássico Ordenar Top 5 por capacidade de público.',
+        'Ranking de Capacidad Renovado:': 'Ranking de Capacidade Renovado:',
+        'Nuevo Salón de la Fama con tres pestañas dedicadas (Top 5, Individual y 1 vs 1 Cap.) y tomas aéreas en mayor nitidez.':
+            'Novo Hall da Fama com três abas dedicadas (Top 5, Individual e 1 vs 1 Cap.) e fotos aéreas com mais nitidez.',
+        'Atlas Mundial, Pasaporte y Misiones Diarias': 'Atlas Mundial, Passaporte e Missões Diárias',
+        'Atlas Mundial Interactivo:': 'Atlas Mundial Interativo:',
+        'Recorré las canchas de todo el mundo sobre el mapa, filtrá por región, mirá sus videos aéreos y sellá en tu Pasaporte los estadios que ya visitaste o querés conocer.':
+            'Explore estádios do mundo inteiro no mapa, filtre por região, assista aos vídeos aéreos e carimbe no Passaporte os estádios que já visitou ou quer conhecer.',
+        'Misiones de Hoy:': 'Missões de Hoje:',
+        'Nuevo acceso rápido lateral con 3 objetivos diarios y cofre bonus de XP que se renuevan todos los días.':
+            'Novo atalho lateral com 3 objetivos diários e baú bônus de XP que se renovam todo dia.',
+        'Radar de Canchas:': 'Radar de Estádios:',
+        'Visualizá tus fortalezas y tu progreso por continente desde tu perfil.':
+            'Veja seus pontos fortes e seu progresso por continente direto no seu perfil.',
+        'Idiomas, Avatares y Mejoras Visuales': 'Idiomas, Avatares e Melhorias Visuais',
+        'Español, Inglés y Portugués:': 'Espanhol, Inglês e Português:',
+        'Selector de idioma integrado en la barra superior con traducción completa de menús, modos, rankings y misiones.':
+            'Seletor de idioma na barra superior com tradução completa de menus, modos, rankings e missões.',
+        '36 Nuevos Avatares Históricos:': '36 Novos Avatares Históricos:',
+        'Sumamos tandas de leyendas mundiales, ídolos sudamericanos, laterales, centrales, arqueros y directores técnicos míticos.':
+            'Adicionamos levas de lendas mundiais, ídolos sul-americanos, laterais, zagueiros, goleiros e técnicos lendários.',
+        'Catálogo, Modo Claro y Celulares:': 'Catálogo, Modo Claro e Celulares:',
+        'Tarjetas renovadas con fotos aéreas, iconos 3D propios, contraste mejorado en Modo Claro y reproductor de video 16:9 optimizado para móviles y Safari en iPhone.':
+            'Cards renovados com fotos aéreas, ícones 3D próprios, contraste aprimorado no Modo Claro e player de vídeo 16:9 otimizado para celulares e Safari no iPhone.',
         // --- AUDITORIA COMPLETA: PANTALLAS, POPUPS, 24HS, BUZÓN, CARRERA, PERFIL, CATÁLOGO, ORDEN ---
         'Ahora sos': 'Agora você é',
         'Volante de Lujo': 'Volante de Luxo',

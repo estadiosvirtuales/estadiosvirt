@@ -94,8 +94,8 @@
 
         // --- FAQ & FOOTER ---
         'Preguntas Frecuentes y Guía de Juego': 'FAQ & Game Guide',
-        'Estadios Virtuales es un juego web gratuito para poner a prueba cuánto conocés las canchas del fútbol argentino y mundial. Mirá los sobrevuelos aéreos, adiviná la ubicación en StadiumGuessr, jugá el Reto Diario y armá tu once ideal con amigos.':
-            'Estadios Virtuales is a free web game to test how well you know football stadiums around the world. Watch aerial flyovers, pinpoint locations in StadiumGuessr, play the Daily Challenge, and build your Starting XI with friends.',
+        'Estadios Virtuales es un juego web gratuito para poner a prueba cuánto conocés las canchas del fútbol argentino y mundial. Mirá los sobrevuelos aéreos, adiviná la ubicación en StadiumGuessr, competí en Desafíos de Capacidad 1 vs 1, recorré el Atlas Mundial y armá tu once ideal con amigos.':
+            'Estadios Virtuales is a free web game to test how well you know football stadiums around the world. Watch aerial flyovers, pinpoint locations in StadiumGuessr, compete in 1 vs 1 Capacity Challenges, explore the World Atlas, and build your Starting XI with friends.',
         '¿Qué es StadiumGuessr y cómo se juega?': 'What is StadiumGuessr and how do you play?',
         'Es un juego de geolocalización donde mirás un video aéreo sin marcas de un estadio y tenés que clavar un pin en el mapa satelital lo más cerca posible para sumar hasta 5.000 puntos por ronda.':
             'It\'s a geolocation game where you watch an unmarked aerial flyover of a stadium and drop a pin on the map as close as possible to score up to 5,000 points per round.',
@@ -103,11 +103,17 @@
         'Sí, podés jugar en solitario, el Reto Diario de 5 canchas o crear salas privadas con amigos de forma libre y sin instalar nada.':
             'Yes! You can play Solo, the 5-stadium Daily Challenge, or create private rooms with friends completely free with no downloads.',
         '¿Qué estadios y ligas incluye?': 'Which stadiums and leagues are included?',
-        'Más de 250 estadios de Argentina (Primera y Ascenso), España, Inglaterra, Italia, Brasil, Chile, México, Estados Unidos, copas y sedes del Mundial 2026.':
-            'Over 250 stadiums across England, Spain, Italy, Germany, France, Argentina, Brazil, Mexico, the United States, cup finals, and 2026 World Cup venues.',
+        'Más de 290 estadios de Argentina (Primera y Ascenso), España, Inglaterra, Italia, Brasil, Chile, México, Estados Unidos, copas y sedes del Mundial 2026.':
+            'Over 290 stadiums across England, Spain, Italy, Germany, France, Argentina, Brazil, Mexico, the United States, cup finals, and 2026 World Cup venues.',
+        '¿Qué son los Desafíos de Capacidad y las Misiones Diarias?': 'What are Capacity Challenges and Daily Missions?',
+        'En Desafíos de Capacidad podés ordenar 5 canchas por cantidad de espectadores (Top 5) o competir en ¿Cuál es más grande? en racha individual, 1 vs 1 en vivo a 7 rondas con Muerte Súbita o en sala privada con amigos. Además, cada día tenés 3 Misiones Diarias para sumar XP extra.':
+            'In Capacity Challenges you can rank 5 stadiums by attendance (Top 5) or compete in Which is Bigger? in endless solo streak, live 7-round 1 vs 1 with Sudden Death, or private rooms with friends. Plus, 3 Daily Missions refresh every day for bonus XP.',
         '¿Qué es el Modo Carrera y las cartas?': 'What are Career Mode and Player Cards?',
         'Te permite armar tu club, elegir tu DT con sinergias tácticas y desbloquear cartas coleccionables de jugadores a medida que sumás experiencia (XP).':
             'Build your club, choose your manager with tactical synergies, and unlock collectible player cards as you earn XP.',
+        '¿En qué idiomas se puede jugar?': 'What languages are available?',
+        'La plataforma está disponible en Español, Inglés y Portugués. Podés cambiar de idioma en cualquier momento desde el selector de la barra superior.':
+            'The platform is available in Spanish, English, and Portuguese. You can switch languages anytime from the top bar selector.',
         '¿Se puede jugar desde el celular?': 'Can I play on mobile?',
         'Sí, funciona directamente en cualquier navegador móvil (Chrome, Safari) adaptado para jugar en pantalla vertical.':
             'Yes, it runs directly in any mobile browser (Chrome, Safari), designed for portrait play.',
@@ -1086,6 +1092,41 @@
         'Anúnciate con Nosotros': 'Advertise With Us',
         'Contacto Comercial': 'Business Contact',
         'Novedades, desarrollo y evolución de la plataforma.': 'Latest features, updates, and platform evolution.',
+        // Notas de Versión v1.4
+        'v1.4 — Desafíos de Capacidad 1 vs 1, Atlas Mundial, Misiones y Multi-idioma':
+            'v1.4 — Live 1 vs 1 Capacity Duels, World Atlas, Daily Missions & Multi-Language',
+        'Llegó la actualización más grande hasta hoy: duelos 1 vs 1 de capacidad en tiempo real, mapa interactivo mundial con Pasaporte, misiones todos los días y soporte completo en tres idiomas.':
+            'Our biggest update yet: live 1 vs 1 capacity duels, an interactive World Atlas with Stadium Passport, daily missions, and full three-language support.',
+        'Desafíos de Capacidad y 1 vs 1 en Vivo': 'Capacity Challenges & Live 1 vs 1',
+        '¿Cuál es más grande? 1 vs 1:': 'Which is Bigger? 1 vs 1:',
+        'Competí en vivo a 7 rondas sincronizadas con Muerte Súbita en caso de empate, matchmaking automático o Salas Privadas por link y código para desafiar amigos.':
+            'Compete live across 7 synced rounds with Sudden Death tiebreakers, automatic matchmaking, or Private Rooms via link and code to challenge friends.',
+        'Dos formas de jugar:': 'Multiple ways to play:',
+        'Elegí entre la racha infinita en solitario, el duelo 1 vs 1 en vivo o el clásico Ordenar Top 5 por cantidad de espectadores.':
+            'Choose between endless solo streaks, live 1 vs 1 duels, or the classic Top 5 stadium capacity ranking challenge.',
+        'Ranking de Capacidad Renovado:': 'Revamped Capacity Ranking:',
+        'Nuevo Salón de la Fama con tres pestañas dedicadas (Top 5, Individual y 1 vs 1 Cap.) y tomas aéreas en mayor nitidez.':
+            'New Hall of Fame with three dedicated leaderboards (Top 5, Solo, and 1 vs 1 Cap.) plus sharper aerial stadium shots.',
+        'Atlas Mundial, Pasaporte y Misiones Diarias': 'World Atlas, Passport & Daily Missions',
+        'Atlas Mundial Interactivo:': 'Interactive World Atlas:',
+        'Recorré las canchas de todo el mundo sobre el mapa, filtrá por región, mirá sus videos aéreos y sellá en tu Pasaporte los estadios que ya visitaste o querés conocer.':
+            'Explore stadiums worldwide on the map, filter by region, watch aerial videos, and stamp visited or bucket-list grounds in your Passport.',
+        'Misiones de Hoy:': 'Today\'s Missions:',
+        'Nuevo acceso rápido lateral con 3 objetivos diarios y cofre bonus de XP que se renuevan todos los días.':
+            'New quick side button with 3 daily goals and a bonus XP chest that refreshes every day.',
+        'Radar de Canchas:': 'Stadium Radar:',
+        'Visualizá tus fortalezas y tu progreso por continente desde tu perfil.':
+            'Track your strengths and progress by continent right from your profile.',
+        'Idiomas, Avatares y Mejoras Visuales': 'Languages, Avatars & Visual Upgrades',
+        'Español, Inglés y Portugués:': 'Spanish, English & Portuguese:',
+        'Selector de idioma integrado en la barra superior con traducción completa de menús, modos, rankings y misiones.':
+            'Built-in top bar language switcher with full translation across menus, game modes, leaderboards, and missions.',
+        '36 Nuevos Avatares Históricos:': '36 New Historic Avatars:',
+        'Sumamos tandas de leyendas mundiales, ídolos sudamericanos, laterales, centrales, arqueros y directores técnicos míticos.':
+            'Added new waves of world legends, South American icons, full-backs, center-backs, goalkeepers, and iconic managers.',
+        'Catálogo, Modo Claro y Celulares:': 'Catalog, Light Mode & Mobile:',
+        'Tarjetas renovadas con fotos aéreas, iconos 3D propios, contraste mejorado en Modo Claro y reproductor de video 16:9 optimizado para móviles y Safari en iPhone.':
+            'Refreshed cards with aerial photos, custom 3D icons, improved Light Mode contrast, and a 16:9 video player tuned for mobile and iPhone Safari.',
         // --- AUDITORÍA COMPLETA: PANTALLAS, POPUPS, 24HS, BUZÓN, CARRERA, PERFIL, CATÁLOGO, ORDEN ---
         'Ahora sos': 'You are now',
         'Volante de Lujo': 'Star Midfielder',
