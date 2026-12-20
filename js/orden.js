@@ -42,36 +42,110 @@ function cerrarModalOrden() {
 async function abrirModalRankingOrden(modo = 'capacidad') {
     const body = document.getElementById('ranking-modal-body');
     if (!body) return;
+    const esDuelo = (modo === 'duelo');
     body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted);"><i class="ph-duotone ph-circle-notch" style="font-size:2.5rem;color:var(--accent-color);animation:spinSlow 1s linear infinite;"></i><br><br>Conectando...</div>';
     document.getElementById('ranking-modal').style.display = 'flex';
 
     const u = typeof obtenerUsuarioLogueado === 'function' ? obtenerUsuarioLogueado() : null;
     const miNombre = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u ? u.name.split(' ')[0] : 'Vos');
+    const miApodo = (miNombre || '').trim().toLowerCase();
+    const esApodoValido = Boolean(miApodo && miApodo !== 'vos' && miApodo !== 'anónimo' && miApodo !== 'anonimo' && miApodo !== 'invitado' && miApodo !== 'jugador');
 
     try {
-        const { data: rankingRaw, error } = await supabaseClient
-            .from('ranking')
-            .select('nombre, puntaje')
-            .eq('juego', 'capacidad')
-            .order('puntaje', { ascending: false })
-            .limit(500);
+        let todosOrdenados = [];
+        let recordReal = 0;
+        let cantPartidas = 0;
 
-        if (error) throw error;
+        if (!esDuelo) {
+            const { data: rankingRaw, error } = await supabaseClient
+                .from('ranking')
+                .select('nombre, puntaje')
+                .eq('juego', 'capacidad')
+                .order('puntaje', { ascending: false })
+                .limit(500);
 
-        const mejorPorJugador = {};
-        (rankingRaw || []).forEach(row => {
-            const n = (row.nombre || '').trim();
-            const p = row.puntaje || 0;
-            if (!n || n.toLowerCase() === 'anónimo' || n.toLowerCase() === 'anonimo') return;
-            const clave = n.toLowerCase();
-            if (clave.includes('test') || clave.includes('prueba')) return;
-            if (typeof esRegistroBot === 'function' && esRegistroBot(n, p)) return;
-            if (!mejorPorJugador[clave] || p > mejorPorJugador[clave].puntaje) {
-                mejorPorJugador[clave] = { nombre: n, puntaje: p };
+            if (error) throw error;
+
+            const mejorPorJugador = {};
+            (rankingRaw || []).forEach(row => {
+                const n = (row.nombre || '').trim();
+                const p = row.puntaje || 0;
+                if (!n || n.toLowerCase() === 'anónimo' || n.toLowerCase() === 'anonimo') return;
+                const clave = n.toLowerCase();
+                if (clave.includes('test') || clave.includes('prueba')) return;
+                if (typeof esRegistroBot === 'function' && esRegistroBot(n, p)) return;
+                if (!mejorPorJugador[clave] || p > mejorPorJugador[clave].puntaje) {
+                    mejorPorJugador[clave] = { nombre: n, puntaje: p };
+                }
+            });
+
+            todosOrdenados = Object.values(mejorPorJugador).sort((a, b) => b.puntaje - a.puntaje);
+
+            if (esApodoValido) {
+                const { data: filasPorNombre } = await supabaseClient
+                    .from('ranking')
+                    .select('nombre, puntaje')
+                    .eq('juego', 'capacidad')
+                    .ilike('nombre', miApodo)
+                    .order('puntaje', { ascending: false })
+                    .limit(20);
+                const exacta = (filasPorNombre || []).find(r => (r.nombre || '').trim().toLowerCase() === miApodo);
+                if (exacta) recordReal = exacta.puntaje || 0;
             }
-        });
+            const miPuestoTmp = todosOrdenados.findIndex(r => r.nombre.toLowerCase() === miApodo);
+            if (miPuestoTmp !== -1 && todosOrdenados[miPuestoTmp].puntaje > recordReal) {
+                recordReal = todosOrdenados[miPuestoTmp].puntaje;
+            }
 
-        const todosOrdenados = Object.values(mejorPorJugador).sort((a, b) => b.puntaje - a.puntaje);
+            cantPartidas = userStats['partidas_capacidad'] || 0;
+            if (supabaseClient && esApodoValido) {
+                try {
+                    const { data: filasJug } = await supabaseClient
+                        .from('ranking')
+                        .select('nombre')
+                        .eq('juego', 'capacidad')
+                        .ilike('nombre', miApodo)
+                        .limit(500);
+                    const partidasDb = (filasJug || []).filter(r => (r.nombre || '').trim().toLowerCase() === miApodo).length;
+                    if (partidasDb > cantPartidas) {
+                        cantPartidas = partidasDb;
+                        userStats['partidas_capacidad'] = cantPartidas;
+                    }
+                } catch(e) {}
+            }
+        } else {
+            const { data: perfilesRaw, error } = await supabaseClient
+                .from('perfiles')
+                .select('id_usuario, datos_juego')
+                .not('id_usuario', 'like', 'desafio_%')
+                .not('id_usuario', 'like', 'sala_priv_%')
+                .limit(500);
+
+            if (error) throw error;
+
+            const mejorRachaPorJugador = {};
+            (perfilesRaw || []).forEach(r => {
+                const dj = r.datos_juego || {};
+                const racha = Number(dj.mejorRachaCapacidad || 0);
+                if (racha <= 0) return;
+                const n = (dj.preferencias && dj.preferencias.custom_nick) ? dj.preferencias.custom_nick.trim() : '';
+                if (!n || ['anónimo', 'anonimo', 'jugador', 'invitado'].includes(n.toLowerCase())) return;
+                const clave = n.toLowerCase();
+                if (clave.includes('test') || clave.includes('prueba')) return;
+                if (!mejorRachaPorJugador[clave] || racha > mejorRachaPorJugador[clave].puntaje) {
+                    mejorRachaPorJugador[clave] = { nombre: n, puntaje: racha };
+                }
+            });
+
+            todosOrdenados = Object.values(mejorRachaPorJugador).sort((a, b) => b.puntaje - a.puntaje);
+            recordReal = (typeof userStats !== 'undefined' && userStats.mejorRachaCapacidad) ? Number(userStats.mejorRachaCapacidad) : 0;
+            const miPuestoTmp = todosOrdenados.findIndex(r => r.nombre.toLowerCase() === miApodo);
+            if (miPuestoTmp !== -1 && todosOrdenados[miPuestoTmp].puntaje > recordReal) {
+                recordReal = todosOrdenados[miPuestoTmp].puntaje;
+            }
+            cantPartidas = Number(userStats['partidas_duelo_capacidad'] || 0);
+        }
+
         const ranking = todosOrdenados.slice(0, 50);
         if (typeof cargarAvataresParaNombres === 'function') {
             await cargarAvataresParaNombres(ranking.map(f => f.nombre));
@@ -79,52 +153,36 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
             await precargarAvataresComunidad();
         }
 
-        let recordReal = 0;
-        const miApodo = (miNombre || '').trim().toLowerCase();
-        const esApodoValido = Boolean(miApodo && miApodo !== 'vos' && miApodo !== 'anónimo' && miApodo !== 'anonimo' && miApodo !== 'invitado' && miApodo !== 'jugador');
-
-        if (esApodoValido) {
-            const { data: filasPorNombre } = await supabaseClient
-                .from('ranking')
-                .select('nombre, puntaje')
-                .eq('juego', 'capacidad')
-                .ilike('nombre', miApodo)
-                .order('puntaje', { ascending: false })
-                .limit(20);
-
-            const exacta = (filasPorNombre || []).find(r => (r.nombre || '').trim().toLowerCase() === miApodo);
-            if (exacta) recordReal = exacta.puntaje || 0;
-        }
-
-        const textoRecord = recordReal > 0 ? `${recordReal.toLocaleString('es-AR')} pts` : 'Sin récord';
         const miPuestoIdx = esApodoValido ? todosOrdenados.findIndex(f => (f.nombre || '').trim().toLowerCase() === miApodo) : -1;
+        const unidadTxt = esDuelo ? 'racha' : 'pts';
+        const textoRecord = recordReal > 0 ? `${recordReal.toLocaleString('es-AR')} ${unidadTxt}` : 'Sin récord';
         const textoPosicion = miPuestoIdx !== -1 ? `#${miPuestoIdx + 1}` : (recordReal > 0 ? '+50' : 'Sin clasif.');
-
-        let cantPartidas = userStats['partidas_capacidad'] || 0;
-        if (supabaseClient && esApodoValido) {
-            try {
-                const { data: filasJug } = await supabaseClient
-                    .from('ranking')
-                    .select('nombre')
-                    .eq('juego', 'capacidad')
-                    .ilike('nombre', miApodo)
-                    .limit(500);
-                const partidasDb = (filasJug || []).filter(r => (r.nombre || '').trim().toLowerCase() === miApodo).length;
-                if (partidasDb > cantPartidas) {
-                    cantPartidas = partidasDb;
-                    userStats['partidas_capacidad'] = cantPartidas;
-                }
-            } catch(e) {}
-        }
         const textoPartidas = `${cantPartidas} ${cantPartidas === 1 ? 'Jugada' : 'Jugadas'}`;
 
-        const headerConfig = {
+        const headerConfig = esDuelo ? {
+            img: 'fuego.webp',
+            fallback: 'capacidad.webp',
+            glowClass: 'glow-emerald',
+            badgeImg: 'fuego.webp',
+            badgeTitle: 'Top 50 Global',
+            badgeSub: '¿Cuál es más grande?',
+            badgeColor: '#00e676',
+            pill1Label: 'MEJOR RACHA',
+            pill1Val: textoRecord,
+            pill1Icon: 'ph-fire',
+            pill2Label: 'POSICIÓN',
+            pill2Val: textoPosicion,
+            pill2Icon: 'ph-hash',
+            pill3Label: 'PARTIDAS',
+            pill3Val: textoPartidas,
+            pill3Icon: 'ph-game-controller'
+        } : {
             img: 'capacidad.webp',
             fallback: 'capacidad.webp',
             glowClass: 'glow-gold',
             badgeImg: 'capacidad.webp',
             badgeTitle: 'Top 50 Global',
-            badgeSub: 'Capacidad',
+            badgeSub: 'Ordenar Top 5',
             badgeColor: '#fbbf24',
             pill1Label: 'TU RÉCORD',
             pill1Val: textoRecord,
@@ -136,6 +194,16 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
             pill3Val: textoPartidas,
             pill3Icon: 'ph-game-controller'
         };
+
+        const subMenuHTML = `
+        <div class="liga-tabs-row ranking-tabs-row">
+            <button class="liga-tab-btn tab-btn-solo ${!esDuelo ? 'active' : ''}" onclick="abrirModalRankingOrden('capacidad')">
+                <img src="capacidad.webp" alt="Ordenar Top 5" class="ranking-tab-img"> <span>Ordenar Top 5</span>
+            </button>
+            <button class="liga-tab-btn tab-btn-diario ${esDuelo ? 'active' : ''}" onclick="abrirModalRankingOrden('duelo')">
+                <img src="fuego.webp" alt="¿Cuál es más grande?" class="ranking-tab-img"> <span>¿Cuál es más grande?</span>
+            </button>
+        </div>`;
 
         const medallas3D = [
             '<img src="medalla-oro.webp" alt="1º" class="rank-pos-medal">',
@@ -167,7 +235,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                         ${med} ${obtenerAvatarCirculoHTML(nombreJugador)} <span class="ranking-user-name">${sanitizarHTML(nombreJugador)}</span>
                     </span>
                     <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem;">
-                        ${(f.puntaje || 0).toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>
+                        ${(f.puntaje || 0).toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">${unidadTxt}</span>
                     </span>
                 </div>`;
             });
@@ -181,7 +249,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                     ${renderRankSlot(0, true, miPuestoIdx + 1)} ${obtenerAvatarCirculoHTML(miNombre)} <span class="ranking-user-name"><b>${sanitizarHTML(miNombre)} (Vos)</b></span>
                 </span>
                 <span style="color:var(--accent-color); font-weight:900; font-size:1.05rem;">
-                    ${recordReal.toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">pts</span>
+                    ${recordReal.toLocaleString('es-AR')} <span style="font-size:.78rem; color:var(--text-muted); font-weight:700;">${unidadTxt}</span>
                 </span>
             </div>`;
         }
@@ -198,7 +266,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                             <img src="${headerConfig.img}" alt="Ícono Modo" class="trophy-main-img" onerror="this.src='${headerConfig.fallback}';">
                         </div>
                     </div>
-                    <h2 class="liga-modal-title">Desafío de Capacidad</h2>
+                    <h2 class="liga-modal-title">Desafíos de Capacidad</h2>
                 </div>
 
                 <div class="modal-header-right-pills ranking-pills-column">
@@ -227,6 +295,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
             </div>
 
             <div class="ranking-right-panel">
+                ${subMenuHTML}
                 <div class="ranking-table-top-bar">
                     <div class="ranking-active-badge" style="--badge-color:${headerConfig.badgeColor};">
                         <span class="badge-dot-live" style="background:${headerConfig.badgeColor}; box-shadow:0 0 10px ${headerConfig.badgeColor};"></span>
@@ -281,7 +350,7 @@ function abrirModalOrden() {
                     <img src="capacidad.webp" alt="Ordenar Top 5" style="width: 130%; height: 130%; object-fit: contain; transform: scale(1.38);">
                 </div>
                 <div class="guessr-option-text">
-                    <strong style="font-size: 1.02rem; color: #fbbf24;">🏆 Ordenar Top 5</strong>
+                    <strong style="font-size: 1.02rem; color: #fbbf24;">Ordenar Top 5</strong>
                     <span>Ordená 5 estadios de mayor a menor capacidad</span>
                 </div>
             </button>
@@ -291,18 +360,15 @@ function abrirModalOrden() {
                     <img src="fuego.webp" alt="¿Cuál es más grande?" style="width: 120%; height: 120%; object-fit: contain; transform: scale(1.22);">
                 </div>
                 <div class="guessr-option-text">
-                    <strong style="font-size: 1.02rem; color: #00e676;">⚡ ¿Cuál es más grande? <em class="ev-new-pill">NUEVO</em></strong>
-                    <span>Duelo infinito en 1 toque · Tu récord: <b>${mejorRacha}</b> 🔥</span>
+                    <strong style="font-size: 1.02rem; color: #00e676;">¿Cuál es más grande? <em class="ev-new-pill">NUEVO</em></strong>
+                    <span>Elegí el de mayor aforo y sumá racha · Récord: <b>${mejorRacha}</b></span>
                 </div>
             </button>
         </div>
 
-        <div style="width: 100%; max-width: 410px; border-top: 1px dashed var(--border-subtle); padding-top: 13px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button onclick="abrirModalRankingOrden('capacidad')" class="btn-3d btn-order-ranking-gold" style="width: 100%; padding: 10px 8px; font-size: 0.78rem; font-weight: 800; gap: 6px;">
-                <img src="medalla-oro.webp" alt="Ranking" style="width: 20px; height: 20px; object-fit: contain;"> Top 5 Global
-            </button>
-            <button onclick="abrirModalRankingDueloCapacidad()" class="btn-3d secondary" style="width: 100%; padding: 10px 8px; font-size: 0.78rem; font-weight: 800; gap: 6px;">
-                <i class="ph-bold ph-fire" style="color:#00e676;"></i> Ranking Racha
+        <div style="width: 100%; max-width: 410px; border-top: 1px dashed var(--border-subtle); padding-top: 13px;">
+            <button onclick="abrirModalRankingOrden('capacidad')" class="btn-3d btn-order-ranking-gold" style="width: 100%; padding: 12px; font-size: 0.88rem; font-weight: 800; gap: 8px;">
+                <img src="medalla-oro.webp" alt="Ranking" style="width: 24px; height: 24px; object-fit: contain;"> Ranking Global de Capacidad
             </button>
         </div>
     </div>`;
@@ -1025,7 +1091,7 @@ function guardarScoreOrden(btn) {
 }
 
 // ========================================================
-// ⚡ DUELO DE CAPACIDAD INFINITO («¿CUÁL ES MÁS GRANDE?»)
+// DUELO DE CAPACIDAD («¿CUÁL ES MÁS GRANDE?») — 2 ESTADIOS OCULTOS CARA A CARA
 // ========================================================
 let _dcPool = [];
 let _dcUsados = new Set();
@@ -1061,18 +1127,19 @@ function _dcConstruirPool() {
     return out;
 }
 
-function _dcSacarSiguiente(excluirEstadio, capRef) {
-    let disp = _dcPool.filter(s => s.estadio !== excluirEstadio && !_dcUsados.has(s.estadio));
+function _dcSacarParNuevo() {
+    let disp = _dcPool.filter(s => !_dcUsados.has(s.estadio));
     if (disp.length < 2) {
         _dcUsados.clear();
-        disp = _dcPool.filter(s => s.estadio !== excluirEstadio);
+        disp = [..._dcPool];
     }
-    // Evita empates exactos siempre que haya alternativas
-    const sinEmpate = disp.filter(s => s.cap !== capRef);
-    const lista = sinEmpate.length ? sinEmpate : disp;
-    const pick = lista[Math.floor(Math.random() * lista.length)];
-    if (pick) _dcUsados.add(pick.estadio);
-    return pick;
+    const primero = disp[Math.floor(Math.random() * disp.length)];
+    _dcUsados.add(primero.estadio);
+    const rivales = disp.filter(s => s.estadio !== primero.estadio && s.cap !== primero.cap);
+    const pool2 = rivales.length ? rivales : _dcPool.filter(s => s.estadio !== primero.estadio);
+    const segundo = pool2[Math.floor(Math.random() * pool2.length)];
+    if (segundo) _dcUsados.add(segundo.estadio);
+    return [primero, segundo];
 }
 
 window.iniciarDueloCapacidad = async function() {
@@ -1100,46 +1167,68 @@ window.iniciarDueloCapacidad = async function() {
     _dcUsados.clear();
     _dcRacha = 0;
     _dcBloqueado = false;
-    _dcIzq = _dcPool[Math.floor(Math.random() * _dcPool.length)];
-    _dcUsados.add(_dcIzq.estadio);
-    _dcDer = _dcSacarSiguiente(_dcIzq.estadio, _dcIzq.cap);
-    _renderDueloCapacidad();
+    [_dcIzq, _dcDer] = _dcSacarParNuevo();
+    _renderDueloCapacidad('play', null, null);
 };
 
-function _renderDueloCapacidad(estado = 'play', acierto = null) {
+function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) {
     const body = document.getElementById('order-modal-body');
     if (!body || !_dcIzq || !_dcDer) return;
     const record = Math.max(_dcRacha, (typeof userStats !== 'undefined' && userStats.mejorRachaCapacidad) ? Number(userStats.mejorRachaCapacidad) : 0);
-    const maxCap = Math.max(_dcIzq.cap, _dcDer.cap, 100000);
+    const maxCap = Math.max(_dcIzq.cap, _dcDer.cap, 1);
     const pctIzq = Math.min(100, Math.round((_dcIzq.cap / maxCap) * 100));
     const pctDer = Math.min(100, Math.round((_dcDer.cap / maxCap) * 100));
+    const ganador = _dcIzq.cap >= _dcDer.cap ? 'left' : 'right';
 
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const bgIzq = _dcIzq.thumb ? `<img src="${_dcIzq.thumb}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-    const bgDer = _dcDer.thumb ? `<img src="${_dcDer.thumb}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-    const logoIzq = _dcIzq.escudo ? `<img src="${_dcIzq.escudo}" class="dc-club-logo" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-    const logoDer = _dcDer.escudo ? `<img src="${_dcDer.escudo}" class="dc-club-logo" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
 
-    const derCapHtml = estado === 'play'
-        ? `<div class="dc-cap-val mystery">? ? ?</div><div class="dc-cap-sub">¿Más o menos que ${esc(_dcIzq.estadio)}?</div>`
-        : `<div class="dc-cap-val ${acierto ? 'ok' : 'fail'}">${_dcDer.cap.toLocaleString('es-AR')}</div><div class="dc-cap-sub">espectadores</div>`;
+    const renderLado = (st, lado, pct) => {
+        const esGanador = (estado !== 'play' && ganador === lado);
+        const esElegido = (estado !== 'play' && elegido === lado);
+        let clsEstado = '';
+        if (estado !== 'play') {
+            if (esGanador) clsEstado = 'ok';
+            else if (esElegido && !acierto) clsEstado = 'fail';
+            else clsEstado = 'dim';
+        }
+        const bg = st.thumb ? `<img src="${st.thumb}" class="dc-card-bg" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        const logo = st.escudo ? `<img src="${st.escudo}" class="dc-club-logo" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        const capArea = estado === 'play'
+            ? `<div class="dc-pick-cta"><i class="ph-bold ph-hand-pointing"></i> Elegir como más grande</div>`
+            : `<div class="dc-cap-box">
+                   <div class="dc-cap-val ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}">${st.cap.toLocaleString('es-AR')}</div>
+                   <div class="dc-cap-sub">${esGanador ? 'Mayor capacidad' : 'espectadores'}</div>
+                   <div class="dc-bar"><div class="dc-bar-fill ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}" style="width:${pct}%;"></div></div>
+               </div>`;
 
-    let accionesDer = '';
+        return `
+        <button type="button" class="dc-card interactive ${clsEstado}" ${estado === 'play' ? `onclick="responderDueloCapacidad('${lado}')"` : 'disabled'}>
+            ${bg}
+            <div class="dc-card-scrim"></div>
+            <div class="dc-card-inner">
+                <div class="dc-card-top">
+                    ${logo}
+                    <div class="dc-meta"><span>${esc(st.pais)} · ${esc(st.club)}</span><h3>${esc(st.estadio)}</h3></div>
+                </div>
+                ${capArea}
+            </div>
+        </button>`;
+    };
+
+    let footerEstado = '';
     if (estado === 'play') {
-        accionesDer = `
-        <div class="dc-btn-row">
-            <button type="button" class="dc-act-btn higher" onclick="responderDueloCapacidad('higher')"><i class="ph-bold ph-arrow-fat-up"></i> MÁS GRANDE</button>
-            <button type="button" class="dc-act-btn lower" onclick="responderDueloCapacidad('lower')"><i class="ph-bold ph-arrow-fat-down"></i> MÁS CHICO</button>
-        </div>`;
+        footerEstado = `<div class="dc-prompt-bar"><i class="ph-duotone ph-scales"></i> Tocá el estadio que creés que tiene <b>mayor capacidad</b></div>`;
     } else if (acierto) {
-        accionesDer = `<div class="dc-res-pill ok"><i class="ph-bold ph-check-circle"></i> ¡CORRECTO! +1 RACHA 🔥</div>`;
+        footerEstado = `<div class="dc-res-pill ok"><i class="ph-bold ph-check-circle"></i> ¡Correcto! Racha en curso: <b>${_dcRacha}</b> · Cargando próximo duelo...</div>`;
     } else {
         const diff = Math.abs(_dcDer.cap - _dcIzq.cap).toLocaleString('es-AR');
-        accionesDer = `
-        <div class="dc-res-pill fail"><i class="ph-bold ph-x-circle"></i> Diferencia de ${diff} espectadores · Racha final: <b>${_dcRacha}</b></div>
-        <div class="dc-gameover-row">
-            <button type="button" class="btn-3d" onclick="iniciarDueloCapacidad()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Jugar de nuevo</button>
-            <button type="button" class="btn-3d secondary" onclick="abrirModalRankingDueloCapacidad()"><i class="ph-bold ph-trophy"></i> Ranking</button>
+        footerEstado = `
+        <div class="dc-gameover-wrap">
+            <div class="dc-res-pill fail"><i class="ph-bold ph-x-circle"></i> Diferencia de ${diff} espectadores · Racha final: <b>${_dcRacha}</b></div>
+            <div class="dc-gameover-row">
+                <button type="button" class="btn-3d" onclick="iniciarDueloCapacidad()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Jugar de nuevo</button>
+                <button type="button" class="btn-3d secondary" onclick="abrirModalRankingOrden('duelo')"><i class="ph-bold ph-trophy"></i> Ver Ranking</button>
+            </div>
         </div>`;
     }
 
@@ -1148,53 +1237,26 @@ function _renderDueloCapacidad(estado = 'play', acierto = null) {
         <div class="dc-topbar">
             <button type="button" class="dc-back-btn" onclick="if(_dcTimerSig){clearTimeout(_dcTimerSig);_dcTimerSig=null;} abrirModalOrden();"><i class="ph-bold ph-arrow-left"></i> Modos</button>
             <div class="dc-hud-pills">
-                <span class="dc-hud-pill fire">🔥 Racha: <b>${_dcRacha}</b></span>
-                <span class="dc-hud-pill gold">👑 Récord: <b>${record}</b></span>
+                <span class="dc-hud-pill fire"><img src="fuego.webp" alt="" class="ev-icon-3d-xs"> Racha: <b>${_dcRacha}</b></span>
+                <span class="dc-hud-pill gold"><img src="coronaoro.webp" alt="" class="ev-icon-3d-xs"> Récord: <b>${record}</b></span>
             </div>
         </div>
 
         <div class="dc-arena">
-            <div class="dc-card ref">
-                ${bgIzq}
-                <div class="dc-card-scrim"></div>
-                <div class="dc-card-inner">
-                    <div class="dc-card-top">
-                        ${logoIzq}
-                        <div class="dc-meta"><span>${esc(_dcIzq.pais)} · ${esc(_dcIzq.club)}</span><h3>${esc(_dcIzq.estadio)}</h3></div>
-                    </div>
-                    <div class="dc-cap-box">
-                        <div class="dc-cap-val">${_dcIzq.cap.toLocaleString('es-AR')}</div>
-                        <div class="dc-cap-sub">espectadores</div>
-                        <div class="dc-bar"><div class="dc-bar-fill" style="width:${pctIzq}%;"></div></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="dc-vs-badge ${estado !== 'play' ? (acierto ? 'ok' : 'fail') : ''}">${estado === 'play' ? 'VS' : (acierto ? '✓' : '✕')}</div>
-
-            <div class="dc-card chal ${estado !== 'play' ? (acierto ? 'ok' : 'fail') : ''}">
-                ${bgDer}
-                <div class="dc-card-scrim"></div>
-                <div class="dc-card-inner">
-                    <div class="dc-card-top">
-                        ${logoDer}
-                        <div class="dc-meta"><span>${esc(_dcDer.pais)} · ${esc(_dcDer.club)}</span><h3>${esc(_dcDer.estadio)}</h3></div>
-                    </div>
-                    <div class="dc-cap-box">
-                        ${derCapHtml}
-                        ${estado !== 'play' ? `<div class="dc-bar"><div class="dc-bar-fill ${acierto ? 'ok' : 'fail'}" style="width:${pctDer}%;"></div></div>` : ''}
-                    </div>
-                    ${accionesDer}
-                </div>
-            </div>
+            ${renderLado(_dcIzq, 'left', pctIzq)}
+            <div class="dc-vs-badge ${estado !== 'play' ? (acierto ? 'ok' : 'fail') : ''}">${estado === 'play' ? 'VS' : (acierto ? '<i class="ph-bold ph-check"></i>' : '<i class="ph-bold ph-x"></i>')}</div>
+            ${renderLado(_dcDer, 'right', pctDer)}
         </div>
+
+        ${footerEstado}
     </div>`;
 }
 
-window.responderDueloCapacidad = function(dir) {
+window.responderDueloCapacidad = function(lado) {
     if (_dcBloqueado || !_dcIzq || !_dcDer) return;
     _dcBloqueado = true;
-    const ok = (dir === 'higher' && _dcDer.cap >= _dcIzq.cap) || (dir === 'lower' && _dcDer.cap <= _dcIzq.cap);
+    const ganador = _dcIzq.cap >= _dcDer.cap ? 'left' : 'right';
+    const ok = (lado === ganador) || (_dcIzq.cap === _dcDer.cap);
 
     if (ok) {
         _dcRacha += 1;
@@ -1208,87 +1270,29 @@ window.responderDueloCapacidad = function(dir) {
                 registrarProgresoMision('capacidad_desafio', 1);
             }
         }
-        _renderDueloCapacidad('reveal', true);
+        _renderDueloCapacidad('reveal', lado, true);
         _dcTimerSig = setTimeout(() => {
             _dcTimerSig = null;
-            _dcIzq = _dcDer;
-            _dcDer = _dcSacarSiguiente(_dcIzq.estadio, _dcIzq.cap);
+            [_dcIzq, _dcDer] = _dcSacarParNuevo();
             _dcBloqueado = false;
-            _renderDueloCapacidad('play', null);
-        }, 950);
+            _renderDueloCapacidad('play', null, null);
+        }, 1250);
     } else {
         if (typeof reproducirSonido === 'function') reproducirSonido('error');
         const xpGanada = Math.min(2000, _dcRacha * 120);
         if (typeof userStats !== 'undefined') {
+            userStats['partidas_duelo_capacidad'] = (userStats['partidas_duelo_capacidad'] || 0) + 1;
             userStats.mejorRachaCapacidad = Math.max(Number(userStats.mejorRachaCapacidad || 0), _dcRacha);
             if (xpGanada > 0 && typeof agregarXP === 'function') agregarXP(xpGanada);
             else if (typeof guardarStats === 'function') guardarStats();
         }
         if (xpGanada > 0 && typeof showToast === 'function') {
-            showToast(`🔥 ¡Racha de ${_dcRacha} en ¿Cuál es más grande?! (+${xpGanada} XP)`, 'ph-fire', 'success');
+            showToast(`¡Racha de ${_dcRacha} en ¿Cuál es más grande?! (+${xpGanada} XP)`, 'ph-fire', 'success');
         }
-        _renderDueloCapacidad('gameover', false);
+        _renderDueloCapacidad('gameover', lado, false);
     }
 };
 
-window.abrirModalRankingDueloCapacidad = async function() {
-    const body = document.getElementById('ranking-modal-body');
-    const modal = document.getElementById('ranking-modal');
-    if (!body || !modal) return;
-    body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:var(--text-muted);"><i class="ph-duotone ph-circle-notch" style="font-size:2.4rem;color:var(--accent-color);animation:spinSlow 1s linear infinite;"></i><br><br>Cargando Ranking de Racha...</div>';
-    modal.style.display = 'flex';
-
-    try {
-        const { data } = await supabaseClient
-            .from('perfiles')
-            .select('id_usuario, datos_juego')
-            .not('id_usuario', 'like', 'desafio_%')
-            .not('id_usuario', 'like', 'sala_priv_%')
-            .not('id_usuario', 'like', 'copa_%')
-            .limit(400);
-
-        const filas = [];
-        (data || []).forEach(r => {
-            const dj = r.datos_juego || {};
-            const racha = Number(dj.mejorRachaCapacidad || 0);
-            if (racha <= 0) return;
-            const nick = (dj.preferencias && dj.preferencias.custom_nick) ? dj.preferencias.custom_nick.trim() : '';
-            if (!nick || ['anónimo', 'anonimo', 'jugador'].includes(nick.toLowerCase())) return;
-            filas.push({ nombre: nick, racha });
-        });
-        filas.sort((a, b) => b.racha - a.racha);
-        const top = filas.slice(0, 50);
-        const miRacha = (typeof userStats !== 'undefined' && userStats.mejorRachaCapacidad) ? Number(userStats.mejorRachaCapacidad) : 0;
-
-        const rowsHtml = top.length
-            ? top.map((f, i) => `
-                <div class="ranking-item-row ${i < 3 ? 'top-' + (i + 1) : ''}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border-subtle);">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <strong style="width:26px;color:${i === 0 ? '#fbbf24' : (i === 1 ? '#cbd5e1' : (i === 2 ? '#f59e0b' : 'var(--text-muted)'))};">#${i + 1}</strong>
-                        <span style="font-weight:700;">${f.nombre.replace(/</g, '&lt;')}</span>
-                    </div>
-                    <strong style="color:#00e676;font-variant-numeric:tabular-nums;">🔥 ${f.racha}</strong>
-                </div>`).join('')
-            : `<div style="text-align:center;padding:38px 16px;color:var(--text-muted);">¡Sé el primero en marcar una racha en <b>¿Cuál es más grande?</b> 🔥</div>`;
-
-        body.innerHTML = `
-        <div style="padding:18px;max-width:560px;margin:0 auto;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-                <div>
-                    <span style="font-size:0.7rem;font-weight:800;letter-spacing:1px;color:#00e676;">DESAFÍOS DE CAPACIDAD</span>
-                    <h2 style="margin:2px 0 0;font-size:1.25rem;font-weight:900;">🔥 Ranking ¿Cuál es más grande?</h2>
-                </div>
-                <span style="font-size:0.78rem;font-weight:800;padding:6px 10px;border-radius:10px;background:rgba(0,230,118,0.12);color:#00e676;">Tu récord: ${miRacha}</span>
-            </div>
-            <div style="display:flex;gap:8px;margin-bottom:12px;">
-                <button type="button" class="btn-3d secondary" style="flex:1;padding:8px;font-size:0.76rem;" onclick="abrirModalRankingOrden('capacidad')">🏆 Ver Top 5 Ordenar</button>
-                <button type="button" class="btn-3d" style="flex:1;padding:8px;font-size:0.76rem;" onclick="cerrarModalRanking(); iniciarDueloCapacidad();">⚡ Jugar Ahora</button>
-            </div>
-            <div style="max-height:55vh;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:14px;background:var(--card-bg);">
-                ${rowsHtml}
-            </div>
-        </div>`;
-    } catch (e) {
-        body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger-color);">Error al cargar el ranking de racha.</div>`;
-    }
+window.abrirModalRankingDueloCapacidad = function() {
+    abrirModalRankingOrden('duelo');
 };

@@ -1,5 +1,5 @@
 // ========================================================
-// 🗺️🗳️🎯 ESTADIOS VIRTUALES — ATLAS, PASAPORTE, COPA EN VIVO, MISIONES Y RADAR
+// ESTADIOS VIRTUALES — ATLAS MUNDIAL, PASAPORTE, MISIONES DIARIAS Y RADAR FUTBOLERO
 // ========================================================
 
 (function() {
@@ -84,14 +84,14 @@
     };
 
     // --------------------------------------------------------
-    // 1. 🎯 MISIONES DIARIAS (3/3 + COFRE BONUS)
+    // 1. MISIONES DIARIAS (3/3 + COFRE BONUS)
     // --------------------------------------------------------
     const MISIONES_DEF = [
         {
             id: 'guessr_precision',
             titulo: 'Acertá un estadio a menos de 100 km',
             sub: 'En cualquier modo de StadiumGuessr',
-            icono: 'ph-crosshair',
+            img3d: 'precision.webp',
             meta: 1,
             xp: 150,
             ph: 0,
@@ -100,9 +100,9 @@
         },
         {
             id: 'capacidad_desafio',
-            titulo: 'Racha de 3 en ¿Cuál es más grande? o completá Top 5',
+            titulo: 'Lográ racha de 3 en ¿Cuál es más grande? o completá Top 5',
             sub: 'En Desafíos de Capacidad',
-            icono: 'ph-lightning',
+            img3d: 'capacidad.webp',
             meta: 1,
             xp: 150,
             ph: 1,
@@ -111,14 +111,14 @@
         },
         {
             id: 'comunidad_explora',
-            titulo: 'Votá un cruce de la Copa o calificá un estadio',
-            sub: 'En Copa de Estadios o Catálogo Mundial',
-            icono: 'ph-trophy',
+            titulo: 'Calificá un estadio o marcá una cancha en el Catálogo',
+            sub: 'En Catálogo Mundial o Atlas',
+            img3d: 'catalogo.webp',
             meta: 1,
             xp: 100,
             ph: 0,
-            ctaTxt: 'Ir a la Copa',
-            ctaFn: 'cerrarModalMisiones(); if(typeof abrirModalCopaEstadios==="function") abrirModalCopaEstadios();'
+            ctaTxt: 'Ir al Catálogo',
+            ctaFn: 'cerrarModalMisiones(); if(typeof abrirCatalogo==="function") abrirCatalogo();'
         }
     ];
 
@@ -156,15 +156,20 @@
 
     function actualizarBadgeMisionesHome() {
         const info = contarMisionesReclamables();
+        const fab = document.getElementById('misiones-side-fab');
         const countEl = document.getElementById('home-misiones-count');
         const dotEl = document.getElementById('home-misiones-dot');
         if (countEl) {
             countEl.textContent = info.cofreReclamado
-                ? '3/3 ✓'
-                : (info.ready > 0 ? `¡${info.ready} lista${info.ready > 1 ? 's' : ''}!` : `${info.completadas}/${info.total}`);
+                ? '3/3'
+                : (info.ready > 0 ? `+${info.ready}` : `${info.completadas}/${info.total}`);
         }
         if (dotEl) {
             dotEl.style.display = info.ready > 0 ? 'inline-block' : 'none';
+        }
+        if (fab) {
+            fab.classList.toggle('has-ready', info.ready > 0);
+            fab.classList.toggle('all-done', info.cofreReclamado);
         }
     }
     window.actualizarBadgeMisionesHome = actualizarBadgeMisionesHome;
@@ -179,7 +184,7 @@
         st.progreso[id] = Math.min(def.meta, prev + incremento);
         if (st.progreso[id] >= def.meta && !st.reclamadas.includes(id)) {
             if (typeof showToast === 'function') {
-                showToast(`🎯 ¡Misión completada! Entrá a Misiones de Hoy para cobrar +${def.xp} XP`, 'ph-target', 'success');
+                showToast(`¡Misión completada! Entrá a Misiones de Hoy para cobrar +${def.xp} XP`, 'ph-target', 'success');
             }
         }
         actualizarBadgeMisionesHome();
@@ -198,7 +203,7 @@
         if (typeof agregarXP === 'function') agregarXP(def.xp);
         else if (typeof guardarStats === 'function') guardarStats();
         if (typeof showToast === 'function') {
-            showToast(`🎯 ¡Recompensa cobrada! +${def.xp} XP${def.ph ? ` y +${def.ph} PH` : ''}`, 'ph-gift', 'success');
+            showToast(`¡Recompensa cobrada! +${def.xp} XP${def.ph ? ` y +${def.ph} PH` : ''}`, 'ph-gift', 'success');
         }
         actualizarBadgeMisionesHome();
         renderizarModalMisiones();
@@ -218,7 +223,7 @@
         if (typeof agregarXP === 'function') agregarXP(400);
         else if (typeof guardarStats === 'function') guardarStats();
         if (typeof showToast === 'function') {
-            showToast('🎁 ¡Cofre Diario 3/3 abierto! +400 XP y +2 Puntos de Habilidad 🔥', 'ph-confetti', 'success');
+            showToast('¡Cofre Diario 3/3 abierto! +400 XP y +2 Puntos de Habilidad', 'ph-confetti', 'success');
         }
         const mBox = document.getElementById('misiones-modal-body') || document.getElementById('profile-modal-body');
         if (typeof lanzarConfetti === 'function' && mBox) lanzarConfetti(mBox);
@@ -246,7 +251,7 @@
             }
             return `
             <div class="ev-mis-item ${cobrada ? 'is-claimed' : (hecha ? 'is-ready' : '')}">
-                <div class="ev-mis-ic"><i class="ph-duotone ${def.icono}"></i></div>
+                <div class="ev-mis-ic"><img src="${def.img3d}" alt="" class="ev-icon-3d-sm"></div>
                 <div class="ev-mis-info">
                     <strong>${def.titulo}</strong>
                     <span>${compacto ? '' : `${def.sub} · `}<b class="ev-mis-rew">+${def.xp} XP${def.ph ? ` · +${def.ph} PH` : ''}</b></span>
@@ -259,15 +264,18 @@
         if (st.cofreReclamado) {
             bonusBtn = `<span class="ev-mis-pill done"><i class="ph-bold ph-check-circle"></i> Abierto</span>`;
         } else if (todasCobradas) {
-            bonusBtn = `<button type="button" class="ev-mis-btn bonus" onclick="reclamarCofreMisionesDiarias()">Abrir Cofre 🎁</button>`;
+            bonusBtn = `<button type="button" class="ev-mis-btn bonus" onclick="reclamarCofreMisionesDiarias()">Abrir Cofre</button>`;
         }
 
         return `
         <div class="ev-mis-list">${itemsHtml}</div>
         <div class="ev-mis-bonus-box ${todasCobradas && !st.cofreReclamado ? 'ready' : ''}">
-            <div class="ev-mis-bonus-txt">
-                <strong>🎁 Cofre Bonus (3/3 Misiones)</strong>
-                <span>${st.cofreReclamado ? '¡Ya sumaste +400 XP y +2 PH hoy!' : 'Completá y reclamá las 3 para ganar +400 XP y +2 PH'}</span>
+            <div class="ev-mis-bonus-left">
+                <img src="sobre-icono.webp" alt="" class="ev-icon-3d-sm">
+                <div class="ev-mis-bonus-txt">
+                    <strong>Cofre Bonus (3/3 Misiones)</strong>
+                    <span>${st.cofreReclamado ? 'Ya sumaste +400 XP y +2 PH hoy' : 'Completá y reclamá las 3 para ganar +400 XP y +2 PH'}</span>
+                </div>
             </div>
             ${bonusBtn}
         </div>`;
@@ -279,9 +287,12 @@
         const info = contarMisionesReclamables();
         body.innerHTML = `
         <div class="ev-feat-modal-head">
-            <div>
-                <span class="ev-feat-eyebrow">OBJETIVOS DE HOY · SE RENUEVAN CADA DÍA</span>
-                <h2><i class="ph-duotone ph-target"></i> Misiones Diarias</h2>
+            <div class="ev-feat-head-title-row">
+                <img src="precision.webp" alt="Misiones" class="ev-icon-3d-md">
+                <div>
+                    <span class="ev-feat-eyebrow">OBJETIVOS DE HOY · SE RENUEVAN CADA DÍA</span>
+                    <h2>Misiones Diarias</h2>
+                </div>
             </div>
             <span class="ev-feat-badge">${info.completadas} / ${info.total}</span>
         </div>
@@ -302,7 +313,7 @@
     };
 
     // --------------------------------------------------------
-    // 2. 📡 RADAR FUTBOLERO + 🎯 TIRO MÁS FINO (EN PERFIL)
+    // 2. RADAR FUTBOLERO + TIRO MÁS FINO (EN PERFIL)
     // --------------------------------------------------------
     function _detectarRegionEstadio(paisRaw, lat, lng) {
         const p = _normKey(paisRaw || '');
@@ -334,12 +345,10 @@
         const p = Number(pts) || 0;
         if (isNaN(d) || d < 0) return;
 
-        // 1. Misión diaria: acierto < 100 km
         if (d <= 100) {
             registrarProgresoMision('guessr_precision', 1);
         }
 
-        // 2. Récord Tiro Más Fino histórico
         const nombreEst = (typeof bscarPropiedad === 'function' && estadioObj) ? (bscarPropiedad(estadioObj, 'Estadio') || 'Estadio') : 'Estadio';
         const clubEst = (typeof bscarPropiedad === 'function' && estadioObj) ? (bscarPropiedad(estadioObj, 'Club') || '') : '';
         const paisEst = (typeof bscarPropiedad === 'function' && estadioObj) ? (bscarPropiedad(estadioObj, 'País') || '') : '';
@@ -355,7 +364,6 @@
             };
         }
 
-        // 3. Precisión acumulada por región (0..5000 pts)
         const reg = _detectarRegionEstadio(paisEst, latEst, lngEst);
         if (!userStats.precisionRegiones || typeof userStats.precisionRegiones !== 'object') {
             userStats.precisionRegiones = {};
@@ -373,7 +381,6 @@
         const totalCat = (typeof catalogoGlobal !== 'undefined' && catalogoGlobal.length) ? catalogoGlobal.length : 0;
         const pctCat = totalCat > 0 ? Math.min(100, Math.round((visitados.length / totalCat) * 100)) : 0;
 
-        // Radar por regiones
         const regs = [
             { k: 'sud', lbl: 'SUD', nombre: 'Sudamérica', ang: -90 },
             { k: 'eur', lbl: 'EUR', nombre: 'Europa', ang: -18 },
@@ -428,18 +435,17 @@
             ? (tf.km < 1 ? `${Math.max(1, Math.round(tf.km * 1000))} m` : `${tf.km.toFixed(1)} km`)
             : null;
         const tfHtml = tf
-            ? `<div class="ev-best-shot-chip"><i class="ph-duotone ph-crosshair"></i><div><span>Tiro más fino histórico</span><strong>${tfDist} · ${_escHtml(tf.estadio)}</strong></div><em>${Number(tf.pts || 0).toLocaleString('es-AR')} pts</em></div>`
-            : `<div class="ev-best-shot-chip empty"><i class="ph-duotone ph-crosshair"></i><div><span>Tiro más fino histórico</span><strong>Jugá una ronda de StadiumGuessr para marcar tu récord</strong></div></div>`;
+            ? `<div class="ev-best-shot-chip"><img src="ojo-de-aguila.webp" alt="" class="ev-icon-3d-xs"><div><span>Tiro más fino histórico</span><strong>${tfDist} · ${_escHtml(tf.estadio)}</strong></div><em>${Number(tf.pts || 0).toLocaleString('es-AR')} pts</em></div>`
+            : `<div class="ev-best-shot-chip empty"><img src="ojo-de-aguila.webp" alt="" class="ev-icon-3d-xs"><div><span>Tiro más fino histórico</span><strong>Jugá una ronda de StadiumGuessr para marcar tu récord</strong></div></div>`;
 
         const mInfo = contarMisionesReclamables();
-        const chipsVis = visitados.slice(0, 6).map(e => `<span class="ev-pass-chip">🏟️ ${_escHtml(e)}</span>`).join('')
+        const chipsVis = visitados.slice(0, 6).map(e => `<span class="ev-pass-chip"><i class="ph-fill ph-map-pin"></i> ${_escHtml(e)}</span>`).join('')
             + (visitados.length > 6 ? `<span class="ev-pass-chip more">+${visitados.length - 6} más</span>` : '');
 
         return `
-        <!-- 🛂 PASAPORTE REAL + ATLAS -->
         <div class="geoguessr-dash-box ev-profile-extra-box">
             <div class="dash-header-inline">
-                <div class="dash-title-premium"><i class="ph-duotone ph-globe-hemisphere-west" style="font-size:1.25rem;color:#fbbf24;"></i> Pasaporte Real</div>
+                <div class="dash-title-premium"><img src="explorador.webp" alt="" class="ev-icon-3d-xs"> Pasaporte Real</div>
                 <span class="ev-pass-counter">${visitados.length} ${visitados.length === 1 ? 'cancha' : 'canchas'}${totalCat ? ` · ${pctCat}%` : ''}</span>
             </div>
             <div class="ev-pass-summary">
@@ -453,19 +459,17 @@
             </div>
         </div>
 
-        <!-- 🎯 MISIONES DIARIAS EN PERFIL -->
         <div class="geoguessr-dash-box ev-profile-extra-box">
             <div class="dash-header-inline">
-                <div class="dash-title-premium"><i class="ph-duotone ph-target" style="font-size:1.25rem;color:#00e676;"></i> Misiones de Hoy</div>
+                <div class="dash-title-premium"><img src="precision.webp" alt="" class="ev-icon-3d-xs"> Misiones de Hoy</div>
                 <span class="ev-pass-counter">${mInfo.completadas}/${mInfo.total}</span>
             </div>
             ${_renderListaMisionesHtml(true)}
         </div>
 
-        <!-- 📡 RADAR FUTBOLERO + TIRO MÁS FINO -->
         <div class="geoguessr-dash-box ev-profile-extra-box">
             <div class="dash-header-inline">
-                <div class="dash-title-premium"><i class="ph-duotone ph-radar" style="font-size:1.25rem;color:#38bdf8;"></i> Radar Futbolero</div>
+                <div class="dash-title-premium"><img src="gps-humano.webp" alt="" class="ev-icon-3d-xs"> Radar Futbolero</div>
                 <span class="ev-pass-counter">${totalRondasRadar} ${totalRondasRadar === 1 ? 'ronda' : 'rondas'}</span>
             </div>
             <div class="ev-radar-grid">
@@ -490,22 +494,22 @@
         const nick = (typeof getPref === 'function' ? getPref('ev_custom_nick', '') : '') || (u ? u.name.split(' ')[0] : 'Hincha');
         const ejemplos = visitados.slice(0, 5).join(', ');
         const txt = visitados.length
-            ? `🏟️ Pasaporte Futbolero de ${nick} en Estadios Virtuales:\n✅ Ya pisé ${visitados.length} estadio${visitados.length === 1 ? '' : 's'}${totalCat ? ` (${pct}% del catálogo mundial)` : ''}\n📍 ${ejemplos}${visitados.length > 5 ? ` y ${visitados.length - 5} más` : ''}\n¿Cuántos conocés vos? Armá el tuyo gratis en https://www.estadiosvirtuales.com`
-            : `🏟️ Estoy armando mi Pasaporte de Estadios en https://www.estadiosvirtuales.com — ¡Marcá las canchas que pisaste en el Atlas Mundial!`;
+            ? `Pasaporte Futbolero de ${nick} en Estadios Virtuales:\nYa pisé ${visitados.length} estadio${visitados.length === 1 ? '' : 's'}${totalCat ? ` (${pct}% del catálogo mundial)` : ''}: ${ejemplos}${visitados.length > 5 ? ` y ${visitados.length - 5} más` : ''}.\nArmá el tuyo gratis en https://www.estadiosvirtuales.com`
+            : `Estoy armando mi Pasaporte de Estadios en https://www.estadiosvirtuales.com — Marcá las canchas que pisaste en el Atlas Mundial.`;
 
         if (navigator.share) {
-            navigator.share({ title: 'Mi Pasaporte de Estadios 🏟️', text: txt, url: 'https://www.estadiosvirtuales.com' }).catch(() => {});
+            navigator.share({ title: 'Mi Pasaporte de Estadios', text: txt, url: 'https://www.estadiosvirtuales.com' }).catch(() => {});
             return;
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(txt).then(() => {
-                if (typeof showToast === 'function') showToast('¡Pasaporte copiado para compartir! 🛂', 'ph-copy', 'success');
+                if (typeof showToast === 'function') showToast('¡Pasaporte copiado para compartir!', 'ph-copy', 'success');
             }).catch(() => {});
         }
     };
 
     // --------------------------------------------------------
-    // 3. 🗺️ VISTA ATLAS DEL CATÁLOGO (LEAFLET INTERACTIVO)
+    // 3. VISTA ATLAS DEL CATÁLOGO (LEAFLET INTERACTIVO)
     // --------------------------------------------------------
     let _atlasMap = null;
     let _atlasLayer = null;
@@ -544,7 +548,7 @@
 
         const statsEl = document.getElementById('atlas-passport-stats');
         if (statsEl) {
-            statsEl.innerHTML = `<span>🏟️ Visitados: <b>${countVis}</b> / ${total} (${pct}%)</span><span>⭐ Quiero ir: <b>${countDes}</b></span>`;
+            statsEl.innerHTML = `<span><i class="ph-fill ph-map-pin" style="color:#fbbf24;"></i> Visitados: <b>${countVis}</b> / ${total} (${pct}%)</span><span><i class="ph-fill ph-star" style="color:#38bdf8;"></i> Quiero ir: <b>${countDes}</b></span>`;
         }
         const fVis = document.getElementById('atlas-f-visited');
         if (fVis) fVis.textContent = `Ya fui (${countVis})`;
@@ -594,8 +598,8 @@
                 <div class="atlas-pop-title">${estSafe}</div>
                 <div class="atlas-pop-sub">${_escHtml(s.club)} · ${_escHtml(s.pais)}${s.capNum ? ` · ${s.capNum.toLocaleString('es-AR')} esp.` : ''}</div>
                 <div class="atlas-pop-btns">
-                    <button type="button" class="atlas-pop-btn ${yaFui ? 'gold' : ''}" onclick="toggleChecklistDesdeAtlas('${estSafe}','yaFui')">${yaFui ? '✓ Ya fui' : '🏟️ Ya fui'}</button>
-                    <button type="button" class="atlas-pop-btn ${quiero ? 'cyan' : ''}" onclick="toggleChecklistDesdeAtlas('${estSafe}','quieroIr')">${quiero ? '★ Quiero ir' : '☆ Quiero ir'}</button>
+                    <button type="button" class="atlas-pop-btn ${yaFui ? 'gold' : ''}" onclick="toggleChecklistDesdeAtlas('${estSafe}','yaFui')"><i class="ph-bold ${yaFui ? 'ph-check' : 'ph-map-pin'}"></i> Ya fui</button>
+                    <button type="button" class="atlas-pop-btn ${quiero ? 'cyan' : ''}" onclick="toggleChecklistDesdeAtlas('${estSafe}','quieroIr')"><i class="ph-bold ph-star"></i> Quiero ir</button>
                     ${s.linkVideo && s.linkVideo !== '#' ? `<button type="button" class="atlas-pop-btn video" onclick="cerrarModalAtlas(); if(typeof abrirModalVideo==='function') abrirModalVideo(null,'${videoSafe}',false);"><i class="ph-fill ph-play"></i> Video</button>` : ''}
                 </div>
             </div>`;
@@ -618,7 +622,7 @@
         } else {
             arr.push(estadio);
             if (typeof showToast === 'function') {
-                showToast(tipo === 'yaFui' ? `🏟️ ¡Sellaste ${estadio} en tu Pasaporte!` : `⭐ Agregaste ${estadio} a Quiero ir`, 'ph-map-pin', 'success');
+                showToast(tipo === 'yaFui' ? `Sellaste ${estadio} en tu Pasaporte` : `Agregaste ${estadio} a Quiero ir`, 'ph-map-pin', 'success');
             }
             registrarProgresoMision('comunidad_explora', 1);
         }
@@ -676,303 +680,7 @@
         if (modal) modal.style.display = 'none';
     };
 
-    // --------------------------------------------------------
-    // 4. 🗳️ COPA DE ESTADIOS EN VIVO (PUENTE TIKTOK ↔ WEB)
-    // --------------------------------------------------------
-    const COPA_SYNC_ROW_ID = 'copa_estadios_votos_v1';
-    const COPA_CONFIG = {
-        america: {
-            titulo: 'Copa América de Estadios',
-            edicion: 'CUARTOS DE FINAL · VOTACIÓN EN VIVO',
-            crucesActivos: [
-                {
-                    id: 'ca_qf_1',
-                    etiqueta: 'LLAVE A · CRUCE 1',
-                    a: { nombre: 'Estadio Monumental', club: 'River Plate', pais: 'Argentina', flag: '🇦🇷', cap: '85.018', base: 1420 },
-                    b: { nombre: 'Estadio Maracaná', club: 'Flamengo / Fluminense', pais: 'Brasil', flag: '🇧🇷', cap: '78.838', base: 1185 }
-                },
-                {
-                    id: 'ca_qf_2',
-                    etiqueta: 'LLAVE B · CRUCE 2',
-                    a: { nombre: 'La Bombonera', club: 'Boca Juniors', pais: 'Argentina', flag: '🇦🇷', cap: '54.000', base: 1310 },
-                    b: { nombre: 'Estadio Azteca', club: 'Club América / México', pais: 'México', flag: '🇲🇽', cap: '87.523', base: 990 }
-                }
-            ],
-            bracket: [
-                { fase: 'CUARTOS', partidos: [
-                    { a: '🇦🇷 Monumental', b: '🇧🇷 Maracaná', liveId: 'ca_qf_1' },
-                    { a: '🇦🇷 Estadio UNO ✓', b: '🇺🇾 Centenario', res: '58%' },
-                    { a: '🇦🇷 La Bombonera', b: '🇲🇽 Azteca', liveId: 'ca_qf_2' },
-                    { a: '🇦🇷 El Cilindro ✓', b: '🇧🇷 Morumbí', res: '54%' }
-                ]},
-                { fase: 'SEMIFINALES', partidos: [
-                    { a: 'Líder Cruce 1', b: '🇦🇷 Estadio UNO', fromLive: 'ca_qf_1' },
-                    { a: 'Líder Cruce 2', b: '🇦🇷 El Cilindro', fromLive: 'ca_qf_2' }
-                ]},
-                { fase: 'GRAN FINAL 🏆', partidos: [
-                    { a: 'Finalista Llave A', b: 'Finalista Llave B', final: true }
-                ]}
-            ]
-        },
-        euro: {
-            titulo: 'Eurocopa de Estadios',
-            edicion: 'CUARTOS DE FINAL · VOTACIÓN EN VIVO',
-            crucesActivos: [
-                {
-                    id: 'eu_qf_1',
-                    etiqueta: 'LLAVE A · CRUCE 1',
-                    a: { nombre: 'Santiago Bernabéu', club: 'Real Madrid', pais: 'España', flag: '🇪🇸', cap: '83.186', base: 1560 },
-                    b: { nombre: 'Signal Iduna Park', club: 'Borussia Dortmund', pais: 'Alemania', flag: '🇩🇪', cap: '81.365', base: 1390 }
-                },
-                {
-                    id: 'eu_qf_2',
-                    etiqueta: 'LLAVE B · CRUCE 2',
-                    a: { nombre: 'Spotify Camp Nou', club: 'FC Barcelona', pais: 'España', flag: '🇪🇸', cap: '105.000', base: 1480 },
-                    b: { nombre: 'San Siro', club: 'AC Milan / Inter', pais: 'Italia', flag: '🇮🇹', cap: '75.817', base: 1120 }
-                }
-            ],
-            bracket: [
-                { fase: 'CUARTOS', partidos: [
-                    { a: '🇪🇸 Bernabéu', b: '🇩🇪 Signal Iduna', liveId: 'eu_qf_1' },
-                    { a: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Wembley ✓', b: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Anfield', res: '53%' },
-                    { a: '🇪🇸 Camp Nou', b: '🇮🇹 San Siro', liveId: 'eu_qf_2' },
-                    { a: '🇩🇪 Allianz Arena ✓', b: '🇮🇹 Olímpico Roma', res: '61%' }
-                ]},
-                { fase: 'SEMIFINALES', partidos: [
-                    { a: 'Líder Cruce 1', b: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Wembley', fromLive: 'eu_qf_1' },
-                    { a: 'Líder Cruce 2', b: '🇩🇪 Allianz Arena', fromLive: 'eu_qf_2' }
-                ]},
-                { fase: 'GRAN FINAL 🏆', partidos: [
-                    { a: 'Finalista Llave A', b: 'Finalista Llave B', final: true }
-                ]}
-            ]
-        }
-    };
-
-    let _copaTorneoActual = 'america';
-    let _copaVotosNube = {}; // { cruceId: { a: number, b: number } }
-
-    function _obtenerMisVotosCopa() {
-        try {
-            return JSON.parse(localStorage.getItem('ev_copa_mis_votos_v1') || '{}') || {};
-        } catch (_) {
-            return {};
-        }
-    }
-
-    function _buscarThumbEstadioCatalogo(nombre) {
-        if (typeof catalogoGlobal === 'undefined' || !catalogoGlobal.length) return '';
-        const target = _normKey(nombre);
-        const found = catalogoGlobal.find(f => {
-            const n = _normKey(bscarPropiedad(f, 'Estadio') || '');
-            return n && (n === target || n.includes(target) || target.includes(n));
-        });
-        return found ? _ytThumb(bscarPropiedad(found, 'Link del Video')) : '';
-    }
-
-    async function _cargarVotosCopaNube() {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
-        try {
-            const { data } = await supabaseClient
-                .from('perfiles')
-                .select('datos_juego')
-                .eq('id_usuario', COPA_SYNC_ROW_ID);
-            if (data && data.length > 0 && data[0].datos_juego && data[0].datos_juego.cruces) {
-                _copaVotosNube = data[0].datos_juego.cruces;
-            }
-        } catch (_) {}
-    }
-
-    async function _guardarVotoCopaNube(cruceId, ladoNuevo, ladoPrevio) {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
-        try {
-            await _cargarVotosCopaNube();
-            const cur = _copaVotosNube[cruceId] || { a: 0, b: 0 };
-            if (ladoPrevio === 'a') cur.a = Math.max(0, Number(cur.a || 0) - 1);
-            if (ladoPrevio === 'b') cur.b = Math.max(0, Number(cur.b || 0) - 1);
-            cur[ladoNuevo] = Number(cur[ladoNuevo] || 0) + 1;
-            _copaVotosNube[cruceId] = cur;
-
-            await supabaseClient
-                .from('perfiles')
-                .upsert({
-                    id_usuario: COPA_SYNC_ROW_ID,
-                    experiencia: 0,
-                    datos_juego: { tipo: 'copa_comunidad', cruces: _copaVotosNube, updated_at: Date.now() },
-                    updated_at: new Date()
-                }, { onConflict: 'id_usuario' });
-        } catch (_) {}
-    }
-
-    function _contarCruce(cruce) {
-        const extra = _copaVotosNube[cruce.id] || { a: 0, b: 0 };
-        const va = cruce.a.base + Number(extra.a || 0);
-        const vb = cruce.b.base + Number(extra.b || 0);
-        const tot = Math.max(1, va + vb);
-        const pctA = Math.round((va / tot) * 100);
-        return { va, vb, tot, pctA, pctB: 100 - pctA };
-    }
-
-    function renderizarModalCopaEstadios() {
-        const body = document.getElementById('copa-estadios-modal-body');
-        if (!body) return;
-        const cfg = COPA_CONFIG[_copaTorneoActual];
-        const misVotos = _obtenerMisVotosCopa();
-
-        const crucesHtml = cfg.crucesActivos.map(cr => {
-            const c = _contarCruce(cr);
-            const miV = misVotos[cr.id] || null;
-            const thumbA = _buscarThumbEstadioCatalogo(cr.a.nombre);
-            const thumbB = _buscarThumbEstadioCatalogo(cr.b.nombre);
-            return `
-            <div class="ev-copa-match-card">
-                <div class="ev-copa-match-head">
-                    <span class="ev-copa-match-tag">🔥 ${cr.etiqueta}</span>
-                    <span class="ev-copa-match-total">${c.tot.toLocaleString('es-AR')} votos en vivo</span>
-                </div>
-                <div class="ev-copa-sides">
-                    <button type="button" class="ev-copa-side ${miV === 'a' ? 'voted' : ''}" onclick="votarCruceCopa('${cr.id}','a')">
-                        ${thumbA ? `<img src="${thumbA}" class="ev-copa-thumb" alt="${_escHtml(cr.a.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-                        <div class="ev-copa-side-top">
-                            <span>${cr.a.flag} ${cr.a.pais}</span>
-                            <em class="ev-copa-vote-pill">${miV === 'a' ? '✓ Tu voto' : 'Votar'}</em>
-                        </div>
-                        <strong>${cr.a.nombre}</strong>
-                        <small>${cr.a.club} · ${cr.a.cap} esp.</small>
-                        <div class="ev-copa-bar-row"><span>${c.pctA}%</span><span>${c.va.toLocaleString('es-AR')}</span></div>
-                        <div class="ev-copa-bar"><div class="ev-copa-bar-fill em" style="width:${c.pctA}%;"></div></div>
-                    </button>
-
-                    <div class="ev-copa-vs">VS</div>
-
-                    <button type="button" class="ev-copa-side ${miV === 'b' ? 'voted' : ''}" onclick="votarCruceCopa('${cr.id}','b')">
-                        ${thumbB ? `<img src="${thumbB}" class="ev-copa-thumb" alt="${_escHtml(cr.b.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-                        <div class="ev-copa-side-top">
-                            <span>${cr.b.flag} ${cr.b.pais}</span>
-                            <em class="ev-copa-vote-pill">${miV === 'b' ? '✓ Tu voto' : 'Votar'}</em>
-                        </div>
-                        <strong>${cr.b.nombre}</strong>
-                        <small>${cr.b.club} · ${cr.b.cap} esp.</small>
-                        <div class="ev-copa-bar-row"><span>${c.pctB}%</span><span>${c.vb.toLocaleString('es-AR')}</span></div>
-                        <div class="ev-copa-bar"><div class="ev-copa-bar-fill cy" style="width:${c.pctB}%;"></div></div>
-                    </button>
-                </div>
-            </div>`;
-        }).join('');
-
-        const bracketHtml = cfg.bracket.map(col => {
-            const pHtml = col.partidos.map(p => {
-                let aTxt = p.a;
-                let badge = p.res || '';
-                if (p.liveId) {
-                    badge = 'EN VIVO';
-                } else if (p.fromLive) {
-                    const cr = cfg.crucesActivos.find(x => x.id === p.fromLive);
-                    if (cr) {
-                        const ct = _contarCruce(cr);
-                        aTxt = ct.pctA >= ct.pctB
-                            ? `${cr.a.flag} ${cr.a.nombre} (${ct.pctA}%)`
-                            : `${cr.b.flag} ${cr.b.nombre} (${ct.pctB}%)`;
-                        badge = 'Parcial';
-                    }
-                }
-                return `
-                <div class="ev-br-match ${p.liveId ? 'live' : ''} ${p.final ? 'final' : ''}">
-                    <div class="ev-br-row"><span>${aTxt}</span>${badge ? `<em>${badge}</em>` : ''}</div>
-                    <div class="ev-br-row muted"><span>vs ${p.b}</span></div>
-                </div>`;
-            }).join('');
-            return `<div class="ev-br-col"><div class="ev-br-title">${col.fase}</div>${pHtml}</div>`;
-        }).join('');
-
-        body.innerHTML = `
-        <div class="ev-feat-modal-head">
-            <div>
-                <span class="ev-feat-eyebrow">${cfg.edicion}</span>
-                <h2><i class="ph-duotone ph-trophy" style="color:#fbbf24;"></i> ${cfg.titulo}</h2>
-            </div>
-            <div class="ev-copa-tabs">
-                <button type="button" class="${_copaTorneoActual === 'america' ? 'active' : ''}" onclick="cambiarTorneoCopa('america')">🏆 Copa América</button>
-                <button type="button" class="${_copaTorneoActual === 'euro' ? 'active' : ''}" onclick="cambiarTorneoCopa('euro')">🇪🇺 Eurocopa</button>
-            </div>
-        </div>
-        <div class="ev-copa-grid">${crucesHtml}</div>
-        <div class="ev-copa-bracket-wrap">
-            <div class="ev-copa-bracket-label">CUADRO DE PLAYOFFS EN VIVO</div>
-            <div class="ev-copa-bracket">${bracketHtml}</div>
-        </div>
-        <div class="ev-copa-footer-bar">
-            <span>📲 Resultados oficiales también en <b>@estadiosvirtuales</b></span>
-            <button type="button" class="ev-mini-action-btn primary" onclick="compartirCopaEstadios()"><i class="ph-bold ph-share-network"></i> Compartir votación</button>
-        </div>`;
-    }
-
-    window.cambiarTorneoCopa = function(torneo) {
-        if (!COPA_CONFIG[torneo]) return;
-        if (typeof reproducirSonido === 'function') reproducirSonido('click');
-        _copaTorneoActual = torneo;
-        renderizarModalCopaEstadios();
-    };
-
-    window.votarCruceCopa = async function(cruceId, lado) {
-        const misVotos = _obtenerMisVotosCopa();
-        const prev = misVotos[cruceId] || null;
-        if (prev === lado) return;
-
-        if (typeof reproducirSonido === 'function') reproducirSonido('acierto');
-        misVotos[cruceId] = lado;
-        localStorage.setItem('ev_copa_mis_votos_v1', JSON.stringify(misVotos));
-
-        // Actualización optimista inmediata en UI
-        const cur = _copaVotosNube[cruceId] || { a: 0, b: 0 };
-        if (prev === 'a') cur.a = Math.max(0, Number(cur.a || 0) - 1);
-        if (prev === 'b') cur.b = Math.max(0, Number(cur.b || 0) - 1);
-        cur[lado] = Number(cur[lado] || 0) + 1;
-        _copaVotosNube[cruceId] = cur;
-        renderizarModalCopaEstadios();
-
-        if (!prev) {
-            if (typeof agregarXP === 'function') agregarXP(25);
-            registrarProgresoMision('comunidad_explora', 1);
-            if (typeof showToast === 'function') showToast('🗳️ ¡Voto registrado en la Copa! (+25 XP)', 'ph-check-circle', 'success');
-        } else if (typeof showToast === 'function') {
-            showToast('🗳️ ¡Cambiaste tu voto en este cruce!', 'ph-arrows-clockwise', 'info');
-        }
-
-        await _guardarVotoCopaNube(cruceId, lado, prev);
-        renderizarModalCopaEstadios();
-    };
-
-    window.compartirCopaEstadios = function() {
-        const cfg = COPA_CONFIG[_copaTorneoActual];
-        const txt = `🏆 Estoy votando en la ${cfg.titulo} de Estadios Virtuales. ¿Cuál es el mejor estadio? Votá en vivo acá: https://www.estadiosvirtuales.com`;
-        if (navigator.share) {
-            navigator.share({ title: cfg.titulo, text: txt, url: 'https://www.estadiosvirtuales.com' }).catch(() => {});
-            return;
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(() => {
-                if (typeof showToast === 'function') showToast('¡Link de la Copa copiado! 🏆', 'ph-copy', 'success');
-            }).catch(() => {});
-        }
-    };
-
-    window.abrirModalCopaEstadios = async function() {
-        const m = document.getElementById('copa-estadios-modal');
-        if (!m) return;
-        if (typeof reproducirSonido === 'function') reproducirSonido('click');
-        m.style.display = 'flex';
-        renderizarModalCopaEstadios();
-        await _cargarVotosCopaNube();
-        renderizarModalCopaEstadios();
-    };
-
-    window.cerrarModalCopaEstadios = function() {
-        const m = document.getElementById('copa-estadios-modal');
-        if (m) m.style.display = 'none';
-    };
-
-    // Inicializar badge de misiones en Home al cargar
+    // Inicializar badge del botón flotante de Misiones
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => setTimeout(actualizarBadgeMisionesHome, 350));
     } else {

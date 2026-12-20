@@ -2143,14 +2143,12 @@ async function calcularEstatusComunidadReal(miXp, miOvr) {
                 .from('perfiles')
                 .select('*', { count: 'exact', head: true })
                 .not('id_usuario', 'like', 'desafio_%')
-                .not('id_usuario', 'like', 'sala_priv_%')
-                .not('id_usuario', 'like', 'copa_%'),
+                .not('id_usuario', 'like', 'sala_priv_%'),
             supabaseClient
                 .from('perfiles')
                 .select('*', { count: 'exact', head: true })
                 .not('id_usuario', 'like', 'desafio_%')
                 .not('id_usuario', 'like', 'sala_priv_%')
-                .not('id_usuario', 'like', 'copa_%')
                 .gt('experiencia', xpActual)
         ]);
 
