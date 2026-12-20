@@ -4874,13 +4874,41 @@ html[data-theme="light"] .welcome-heading-img {
     max-height: 156px !important;
     transform: none !important;
 }
-.ranking-tabs-row .ranking-tab-img[src*="duelo-capacidad"],
-.ranking-tabs-row .ranking-tab-img[src*="cap-1v1-gold"],
-.ranking-tabs-row .ranking-tab-img[src*="icono-1v1"] {
-    width: 32px !important;
-    height: 32px !important;
+/* Pastillas laterales del Ranking de Capacidad: tamaño proporcionado y centrado dentro de los 42px */
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-gold img.ranking-tab-img[src*="duelo-capacidad"] {
+    width: 38px !important;
+    height: 38px !important;
+    left: 8px !important;
+    top: 50% !important;
     object-fit: contain !important;
-    transform: none !important;
+    transform: translateY(-50%) !important;
+}
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-gold:hover img.ranking-tab-img[src*="duelo-capacidad"] {
+    transform: translateY(-50%) scale(1.08) rotate(-3deg) !important;
+}
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-1v1 img.ranking-tab-img[src*="cap-1v1-gold"],
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-1v1 img.ranking-tab-img[src*="icono-1v1"] {
+    width: 31px !important;
+    height: 31px !important;
+    left: 12px !important;
+    top: 50% !important;
+    object-fit: contain !important;
+    transform: translateY(-50%) !important;
+}
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-1v1:hover img.ranking-tab-img[src*="cap-1v1-gold"],
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-1v1:hover img.ranking-tab-img[src*="icono-1v1"] {
+    transform: translateY(-50%) scale(1.08) rotate(-3deg) !important;
+}
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-gold img.ranking-tab-img[src*="capacidad"]:not([src*="duelo-capacidad"]) {
+    width: 40px !important;
+    height: 40px !important;
+    left: 8px !important;
+    top: 50% !important;
+    object-fit: contain !important;
+    transform: translateY(-50%) scale(1.36) !important;
+}
+html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-gold:hover img.ranking-tab-img[src*="capacidad"]:not([src*="duelo-capacidad"]) {
+    transform: translateY(-50%) scale(1.46) rotate(-3deg) !important;
 }
 
 /* Pastillas Ranking Capacidad en paleta bronce/oro (sin verde chillón) */
@@ -6278,4 +6306,26 @@ html[data-theme="light"] .dc1v1-link-txt { color: #b45309; }
     .dc1v1-end-actions { flex-direction: column; flex-wrap: wrap; }
     .dc1v1-end-actions .btn-3d { width: 100%; }
     .dc1v1-join-code-row { flex-direction: column; }
+    /* Pastillas Ranking Capacidad en celular: iconos proporcionados y parejos */
+    html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-gold img.ranking-tab-img[src*="duelo-capacidad"] {
+        width: 28px !important;
+        height: 28px !important;
+        left: 5px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+    }
+    html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-1v1 img.ranking-tab-img[src*="cap-1v1-gold"] {
+        width: 24px !important;
+        height: 24px !important;
+        left: 6px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+    }
+    html body #ranking-modal .ranking-left-panel .ranking-tabs-row .tab-btn-cap-gold img.ranking-tab-img[src*="capacidad"]:not([src*="duelo-capacidad"]) {
+        width: 28px !important;
+        height: 28px !important;
+        left: 4px !important;
+        top: 50% !important;
+        transform: translateY(-50%) scale(1.22) !important;
+    }
 }
