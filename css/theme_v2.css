@@ -4584,3 +4584,65 @@ html[data-theme="light"] .torneo-tier-card.tier-locked .tier-desc {
     right: 12px !important;
   }
 }
+
+/* ==========================================================================
+   PUNTO 6 — HOME, FAQ, PERFIL Y DETALLES FINALES
+   ========================================================================== */
+
+/* 6A. FAQ en Modo Oscuro: por encima del mapa de puntos (z-index) y fondo opaco legible */
+.seo-info-section {
+  position: relative !important;
+  z-index: 6 !important;
+}
+html:not([data-theme="light"]) .seo-master-details[open] {
+  background: rgba(8, 13, 24, 0.96) !important;
+  border-color: rgba(16, 185, 129, 0.34) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+html:not([data-theme="light"]) .seo-faq-item {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html:not([data-theme="light"]) .seo-faq-answer-text,
+html:not([data-theme="light"]) .seo-info-header p {
+  color: #cbd5e1 !important;
+}
+
+/* 6B. Home Modo Claro: subtítulo protegido sobre puntos del fondo + logo equilibrado */
+html[data-theme="light"] .welcome-sub {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  padding: 6px 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+html[data-theme="light"] .welcome-heading-img {
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.16)) brightness(1.06) !important;
+}
+
+/* 6C. Home simétrico (ocultar 3er estadio asimétrico) + presencia pareja del ícono Catálogo Mundial */
+.stadium-generico {
+  display: none !important;
+}
+.game-modes.ev2-bento-modes .game-card.btn-catalog .game-3d-icon {
+  filter: brightness(1.18) saturate(1.16) drop-shadow(0 10px 20px rgba(168, 85, 247, 0.34)) !important;
+}
+
+/* 6D. Avatares bloqueados más prolijos (silueta metálica limpia en lugar de borrón gris) + scroll visible en editor Perfil */
+.ranking-avatar-circle.is-avatar-locked img,
+.sg2-rank-av.is-avatar-locked img,
+#sg2-hub-avatar.is-avatar-locked img,
+.hero-profile-avatar-circle.is-avatar-locked img {
+  filter: grayscale(100%) brightness(0.28) contrast(1.28) blur(0.6px) !important;
+  opacity: 0.85 !important;
+}
+.profile-left-column,
+#profile-modal .profile-split-left,
+#profile-modal #customization-panel-wrapper {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(52, 211, 153, 0.45) rgba(255, 255, 255, 0.04) !important;
+}
