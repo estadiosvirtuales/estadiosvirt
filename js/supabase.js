@@ -368,6 +368,7 @@ async function cargarProgresoDesdeSupabase() {
                         setPref('ev_card_theme', p.card_theme || 'arg');
                         if (p.custom_nick) setPref('ev_custom_nick', p.custom_nick);
                         setPref('ev_avatar_hair', hairLimpio);
+                        localStorage.setItem('ev_avatar_seleccionado_' + localKeyId, hairLimpio);
                         setPref('ev_avatar_shirt', p.with_shirt || p.avatar_shirt || 'solid');
                         setPref('ev_avatar_color', p.avatar_color || '#00e676');
                         setPref('ev_avatar_color2', p.avatar_color2 || '#ffffff');

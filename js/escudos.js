@@ -911,6 +911,7 @@ window.seleccionarEscudoDirecto = function(id) {
     }
 
     actualizarAvatarLive();
+    if (typeof programarSyncCartaNube === 'function') programarSyncCartaNube(350);
     cerrarModalSelectorEscudo();
 };
 

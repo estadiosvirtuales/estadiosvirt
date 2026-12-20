@@ -684,9 +684,71 @@ function renderizarModalInspeccion(datosRival) {
 window.renderizarModalInspeccion = renderizarModalInspeccion;
 
 
-// --- Cierre y Control de Modal Perfil ---
+// --- Cierre, Auto-Guardado y Control de Modal Perfil ---
+let _evTimerSyncCarta = null;
+
+async function flushPreferenciasCartaANube() {
+    if (_evTimerSyncCarta) {
+        clearTimeout(_evTimerSyncCarta);
+        _evTimerSyncCarta = null;
+    }
+    const localUid = typeof getUserId === 'function' ? getUserId() : 'guest';
+    const idSincro = typeof obtenerIdNube === 'function' ? obtenerIdNube() : localUid;
+    if (typeof supabaseClient === 'undefined' || !supabaseClient || !idSincro || typeof userStats === 'undefined') {
+        return false;
+    }
+    try {
+        if (!window._evNubeDescargada || window._evNubeDescargadaId !== idSincro) {
+            if (typeof cargarProgresoDesdeSupabase === 'function') {
+                await cargarProgresoDesdeSupabase();
+            }
+        }
+        if (window._evNubeDescargada && window._evNubeDescargadaId === idSincro) {
+            if (typeof bloqueasSincronizacionNube !== 'undefined') {
+                bloqueasSincronizacionNube = false;
+                window.bloqueasSincronizacionNube = false;
+            }
+            if (typeof sincronizarPerfilSupabase === 'function') {
+                return Boolean(await sincronizarPerfilSupabase(idSincro, userStats.xpTotal, userStats));
+            }
+        }
+    } catch (e) {
+        console.warn('Error al sincronizar carta con nube:', e);
+    }
+    return false;
+}
+window.flushPreferenciasCartaANube = flushPreferenciasCartaANube;
+
+function programarSyncCartaNube(delayMs = 450) {
+    const localUid = typeof getUserId === 'function' ? getUserId() : 'guest';
+    localStorage.setItem('ev_prefs_dirty_ts_' + localUid, String(Date.now()));
+    if (_evTimerSyncCarta) clearTimeout(_evTimerSyncCarta);
+    _evTimerSyncCarta = setTimeout(() => {
+        _evTimerSyncCarta = null;
+        flushPreferenciasCartaANube();
+    }, delayMs);
+}
+window.programarSyncCartaNube = programarSyncCartaNube;
+
+if (!window._evCartaAutoFlushBound) {
+    window._evCartaAutoFlushBound = true;
+    const _flushSiPendiente = () => {
+        const localUid = typeof getUserId === 'function' ? getUserId() : 'guest';
+        if (localStorage.getItem('ev_prefs_dirty_ts_' + localUid)) {
+            flushPreferenciasCartaANube();
+        }
+    };
+    window.addEventListener('pagehide', _flushSiPendiente);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') _flushSiPendiente();
+    });
+}
 
 function cerrarModalPerfil(){
+    const localUid = typeof getUserId === 'function' ? getUserId() : 'guest';
+    if (localStorage.getItem('ev_prefs_dirty_ts_' + localUid)) {
+        flushPreferenciasCartaANube();
+    }
     document.getElementById('profile-modal').style.display='none';
     if (window.navOrigenCarrera && typeof abrirModalModoCarrera === 'function') {
         window.navOrigenCarrera = false;
@@ -778,7 +840,9 @@ window.cambiarTemaPaso = function(direccion) {
     }
     const counter = document.getElementById('evc-theme-counter');
     if (counter) counter.textContent = `${idx + 1} / ${listaTemas.length}`;
+    setPref('ev_card_theme', nuevo.k);
     previsualizarTema(nuevo.k);
+    programarSyncCartaNube(500);
 };
 
 window.toggleCustomization=function(){
@@ -1257,22 +1321,23 @@ function animarAperturaSobre() {
 function seleccionarCapitanInicial(avatarId) {
     const id = getUserId();
     // 1. Guardar en almacenamiento y en la preferencia nativa exacta del juego vinculada al usuario
-    localStorage.setItem('ev_avatar_seleccionado_' + id, avatarId);
+    const avatarIdNorm = typeof normalizarAvatarId === 'function' ? normalizarAvatarId(avatarId) : avatarId;
+    localStorage.setItem('ev_avatar_seleccionado_' + id, avatarIdNorm);
     localStorage.setItem('ev_pack_bienvenida_abierto_' + id, 'true');
     localStorage.setItem('ev_pack_bienvenida_abierto_global', 'true'); // Candado definitivo: nunca más vuelve a abrirse
     if (typeof userStats !== 'undefined') userStats.packBienvenidaAbierto = true;
-    setPref('ev_avatar_hair', avatarId);
+    setPref('ev_avatar_hair', avatarIdNorm);
 
     // 2. Sincronizar el input de personalización del perfil si está en pantalla
     const hairInput = document.getElementById('avatar-hair-input');
     if (hairInput) {
-        hairInput.value = avatarId;
+        hairInput.value = avatarIdNorm;
     }
 
     // 3. Renderizar el avatar directamente dentro del contenedor oficial de la carta FUT
     const futContainer = document.getElementById('fut-avatar-live-container');
     if (futContainer) {
-        futContainer.innerHTML = generarAvatarHTML(avatarId);
+        futContainer.innerHTML = generarAvatarHTML(avatarIdNorm);
     }
 
     // 4. Ejecutar la función nativa de actualización en vivo de la carta
@@ -1285,8 +1350,11 @@ function seleccionarCapitanInicial(avatarId) {
         renderizarBotonLogin();
     }
 
-    // 6. Persistir en estadísticas y sincronizar con la nube
+    // 6. Persistir en estadísticas y asegurar subida a la nube aunque la sesión recién haya cargado
     guardarStats();
+    if (typeof programarSyncCartaNube === 'function') {
+        programarSyncCartaNube(250);
+    }
 
     // 7. Cerrar el sobre de bienvenida y confirmar
     const modal = document.getElementById('modal-pack-bienvenida');
@@ -1593,7 +1661,18 @@ window.seleccionarAvatarDirecto = function(id, nivelReq) {
 
     const input = document.getElementById('avatar-hair-input');
     if (input) input.value = id;
+    const idNorm = normalizarAvatarId(id);
+    setPref('ev_avatar_hair', idNorm);
+    localStorage.setItem('ev_avatar_seleccionado_' + getUserId(), idNorm);
+    {
+        const u = obtenerUsuarioLogueado();
+        const cache = window.cacheAvataresUsuarios || cacheAvataresUsuarios;
+        const nickCache = (getPref('ev_custom_nick', '') || (u && u.name ? u.name.split(' ')[0] : '') || '').trim().toLowerCase();
+        if (cache && nickCache) cache[nickCache] = idNorm;
+    }
     actualizarAvatarLive();
+    if (typeof renderizarBotonLogin === 'function') renderizarBotonLogin();
+    programarSyncCartaNube(350);
     cerrarModalSelectorAvatar();
 };
 
@@ -1664,7 +1743,8 @@ window.togglePitchPicker = function(el) {
     }
 };
 
-window.seleccionarPosicionCancha = function(pos, idx = null) {
+window.seleccionarPosicionCancha = function(pos, idx = null, opts = {}) {
+    const esSilencioso = Boolean(opts && opts.silent);
     const input = document.getElementById('avatar-pos-input');
     const label = document.getElementById('pitch-pos-selected-name');
     const headerPreview = document.getElementById('pitch-header-preview');
@@ -1678,11 +1758,11 @@ window.seleccionarPosicionCancha = function(pos, idx = null) {
 
     if (pos === 'DT') {
         nodoPosicionSeleccionadoIdx = -1;
-        setPref('ev_user_pos_idx', -1);
+        if (!esSilencioso) setPref('ev_user_pos_idx', -1);
     } else {
         if (idx !== null) {
             nodoPosicionSeleccionadoIdx = idx;
-            setPref('ev_user_pos_idx', idx);
+            if (!esSilencioso) setPref('ev_user_pos_idx', idx);
         }
         const actual = FORMACIONES_TACTICAS[formacionTacticaActual];
         const estaEnActual = actual && actual.posiciones.some(p => p.pos === pos);
@@ -1692,15 +1772,22 @@ window.seleccionarPosicionCancha = function(pos, idx = null) {
                 if (found !== -1) {
                     formacionTacticaActual = k;
                     nodoPosicionSeleccionadoIdx = found;
-                    setPref('ev_user_pos_idx', found);
+                    if (!esSilencioso) setPref('ev_user_pos_idx', found);
                     break;
                 }
             }
         }
     }
 
+    if (!esSilencioso) {
+        setPref('ev_user_pos', pos);
+    }
     renderizarCanchaTactica();
     actualizarAvatarLive();
+    if (!esSilencioso) {
+        if (typeof renderizarBotonLogin === 'function') renderizarBotonLogin();
+        programarSyncCartaNube(450);
+    }
 };
 
 window.actualizarAvatarLive = function() {
@@ -1926,32 +2013,27 @@ async function guardarPersonalizacion(){
         cardEl.className = 'fut-card ' + th;
     }
 
-    // 4. Persistencia garantizada en nube (espera a que Postgres confirme el guardado antes de cerrar/notificar)
+    // 4. Guardado local atómico + persistencia garantizada en nube (un solo upsert confirmado)
     const saveBtnEl = document.querySelector('#customization-panel-wrapper .evc-save-btn');
     const saveBtnPrevHtml = saveBtnEl ? saveBtnEl.innerHTML : '';
     if (saveBtnEl) {
         saveBtnEl.disabled = true;
         saveBtnEl.innerHTML = '<i class="ph-bold ph-circle-notch animate-spin"></i> Guardando...';
     }
+    let syncNubeOk = false;
     try {
-        guardarStats();
-        const idSincro = typeof obtenerIdNube === 'function' ? obtenerIdNube() : localUidSave;
-        if (typeof supabaseClient !== 'undefined' && supabaseClient && idSincro) {
-            if (!window._evNubeDescargada || window._evNubeDescargadaId !== idSincro) {
-                if (typeof cargarProgresoDesdeSupabase === 'function') {
-                    await cargarProgresoDesdeSupabase();
-                }
-            }
-            if (window._evNubeDescargada && window._evNubeDescargadaId === idSincro) {
-                if (typeof bloqueasSincronizacionNube !== 'undefined') {
-                    bloqueasSincronizacionNube = false;
-                    window.bloqueasSincronizacionNube = false;
-                }
-                if (typeof sincronizarPerfilSupabase === 'function') {
-                    await sincronizarPerfilSupabase(idSincro, userStats.xpTotal, userStats);
-                }
-            }
-        }
+        // Persistimos stats localmente primero sin disparar un upsert paralelo duplicado
+        const toSaveLocal = {
+            ...userStats,
+            ligas5: [...(userStats.ligas5 || [])],
+            triviasDescubiertas: [...(userStats.triviasDescubiertas || [])],
+            votosEstadios: [...(userStats.votosEstadios || [])],
+            ligasExploradas: [...(userStats.ligasExploradas || [])]
+        };
+        localStorage.setItem('ev_user_stats_' + localUidSave, JSON.stringify(toSaveLocal));
+        if (typeof actualizarChipsV2HeaderYHome === 'function') actualizarChipsV2HeaderYHome();
+
+        syncNubeOk = await flushPreferenciasCartaANube();
     } catch (errSync) {
         console.warn('Error al confirmar guardado en nube:', errSync);
     } finally {
@@ -1965,7 +2047,11 @@ async function guardarPersonalizacion(){
         toggleCustomization();
     }
 
-    showToast('¡Personalización guardada! 🎉', 'ph-check-circle', 'success');
+    if (syncNubeOk) {
+        showToast('¡Personalización guardada! 🎉', 'ph-check-circle', 'success');
+    } else {
+        showToast('Guardado en este dispositivo. Se sincronizará al volver la conexión.', 'ph-cloud-arrow-up', 'info');
+    }
 
     // 3. Sincronización asíncrona de apodo en TODOS los rankings y ligas
         if (nickViejo.toLowerCase() !== nickNuevo.toLowerCase() && typeof supabaseClient !== 'undefined' && supabaseClient) {
@@ -2494,12 +2580,12 @@ document.getElementById('profile-modal-body').innerHTML=`
             </div>
     </div>`;
     document.getElementById('profile-modal').style.display='flex';
+    const selHair = document.getElementById('avatar-hair-input'); if(selHair) selHair.value = savedHair;
+    const selShirt = document.getElementById('avatar-shirt-input'); if(selShirt) selShirt.value = savedShirt;
+    const selNum = document.getElementById('avatar-num-input'); if(selNum) selNum.value = savedNum;
+    const selLogo = document.getElementById('avatar-logo-input'); if(selLogo) selLogo.value = savedLogo;
+    if(typeof seleccionarPosicionCancha === 'function') seleccionarPosicionCancha(savedPos, null, { silent: true });
 setTimeout(()=>{
-if(typeof seleccionarPosicionCancha === 'function') seleccionarPosicionCancha(savedPos);
-const selHair = document.getElementById('avatar-hair-input'); if(selHair) selHair.value = savedHair;
-const selShirt = document.getElementById('avatar-shirt-input'); if(selShirt) selShirt.value = savedShirt;
-const selNum = document.getElementById('avatar-num-input'); if(selNum) selNum.value = savedNum;
-const selLogo = document.getElementById('avatar-logo-input'); if(selLogo) selLogo.value = savedLogo;
 renderizarGridLogros();
 if(typeof inicializarEfectoHolograficoCarta === 'function') inicializarEfectoHolograficoCarta();
 calcularEstatusComunidadReal(userStats.xpTotal, nivel.ovr);
@@ -2650,8 +2736,19 @@ function copiarLinkCartaPerfil() {
 }
 window.copiarLinkCartaPerfil = copiarLinkCartaPerfil;
 
-function cerrarSesion() {
+async function cerrarSesion() {
     window.navOrigenCarrera = false;
+    // 🛡️ Si había cambios recientes de carta pendientes de subir a Supabase, los subimos ANTES de cerrar sesión
+    try {
+        const localUidAntes = typeof getUserId === 'function' ? getUserId() : 'guest';
+        if (localStorage.getItem('ev_prefs_dirty_ts_' + localUidAntes) || window._evSyncEnVuelo) {
+            await Promise.race([
+                flushPreferenciasCartaANube(),
+                new Promise(r => setTimeout(r, 2500))
+            ]);
+        }
+    } catch (_) {}
+
     localStorage.removeItem('ev_user_logged');
     localStorage.removeItem('ev_codigo_liga_amigos'); // 🛡️ ESCUDO: Borramos el acceso a la liga para proteger la privacidad
     

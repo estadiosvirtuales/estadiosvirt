@@ -52,6 +52,7 @@ async function manejarRespuestaGoogle(response){
                         logo: localStorage.getItem('ev_avatar_logo_guest') || '',
                         pos: localStorage.getItem('ev_user_pos_guest') || '',
                         theme: localStorage.getItem('ev_card_theme_guest') || '',
+                        hair: localStorage.getItem('ev_avatar_hair_guest') || '',
                         once: localStorage.getItem('ev_once_inicial_guest') || '',
                         formacion: localStorage.getItem('ev_once_formacion_guest') || '',
                         capitan: localStorage.getItem('ev_once_capitan_guest') || ''
@@ -117,6 +118,7 @@ async function manejarRespuestaGoogle(response){
             if (guestPrefsSnap.logo && !getPref('ev_avatar_logo', '')) setPref('ev_avatar_logo', guestPrefsSnap.logo);
             if (guestPrefsSnap.pos && !getPref('ev_user_pos', '')) setPref('ev_user_pos', guestPrefsSnap.pos);
             if (guestPrefsSnap.theme && !getPref('ev_card_theme', '')) setPref('ev_card_theme', guestPrefsSnap.theme);
+            if (guestPrefsSnap.hair && (!getPref('ev_avatar_hair', '') || getPref('ev_avatar_hair', '') === '1.webp')) setPref('ev_avatar_hair', guestPrefsSnap.hair);
             if (guestPrefsSnap.once && (!userStats.onceInicial || Object.keys(userStats.onceInicial).length === 0)) {
                 try {
                     userStats.onceInicial = JSON.parse(guestPrefsSnap.once);
@@ -423,12 +425,18 @@ window.addEventListener('DOMContentLoaded', async () => {
         // Si había una personalización local pendiente de subir, la sincronizamos de inmediato
         const localUidInit = typeof getUserId === 'function' ? getUserId() : 'guest';
         if (localStorage.getItem('ev_prefs_dirty_ts_' + localUidInit)) {
-            guardarStats();
+            if (typeof flushPreferenciasCartaANube === 'function') flushPreferenciasCartaANube();
+            else guardarStats();
         }
     }
     
     // Refrescamos el perfil por si bajó datos nuevos de la nube
     renderizarBotonLogin();
+    const profOpen = document.getElementById('profile-modal');
+    const customOpen = document.getElementById('customization-panel-wrapper')?.classList.contains('open');
+    if (profOpen && profOpen.style.display === 'flex' && !customOpen && typeof abrirModalPerfil === 'function') {
+        abrirModalPerfil();
+    }
 
     try { await indexarCatalogoMasivo(); } catch(e) { console.warn(e); }
 
