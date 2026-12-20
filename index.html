@@ -239,7 +239,7 @@
 <link rel="stylesheet" href="css/guessr_v2.css?v=20261213_3">
 <link rel="stylesheet" href="css/perfil.css?v=20261220_1">
 <link rel="stylesheet" href="css/carrera.css?v=20261203_1">
-<link rel="stylesheet" href="css/theme_v2.css?v=20261220_4">
+<link rel="stylesheet" href="css/theme_v2.css?v=20261220_5">
 <link rel="stylesheet" href="css/sobres_v2.css?v=20261203_1">
 <link rel="stylesheet" href="css/sponsors.css">
 <link rel="stylesheet" href="css/ios_fix.css?v=20261218_2">
@@ -783,9 +783,6 @@ Aceptar y Continuar
     <div class="liga-elegida-badge" id="liga-elegida-badge" style="display:none;"><div class="badge-dot" id="liga-badge-dot"></div><span id="liga-badge-nombre"></span></div>
 </div>
 <div class="cat-header-actions">
-    <button id="btn-vista-atlas" class="btn-cat-action atlas" onclick="abrirModalAtlas()" title="Ver todos los estadios en el Atlas Mundial">
-        <i class="ph-bold ph-map-trifold"></i> <span>Atlas</span>
-    </button>
     <button id="btn-cambiar-liga-mobile" class="btn-cat-action secondary" onclick="toggleSelectorLigasMobile()" title="Elegir liga">
         <span id="txt-btn-cambiar-liga">Elegir Liga</span>
     </button>
@@ -797,6 +794,14 @@ Aceptar y Continuar
     </button>
 </div>
 </div>
+<button type="button" id="btn-vista-atlas" class="cat-atlas-banner-btn" onclick="abrirModalAtlas()" title="Ver todos los estadios en el Atlas Mundial">
+    <img src="mundo.webp" alt="Atlas" class="cat-atlas-banner-ic">
+    <div class="cat-atlas-banner-txt">
+        <strong>Atlas Mundial</strong>
+        <span>Explorá las canchas en el mapa</span>
+    </div>
+    <span class="cat-atlas-banner-cta">Ver mapa</span>
+</button>
 <div class="ligas-dropdown-panel" id="ligas-dropdown-panel">
 <div class="ligas-panel-inner">
 <div class="ligas-panel-label">Seleccioná una liga</div>
@@ -1740,7 +1745,7 @@ Aceptar y Continuar
 <script src="js/planteles_reales.js?v=20261120_3"></script>
 <script src="js/carrera.js?v=20261220_1"></script>
 <script src="juego.js?v=20261220_2"></script>
-<script src="js/orden.js?v=20261220_4"></script>
+<script src="js/orden.js?v=20261220_5"></script>
 <script src="js/atlas_copa_misiones.js?v=20261220_4"></script>
 
 

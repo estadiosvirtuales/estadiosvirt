@@ -160,13 +160,13 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
         const textoPartidas = `${cantPartidas} ${cantPartidas === 1 ? 'Jugada' : 'Jugadas'}`;
 
         const headerConfig = esDuelo ? {
-            img: 'fuego.webp',
+            img: 'duelo-capacidad.webp',
             fallback: 'capacidad.webp',
-            glowClass: 'glow-emerald',
-            badgeImg: 'fuego.webp',
+            glowClass: 'glow-gold',
+            badgeImg: 'duelo-capacidad.webp',
             badgeTitle: 'Top 50 Global',
             badgeSub: '¿Cuál es más grande?',
-            badgeColor: '#00e676',
+            badgeColor: '#fbbf24',
             pill1Label: 'MEJOR RACHA',
             pill1Val: textoRecord,
             pill1Icon: 'ph-fire',
@@ -201,7 +201,7 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                 <img src="capacidad.webp" alt="Ordenar Top 5" class="ranking-tab-img"> <span>Ordenar Top 5</span>
             </button>
             <button class="liga-tab-btn tab-btn-diario ${esDuelo ? 'active' : ''}" onclick="abrirModalRankingOrden('duelo')">
-                <img src="fuego.webp" alt="¿Cuál es más grande?" class="ranking-tab-img"> <span>¿Cuál es más grande?</span>
+                <img src="duelo-capacidad.webp" alt="¿Cuál es más grande?" class="ranking-tab-img"> <span>¿Cuál es más grande?</span>
             </button>
         </div>`;
 
@@ -292,10 +292,13 @@ async function abrirModalRankingOrden(modo = 'capacidad') {
                         </div>
                     </div>
                 </div>
+
+                <div class="ranking-sidebar-menu">
+                    ${subMenuHTML}
+                </div>
             </div>
 
             <div class="ranking-right-panel">
-                ${subMenuHTML}
                 <div class="ranking-table-top-bar">
                     <div class="ranking-active-badge" style="--badge-color:${headerConfig.badgeColor};">
                         <span class="badge-dot-live" style="background:${headerConfig.badgeColor}; box-shadow:0 0 10px ${headerConfig.badgeColor};"></span>
@@ -355,12 +358,12 @@ function abrirModalOrden() {
                 </div>
             </button>
 
-            <button onclick="iniciarDueloCapacidad()" class="guessr-option-btn btn-opt-duelo-cap" style="padding: 15px 18px;">
+            <button onclick="iniciarDueloCapacidad()" class="guessr-option-btn btn-opt-capacidad btn-opt-duelo-cap" style="padding: 15px 18px;">
                 <div class="guessr-option-icon">
-                    <img src="fuego.webp" alt="¿Cuál es más grande?" style="width: 120%; height: 120%; object-fit: contain; transform: scale(1.22);">
+                    <img src="duelo-capacidad.webp" alt="¿Cuál es más grande?" style="width: 130%; height: 130%; object-fit: contain; transform: scale(1.25);">
                 </div>
                 <div class="guessr-option-text">
-                    <strong style="font-size: 1.02rem; color: #00e676;">¿Cuál es más grande? <em class="ev-new-pill">NUEVO</em></strong>
+                    <strong style="font-size: 1.02rem; color: #fbbf24;">¿Cuál es más grande? <em class="ev-new-pill">NUEVO</em></strong>
                     <span>Elegí el de mayor aforo y sumá racha · Récord: <b>${mejorRacha}</b></span>
                 </div>
             </button>
