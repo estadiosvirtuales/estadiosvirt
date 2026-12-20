@@ -1210,7 +1210,7 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
             ? `<div class="dc-pick-cta"><i class="ph-bold ph-hand-pointing"></i> Elegir como más grande</div>`
             : `<div class="dc-cap-box">
                    <div class="dc-cap-val ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}">${st.cap.toLocaleString('es-AR')}</div>
-                   <div class="dc-cap-sub">${esGanador ? 'Mayor capacidad' : 'espectadores'}</div>
+                   <div class="dc-cap-sub">${esGanador ? 'Mayor capacidad' : 'Espectadores'}</div>
                    <div class="dc-bar"><div class="dc-bar-fill ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}" style="width:${pct}%;"></div></div>
                </div>`;
 
