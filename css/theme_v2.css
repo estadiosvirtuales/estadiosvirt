@@ -6241,6 +6241,62 @@ html[data-theme="light"] .dc1v1-priv-status {
 }
 html[data-theme="light"] .dc1v1-link-txt { color: #b45309; }
 
+/* ============================================================================
+   REPRODUCTOR DE VIDEO PURO (ATLAS MUNDIAL, CATÁLOGO, VUELO ALEATORIO) — 16:9 EXACTO
+   Evita 0x0 / esquina superior izquierda por animación transform y barras gigantes en vertical
+   ============================================================================ */
+#video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) {
+    position: relative !important;
+    width: min(92vw, 1120px, calc(82vh * 16 / 9)) !important;
+    max-width: 1120px !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    max-height: 82vh !important;
+    padding: 0 !important;
+    background: #000000 !important;
+    border-radius: 20px !important;
+    overflow: visible !important;
+    animation: none !important;
+    transform: none !important;
+}
+#video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final)::before {
+    display: none !important;
+}
+#video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) #modal-video-container {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    border-radius: inherit !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+}
+#video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) #modal-video-container iframe,
+#video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) #modal-video-container video {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: 0 !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+#video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) > .close-btn {
+    top: -46px !important;
+    right: 0 !important;
+    z-index: 30 !important;
+}
+@media (max-height: 480px) {
+    #video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) > .close-btn {
+        top: 10px !important;
+        right: 10px !important;
+    }
+}
+
 /* Responsive Móvil (<=768px) — preserva escritorio >768px al 100% */
 @media (max-width: 768px) {
     .hero-section { padding-bottom: 64px; }
@@ -6327,5 +6383,22 @@ html[data-theme="light"] .dc1v1-link-txt { color: #b45309; }
         left: 4px !important;
         top: 50% !important;
         transform: translateY(-50%) scale(1.22) !important;
+    }
+    /* Reproductor puro de video (Atlas / Catálogo / Vuelo Aleatorio) en celular vertical: 16:9 limpio */
+    #video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        height: auto !important;
+        aspect-ratio: 16 / 9 !important;
+        max-height: 80dvh !important;
+        padding: 0 !important;
+        border-radius: 16px !important;
+        overflow: visible !important;
+        animation: none !important;
+        transform: none !important;
+    }
+    #video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) > .close-btn {
+        top: -46px !important;
+        right: 0 !important;
     }
 }

@@ -1,5 +1,5 @@
 // Service Worker ultraliviano para Estadios Virtuales
-const CACHE_NAME = 'estadios-virtuales-pwa-v11';
+const CACHE_NAME = 'estadios-virtuales-pwa-v12';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting();
