@@ -407,16 +407,24 @@ window.addEventListener('DOMContentLoaded', async () => {
         setTimeout(inicializarGoogleLogin, 2000);
     }
 
-    // 🛡️ 2. Cargas de red independientes (Si una falla, las demás siguen funcionando)
+    // 🛡️ 2. Cargas de red independientes en paralelo (el progreso del usuario no espera a todos los promedios de estadios)
     bloqueasSincronizacionNube = true;
     window.bloqueasSincronizacionNube = true;
     let nubeOkInicio = false;
     try { await inicializarSupabaseSeguro(); } catch(e) { console.warn(e); }
-    try { await cargarPromediosSupabase(); } catch(e) { console.warn(e); }
-    try { nubeOkInicio = (await cargarProgresoDesdeSupabase()) !== false; } catch(e) { console.warn(e); }
+    const [resNube] = await Promise.allSettled([
+        cargarProgresoDesdeSupabase(),
+        cargarPromediosSupabase()
+    ]);
+    nubeOkInicio = (resNube.status === 'fulfilled' && resNube.value !== false);
     if (nubeOkInicio) {
         bloqueasSincronizacionNube = false;
         window.bloqueasSincronizacionNube = false;
+        // Si había una personalización local pendiente de subir, la sincronizamos de inmediato
+        const localUidInit = typeof getUserId === 'function' ? getUserId() : 'guest';
+        if (localStorage.getItem('ev_prefs_dirty_ts_' + localUidInit)) {
+            guardarStats();
+        }
     }
     
     // Refrescamos el perfil por si bajó datos nuevos de la nube

@@ -791,6 +791,11 @@ window.toggleCustomization=function(){
         const flecha = isOpen ? '▴' : '▾';
         btn.innerHTML = `<span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ${flecha}</span><span class="btn-custom-text-mobile">EDITAR ${flecha}</span>`;
     }
+    if (isOpen && window.innerWidth <= 768) {
+        setTimeout(() => {
+            try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }, 120);
+    }
 };
 const AVATARES_LISTA = [
     // 🌟 BASE INICIAL DISPONIBLE (NIVEL 0: 7 TITULARES + DT SCALONI)
@@ -1898,11 +1903,14 @@ async function guardarPersonalizacion(){
     const logoInput = document.getElementById('avatar-logo-input');
     if (logoInput) setPref('ev_avatar_logo', logoInput.value);
 
-    // 3. Refresco en vivo de la carta e interfaz (un solo upsert limpio vía guardarStats)
+    // Marcamos timestamp local de personalización para que una carga tardía desde la nube nunca pise este guardado
+    const localUidSave = getUserId();
+    localStorage.setItem('ev_prefs_dirty_ts_' + localUidSave, String(Date.now()));
+
+    // 3. Refresco en vivo de la carta e interfaz
     actualizarAvatarLive();
     renderizarBotonLogin();
     ancestralHeaderNivel();
-    guardarStats(); 
 
     const futOvr = document.querySelector('.fut-ovr');
     if (futOvr) {
@@ -1916,6 +1924,41 @@ async function guardarPersonalizacion(){
         const validThemes = obtenerTemasVisibles().map(t => t.k);
         if (!validThemes.includes(th)) th = 'arg';
         cardEl.className = 'fut-card ' + th;
+    }
+
+    // 4. Persistencia garantizada en nube (espera a que Postgres confirme el guardado antes de cerrar/notificar)
+    const saveBtnEl = document.querySelector('#customization-panel-wrapper .evc-save-btn');
+    const saveBtnPrevHtml = saveBtnEl ? saveBtnEl.innerHTML : '';
+    if (saveBtnEl) {
+        saveBtnEl.disabled = true;
+        saveBtnEl.innerHTML = '<i class="ph-bold ph-circle-notch animate-spin"></i> Guardando...';
+    }
+    try {
+        guardarStats();
+        const idSincro = typeof obtenerIdNube === 'function' ? obtenerIdNube() : localUidSave;
+        if (typeof supabaseClient !== 'undefined' && supabaseClient && idSincro) {
+            if (!window._evNubeDescargada || window._evNubeDescargadaId !== idSincro) {
+                if (typeof cargarProgresoDesdeSupabase === 'function') {
+                    await cargarProgresoDesdeSupabase();
+                }
+            }
+            if (window._evNubeDescargada && window._evNubeDescargadaId === idSincro) {
+                if (typeof bloqueasSincronizacionNube !== 'undefined') {
+                    bloqueasSincronizacionNube = false;
+                    window.bloqueasSincronizacionNube = false;
+                }
+                if (typeof sincronizarPerfilSupabase === 'function') {
+                    await sincronizarPerfilSupabase(idSincro, userStats.xpTotal, userStats);
+                }
+            }
+        }
+    } catch (errSync) {
+        console.warn('Error al confirmar guardado en nube:', errSync);
+    } finally {
+        if (saveBtnEl) {
+            saveBtnEl.disabled = false;
+            saveBtnEl.innerHTML = saveBtnPrevHtml || 'Guardar cambios';
+        }
     }
 
     if (document.getElementById('customization-panel-wrapper')?.classList.contains('open')) {
@@ -2254,7 +2297,7 @@ document.getElementById('profile-modal-body').innerHTML=`
 
 
             <div class="profile-card-actions-row">
-                <button class="btn-3d secondary" id="btn-toggle-custom" onclick="toggleCustomization()"><span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ▾</span><span class="btn-custom-text-mobile">EDITAR ▾</span></button>
+                <button type="button" class="btn-3d secondary" id="btn-toggle-custom" onclick="toggleCustomization()"><span class="btn-custom-text-desktop">PERSONALIZÁ TU CARTA ▾</span><span class="btn-custom-text-mobile">EDITAR ▾</span></button>
                 <div class="share-btn-wrapper">
                     <button class="btn-3d secondary" id="btn-share-card" onclick="abrirModalOpcionesCompartir()"><i class="ph-bold ph-share-network"></i></button>
                     <div class="share-tooltip">Compartí tu carta</div>
@@ -2463,13 +2506,22 @@ calcularEstatusComunidadReal(userStats.xpTotal, nivel.ovr);
 },50);
 }
 
-// 🌈 EFECTO HOLOGRÁFICO 3D FOIL EN CARTA FUT (GIROSCOPIO MÓVIL + MOUSE DESKTOP)
+// 🌈 EFECTO HOLOGRÁFICO 3D FOIL EN CARTA FUT (SOLO DESKTOP CON MOUSE; EN MÓVIL EVITA INVADIR BOTÓN EDITAR)
 function inicializarEfectoHolograficoCarta() {
     const card = document.getElementById('fut-card-main');
     if (!card) return;
+    // En pantallas táctiles / móviles (<=768px) desactivamos el tilt 3D para que nunca altere scale(0.55) ni bloquee el botón EDITAR
+    const esMovilOTactil = window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(hover: none)').matches);
+    if (esMovilOTactil) {
+        card.style.transform = '';
+        card.onpointermove = null;
+        card.onpointerleave = null;
+        return;
+    }
     const shine = card.querySelector('.fut-card-shine');
 
     function aplicarTilt(x, y) {
+        if (window.innerWidth <= 768) return;
         const rotX = -y * 18;
         const rotY = x * 18;
         card.style.transform = `perspective(800px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
@@ -2488,24 +2540,13 @@ function inicializarEfectoHolograficoCarta() {
     }
 
     card.onpointermove = (e) => {
+        if (e.pointerType === 'touch') return;
         const rect = card.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width * 2 - 1;
         const y = (e.clientY - rect.top) / rect.height * 2 - 1;
         aplicarTilt(x, y);
     };
     card.onpointerleave = resetTilt;
-
-    if (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission !== 'function') {
-        window.addEventListener('deviceorientation', (e) => {
-            const modal = document.getElementById('profile-modal');
-            if (!modal || modal.style.display === 'none') return;
-            if (e.gamma !== null && e.beta !== null) {
-                const x = Math.max(-1, Math.min(1, e.gamma / 30));
-                const y = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
-                aplicarTilt(x, y);
-            }
-        }, { passive: true });
-    }
 }
 window.inicializarEfectoHolograficoCarta = inicializarEfectoHolograficoCarta;
 

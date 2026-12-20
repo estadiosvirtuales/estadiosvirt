@@ -48,32 +48,42 @@ async function cargarPromediosSupabase() {
 
 // Cola serializada (single-flight) para evitar que upserts concurrentes pisen datos más nuevos en Postgres
 let _evSyncEnVuelo = false;
+window._evSyncEnVuelo = false;
 let _evSyncPendiente = null;
+let _evSyncPromesaActual = null;
 
 // Función para sincronizar la TOTALIDAD absoluta de la cuenta (Estadísticas + Identidad Visual)
 async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
     const idFinal = (idUsuario && idUsuario !== 'guest') ? idUsuario : (typeof obtenerIdNube === 'function' ? obtenerIdNube() : null);
-    if (!supabaseClient || !idFinal || !stats) return;
+    if (!supabaseClient || !idFinal || !stats) return false;
 
     const expFinal = Number(exp !== undefined ? exp : (stats.xpTotal || 0)) || 0;
     // 🛡️ Anti-wipe estricto: jamás sobrescribimos la fila remota si la descarga inicial para ESTA cuenta falló o no terminó
     const nubeVerificadaParaEstaCuenta = (window._evNubeDescargada === true && window._evNubeDescargadaId === idFinal);
     if (!nubeVerificadaParaEstaCuenta) {
         console.warn("🛡️ Sincronización omitida: nube aún no verificada para esta cuenta (protección anti-wipe).");
-        return;
+        return false;
     }
 
     if (_evSyncEnVuelo) {
         _evSyncPendiente = { idUsuario: idFinal, exp: expFinal, stats: { ...stats } };
-        return;
+        if (_evSyncPromesaActual) {
+            try { await _evSyncPromesaActual; } catch (_) {}
+        }
+        return true;
     }
     _evSyncEnVuelo = true;
+    window._evSyncEnVuelo = true;
+    let syncExitoso = false;
 
+    const ejecutarSync = (async () => {
     try {
         const customNick = getPref('ev_custom_nick', '') || (typeof obtenerNombreDisplay === 'function' ? obtenerNombreDisplay() : '') || 'Jugador';
 
         // Armamos el paquete masivo con estadísticas y toda la personalización de la carta
         const localId = typeof getUserId === 'function' ? getUserId() : idFinal;
+        const dirtyTsLocal = Number(localStorage.getItem('ev_prefs_dirty_ts_' + localId) || 0);
+        const prefsTsSync = dirtyTsLocal || Number(localStorage.getItem('ev_prefs_updated_at_' + localId) || 0) || Date.now();
         let vistasLocalSync = [];
         try { vistasLocalSync = JSON.parse(localStorage.getItem('ev_recompensas_vistas_' + localId) || '[]'); } catch (e) {}
         const vistasUnificadas = Array.from(new Set([
@@ -128,7 +138,8 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
                 avatar_color2: getPref('ev_avatar_color2', '#ffffff'),
                 avatar_num: getPref('ev_avatar_num', '10'),
                 avatar_logo: getPref('ev_avatar_logo', 'ev'),
-                liga_privada: localStorage.getItem('ev_codigo_liga_amigos') || ''
+                liga_privada: localStorage.getItem('ev_codigo_liga_amigos') || '',
+                prefs_updated_at: prefsTsSync
             }
         };
 
@@ -144,18 +155,31 @@ async function sincronizarPerfilSupabase(idUsuario, exp, stats) {
         if (error) {
             console.error("No se pudo sincronizar el perfil en la nube:", error);
         } else {
+            syncExitoso = true;
+            localStorage.setItem('ev_prefs_updated_at_' + localId, String(prefsTsSync));
+            // Solo limpiamos la marca pendiente si no hubo otro cambio más nuevo mientras viajaba el request
+            const dirtyAhora = Number(localStorage.getItem('ev_prefs_dirty_ts_' + localId) || 0);
+            if (!dirtyAhora || dirtyAhora <= prefsTsSync) {
+                localStorage.removeItem('ev_prefs_dirty_ts_' + localId);
+            }
             console.log("¡Cuenta unificada (Progreso + Avatar + Apodo) guardada con éxito en la nube!");
         }
     } catch (e) {
         console.error("Error aislado al sincronizar perfil:", e);
     } finally {
         _evSyncEnVuelo = false;
+        window._evSyncEnVuelo = false;
+        _evSyncPromesaActual = null;
         if (_evSyncPendiente) {
             const sig = _evSyncPendiente;
             _evSyncPendiente = null;
-            sincronizarPerfilSupabase(sig.idUsuario, sig.exp, sig.stats);
+            await sincronizarPerfilSupabase(sig.idUsuario, sig.exp, sig.stats);
         }
     }
+    return syncExitoso;
+    })();
+    _evSyncPromesaActual = ejecutarSync;
+    return ejecutarSync;
 }
 
 // Función para descargar la TOTALIDAD de la cuenta desde la nube
@@ -331,18 +355,30 @@ async function cargarProgresoDesdeSupabase() {
                 procesarRachaDiaria();
 
                 // 2. Restauramos toda tu personalización visual en el dispositivo
+                // 🛡️ Si el usuario guardó un cambio local que aún no había llegado a la nube, NO lo pisamos con datos viejos
                 if (dj.preferencias) {
                     const p = dj.preferencias;
-                    const hairLimpio = (!p.avatar_hair || p.avatar_hair === 'short') ? '1.webp' : p.avatar_hair;
-                    setPref('ev_user_pos', p.user_pos || 'DT');
-                    setPref('ev_card_theme', p.card_theme || 'arg');
-                    if (p.custom_nick) setPref('ev_custom_nick', p.custom_nick);
-                    setPref('ev_avatar_hair', hairLimpio);
-                    setPref('ev_avatar_shirt', p.with_shirt || p.avatar_shirt || 'solid');
-                    setPref('ev_avatar_color', p.avatar_color || '#00e676');
-                    setPref('ev_avatar_color2', p.avatar_color2 || '#ffffff');
-                    setPref('ev_avatar_num', p.avatar_num || '10');
-                    setPref('ev_avatar_logo', p.avatar_logo || 'ev');
+                    const dirtyTsLocal = Number(localStorage.getItem('ev_prefs_dirty_ts_' + localKeyId) || 0);
+                    const cloudPrefsTs = Number(p.prefs_updated_at || 0);
+                    const mantenerLocalMasNuevo = (dirtyTsLocal > 0 && dirtyTsLocal >= cloudPrefsTs);
+
+                    if (!mantenerLocalMasNuevo) {
+                        const hairLimpio = (!p.avatar_hair || p.avatar_hair === 'short') ? '1.webp' : p.avatar_hair;
+                        setPref('ev_user_pos', p.user_pos || 'DT');
+                        setPref('ev_card_theme', p.card_theme || 'arg');
+                        if (p.custom_nick) setPref('ev_custom_nick', p.custom_nick);
+                        setPref('ev_avatar_hair', hairLimpio);
+                        setPref('ev_avatar_shirt', p.with_shirt || p.avatar_shirt || 'solid');
+                        setPref('ev_avatar_color', p.avatar_color || '#00e676');
+                        setPref('ev_avatar_color2', p.avatar_color2 || '#ffffff');
+                        setPref('ev_avatar_num', p.avatar_num || '10');
+                        setPref('ev_avatar_logo', p.avatar_logo || 'ev');
+                        if (cloudPrefsTs > 0) {
+                            localStorage.setItem('ev_prefs_updated_at_' + localKeyId, String(cloudPrefsTs));
+                        }
+                    } else {
+                        console.log("🛡️ Se conservaron las preferencias locales más recientes pendientes de sincronización.");
+                    }
                     
                     // 🛡️ Restauramos la memoria de la liga al volver a entrar
                     if (p.liga_privada) {
