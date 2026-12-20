@@ -5090,7 +5090,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Carlos Bianchi.webp': 'ARG',         // El Virrey (Carlos Bianchi / Argentina)
         'Carlos Bilardo.webp': 'ARG',         // El Doctor (Carlos Bilardo / Argentina)
         'Cesar Luis Menotti.webp': 'ARG',     // El Flaco (César Luis Menotti / Argentina)
-        'Guido Carrillo.webp': 'ARG'          // Guido (Argentina)
+        'Guido Carrillo.webp': 'ARG',         // Guido (Argentina)
+
+        // ⚡ TANDA 6 — CRACKS E ÍDOLOS
+        'Rodrygo.webp': 'BRA',                // O Raio (Rodrygo / Brasil)
+        'Casemiro.webp': 'BRA',               // El Tanque (Casemiro / Brasil)
+        'NGolo Kante.webp': 'FRA',            // El Pulmón (N'Golo Kanté / Francia)
+        'Pablo Aimar.webp': 'ARG',            // El Payasito (Pablo Aimar / Argentina)
+        'Frank Lampard.webp': 'ENG',          // El Cañón Azul (Frank Lampard / Inglaterra)
+        'Ricardo Bochini.webp': 'ARG'         // El Bocha (Ricardo Bochini / Argentina)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5248,7 +5256,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Carlos Bianchi.webp': ['boca', 'velez', 'roma', 'atletico'],
         'Carlos Bilardo.webp': ['estudiantes', 'boca', 'sevillafc', 'sanlorenzo'],
         'Cesar Luis Menotti.webp': ['huracan', 'barca', 'river', 'boca', 'rosariocentral', 'independiente'],
-        'Guido Carrillo.webp': ['estudiantes', 'monaco', 'elche', 'southampton', 'leganes']
+        'Guido Carrillo.webp': ['estudiantes', 'monaco', 'elche', 'southampton', 'leganes'],
+
+        // ⚡ TANDA 6 — CRACKS E ÍDOLOS
+        'Rodrygo.webp': ['realmadrid', 'santos'],
+        'Casemiro.webp': ['realmadrid', 'mufc', 'porto', 'saopaulo'],
+        'NGolo Kante.webp': ['chelsea', 'leicester'],
+        'Pablo Aimar.webp': ['river', 'valencia', 'benfica', 'zaragoza'],
+        'Frank Lampard.webp': ['chelsea', 'mancity', 'westham'],
+        'Ricardo Bochini.webp': ['independiente']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)

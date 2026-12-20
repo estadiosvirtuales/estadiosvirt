@@ -924,6 +924,7 @@ const AVATARES_LISTA = [
     { id: '37.webp', label: 'El Gladiador', nivel: 24 },     // Sergio Ramos
     { id: 'Antoine Griezmann.webp', label: 'El Principito', nivel: 24 },
     { id: '35.webp', label: 'El Pistolero', nivel: 25 },     // Luis Suárez
+    { id: 'Rodrygo.webp', label: 'O Raio', nivel: 25 },      // Rodrygo
     { id: '60.webp', label: 'Capitán América', nivel: 26 },  // Claudio Bravo
     { id: '54.webp', label: 'El Candado', nivel: 27 },       // David Ospina
     { id: 'Marco Reus.webp', label: 'Woodyinho', nivel: 27 },
@@ -938,6 +939,7 @@ const AVATARES_LISTA = [
     { id: 'Diego Simeone.webp', label: 'El Cholo', nivel: 33 },
     { id: '42.webp', label: 'Mago Balcánico', nivel: 33 },   // Luka Modrić
     { id: '58.webp', label: 'El Rey Arturo', nivel: 34 },    // Arturo Vidal
+    { id: 'Casemiro.webp', label: 'El Tanque', nivel: 34 },  // Casemiro
     { id: '27.webp', label: 'El Apache', nivel: 35 },        // Carlos Tevez
     { id: 'Jurgen Klopp.webp', label: 'Jürgen', nivel: 35 },
     { id: '49.webp', label: 'Special One', nivel: 36 },      // José Mourinho (DT)
@@ -959,6 +961,7 @@ const AVATARES_LISTA = [
     { id: '44.webp', label: 'El Maestro', nivel: 43 },       // Andrea Pirlo
     { id: 'Robert Lewandoski.webp', label: 'La Máquina', nivel: 43 },
     { id: '29.webp', label: 'La Brujita', nivel: 44 },       // Juan Sebastián Verón
+    { id: 'NGolo Kante.webp', label: 'El Pulmón', nivel: 44 }, // N'Golo Kanté
     { id: '28.webp', label: 'El Torero', nivel: 45 },        // Juan Román Riquelme
     { id: 'Manuel Neuer.webp', label: 'El Muro Bávaro', nivel: 46 },
     { id: '34.webp', label: 'Il Pendolino', nivel: 46 },     // Cafú
@@ -977,6 +980,7 @@ const AVATARES_LISTA = [
     { id: 'Rafa Marquez.webp', label: 'Káiser de Michoacán', nivel: 55 },
     { id: 'Martin Palermo.webp', label: 'El Optimista del Gol', nivel: 55 }, // Martín Palermo
     { id: '63.webp', label: 'Gran Matador', nivel: 56 },     // Marcelo Salas
+    { id: 'Pablo Aimar.webp', label: 'El Payasito', nivel: 56 }, // Pablo Aimar
     { id: 'Javier Zanetti.webp', label: 'El Pupi', nivel: 57 },
     { id: '32.webp', label: 'El Fenómeno', nivel: 58 },      // Ronaldo Nazário
     { id: '30.webp', label: 'O Rei', nivel: 59 },            // Pelé
@@ -995,6 +999,7 @@ const AVATARES_LISTA = [
     { id: 'Enzo Francescoli.webp', label: 'El Príncipe Celeste', nivel: 66 }, // Enzo Francescoli
     { id: 'Steven Gerard.webp', label: 'Stevie G', nivel: 67 },
     { id: 'Edwin van der Sar.webp', label: 'El Gigante Naranja', nivel: 67 }, // Edwin van der Sar
+    { id: 'Frank Lampard.webp', label: 'El Cañón Azul', nivel: 67 }, // Frank Lampard
     { id: '68.webp', label: 'Superman', nivel: 68 },         // Gianluigi Buffon
     { id: 'Oliver Kahn.webp', label: 'El Volcán', nivel: 68 }, // Oliver Kahn
     { id: 'Didier Drogba.webp', label: 'El Elefante', nivel: 69 },
@@ -1024,6 +1029,7 @@ const AVATARES_LISTA = [
     { id: 'Marco van Basten.webp', label: 'El Cisne de Utrecht', nivel: 90 }, // Marco van Basten
     { id: 'Cesar Luis Menotti.webp', label: 'El Flaco', nivel: 91 }, // César Luis Menotti (DT)
     { id: 'Eusebio.webp', label: 'La Pantera Negra', nivel: 92 }, // Eusébio
+    { id: 'Ricardo Bochini.webp', label: 'El Bocha', nivel: 93 }, // Ricardo Bochini
     { id: 'Alfredo Di Stefano.webp', label: 'La Saeta Rubia', nivel: 95 } // Alfredo Di Stéfano
 ];
 

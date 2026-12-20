@@ -1142,3 +1142,15 @@
     background: linear-gradient(135deg, #060a14 0%, #38bdf8 52%, #10b981 100%);
     color: #f8fafc;
 }
+
+/* ==========================================================================
+   🖼️ ENCUADRE UNIFORME DE AVATARES EN SELECTOR (16:9 Y 1:1 AL MISMO TAMAÑO)
+   ========================================================================== */
+.avatar-grid-img-wrap {
+    align-items: flex-end;
+}
+.avatar-grid-img-wrap img {
+    object-fit: contain;
+    object-position: center bottom;
+}
+
