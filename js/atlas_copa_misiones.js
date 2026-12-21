@@ -445,7 +445,7 @@
         return `
         <div class="geoguessr-dash-box ev-profile-extra-box">
             <div class="dash-header-inline">
-                <div class="dash-title-premium"><img src="explorador.webp" alt="" class="ev-icon-3d-xs"> Pasaporte Real</div>
+                <div class="dash-title-premium"><img src="explorador.webp" alt="" class="ev-icon-3d-xs"> Pasaporte</div>
                 <span class="ev-pass-counter">${visitados.length} ${visitados.length === 1 ? 'cancha' : 'canchas'}${totalCat ? ` · ${pctCat}%` : ''}</span>
             </div>
             <div class="ev-pass-summary">

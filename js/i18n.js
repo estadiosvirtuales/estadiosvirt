@@ -1497,7 +1497,7 @@
         'Por explorar': 'To explore',
         'Visitados:': 'Visited:',
         'Quiero ir:': 'Wishlist:',
-        'Pasaporte Real': 'Stadium Passport',
+        'Pasaporte': 'Passport',
         'Estadios que pisaste en persona:': 'Stadiums you\'ve visited in person:',
         '· En tu lista de deseos:': '· On your wishlist:',
         'Abrir Atlas Mundial': 'Open World Atlas',

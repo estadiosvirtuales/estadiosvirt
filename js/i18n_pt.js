@@ -1533,7 +1533,7 @@
         'Por explorar': 'A explorar',
         'Visitados:': 'Visitados:',
         'Quiero ir:': 'Quero ir:',
-        'Pasaporte Real': 'Passaporte Real',
+        'Pasaporte': 'Passaporte',
         'Estadios que pisaste en persona:': 'Estádios que você visitou pessoalmente:',
         '· En tu lista de deseos:': '· Na sua lista de desejos:',
         'Abrir Atlas Mundial': 'Abrir Atlas Mundial',
