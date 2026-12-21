@@ -1388,7 +1388,7 @@
             el.innerHTML = `<i class="ph-bold ph-check"></i> Respondió`;
         } else {
             el.className = 'dc1v1-p-status thinking';
-            el.innerHTML = `<i class="ph-bold ph-dots-three"></i> Pensando...`;
+            el.innerHTML = `Pensando...`;
         }
     }
 
@@ -1464,8 +1464,8 @@
                 ? `<span class="dc1v1-p-status ok"><i class="ph-bold ph-check"></i> +1 pto</span>`
                 : `<span class="dc1v1-p-status fail"><i class="ph-bold ph-x"></i> Falló</span>`)
             : (_estado.miRespuesta
-                ? `<span class="dc1v1-p-status ready"><i class="ph-bold ph-lock-simple"></i> Elegido</span>`
-                : `<span class="dc1v1-p-status thinking"><i class="ph-bold ph-hand-pointing"></i> Tu turno</span>`);
+                ? `<span class="dc1v1-p-status ready"><i class="ph-bold ph-check"></i> Elegido</span>`
+                : `<span class="dc1v1-p-status thinking">Tu turno</span>`);
 
         const rivalStatusHtml = enReveal
             ? (_estado.rivalRespuesta && _estado.rivalRespuesta.acierto
@@ -1473,7 +1473,7 @@
                 : `<span class="dc1v1-p-status fail"><i class="ph-bold ph-x"></i> Falló</span>`)
             : (_estado.rivalRespuesta
                 ? `<span id="dc1v1-rival-status" class="dc1v1-p-status ready"><i class="ph-bold ph-check"></i> Respondió</span>`
-                : `<span id="dc1v1-rival-status" class="dc1v1-p-status thinking"><i class="ph-bold ph-dots-three"></i> Pensando...</span>`);
+                : `<span id="dc1v1-rival-status" class="dc1v1-p-status thinking">Pensando...</span>`);
 
         const rondaTexto = _estado.esMuerteSubita
             ? `MUERTE SÚBITA · R${_estado.ronda}`
@@ -1506,9 +1506,9 @@
                     <div class="dc-bar"><div class="dc-bar-fill ${esGanador ? 'ok' : (esMiPick ? 'fail' : '')}" style="width:${pct}%;"></div></div>
                 </div>`;
             } else if (esMiPick) {
-                capArea = `<div class="dc-pick-cta dc1v1-cta-locked"><i class="ph-bold ph-check-circle"></i> Tu elección · Esperando rival...</div>`;
+                capArea = `<div class="dc-pick-cta dc1v1-cta-locked">Tu elección · Esperando rival...</div>`;
             } else {
-                capArea = `<div class="dc-pick-cta"><i class="ph-bold ph-hand-pointing"></i> Elegir como más grande</div>`;
+                capArea = `<div class="dc-pick-cta">Elegir como más grande</div>`;
             }
 
             return `
@@ -1537,9 +1537,9 @@
                 <span><i class="ph-bold ${rivOk ? 'ph-check-circle' : 'ph-x-circle'}"></i> ${_esc(_estado.rivalNombre)}: <b>${rivOk ? 'Acertó' : (_estado.rivalRespuesta.lado ? 'Falló' : 'Sin tiempo')}</b></span>
             </div>`;
         } else if (_estado.miRespuesta) {
-            footerHtml = `<div class="dc-prompt-bar"><i class="ph-bold ph-hourglass-medium"></i> Elección bloqueada · Esperando a <b>${_esc(_estado.rivalNombre)}</b></div>`;
+            footerHtml = `<div class="dc-prompt-bar">Elección bloqueada · Esperando a <b>${_esc(_estado.rivalNombre)}</b></div>`;
         } else {
-            footerHtml = `<div class="dc-prompt-bar dc1v1-prompt-bar"><i class="ph-duotone ph-scales"></i> <span>Tocá el estadio con <b>Mayor Capacidad</b> antes que termine el reloj</span></div>`;
+            footerHtml = `<div class="dc-prompt-bar dc1v1-prompt-bar"><img src="duelo-capacidad.webp" alt="" class="ev-icon-3d-xs"> <span>Tocá el estadio con <b>Mayor Capacidad</b> antes que termine el reloj</span></div>`;
         }
 
         const vsContent = enReveal
@@ -1571,7 +1571,6 @@
                 <div class="dc1v1-center-col">
                     <span class="dc1v1-round-pill ${_estado.esMuerteSubita ? 'sd' : ''}">${rondaTexto}</span>
                     <span id="dc1v1-timer-pill" class="dc1v1-timer-pill ${(!enReveal && _estado.tiempoRestante <= 3) ? 'urgent' : ''}">
-                        <i class="ph-bold ph-timer"></i>
                         <strong id="dc1v1-round-timer">${enReveal ? '0s' : `${_estado.tiempoRestante}s`}</strong>
                     </span>
                 </div>
@@ -1682,8 +1681,8 @@
         });
 
         const btnPrincipal = _estado.modo === 'privada'
-            ? `<button type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); crearSalaPrivadaDueloCapacidad1v1()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Nueva Sala</button>`
-            : `<button type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); iniciarMatchmakingDueloCapacidad1v1()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Nuevo 1 vs 1</button>`;
+            ? `<button type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); crearSalaPrivadaDueloCapacidad1v1()" style="flex:1;">Nueva Sala</button>`
+            : `<button type="button" class="btn-3d dc1v1-btn-gold-cta" onclick="if(typeof detenerConfetti==='function')detenerConfetti(); iniciarMatchmakingDueloCapacidad1v1()" style="flex:1;">Nuevo 1 vs 1</button>`;
 
         const tieneResumen = Boolean(filasHtml);
 
@@ -1718,11 +1717,11 @@
                     ${totalJugadas > 0 ? `
                     <div class="dc1v1-end-stats-row">
                         <div class="dc1v1-end-stat-chip">
-                            <i class="ph-bold ph-target"></i>
+                            <img src="precision.webp" alt="" class="dc1v1-stat-ic3d">
                             <span>Aciertos: <b>${_estado.miScore}/${totalJugadas}</b> (${pctPrecision}%)</span>
                         </div>
                         <div class="dc1v1-end-stat-chip">
-                            <i class="ph-bold ph-trophy"></i>
+                            <img src="trofeo.webp" alt="" class="dc1v1-stat-ic3d">
                             <span>Victorias 1v1: <b>${(typeof userStats !== 'undefined' && userStats.dueloCap1v1Ganadas) ? Number(userStats.dueloCap1v1Ganadas) : 0}</b></span>
                         </div>
                     </div>` : ''}

@@ -1267,7 +1267,7 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
             : '';
         const logo = st.escudo ? `<img src="${st.escudo}" class="dc-club-logo" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
         const capArea = estado === 'play'
-            ? `<div class="dc-pick-cta"><i class="ph-bold ph-hand-pointing"></i> Elegir como más grande</div>`
+            ? `<div class="dc-pick-cta">Elegir como más grande</div>`
             : `<div class="dc-cap-box">
                    <div class="dc-cap-val ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}">${st.cap.toLocaleString('es-AR')}</div>
                    <div class="dc-cap-sub">${esGanador ? 'Mayor Capacidad' : 'Espectadores'}</div>
@@ -1290,7 +1290,7 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
 
     let footerEstado = '';
     if (estado === 'play') {
-        footerEstado = `<div class="dc-prompt-bar"><i class="ph-duotone ph-scales"></i> <span>Tocá el estadio que creés que tiene <b>Mayor Capacidad</b></span></div>`;
+        footerEstado = `<div class="dc-prompt-bar"><img src="duelo-capacidad.webp" alt="" class="ev-icon-3d-xs"> <span>Tocá el estadio que creés que tiene <b>Mayor Capacidad</b></span></div>`;
     } else if (acierto) {
         footerEstado = `<div class="dc-res-pill ok"><i class="ph-bold ph-check-circle"></i> ¡Correcto! Racha en curso: <b>${_dcRacha}</b> · Cargando próximo duelo...</div>`;
     } else {
@@ -1299,8 +1299,8 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
         <div class="dc-gameover-wrap">
             <div class="dc-res-pill fail"><i class="ph-bold ph-x-circle"></i> Diferencia de ${diff} espectadores · Racha final: <b>${_dcRacha}</b></div>
             <div class="dc-gameover-row">
-                <button type="button" class="btn-3d btn-order-ranking-gold" onclick="iniciarDueloCapacidad()" style="flex:1;"><i class="ph-bold ph-arrows-clockwise"></i> Jugar de nuevo</button>
-                <button type="button" class="btn-3d secondary" onclick="abrirModalRankingOrden('duelo')"><i class="ph-bold ph-trophy"></i> Ver Ranking</button>
+                <button type="button" class="btn-3d btn-order-ranking-gold" onclick="iniciarDueloCapacidad()" style="flex:1;">Jugar de nuevo</button>
+                <button type="button" class="btn-3d secondary" onclick="abrirModalRankingOrden('duelo')"><img src="duelo-capacidad.webp" alt="" class="ev-icon-3d-xs"> Ver Ranking</button>
             </div>
         </div>`;
     }

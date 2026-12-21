@@ -6101,6 +6101,7 @@ html[data-theme="light"] .ev-mini-action-btn.secondary { background: #e2e8f0; co
     font-weight: 700;
 }
 .dc1v1-end-stat-chip i { color: #fbbf24; font-size: 0.95rem; }
+.dc1v1-stat-ic3d { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
 .dc1v1-end-stat-chip b { color: #fef3c7; }
 .dc1v1-end-list-head {
     width: 100%;
