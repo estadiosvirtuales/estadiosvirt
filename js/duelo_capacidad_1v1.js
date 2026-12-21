@@ -8,8 +8,8 @@
     const TOTAL_RONDAS = 7;
     const TIEMPO_RONDA_SEG = 10;
     const REVEAL_PAUSA_MS = 2200;
-    const MATCHMAKING_BOT_MIN_MS = 10000;
-    const MATCHMAKING_BOT_MAX_MS = 12000;
+    const MATCHMAKING_BOT_MIN_MS = 15000;
+    const MATCHMAKING_BOT_MAX_MS = 20000;
     const GRACIA_ABANDONO_MS = 4000;
 
     const BOT_APODOS = [
