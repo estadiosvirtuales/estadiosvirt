@@ -4851,6 +4851,11 @@ html[data-theme="light"] .welcome-heading-img {
 
 /* Badge NUEVO en Hub de Desafíos de Capacidad (misma paleta dorada/bronce del bloque) */
 .ev-new-pill {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.15;
     font-style: normal;
     font-size: 0.6rem;
     font-weight: 900;
@@ -6400,5 +6405,35 @@ html[data-theme="light"] .dc1v1-link-txt { color: #b45309; }
     #video-modal #modal-card:not(.stadium-guessr-layout):not(.resultado-final-layout):not(.resultado-final) > .close-btn {
         top: -46px !important;
         right: 0 !important;
+    }
+    /* Botones Hub / Sub-Hub Capacidad en celular: título + pastilla 1 VS 1 sin cortes */
+    #order-modal .dc-hub-opt-btn {
+        padding: 11px 12px !important;
+        gap: 11px !important;
+    }
+    #order-modal .dc-hub-opt-icon {
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 48px !important;
+        max-width: 48px !important;
+    }
+    #order-modal .dc-hub-opt-img {
+        width: 44px !important;
+        height: 44px !important;
+    }
+    #order-modal .dc-hub-opt-img.is-wide {
+        width: 46px !important;
+        height: 46px !important;
+    }
+    #order-modal .dc-hub-opt-btn .guessr-option-text strong {
+        display: flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 6px;
+        font-size: 0.92rem !important;
+        line-height: 1.22;
+    }
+    #order-modal .dc-hub-opt-btn .ev-new-pill {
+        margin-left: 0;
     }
 }
