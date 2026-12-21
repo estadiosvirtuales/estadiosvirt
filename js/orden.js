@@ -1270,7 +1270,7 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
             ? `<div class="dc-pick-cta"><i class="ph-bold ph-hand-pointing"></i> Elegir como más grande</div>`
             : `<div class="dc-cap-box">
                    <div class="dc-cap-val ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}">${st.cap.toLocaleString('es-AR')}</div>
-                   <div class="dc-cap-sub">${esGanador ? 'Mayor capacidad' : 'Espectadores'}</div>
+                   <div class="dc-cap-sub">${esGanador ? 'Mayor Capacidad' : 'Espectadores'}</div>
                    <div class="dc-bar"><div class="dc-bar-fill ${esGanador ? 'ok' : (esElegido ? 'fail' : '')}" style="width:${pct}%;"></div></div>
                </div>`;
 
@@ -1290,7 +1290,7 @@ function _renderDueloCapacidad(estado = 'play', elegido = null, acierto = null) 
 
     let footerEstado = '';
     if (estado === 'play') {
-        footerEstado = `<div class="dc-prompt-bar"><i class="ph-duotone ph-scales"></i> Tocá el estadio que creés que tiene <b>mayor capacidad</b></div>`;
+        footerEstado = `<div class="dc-prompt-bar"><i class="ph-duotone ph-scales"></i> <span>Tocá el estadio que creés que tiene <b>Mayor Capacidad</b></span></div>`;
     } else if (acierto) {
         footerEstado = `<div class="dc-res-pill ok"><i class="ph-bold ph-check-circle"></i> ¡Correcto! Racha en curso: <b>${_dcRacha}</b> · Cargando próximo duelo...</div>`;
     } else {

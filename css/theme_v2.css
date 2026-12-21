@@ -4948,6 +4948,13 @@ html[data-theme="light"] #ranking-modal .ranking-left-panel .ranking-tabs-row .t
     color: #ffffff !important;
 }
 
+#order-modal #order-modal-body {
+    max-height: calc(92vh - 36px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
 /* Duelo de Capacidad (Higher or Lower) */
 .dc-shell {
     display: flex;
@@ -6325,10 +6332,34 @@ html[data-theme="light"] .dc1v1-link-txt { color: #b45309; }
     }
     .ev-mfab-icon-wrap, .ev-mfab-3d { width: 26px; height: 26px; }
     .ev-mfab-label strong { font-size: 0.68rem; }
-    .dc-arena { grid-template-columns: 1fr; gap: 8px; }
-    .dc-card { min-height: 215px; }
-    .dc-vs-badge { width: 34px; height: 34px; font-size: 0.76rem; margin: -6px auto; z-index: 4; }
-    .dc-cap-val { font-size: 1.55rem; }
+    .dc-arena { grid-template-columns: 1fr; gap: 6px; }
+    .dc-card { min-height: 162px; }
+    .dc-card-inner { padding: 10px 12px; gap: 8px; }
+    .dc-club-logo { width: 34px; height: 34px; }
+    .dc-meta h3 { font-size: 0.96rem; }
+    .dc-cap-box { padding: 8px 10px; border-radius: 12px; }
+    .dc-bar { margin-top: 6px; }
+    .dc-pick-cta { padding: 8px 10px; font-size: 0.76rem; }
+    .dc-vs-badge { width: 32px; height: 32px; font-size: 0.74rem; margin: -6px auto; z-index: 4; }
+    .dc-cap-val { font-size: 1.42rem; }
+    .dc-shell { gap: 8px; padding: 2px 0 4px; }
+    .dc-topbar { flex-wrap: nowrap; gap: 6px; padding-right: 46px; }
+    .dc-back-btn { padding: 5px 8px; font-size: 0.72rem; white-space: nowrap; }
+    .dc-hud-pills { gap: 4px; }
+    .dc-hud-pill { padding: 4px 7px; font-size: 0.69rem; gap: 4px; white-space: nowrap; }
+    .dc-prompt-bar { padding: 6px 10px; font-size: 0.75rem; }
+    .dc-gameover-wrap { gap: 6px; }
+    .dc-res-pill { padding: 7px 9px; font-size: 0.74rem; }
+    .dc-gameover-row { margin-top: 2px; gap: 7px; }
+    .dc-gameover-row .btn-3d { padding: 10px 10px !important; font-size: 0.79rem !important; white-space: nowrap; }
+    #order-modal .modal-content.order-modal-content {
+        max-height: 92dvh !important;
+        padding: 12px 12px !important;
+    }
+    #order-modal #order-modal-body {
+        max-height: calc(92dvh - 28px) !important;
+        padding-bottom: 4px;
+    }
     .ev-radar-grid { grid-template-columns: 1fr; }
     .ev-feat-box { padding: 14px !important; }
     #atlas-leaflet-map { height: 52vh; }
@@ -6436,4 +6467,10 @@ html[data-theme="light"] .dc1v1-link-txt { color: #b45309; }
     #order-modal .dc-hub-opt-btn .ev-new-pill {
         margin-left: 0;
     }
+}
+@media (max-width: 768px) and (max-height: 700px) {
+    .dc-card { min-height: 142px; }
+    .dc-card-inner { padding: 8px 10px; gap: 6px; }
+    .dc-cap-val { font-size: 1.28rem; }
+    .dc-cap-box { padding: 6px 8px; }
 }

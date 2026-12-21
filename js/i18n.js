@@ -1365,6 +1365,7 @@
         'Desafíos': 'Challenges',
         'Racha:': 'Streak:',
         'Elegir como más grande': 'Pick as bigger',
+        'Mayor Capacidad': 'Higher Capacity',
         'Mayor capacidad': 'Larger capacity',
         'espectadores': 'seats',
         'Espectadores': 'Seats',

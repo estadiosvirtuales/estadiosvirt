@@ -1502,7 +1502,7 @@
                 capArea = `
                 <div class="dc-cap-box">
                     <div class="dc-cap-val ${esGanador ? 'ok' : (esMiPick ? 'fail' : '')}">${st.cap.toLocaleString('es-AR')}</div>
-                    <div class="dc-cap-sub">${esGanador ? 'Mayor capacidad' : 'Espectadores'}</div>
+                    <div class="dc-cap-sub">${esGanador ? 'Mayor Capacidad' : 'Espectadores'}</div>
                     <div class="dc-bar"><div class="dc-bar-fill ${esGanador ? 'ok' : (esMiPick ? 'fail' : '')}" style="width:${pct}%;"></div></div>
                 </div>`;
             } else if (esMiPick) {
@@ -1539,7 +1539,7 @@
         } else if (_estado.miRespuesta) {
             footerHtml = `<div class="dc-prompt-bar"><i class="ph-bold ph-hourglass-medium"></i> Elección bloqueada · Esperando a <b>${_esc(_estado.rivalNombre)}</b></div>`;
         } else {
-            footerHtml = `<div class="dc-prompt-bar dc1v1-prompt-bar"><i class="ph-duotone ph-scales"></i> <span>Tocá el estadio con <b>mayor capacidad</b> antes que termine el reloj</span></div>`;
+            footerHtml = `<div class="dc-prompt-bar dc1v1-prompt-bar"><i class="ph-duotone ph-scales"></i> <span>Tocá el estadio con <b>Mayor Capacidad</b> antes que termine el reloj</span></div>`;
         }
 
         const vsContent = enReveal

@@ -1401,6 +1401,7 @@
         'Desafíos': 'Desafios',
         'Racha:': 'Sequência:',
         'Elegir como más grande': 'Escolher como maior',
+        'Mayor Capacidad': 'Maior Capacidade',
         'Mayor capacidad': 'Maior capacidade',
         'espectadores': 'lugares',
         'Espectadores': 'Lugares',
