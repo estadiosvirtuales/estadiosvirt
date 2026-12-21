@@ -184,7 +184,7 @@
         st.progreso[id] = Math.min(def.meta, prev + incremento);
         if (st.progreso[id] >= def.meta && !st.reclamadas.includes(id)) {
             if (typeof showToast === 'function') {
-                showToast(`¡Misión completada! Entrá a Misiones de Hoy para cobrar +${def.xp} XP`, 'ph-target', 'success');
+                showToast(`¡Misión completada! Entrá a Misiones de Hoy para reclamar +${def.xp} XP`, 'ph-target', 'success');
             }
         }
         actualizarBadgeMisionesHome();
@@ -203,7 +203,7 @@
         if (typeof agregarXP === 'function') agregarXP(def.xp);
         else if (typeof guardarStats === 'function') guardarStats();
         if (typeof showToast === 'function') {
-            showToast(`¡Recompensa cobrada! +${def.xp} XP${def.ph ? ` y +${def.ph} PH` : ''}`, 'ph-gift', 'success');
+            showToast(`¡Recompensa reclamada! +${def.xp} XP${def.ph ? ` y +${def.ph} PH` : ''}`, 'ph-gift', 'success');
         }
         actualizarBadgeMisionesHome();
         renderizarModalMisiones();
@@ -243,7 +243,7 @@
             const cobrada = st.reclamadas.includes(def.id);
             let accionHtml = '';
             if (cobrada) {
-                accionHtml = `<span class="ev-mis-pill done"><i class="ph-bold ph-check"></i> Cobrada</span>`;
+                accionHtml = `<span class="ev-mis-pill done" title="Completada" aria-label="Completada" style="width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:0.95rem;"><i class="ph-bold ph-check"></i></span>`;
             } else if (hecha) {
                 accionHtml = `<button type="button" class="ev-mis-btn claim" onclick="reclamarMisionDiaria('${def.id}')">Reclamar</button>`;
             } else {
