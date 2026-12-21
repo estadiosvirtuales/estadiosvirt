@@ -95,8 +95,7 @@
             meta: 1,
             xp: 150,
             ph: 0,
-            ctaTxt: 'Ir a Guessr',
-            ctaFn: 'cerrarModalMisiones(); if(typeof abrirModalGuessr==="function") abrirModalGuessr();'
+            ctaTxt: 'Ir a Guessr'
         },
         {
             id: 'capacidad_desafio',
@@ -106,8 +105,7 @@
             meta: 1,
             xp: 150,
             ph: 1,
-            ctaTxt: 'Jugar Capacidad',
-            ctaFn: 'cerrarModalMisiones(); if(typeof abrirModalOrden==="function") abrirModalOrden();'
+            ctaTxt: 'Jugar Capacidad'
         },
         {
             id: 'comunidad_explora',
@@ -117,8 +115,7 @@
             meta: 1,
             xp: 100,
             ph: 0,
-            ctaTxt: 'Ir al Catálogo',
-            ctaFn: 'cerrarModalMisiones(); if(typeof abrirCatalogo==="function") abrirCatalogo();'
+            ctaTxt: 'Ir al Catálogo'
         }
     ];
 
@@ -247,7 +244,7 @@
             } else if (hecha) {
                 accionHtml = `<button type="button" class="ev-mis-btn claim" onclick="reclamarMisionDiaria('${def.id}')">Reclamar</button>`;
             } else {
-                accionHtml = `<button type="button" class="ev-mis-btn go" onclick="${def.ctaFn}">${def.ctaTxt}</button>`;
+                accionHtml = `<button type="button" class="ev-mis-btn go" onclick="irAMisionDiaria('${def.id}')">${def.ctaTxt}</button>`;
             }
             return `
             <div class="ev-mis-item ${cobrada ? 'is-claimed' : (hecha ? 'is-ready' : '')}">
@@ -310,6 +307,21 @@
     window.cerrarModalMisiones = function() {
         const m = document.getElementById('misiones-modal');
         if (m) m.style.display = 'none';
+    };
+
+    window.irAMisionDiaria = function(id) {
+        if (typeof cerrarModalMisiones === 'function') cerrarModalMisiones();
+        const profModal = document.getElementById('profile-modal');
+        if (profModal && profModal.style.display === 'flex' && typeof cerrarModalPerfil === 'function') {
+            cerrarModalPerfil();
+        }
+        if (id === 'guessr_precision' && typeof abrirModalGuessr === 'function') {
+            abrirModalGuessr();
+        } else if (id === 'capacidad_desafio' && typeof abrirModalOrden === 'function') {
+            abrirModalOrden();
+        } else if (id === 'comunidad_explora' && typeof abrirCatalogo === 'function') {
+            abrirCatalogo();
+        }
     };
 
     // --------------------------------------------------------
