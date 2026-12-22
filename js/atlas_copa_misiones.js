@@ -88,6 +88,16 @@
     // --------------------------------------------------------
     const MISIONES_DEF = [
         {
+            id: 'reto_diario_hoy',
+            titulo: 'Completá el Reto Diario de hoy',
+            sub: 'Las 5 canchas del desafío diario',
+            img3d: 'fuego.webp',
+            meta: 1,
+            xp: 150,
+            ph: 0,
+            ctaTxt: 'Jugar Reto'
+        },
+        {
             id: 'guessr_precision',
             titulo: 'Acertá un estadio a menos de 100 km',
             sub: 'En cualquier modo de StadiumGuessr',
@@ -106,16 +116,6 @@
             xp: 150,
             ph: 1,
             ctaTxt: 'Jugar Capacidad'
-        },
-        {
-            id: 'comunidad_explora',
-            titulo: 'Calificá un estadio o marcá una cancha en el Catálogo',
-            sub: 'En Catálogo Mundial o Atlas',
-            img3d: 'catalogo.webp',
-            meta: 1,
-            xp: 100,
-            ph: 0,
-            ctaTxt: 'Ir al Catálogo'
         }
     ];
 
@@ -131,6 +131,10 @@
         }
         if (!m.progreso || typeof m.progreso !== 'object') m.progreso = {};
         if (!Array.isArray(m.reclamadas)) m.reclamadas = [];
+        const uidHoy = (typeof getUserId === 'function') ? getUserId() : 'guest';
+        if (localStorage.getItem('ev_reto_diario_fecha_' + uidHoy) === hoy && Number(m.progreso['reto_diario_hoy'] || 0) < 1) {
+            m.progreso['reto_diario_hoy'] = 1;
+        }
         return m;
     }
     window.obtenerEstadoMisionesDiarias = obtenerEstadoMisionesDiarias;
@@ -315,12 +319,12 @@
         if (profModal && profModal.style.display === 'flex' && typeof cerrarModalPerfil === 'function') {
             cerrarModalPerfil();
         }
-        if (id === 'guessr_precision' && typeof abrirModalGuessr === 'function') {
+        if (id === 'reto_diario_hoy' && typeof iniciarRetoDiario === 'function') {
+            iniciarRetoDiario();
+        } else if (id === 'guessr_precision' && typeof abrirModalGuessr === 'function') {
             abrirModalGuessr();
         } else if (id === 'capacidad_desafio' && typeof abrirModalOrden === 'function') {
             abrirModalOrden();
-        } else if (id === 'comunidad_explora' && typeof abrirCatalogo === 'function') {
-            abrirCatalogo();
         }
     };
 
@@ -654,7 +658,6 @@
             if (typeof showToast === 'function') {
                 showToast(tipo === 'yaFui' ? `Sellaste ${estadio} en tu Pasaporte` : `Agregaste ${estadio} a Quiero ir`, 'ph-map-pin', 'success');
             }
-            registrarProgresoMision('comunidad_explora', 1);
         }
         window.sincronizarChecklistEstadiosStats(visitados, deseados);
         _renderizarPinesAtlas();

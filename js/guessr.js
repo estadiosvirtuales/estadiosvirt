@@ -4170,6 +4170,7 @@ async function finalizarJuegoGuessr(){
     if (eraRetoDiario) {
         const idUsuario = getUserId();
         localStorage.setItem('ev_reto_diario_fecha_' + idUsuario, fechaHoyStr);
+        if (typeof registrarProgresoMision === 'function') registrarProgresoMision('reto_diario_hoy', 1);
         try {
             const resumenDiario = {
                 fecha: fechaHoyStr,
