@@ -372,7 +372,7 @@
                         <img src="duelo-capacidad.webp" alt="Individual" class="dc-hub-opt-img is-padded">
                     </div>
                     <div class="guessr-option-text">
-                        <strong>Individual (Racha infinita)</strong>
+                        <strong>Individual</strong>
                         <span>Superá tu marca sin margen de error · Récord: <b>${mejorRacha}</b></span>
                     </div>
                 </button>
