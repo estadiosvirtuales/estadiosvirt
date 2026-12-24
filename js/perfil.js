@@ -110,7 +110,7 @@ function generarAvatarHTML(avatarImg, forzarDesbloqueado = false, nivelOverride 
     if (estaBloqueado) {
         return `
         <div class="ac-avatar-full is-locked">
-            <img src="${imgNombre}" class="ac-avatar-img-full avatar-locked-blur" alt="Avatar bloqueado">
+            <img src="${imgNombre}?v=20261222" class="ac-avatar-img-full avatar-locked-blur" alt="Avatar bloqueado">
             <div class="avatar-card-lock-badge">
                 <i class="ph-fill ph-lock-key"></i>
                 <span>NIVEL ${nivelReq}</span>
@@ -118,7 +118,7 @@ function generarAvatarHTML(avatarImg, forzarDesbloqueado = false, nivelOverride 
         </div>`;
     }
     
-    return `<div class="ac-avatar-full"><img src="${imgNombre}" class="ac-avatar-img-full" alt="Avatar"></div>`;
+    return `<div class="ac-avatar-full"><img src="${imgNombre}?v=20261222" class="ac-avatar-img-full" alt="Avatar"></div>`;
 }
 
 // 📚 Módulo de Catálogo, Tarjetas y Ligas migrado a: js/catalogo.js
@@ -223,6 +223,7 @@ window.inspeccionarPerfilRival = async function(nombreRival) {
             <p style="margin-top:12px; font-size:0.85rem; font-weight:700;">Cargando perfil de ${sanitizarHTML(n)}...</p>
         </div>
     `;
+    modal.style.zIndex = '10058';
     modal.style.display = 'flex';
 
     let datosRival = {
@@ -427,8 +428,14 @@ function renderizarModalInspeccion(datosRival) {
     let botonDesafiarOnceHTML = '';
     let botonInvitarLigaHTML = '';
 
+    const onceRivalObj = (datosRival.onceInicial && typeof datosRival.onceInicial === 'object') ? datosRival.onceInicial : {};
+    let countRivalTit = 0;
+    for (let i = 0; i < 11; i++) {
+        if (onceRivalObj[i] || onceRivalObj[String(i)]) countRivalTit++;
+    }
+
     if (!esMiPropioPerfil) {
-        if (datosRival.nivelActual >= 4) {
+        if (datosRival.nivelActual >= 4 || countRivalTit >= 11) {
             const estadoSP = (typeof obtenerEstadoDuelosDiariosSP === 'function')
                 ? obtenerEstadoDuelosDiariosSP()
                 : { puedeGanarSP: true, ganadosConSP: 0 };
@@ -531,7 +538,7 @@ function renderizarModalInspeccion(datosRival) {
         `;
     } else {
         // Tab Once Titular
-        if (datosRival.nivelActual < 4) {
+        if (datosRival.nivelActual < 4 && countRivalTit < 11) {
             contenidoTabHTML = `
                 <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
                     <div class="inspect-once-locked-box" style="text-align:center; padding: 32px 18px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.15); border-radius: 14px; width: 100%; box-sizing: border-box; margin: 12px 0;">
@@ -621,7 +628,7 @@ function renderizarModalInspeccion(datosRival) {
                 return `
                     <div class="inspect-pitch-node" style="top:${item.top}; left:${item.left};">
                         <div class="node-avatar-wrap">
-                            <img src="${aLimpio}" alt="${item.pos}" class="node-avatar-img">
+                            <img src="${aLimpio}?v=20261222" alt="${item.pos}" class="node-avatar-img">
                             ${isCaptain ? '<div class="node-captain-badge" title="Capitán">C</div>' : ''}
                         </div>
                         <div class="node-pos-pill">${item.pos} · ${ovrInd}</div>
@@ -636,7 +643,7 @@ function renderizarModalInspeccion(datosRival) {
                 const nomDt = typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtLimpio) : 'Director Técnico';
                 dtHTML = `
                     <div class="inspect-dt-bar">
-                        <img src="${dtLimpio}" alt="DT">
+                        <img src="${dtLimpio}?v=20261222" alt="DT">
                         <div style="flex:1; min-width:0;">
                             <div style="font-weight:900; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">DT: ${sanitizarHTML(nomDt)}</div>
                             <div style="font-size:0.64rem; color:var(--text-muted); font-weight:700;">Director Técnico</div>
@@ -1647,7 +1654,7 @@ function renderizarAvataresGrid() {
         <div class="avatar-grid-card ${isSel ? 'selected' : ''} ${isLocked ? 'locked' : 'unlocked'}" 
              onclick="seleccionarAvatarDirecto('${item.id}', ${item.nivel})">
             <div class="avatar-grid-img-wrap">
-                <img src="${item.id}" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" decoding="async" loading="lazy">
+                <img src="${item.id}?v=20261222" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" decoding="async" loading="lazy">
                 ${overlayHTML}
             </div>
             <span>${item.label}</span>
@@ -1811,7 +1818,7 @@ window.actualizarAvatarLive = function() {
         }
         const avThumb = document.getElementById('evc-avatar-thumb');
         if (avThumb) {
-            avThumb.src = imgId;
+            avThumb.src = imgId + '?v=20261222';
             avThumb.classList.toggle('avatar-locked-blur', bloq);
         }
     }

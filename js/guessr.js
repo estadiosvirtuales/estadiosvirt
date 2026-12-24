@@ -6910,7 +6910,6 @@ window.cambiarVistaLiga = async function(vista) {
 };
 
 window.desafiarOnceDesdeLigaAmigos = function(nombreRival) {
-    cerrarModalLigaAmigosPrivada();
     if (typeof desafiarDesdeRankingCarrera === 'function') {
         desafiarDesdeRankingCarrera(nombreRival);
     } else if (typeof inspeccionarPerfilRival === 'function') {

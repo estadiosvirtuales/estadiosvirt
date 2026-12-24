@@ -158,9 +158,17 @@ window.obtenerEstadoDuelosDiariosSP = obtenerEstadoDuelosDiariosSP;
 // ⚔️ DISPARADOR DEL DESAFÍO DE PLANTELES ASINCRÓNICO
 window.iniciarDesafioOnceRivalDirecto = function() {
     const rival = window.datosUltimoRivalInspeccionado;
-    if (!rival) return;
+    if (!rival) {
+        if (typeof showToast === 'function') showToast('No se pudieron cargar los datos del rival. Intentá de nuevo.', 'ph-warning-circle', 'warning');
+        return;
+    }
 
-    if ((rival.nivelActual || 0) < 4) {
+    const onceRPre = (rival.onceInicial && typeof rival.onceInicial === 'object') ? rival.onceInicial : {};
+    let countRivalPre = 0;
+    for (let i = 0; i < 11; i++) {
+        if (onceRPre[i] || onceRPre[String(i)]) countRivalPre++;
+    }
+    if ((rival.nivelActual || 0) < 4 && countRivalPre < 11) {
         showToast(`${rival.custom_nick} todavía no tiene los 11 titulares desbloqueados (Requiere Nivel 4)`, "ph-lock-key", "warning");
         return;
     }
@@ -176,11 +184,26 @@ window.iniciarDesafioOnceRivalDirecto = function() {
     }
 
     if (countUser < 11) {
-        showToast("Subí al Nivel 4 para desbloquear este modo", "ph-lock-key", "warning");
+        const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
+        const msgFaltan = miNivel < 4
+            ? "Subí al Nivel 4 y armá tu Once Inicial para desafiar rivales"
+            : `Te faltan ${11 - countUser} titulares en Modo Carrera → Pizarra Táctica para desafiar`;
+        showToast(msgFaltan, "ph-lock-key", "warning");
         return;
     }
 
-    cerrarModalInspeccionarRival();
+    // Cerrar todos los modales subyacentes (Inspección, Rankings y Liga) antes de abrir el Simulador 2D
+    if (typeof cerrarModalInspeccionarRival === 'function') cerrarModalInspeccionarRival();
+    const mRank = document.getElementById('ranking-modal');
+    if (mRank) mRank.style.display = 'none';
+    const mRankCar = document.getElementById('ranking-carrera-modal');
+    if (mRankCar) mRankCar.style.display = 'none';
+    const mLigaAm = document.getElementById('liga-amigos-modal');
+    if (mLigaAm && mLigaAm.style.display === 'flex') {
+        if (typeof cerrarModalLigaAmigosPrivada === 'function') cerrarModalLigaAmigosPrivada();
+        else mLigaAm.style.display = 'none';
+    }
+    const carreraEstabaAbierta = !!(document.getElementById('carrera-modal') && document.getElementById('carrera-modal').style.display === 'flex');
 
     // 2. Determinar titulares, formación, DT, capitán y OVR reales del Once FUT del rival
     const rivalFormKey = (rival.onceFormacion && typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[rival.onceFormacion])
@@ -257,7 +280,10 @@ window.iniciarDesafioOnceRivalDirecto = function() {
         ovrRival += 2; // Paridad de capitanía con calcularOvrEquipoOnce()
         if (dtRivalId) ovrRival += 1;
         if (typeof calcularYRenderizarQuimicaOnce === 'function') {
-            const chemRival = calcularYRenderizarQuimicaOnce(fRival, onceRival);
+            const onceRivalCompleto = { ...onceR };
+            titularesEstructurados.forEach((t, idx) => { onceRivalCompleto[idx] = t.id; });
+            if (dtRivalId) onceRivalCompleto['DT'] = dtRivalId;
+            const chemRival = calcularYRenderizarQuimicaOnce(fRival, onceRivalCompleto);
             if (chemRival && chemRival.bonoOvr) ovrRival += chemRival.bonoOvr;
         }
         ovrRival = Math.min(99, ovrRival);
@@ -315,7 +341,8 @@ window.iniciarDesafioOnceRivalDirecto = function() {
         }],
         partidoEnCurso: false,
         recorridoPartidos: [],
-        esDesafioAsincronico: true
+        esDesafioAsincronico: true,
+        origenCarrera: carreraEstabaAbierta
     };
 
     prepararVistaPartidoCopa();
@@ -334,7 +361,7 @@ function obtenerOnceInicial() {
     if (formGuardada && typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[formGuardada]) {
         formacionOnceActual = formGuardada;
     }
-    if (!userStats.onceInicial || typeof userStats.onceInicial !== 'object') {
+    if (!userStats.onceInicial || typeof userStats.onceInicial !== 'object' || Object.keys(userStats.onceInicial).length === 0) {
         const guardado = localStorage.getItem('ev_once_inicial_' + getUserId());
         try {
             userStats.onceInicial = guardado ? JSON.parse(guardado) : {};
@@ -2045,12 +2072,13 @@ window.cerrarModalSimuladorPartido = function(volverACarrera = true) {
         localStorage.setItem('ev_torneo_guardado_' + getUserId(), JSON.stringify(torneoEstado));
     }
 
+    const esDesafioFueraDeCarrera = !!(torneoEstado && torneoEstado.esDesafioAsincronico && !torneoEstado.origenCarrera);
     torneoEstado = null;
     if (typeof verificarSobreBienvenidaPostPartida === 'function') {
         verificarSobreBienvenidaPostPartida();
     }
 
-    if (volverACarrera && typeof abrirModalModoCarrera === 'function') {
+    if (volverACarrera && !esDesafioFueraDeCarrera && typeof abrirModalModoCarrera === 'function') {
         abrirModalModoCarrera();
     }
 };
@@ -4860,7 +4888,7 @@ window.moverTouchOnce = function(e) {
         if (touchCloneElOnce) touchCloneElOnce.remove();
         touchCloneElOnce = document.createElement('div');
         touchCloneElOnce.className = 'once-touch-ghost';
-        touchCloneElOnce.innerHTML = `<img src="${once[touchOriginIdxOnce]}" class="once-avatar-img" alt="Arrastrando">`;
+        touchCloneElOnce.innerHTML = `<img src="${once[touchOriginIdxOnce]}?v=20261222" class="once-avatar-img" alt="Arrastrando">`;
         document.body.appendChild(touchCloneElOnce);
     }
 
@@ -5561,7 +5589,7 @@ function renderizarOnceInicial() {
                  ${dragAttrs}
                  ${dropAttrs}>
                 <div class="once-avatar-circle">
-                    <img src="${avatarId}" alt="${item.pos}" class="once-avatar-img" draggable="false">
+                    <img src="${avatarId}?v=20261222" alt="${item.pos}" class="once-avatar-img" draggable="false">
                     ${isCaptain ? '<div class="once-captain-armband-badge">C</div>' : ''}
                     <button type="button" class="once-slot-remove-btn" onclick="quitarJugadorDeOnce(${idx}, event)" ontouchstart="event.stopPropagation()" title="Quitar titular">✕</button>
                 </div>
@@ -5606,7 +5634,7 @@ function renderizarOnceInicial() {
              title="Elegir Director Técnico">
             <div class="once-avatar-circle dt-circle">
                 ${dtAvatar ? `
-                    <img src="${dtAvatar}" alt="DT" class="once-avatar-img" draggable="false">
+                    <img src="${dtAvatar}?v=20261222" alt="DT" class="once-avatar-img" draggable="false">
                     <button type="button" class="once-slot-remove-btn" onclick="quitarJugadorDeOnce('DT', event)" ontouchstart="event.stopPropagation()" title="Quitar DT">✕</button>
                 ` : `
                     <i class="ph-bold ph-clipboard-text"></i>
@@ -5724,7 +5752,7 @@ function renderizarOnceInicial() {
              style="${esIncompatible ? 'opacity: 0.45; filter: grayscale(0.5);' : ''}"
              title="${esIncompatible ? 'Es Director Técnico (solo asignable en slot DT)' : item.label}">
             <div class="avatar-grid-img-wrap">
-                <img src="${item.id}" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" loading="lazy" draggable="false">
+                <img src="${item.id}?v=20261222" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" loading="lazy" draggable="false">
                 ${lockBadge}
             </div>
             <span>${item.label}</span>
@@ -6878,6 +6906,7 @@ window.filtrarCampeonesCarrera = function(term) {
 };
 
 window.desafiarDesdeRankingCarrera = async function(nombreRival) {
+    if (window._evDesafiandoRivalEnCurso) return;
     const onceUser = typeof obtenerOnceInicial === 'function' ? obtenerOnceInicial() : {};
     const fUser = (typeof FORMACIONES_TACTICAS !== 'undefined' && FORMACIONES_TACTICAS[formacionOnceActual]) 
         ? FORMACIONES_TACTICAS[formacionOnceActual] 
@@ -6888,11 +6917,18 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
     }
 
     if (countUser < 11) {
-        showToast("Subí al Nivel 4 para desbloquear este modo", "ph-lock-key", "warning");
+        const miNivel = (typeof userStats !== 'undefined' && userStats.nivelActual !== undefined) ? userStats.nivelActual : 0;
+        const msgFaltan = miNivel < 4
+            ? "Subí al Nivel 4 y armá tu Once Inicial para desafiar rivales"
+            : `Te faltan ${11 - countUser} titulares en Modo Carrera → Pizarra Táctica para desafiar`;
+        showToast(msgFaltan, "ph-lock-key", "warning");
         return;
     }
 
-    cerrarModalRankingCarrera(false);
+    window._evDesafiandoRivalEnCurso = true;
+    if (typeof showToast === 'function') {
+        showToast(`Preparando duelo contra ${nombreRival}...`, "ph-sword", "info");
+    }
 
     let datosRival = {
         custom_nick: nombreRival,
@@ -6966,9 +7002,16 @@ window.desafiarDesdeRankingCarrera = async function(nombreRival) {
         }
     } catch (e) {
         console.warn("Aviso al preparar duelo:", e);
+    } finally {
+        window._evDesafiandoRivalEnCurso = false;
     }
 
-    if (datosRival.nivelActual < 4) {
+    const onceRCheck = (datosRival.onceInicial && typeof datosRival.onceInicial === 'object') ? datosRival.onceInicial : {};
+    let countRCheck = 0;
+    for (let i = 0; i < 11; i++) {
+        if (onceRCheck[i] || onceRCheck[String(i)]) countRCheck++;
+    }
+    if (datosRival.nivelActual < 4 && countRCheck < 11) {
         showToast(`${nombreRival} todavía no tiene los 11 titulares desbloqueados (Requiere Nivel 4)`, "ph-lock-key", "warning");
         return;
     }

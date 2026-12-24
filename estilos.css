@@ -11569,8 +11569,20 @@ html[data-theme="light"] .xp-bar-big-fill {
 /* ========================================================
    🔍 MODAL DE INSPECCIÓN DE CARTA DE RIVAL
    ======================================================== */
+#ranking-carrera-modal {
+    z-index: 10050 !important;
+}
+
+#torneo-copas-modal {
+    z-index: 10055 !important;
+}
+
 #inspect-profile-modal {
-    z-index: 10050 !important; /* Capa superior absoluta por encima de ligas y rankings */
+    z-index: 10058 !important; /* Capa superior absoluta por encima de ligas, rankings y copas */
+}
+
+#simulador-partido-modal {
+    z-index: 10065 !important; /* Capa superior para partidos y duelos 1v1 */
 }
 
 #once-inicial-modal {
