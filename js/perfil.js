@@ -110,7 +110,7 @@ function generarAvatarHTML(avatarImg, forzarDesbloqueado = false, nivelOverride 
     if (estaBloqueado) {
         return `
         <div class="ac-avatar-full is-locked">
-            <img src="${imgNombre}?v=20261222" class="ac-avatar-img-full avatar-locked-blur" alt="Avatar bloqueado">
+            <img src="${imgNombre}?v=20261224_2" class="ac-avatar-img-full avatar-locked-blur" alt="Avatar bloqueado">
             <div class="avatar-card-lock-badge">
                 <i class="ph-fill ph-lock-key"></i>
                 <span>NIVEL ${nivelReq}</span>
@@ -118,7 +118,7 @@ function generarAvatarHTML(avatarImg, forzarDesbloqueado = false, nivelOverride 
         </div>`;
     }
     
-    return `<div class="ac-avatar-full"><img src="${imgNombre}?v=20261222" class="ac-avatar-img-full" alt="Avatar"></div>`;
+    return `<div class="ac-avatar-full"><img src="${imgNombre}?v=20261224_2" class="ac-avatar-img-full" alt="Avatar"></div>`;
 }
 
 // 📚 Módulo de Catálogo, Tarjetas y Ligas migrado a: js/catalogo.js
@@ -628,7 +628,7 @@ function renderizarModalInspeccion(datosRival) {
                 return `
                     <div class="inspect-pitch-node" style="top:${item.top}; left:${item.left};">
                         <div class="node-avatar-wrap">
-                            <img src="${aLimpio}?v=20261222" alt="${item.pos}" class="node-avatar-img">
+                            <img src="${aLimpio}?v=20261224_2" alt="${item.pos}" class="node-avatar-img">
                             ${isCaptain ? '<div class="node-captain-badge" title="Capitán">C</div>' : ''}
                         </div>
                         <div class="node-pos-pill">${item.pos} · ${ovrInd}</div>
@@ -643,7 +643,7 @@ function renderizarModalInspeccion(datosRival) {
                 const nomDt = typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtLimpio) : 'Director Técnico';
                 dtHTML = `
                     <div class="inspect-dt-bar">
-                        <img src="${dtLimpio}?v=20261222" alt="DT">
+                        <img src="${dtLimpio}?v=20261224_2" alt="DT">
                         <div style="flex:1; min-width:0;">
                             <div style="font-weight:900; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">DT: ${sanitizarHTML(nomDt)}</div>
                             <div style="font-size:0.64rem; color:var(--text-muted); font-weight:700;">Director Técnico</div>
@@ -1037,7 +1037,13 @@ const AVATARES_LISTA = [
     { id: 'Cesar Luis Menotti.webp', label: 'El Flaco', nivel: 91 }, // César Luis Menotti (DT)
     { id: 'Eusebio.webp', label: 'La Pantera Negra', nivel: 92 }, // Eusébio
     { id: 'Ricardo Bochini.webp', label: 'El Bocha', nivel: 93 }, // Ricardo Bochini
-    { id: 'Alfredo Di Stefano.webp', label: 'La Saeta Rubia', nivel: 95 } // Alfredo Di Stéfano
+    { id: 'Roberto Baggio.webp', label: 'Il Divin Codino', nivel: 94 }, // Roberto Baggio
+    { id: 'Alfredo Di Stefano.webp', label: 'La Saeta Rubia', nivel: 95 }, // Alfredo Di Stéfano
+    { id: 'George Best.webp', label: 'El Quinto Beatle', nivel: 96 }, // George Best
+    { id: 'Michel Platini.webp', label: 'Le Roi', nivel: 97 }, // Michel Platini
+    { id: 'Gerd Muller.webp', label: 'Der Bomber', nivel: 98 }, // Gerd Müller
+    { id: 'Ferenc Puskas.webp', label: 'Cañoncito Pum', nivel: 99 }, // Ferenc Puskás
+    { id: 'Garrincha.webp', label: 'La Alegría del Pueblo', nivel: 100 } // Garrincha
 ];
 
 function obtenerNombreAvatar(id) {
@@ -1654,7 +1660,7 @@ function renderizarAvataresGrid() {
         <div class="avatar-grid-card ${isSel ? 'selected' : ''} ${isLocked ? 'locked' : 'unlocked'}" 
              onclick="seleccionarAvatarDirecto('${item.id}', ${item.nivel})">
             <div class="avatar-grid-img-wrap">
-                <img src="${item.id}?v=20261222" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" decoding="async" loading="lazy">
+                <img src="${item.id}?v=20261224_2" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" decoding="async" loading="lazy">
                 ${overlayHTML}
             </div>
             <span>${item.label}</span>
@@ -1818,7 +1824,7 @@ window.actualizarAvatarLive = function() {
         }
         const avThumb = document.getElementById('evc-avatar-thumb');
         if (avThumb) {
-            avThumb.src = imgId + '?v=20261222';
+            avThumb.src = imgId + '?v=20261224_2';
             avThumb.classList.toggle('avatar-locked-blur', bloq);
         }
     }

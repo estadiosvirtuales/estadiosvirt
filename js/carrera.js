@@ -4888,7 +4888,7 @@ window.moverTouchOnce = function(e) {
         if (touchCloneElOnce) touchCloneElOnce.remove();
         touchCloneElOnce = document.createElement('div');
         touchCloneElOnce.className = 'once-touch-ghost';
-        touchCloneElOnce.innerHTML = `<img src="${once[touchOriginIdxOnce]}?v=20261222" class="once-avatar-img" alt="Arrastrando">`;
+        touchCloneElOnce.innerHTML = `<img src="${once[touchOriginIdxOnce]}?v=20261224_2" class="once-avatar-img" alt="Arrastrando">`;
         document.body.appendChild(touchCloneElOnce);
     }
 
@@ -5126,7 +5126,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'NGolo Kante.webp': 'FRA',            // El Pulmón (N'Golo Kanté / Francia)
         'Pablo Aimar.webp': 'ARG',            // El Payasito (Pablo Aimar / Argentina)
         'Frank Lampard.webp': 'ENG',          // El Cañón Azul (Frank Lampard / Inglaterra)
-        'Ricardo Bochini.webp': 'ARG'         // El Bocha (Ricardo Bochini / Argentina)
+        'Ricardo Bochini.webp': 'ARG',        // El Bocha (Ricardo Bochini / Argentina)
+
+        // 👑 TANDA 7 — INMORTALES FINALES (NV. 94 A 100)
+        'Roberto Baggio.webp': 'ITA',         // Il Divin Codino (Roberto Baggio / Italia)
+        'George Best.webp': 'NIR',            // El Quinto Beatle (George Best / Irlanda del Norte)
+        'Michel Platini.webp': 'FRA',         // Le Roi (Michel Platini / Francia)
+        'Gerd Muller.webp': 'GER',            // Der Bomber (Gerd Müller / Alemania)
+        'Ferenc Puskas.webp': 'HUN',          // Cañoncito Pum (Ferenc Puskás / Hungría)
+        'Garrincha.webp': 'BRA'               // La Alegría del Pueblo (Garrincha / Brasil)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5292,7 +5300,15 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'NGolo Kante.webp': ['chelsea', 'leicester'],
         'Pablo Aimar.webp': ['river', 'valencia', 'benfica', 'zaragoza'],
         'Frank Lampard.webp': ['chelsea', 'mancity', 'westham'],
-        'Ricardo Bochini.webp': ['independiente']
+        'Ricardo Bochini.webp': ['independiente'],
+
+        // 👑 TANDA 7 — INMORTALES FINALES (NV. 94 A 100)
+        'Roberto Baggio.webp': ['juventus', 'milan', 'intermilan', 'fiorentina', 'bologna', 'brescia'],
+        'George Best.webp': ['mufc'],
+        'Michel Platini.webp': ['juventus', 'saintetienne'],
+        'Gerd Muller.webp': ['bayern'],
+        'Ferenc Puskas.webp': ['realmadrid', 'honved'],
+        'Garrincha.webp': ['botafogo', 'corinthians', 'flamengo']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
@@ -5589,7 +5605,7 @@ function renderizarOnceInicial() {
                  ${dragAttrs}
                  ${dropAttrs}>
                 <div class="once-avatar-circle">
-                    <img src="${avatarId}?v=20261222" alt="${item.pos}" class="once-avatar-img" draggable="false">
+                    <img src="${avatarId}?v=20261224_2" alt="${item.pos}" class="once-avatar-img" draggable="false">
                     ${isCaptain ? '<div class="once-captain-armband-badge">C</div>' : ''}
                     <button type="button" class="once-slot-remove-btn" onclick="quitarJugadorDeOnce(${idx}, event)" ontouchstart="event.stopPropagation()" title="Quitar titular">✕</button>
                 </div>
@@ -5634,7 +5650,7 @@ function renderizarOnceInicial() {
              title="Elegir Director Técnico">
             <div class="once-avatar-circle dt-circle">
                 ${dtAvatar ? `
-                    <img src="${dtAvatar}?v=20261222" alt="DT" class="once-avatar-img" draggable="false">
+                    <img src="${dtAvatar}?v=20261224_2" alt="DT" class="once-avatar-img" draggable="false">
                     <button type="button" class="once-slot-remove-btn" onclick="quitarJugadorDeOnce('DT', event)" ontouchstart="event.stopPropagation()" title="Quitar DT">✕</button>
                 ` : `
                     <i class="ph-bold ph-clipboard-text"></i>
@@ -5752,7 +5768,7 @@ function renderizarOnceInicial() {
              style="${esIncompatible ? 'opacity: 0.45; filter: grayscale(0.5);' : ''}"
              title="${esIncompatible ? 'Es Director Técnico (solo asignable en slot DT)' : item.label}">
             <div class="avatar-grid-img-wrap">
-                <img src="${item.id}?v=20261222" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" loading="lazy" draggable="false">
+                <img src="${item.id}?v=20261224_2" alt="${item.label}" class="${isLocked ? 'avatar-locked-blur' : ''}" loading="lazy" draggable="false">
                 ${lockBadge}
             </div>
             <span>${item.label}</span>
