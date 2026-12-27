@@ -7155,7 +7155,18 @@ body.video-abierto .hero-section {
 /* ========================================================
    🎮 2. SEPARACIÓN Y TAMAÑO DE LOS BOTONES DE MODO
    ======================================================== */
+.ranking-brand-box,
+.ranking-brand-box .trophy-stage-wrapper,
+.ranking-brand-box .trophy-main-img-box,
+.ranking-brand-box .trophy-main-img,
+.ranking-brand-box .trophy-glow-backdrop,
+.ranking-tabs-row .ranking-tab-img {
+    pointer-events: none !important;
+}
+
 .ranking-sidebar-menu {
+    position: relative;
+    z-index: 5;
     display: flex;
     flex-direction: column;
     align-items: center;
