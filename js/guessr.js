@@ -3073,28 +3073,54 @@ function obtenerEstadiosRetoDiario() {
     // 2. ORDEN CANÓNICO con locale fijo ('es') para que usuarios en ES/EN/PT reciban exactamente los mismos 5 estadios
     pool.sort((a, b) => String(bscarPropiedad(a, 'Estadio')).localeCompare(String(bscarPropiedad(b, 'Estadio')), 'es'));
 
-    // 3. Creamos una "semilla" numérica basada en la fecha de hoy en horario Argentina (Ej: 20260625)
+    // 3. Creamos una "semilla" numérica basada en la fecha de hoy en horario Argentina (Ej: 20261227)
     const hoyArg = (typeof obtenerPartesFechaArgentina === 'function')
         ? obtenerPartesFechaArgentina(new Date())
         : (() => { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }; })();
-    let seed = hoyArg.year * 10000 + hoyArg.month * 100 + hoyArg.day;
 
-    // 4. Generador aleatorio atado a la semilla (siempre da el mismo resultado el mismo día)
-    function randomSeeded() {
-        let t = seed += 0x6D2B79F5;
-        t = Math.imul(t ^ t >>> 15, t | 1);
-        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    const claveEstadio = (e) => String(bscarPropiedad(e, 'Estadio') || '').trim().toLowerCase();
+    const seedDesdeUtc = (dt) => dt.getUTCFullYear() * 10000 + (dt.getUTCMonth() + 1) * 100 + dt.getUTCDate();
+
+    // 4. Sorteo puro determinista (mulberry32) con exclusión opcional de las 5 canchas del día anterior
+    function sortear5ConSemilla(seedInicial, excluidosSet) {
+        let seed = seedInicial;
+        function randomSeeded() {
+            let t = seed += 0x6D2B79F5;
+            t = Math.imul(t ^ t >>> 15, t | 1);
+            t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        }
+        const copia = [...pool];
+        const sel = [];
+        let intentos = 0;
+        while (sel.length < 5 && copia.length > 0 && intentos < 250) {
+            intentos++;
+            const idx = Math.floor(randomSeeded() * copia.length);
+            const cand = copia[idx];
+            if (excluidosSet && excluidosSet.has(claveEstadio(cand)) && copia.length > (5 - sel.length) + excluidosSet.size) {
+                continue;
+            }
+            sel.push(copia.splice(idx, 1)[0]);
+        }
+        return sel;
     }
 
-    let seleccionados = [];
-    let copia = [...pool];
-
-    // 5. Elegimos 5 estadios. Para todos hoy van a ser los mismos 5.
-    for (let i = 0; i < 5; i++) {
-        if (copia.length === 0) break;
-        const idx = Math.floor(randomSeeded() * copia.length);
-        seleccionados.push(copia.splice(idx, 1)[0]);
+    // 5. Azar puro evitando repetir los 5 del día inmediatamente anterior (entra en vigencia el 28/12 para no alterar el reto de hoy 27/12)
+    const seedHoy = hoyArg.year * 10000 + hoyArg.month * 100 + hoyArg.day;
+    let seleccionados;
+    if (seedHoy <= 20261227) {
+        seleccionados = sortear5ConSemilla(seedHoy, null);
+    } else {
+        const utcHoy = Date.UTC(hoyArg.year, hoyArg.month - 1, hoyArg.day);
+        const utcInicio = Date.UTC(2026, 11, 27);
+        const diasAtras = Math.min(7, Math.max(1, Math.floor((utcHoy - utcInicio) / 86400000)));
+        let prevSet = null;
+        seleccionados = [];
+        for (let off = diasAtras; off >= 0; off--) {
+            const dt = new Date(utcHoy - off * 86400000);
+            seleccionados = sortear5ConSemilla(seedDesdeUtc(dt), prevSet);
+            prevSet = new Set(seleccionados.map(claveEstadio));
+        }
     }
 
     // Retornamos solo los nombres
