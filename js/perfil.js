@@ -887,11 +887,17 @@ const AVATARES_LISTA = [
 
     // 🔥 NIVELES 5 A 10 (ESTRELLAS DE RECAMBIO Y EVOLUCIÓN)
     { id: '17.webp', label: 'El Heredero', nivel: 5 },       // Enzo Fernández
+    { id: 'Guido Carrillo.webp', label: 'Guido', nivel: 5 }, // Guido Carrillo
     { id: '19.webp', label: 'La Araña', nivel: 6 },          // Julián Álvarez
+    { id: 'Lucas Licht.webp', label: 'El Bochi', nivel: 6 }, // Lucas Licht
     { id: '22.webp', label: 'El Carnicero', nivel: 7 },      // Lisandro Martínez
+    { id: 'Jose Sosa.webp', label: 'El Principito', nivel: 7 }, // José Sosa
     { id: '23.webp', label: 'Alexis', nivel: 8 },            // Alexis Mac Allister
+    { id: 'Carlos Timoteo Griguol.webp', label: 'Timoteo', nivel: 8 }, // Carlos Timoteo Griguol (DT)
     { id: '51.webp', label: 'El Guajiro', nivel: 9 },        // Luis Díaz
+    { id: 'Guillermo Barros Schelotto.webp', label: 'El Mellizo', nivel: 9 }, // Guillermo Barros Schelotto
     { id: 'Alejandro Garnacho.webp', label: 'El Bichito', nivel: 10 },
+    { id: 'Ignacio Fernandez.webp', label: 'Nacho', nivel: 10 }, // Ignacio Fernández
 
     // 🔥 NIVELES 11 A 20 (ELITE INTERNACIONAL)
     { id: '8.webp', label: 'La Muralla', nivel: 11 },        // Thibaut Courtois
@@ -929,7 +935,7 @@ const AVATARES_LISTA = [
     { id: '6.webp', label: 'Ousadia', nivel: 23 },           // Vinicius Jr
     { id: 'Achraf Hakimi.webp', label: 'El Relámpago', nivel: 23 }, // Achraf Hakimi
     { id: '37.webp', label: 'El Gladiador', nivel: 24 },     // Sergio Ramos
-    { id: 'Antoine Griezmann.webp', label: 'El Principito', nivel: 24 },
+    { id: 'Antoine Griezmann.webp', label: 'Grizou', nivel: 24 },
     { id: '35.webp', label: 'El Pistolero', nivel: 25 },     // Luis Suárez
     { id: 'Rodrygo.webp', label: 'O Raio', nivel: 25 },      // Rodrygo
     { id: '60.webp', label: 'Capitán América', nivel: 26 },  // Claudio Bravo
@@ -1011,7 +1017,6 @@ const AVATARES_LISTA = [
     { id: 'Oliver Kahn.webp', label: 'El Volcán', nivel: 68 }, // Oliver Kahn
     { id: 'Didier Drogba.webp', label: 'El Elefante', nivel: 69 },
     { id: '69.webp', label: 'Il Capitano', nivel: 70 },      // Francesco Totti
-    { id: 'Guido Carrillo.webp', label: 'Guido', nivel: 70, exclusivo: true }, // Edición privada (90 OVR base)
     { id: '70.webp', label: 'Pepo', nivel: 71 },             // Rivaldo
     { id: '71.webp', label: 'Tití', nivel: 72 },             // Thierry Henry
     { id: 'Wayne Rooney.webp', label: 'Bad Boy', nivel: 73 },
@@ -1065,7 +1070,8 @@ const AVATARES_DTS = new Set([
     'Marcelo Bielsa.webp',     // El Loco (Marcelo Bielsa)
     'Carlos Bianchi.webp',     // El Virrey (Carlos Bianchi)
     'Carlos Bilardo.webp',     // El Doctor (Carlos Bilardo)
-    'Cesar Luis Menotti.webp'  // El Flaco (César Luis Menotti)
+    'Cesar Luis Menotti.webp', // El Flaco (César Luis Menotti)
+    'Carlos Timoteo Griguol.webp' // Timoteo (Carlos Timoteo Griguol)
 ]);
 window.AVATARES_DTS = AVATARES_DTS;
 

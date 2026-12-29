@@ -301,7 +301,8 @@ window.iniciarDesafioOnceRivalDirecto = function() {
         'Marcelo Bielsa.webp': 'El Loco',
         'Carlos Bianchi.webp': 'El Virrey',
         'Carlos Bilardo.webp': 'El Doctor',
-        'Cesar Luis Menotti.webp': 'El Flaco'
+        'Cesar Luis Menotti.webp': 'El Flaco',
+        'Carlos Timoteo Griguol.webp': 'Timoteo'
     };
     let nombreDTRival = dtRivalId
         ? (MAPA_DTS_DESAFIO[dtRivalId] || (typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtRivalId) : null))
@@ -1281,7 +1282,8 @@ function prepararVistaPartidoCopa() {
         'Marcelo Bielsa.webp': 'El Loco',
         'Carlos Bianchi.webp': 'El Virrey',
         'Carlos Bilardo.webp': 'El Doctor',
-        'Cesar Luis Menotti.webp': 'El Flaco'
+        'Cesar Luis Menotti.webp': 'El Flaco',
+        'Carlos Timoteo Griguol.webp': 'Timoteo'
     };
     let nombreDTUser = '';
     if (dtId) {
@@ -5134,7 +5136,14 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Michel Platini.webp': 'FRA',         // Le Roi (Michel Platini / Francia)
         'Gerd Muller.webp': 'GER',            // Der Bomber (Gerd Müller / Alemania)
         'Ferenc Puskas.webp': 'HUN',          // Cañoncito Pum (Ferenc Puskás / Hungría)
-        'Garrincha.webp': 'BRA'               // La Alegría del Pueblo (Garrincha / Brasil)
+        'Garrincha.webp': 'BRA',              // La Alegría del Pueblo (Garrincha / Brasil)
+
+        // 🏟️ ÍDOLOS DE LA PLATA (GIMNASIA & ESTUDIANTES · NIVELES INICIALES)
+        'Lucas Licht.webp': 'ARG',            // El Bochi (Lucas Licht / Argentina)
+        'Jose Sosa.webp': 'ARG',              // El Principito (José Sosa / Argentina)
+        'Carlos Timoteo Griguol.webp': 'ARG', // Timoteo (Carlos Timoteo Griguol / Argentina)
+        'Guillermo Barros Schelotto.webp': 'ARG', // El Mellizo (Guillermo Barros Schelotto / Argentina)
+        'Ignacio Fernandez.webp': 'ARG'          // Nacho (Ignacio Fernández / Argentina)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5308,7 +5317,14 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Michel Platini.webp': ['juventus', 'saintetienne'],
         'Gerd Muller.webp': ['bayern'],
         'Ferenc Puskas.webp': ['realmadrid', 'honved'],
-        'Garrincha.webp': ['botafogo', 'corinthians', 'flamengo']
+        'Garrincha.webp': ['botafogo', 'corinthians', 'flamengo'],
+
+        // 🏟️ ÍDOLOS DE LA PLATA (GIMNASIA & ESTUDIANTES · NIVELES INICIALES)
+        'Lucas Licht.webp': ['gimnasia', 'getafe', 'racing'],
+        'Jose Sosa.webp': ['estudiantes', 'bayern', 'napoli', 'atletico', 'milan', 'besiktas', 'fenerbahce'],
+        'Carlos Timoteo Griguol.webp': ['gimnasia', 'ferro', 'rosariocentral', 'river', 'betis'],
+        'Guillermo Barros Schelotto.webp': ['gimnasia', 'boca'],
+        'Ignacio Fernandez.webp': ['gimnasia', 'river', 'atleticomg', 'temperley']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
