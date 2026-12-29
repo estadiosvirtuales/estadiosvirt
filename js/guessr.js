@@ -3351,15 +3351,33 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
 function sincronizarEncuadreMapaGuessr() {
     if (!guessrMapInstance || window._sg2FittingReveal) return;
     const esMovil = window.innerWidth <= 768;
-    const targetCenter = (!window._sg2MapaMovidoPorUsuario && !guessrUserMarker)
-        ? (esMovil ? [14, -24] : [16, -12])
-        : (window._sg2AnchorCenter || guessrMapInstance.getCenter());
-    const curZoom = guessrMapInstance.getZoom();
+    const sinInteraccion = !window._sg2MapaMovidoPorUsuario && !guessrUserMarker;
+    const mapBox = document.getElementById('guessr-floating-map-box');
+    const anchoActual = mapBox ? (mapBox.offsetWidth || 340) : 340;
+    const esExpandidoPC = !esMovil && anchoActual >= 460;
+
+    let targetCenter;
+    let targetZoom = guessrMapInstance.getZoom();
+    if (sinInteraccion) {
+        if (esMovil) {
+            targetCenter = [14, -24];
+            targetZoom = 1.5;
+        } else if (esExpandidoPC) {
+            // Encuadre completo del planisferio en el primer despliegue de PC sin cortar América a la izquierda
+            targetCenter = [18, -12];
+            targetZoom = 1.15;
+        } else {
+            targetCenter = [18, -22];
+            targetZoom = 1.0;
+        }
+    } else {
+        targetCenter = window._sg2AnchorCenter || guessrMapInstance.getCenter();
+    }
 
     window._sg2SyncingSize = true;
     try {
         guessrMapInstance.invalidateSize({ animate: false, pan: false });
-        guessrMapInstance.setView(targetCenter, curZoom, { animate: false });
+        guessrMapInstance.setView(targetCenter, targetZoom, { animate: false });
     } finally {
         window._sg2SyncingSize = false;
     }
@@ -3588,7 +3606,8 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         if (!mapContainer) return;
 
         const esMovilInit = window.innerWidth <= 768;
-        const centroInicial = esMovilInit ? [14, -24] : [16, -12];
+        const centroInicial = esMovilInit ? [14, -24] : [18, -22];
+        const zoomInicial = esMovilInit ? 1.5 : 1.0;
         window._sg2MapaMovidoPorUsuario = false;
         window._sg2AnchorCenter = centroInicial;
         guessrMapInstance = L.map(mapContainer, {
@@ -3597,13 +3616,13 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
             preferCanvas: true,
             fadeAnimation: true,
             zoomAnimation: true,
-            zoomSnap: 0.25,
+            zoomSnap: 0.05,
             zoomDelta: 0.75,
-            minZoom: 1.5,
+            minZoom: esMovilInit ? 1.5 : 1.0,
             worldCopyJump: true,
             maxBounds: [[-64, -1800], [76, 1800]],
             maxBoundsViscosity: 0.9
-        }).setView(centroInicial, 1.5);
+        }).setView(centroInicial, zoomInicial);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
             keepBuffer: 4,
