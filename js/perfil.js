@@ -890,10 +890,12 @@ const AVATARES_LISTA = [
     { id: 'Guido Carrillo.webp', label: 'Guido', nivel: 5 }, // Guido Carrillo
     { id: '19.webp', label: 'La Araña', nivel: 6 },          // Julián Álvarez
     { id: 'Lucas Licht.webp', label: 'El Bochi', nivel: 6 }, // Lucas Licht
+    { id: 'Mariano Andujar.webp', label: 'Mariano', nivel: 6 }, // Mariano Andújar
     { id: '22.webp', label: 'El Carnicero', nivel: 7 },      // Lisandro Martínez
     { id: 'Jose Sosa.webp', label: 'El Principito', nivel: 7 }, // José Sosa
     { id: '23.webp', label: 'Alexis', nivel: 8 },            // Alexis Mac Allister
     { id: 'Carlos Timoteo Griguol.webp', label: 'Timoteo', nivel: 8 }, // Carlos Timoteo Griguol (DT)
+    { id: 'Alejandro Sabella.webp', label: 'Pachorra', nivel: 8 }, // Alejandro Sabella (DT)
     { id: '51.webp', label: 'El Guajiro', nivel: 9 },        // Luis Díaz
     { id: 'Guillermo Barros Schelotto.webp', label: 'El Mellizo', nivel: 9 }, // Guillermo Barros Schelotto
     { id: 'Alejandro Garnacho.webp', label: 'El Bichito', nivel: 10 },
@@ -1071,7 +1073,8 @@ const AVATARES_DTS = new Set([
     'Carlos Bianchi.webp',     // El Virrey (Carlos Bianchi)
     'Carlos Bilardo.webp',     // El Doctor (Carlos Bilardo)
     'Cesar Luis Menotti.webp', // El Flaco (César Luis Menotti)
-    'Carlos Timoteo Griguol.webp' // Timoteo (Carlos Timoteo Griguol)
+    'Carlos Timoteo Griguol.webp', // Timoteo (Carlos Timoteo Griguol)
+    'Alejandro Sabella.webp'   // Pachorra (Alejandro Sabella)
 ]);
 window.AVATARES_DTS = AVATARES_DTS;
 

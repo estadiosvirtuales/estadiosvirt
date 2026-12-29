@@ -302,7 +302,8 @@ window.iniciarDesafioOnceRivalDirecto = function() {
         'Carlos Bianchi.webp': 'El Virrey',
         'Carlos Bilardo.webp': 'El Doctor',
         'Cesar Luis Menotti.webp': 'El Flaco',
-        'Carlos Timoteo Griguol.webp': 'Timoteo'
+        'Carlos Timoteo Griguol.webp': 'Timoteo',
+        'Alejandro Sabella.webp': 'Pachorra'
     };
     let nombreDTRival = dtRivalId
         ? (MAPA_DTS_DESAFIO[dtRivalId] || (typeof obtenerNombreAvatar === 'function' ? obtenerNombreAvatar(dtRivalId) : null))
@@ -1283,7 +1284,8 @@ function prepararVistaPartidoCopa() {
         'Carlos Bianchi.webp': 'El Virrey',
         'Carlos Bilardo.webp': 'El Doctor',
         'Cesar Luis Menotti.webp': 'El Flaco',
-        'Carlos Timoteo Griguol.webp': 'Timoteo'
+        'Carlos Timoteo Griguol.webp': 'Timoteo',
+        'Alejandro Sabella.webp': 'Pachorra'
     };
     let nombreDTUser = '';
     if (dtId) {
@@ -5143,7 +5145,9 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Jose Sosa.webp': 'ARG',              // El Principito (José Sosa / Argentina)
         'Carlos Timoteo Griguol.webp': 'ARG', // Timoteo (Carlos Timoteo Griguol / Argentina)
         'Guillermo Barros Schelotto.webp': 'ARG', // El Mellizo (Guillermo Barros Schelotto / Argentina)
-        'Ignacio Fernandez.webp': 'ARG'          // Nacho (Ignacio Fernández / Argentina)
+        'Ignacio Fernandez.webp': 'ARG',         // Nacho (Ignacio Fernández / Argentina)
+        'Mariano Andujar.webp': 'ARG',           // Mariano (Mariano Andújar / Argentina)
+        'Alejandro Sabella.webp': 'ARG'          // Pachorra (Alejandro Sabella / Argentina)
     };
 
     // 🏟️ 2. DICCIONARIO DE CLUBES HISTÓRICOS PARA QUÍMICA POR EQUIPO
@@ -5324,7 +5328,9 @@ function calcularYRenderizarQuimicaOnce(f, once) {
         'Jose Sosa.webp': ['estudiantes', 'bayern', 'napoli', 'atletico', 'milan', 'besiktas', 'fenerbahce'],
         'Carlos Timoteo Griguol.webp': ['gimnasia', 'ferro', 'rosariocentral', 'river', 'betis'],
         'Guillermo Barros Schelotto.webp': ['gimnasia', 'boca'],
-        'Ignacio Fernandez.webp': ['gimnasia', 'river', 'atleticomg', 'temperley']
+        'Ignacio Fernandez.webp': ['gimnasia', 'river', 'atleticomg', 'temperley'],
+        'Mariano Andujar.webp': ['estudiantes', 'huracan', 'catania', 'napoli', 'palermo'],
+        'Alejandro Sabella.webp': ['estudiantes', 'river', 'leeds', 'sheffield']
     };
 
     // 🌎 3. CONTEO GLOBAL DE PRESENCIAS POR PAÍS Y POR CLUB (PLANTILLA + DT)
