@@ -983,12 +983,12 @@
   height: 40px !important;
   padding: 0 14px !important;
   border-radius: 14px !important;
-  background: rgba(8, 14, 26, 0.88) !important;
+  background: rgba(8, 14, 26, 0.94) !important;
   border: 1px solid rgba(255, 255, 255, 0.13) !important;
   border-top: 1.5px solid rgba(52, 211, 153, 0.55) !important;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   gap: 10px !important;
 }
 
@@ -1191,10 +1191,10 @@
   gap: 9px;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(8, 14, 26, 0.82);
+  background: rgba(8, 14, 26, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   font-family: 'JetBrains Mono', monospace !important;
   font-size: 0.68rem;
   color: #cbd5e1;
@@ -1215,14 +1215,15 @@
   gap: 6px;
   padding: 7px 12px;
   border-radius: 11px;
-  background: rgba(10, 16, 28, 0.86);
+  background: rgba(10, 16, 28, 0.94);
   border: 1px solid rgba(244, 63, 94, 0.35);
   color: #f8fafc;
   font-size: 0.69rem;
   font-weight: 800;
   letter-spacing: 0.55px;
   text-transform: uppercase;
-  backdrop-filter: blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 #game-ui.versus-active #sg2-vs-mode-corner {
   display: inline-flex;
@@ -1247,10 +1248,11 @@
     align-items: stretch !important;
     justify-content: center !important;
     gap: 6px !important;
-    background: rgba(9, 15, 28, 0.93) !important;
+    background: rgba(9, 15, 28, 0.96) !important;
     border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: 0 16px 42px rgba(0, 0, 0, 0.72) !important;
-    backdrop-filter: blur(16px) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
   #game-ui.versus-active .vs-sb-main-row {
     display: grid !important;
@@ -1329,9 +1331,11 @@
     align-items: center !important;
     padding: 7px 11px !important;
     border-radius: 15px !important;
-    background: rgba(10, 16, 28, 0.9) !important;
+    background: rgba(10, 16, 28, 0.94) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     gap: 7px !important;
     z-index: 2040 !important;
     pointer-events: auto !important;
@@ -1388,6 +1392,22 @@
   visibility: hidden !important;
   pointer-events: none !important;
 }
+#modal-card.stadium-guessr-layout .yt-title-mask,
+#modal-card.stadium-guessr-layout #hud-timer-badge,
+#modal-card.stadium-guessr-layout #versus-live-scoreboard,
+#modal-card.stadium-guessr-layout .versus-scoreboard-box,
+#modal-card.stadium-guessr-layout #versus-timer-badge,
+#modal-card.stadium-guessr-layout .map-hint-text,
+#modal-card.stadium-guessr-layout .guessr-hint-btn,
+#modal-card.stadium-guessr-layout .guessr-hint-balloon,
+#modal-card.stadium-guessr-layout .taunts-dock {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#modal-card.stadium-guessr-layout #modal-video-container {
+  transform: translateZ(0);
+  contain: layout paint;
+}
 #modal-card.stadium-guessr-layout #guessr-floating-map-box {
   width: 340px !important;
   height: 245px !important;
@@ -1395,12 +1415,15 @@
   padding: 0 !important;
   gap: 0 !important;
   overflow: hidden !important;
+  contain: layout paint;
+  transform: translateZ(0);
+  will-change: width, height;
   background: rgba(8, 14, 26, 0.97) !important;
   border: 1.5px solid rgba(16, 185, 129, 0.42) !important;
   box-shadow: 0 22px 58px rgba(0, 0, 0, 0.82) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease !important;
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1), height 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease !important;
 }
 @keyframes sg2MapRevealSmooth {
   from { opacity: 0.78; transform: translate3d(0, 8px, 0); }

@@ -3594,6 +3594,7 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         guessrMapInstance = L.map(mapContainer, {
             attributionControl: false,
             zoomControl: false,
+            preferCanvas: true,
             fadeAnimation: true,
             zoomAnimation: true,
             zoomSnap: 0.25,
@@ -3605,7 +3606,7 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         }).setView(centroInicial, 1.5);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
-            keepBuffer: 6,
+            keepBuffer: 4,
             updateWhenZooming: false
         }).addTo(guessrMapInstance);
 
@@ -3642,16 +3643,16 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         });
 
         if (!window._guessrMapResizeObs) {
-            let _sg2ResizeRaf = 0;
+            window._sg2ResizeDebounce = null;
             window._guessrMapResizeObs = new ResizeObserver(() => {
                 if (!guessrMapInstance || window._sg2FittingReveal) return;
-                if (_sg2ResizeRaf) cancelAnimationFrame(_sg2ResizeRaf);
-                _sg2ResizeRaf = requestAnimationFrame(() => {
-                    _sg2ResizeRaf = 0;
+                if (window._sg2ResizeDebounce) clearTimeout(window._sg2ResizeDebounce);
+                window._sg2ResizeDebounce = setTimeout(() => {
+                    window._sg2ResizeDebounce = null;
                     if (guessrMapInstance && !window._sg2FittingReveal) {
                         sincronizarEncuadreMapaGuessr();
                     }
-                });
+                }, 120);
             });
             window._guessrMapResizeObs.observe(mapContainer);
         }
@@ -3659,6 +3660,21 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         const mapBox = document.getElementById('guessr-floating-map-box');
         if (mapBox && !mapBox.dataset.leaveBound) {
             mapBox.dataset.leaveBound = "true";
+            mapBox.addEventListener('transitionend', (ev) => {
+                if (ev.target !== mapBox) return;
+                if (ev.propertyName !== 'width' && ev.propertyName !== 'height') return;
+                if (window._sg2ResizeDebounce) {
+                    clearTimeout(window._sg2ResizeDebounce);
+                    window._sg2ResizeDebounce = null;
+                }
+                if (window._sg2MapSyncTimer) {
+                    clearTimeout(window._sg2MapSyncTimer);
+                    window._sg2MapSyncTimer = null;
+                }
+                if (guessrMapInstance && !window._sg2FittingReveal) {
+                    sincronizarEncuadreMapaGuessr();
+                }
+            });
             const soportaHoverPC = () => typeof window.matchMedia === 'function' &&
                 window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').matches;
             mapBox.addEventListener('mouseenter', () => {
