@@ -3344,17 +3344,22 @@ window.toggleExpandirMapaGuessr = function(forzarEstado = null, event = null) {
     if (window._sg2MapSyncTimer) clearTimeout(window._sg2MapSyncTimer);
     window._sg2MapSyncTimer = setTimeout(() => {
         window._sg2MapSyncTimer = null;
-        if (typeof sincronizarEncuadreMapaGuessr === 'function') sincronizarEncuadreMapaGuessr();
-    }, 260);
+        const mc = document.getElementById('map-guess-container');
+        if (mc && (mc.offsetWidth !== window._sg2LastMapW || mc.offsetHeight !== window._sg2LastMapH)) {
+            if (typeof sincronizarEncuadreMapaGuessr === 'function') sincronizarEncuadreMapaGuessr();
+        }
+    }, 240);
 };
 
 function sincronizarEncuadreMapaGuessr() {
     if (!guessrMapInstance || window._sg2FittingReveal) return;
+    const mc = document.getElementById('map-guess-container');
+    if (mc) {
+        window._sg2LastMapW = mc.offsetWidth;
+        window._sg2LastMapH = mc.offsetHeight;
+    }
     const esMovil = window.innerWidth <= 768;
     const sinInteraccion = !window._sg2MapaMovidoPorUsuario && !guessrUserMarker;
-    const mapBox = document.getElementById('guessr-floating-map-box');
-    const anchoActual = mapBox ? (mapBox.offsetWidth || 340) : 340;
-    const esExpandidoPC = !esMovil && anchoActual >= 460;
 
     let targetCenter;
     let targetZoom = guessrMapInstance.getZoom();
@@ -3362,13 +3367,10 @@ function sincronizarEncuadreMapaGuessr() {
         if (esMovil) {
             targetCenter = [14, -24];
             targetZoom = 1.5;
-        } else if (esExpandidoPC) {
-            // Encuadre completo del planisferio en el primer despliegue de PC sin cortar América a la izquierda
+        } else {
+            // Encuadre completo único en PC (tanto en reposo como desplegado): 0 saltos de zoom o centro
             targetCenter = [18, -12];
             targetZoom = 1.15;
-        } else {
-            targetCenter = [18, -22];
-            targetZoom = 1.0;
         }
     } else {
         targetCenter = window._sg2AnchorCenter || guessrMapInstance.getCenter();
@@ -3606,10 +3608,12 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
         if (!mapContainer) return;
 
         const esMovilInit = window.innerWidth <= 768;
-        const centroInicial = esMovilInit ? [14, -24] : [18, -22];
-        const zoomInicial = esMovilInit ? 1.5 : 1.0;
+        const centroInicial = esMovilInit ? [14, -24] : [18, -12];
+        const zoomInicial = esMovilInit ? 1.5 : 1.15;
         window._sg2MapaMovidoPorUsuario = false;
         window._sg2AnchorCenter = centroInicial;
+        window._sg2LastMapW = mapContainer.offsetWidth;
+        window._sg2LastMapH = mapContainer.offsetHeight;
         guessrMapInstance = L.map(mapContainer, {
             attributionControl: false,
             zoomControl: false,
@@ -3665,6 +3669,8 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
             window._sg2ResizeDebounce = null;
             window._guessrMapResizeObs = new ResizeObserver(() => {
                 if (!guessrMapInstance || window._sg2FittingReveal) return;
+                const mc = document.getElementById('map-guess-container');
+                if (mc && mc.offsetWidth === window._sg2LastMapW && mc.offsetHeight === window._sg2LastMapH) return;
                 if (window._sg2ResizeDebounce) clearTimeout(window._sg2ResizeDebounce);
                 window._sg2ResizeDebounce = setTimeout(() => {
                     window._sg2ResizeDebounce = null;
@@ -3682,6 +3688,8 @@ abrirModalVideo(null,bscarPropiedad(guessrEstadioCorrecto,'Link del Video').trim
             mapBox.addEventListener('transitionend', (ev) => {
                 if (ev.target !== mapBox) return;
                 if (ev.propertyName !== 'width' && ev.propertyName !== 'height') return;
+                const mc = document.getElementById('map-guess-container');
+                if (mc && mc.offsetWidth === window._sg2LastMapW && mc.offsetHeight === window._sg2LastMapH) return;
                 if (window._sg2ResizeDebounce) {
                     clearTimeout(window._sg2ResizeDebounce);
                     window._sg2ResizeDebounce = null;

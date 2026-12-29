@@ -1525,11 +1525,38 @@ body.sg2-map-dark .sg2-map-theme-btn {
   background: rgba(251, 191, 36, 0.08);
 }
 
+#modal-card.stadium-guessr-layout .sg2-map-viewport {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 #modal-card.stadium-guessr-layout #map-guess-container {
   flex: 1 !important;
   min-height: 0 !important;
   border-radius: 0 !important;
+  border: none !important;
   background: #aad3df !important;
+}
+
+/* PC: el lienzo interno del mapa mantiene el tamaño desplegado y el contenedor actúa como ventana centrada.
+   Al expandir o contraer no cambia el tamaño de Leaflet: 0 reflows, 0 guiños, 0 saltos de zoom. */
+@media (min-width: 769px) {
+  #modal-card.stadium-guessr-layout:not(.sg2-round-resolved) #map-guess-container {
+    width: min(580px, 78vw) !important;
+    height: calc(min(440px, 64vh) - 94px) !important;
+    flex: none !important;
+  }
+  #modal-card.stadium-guessr-layout.sg2-round-resolved #map-guess-container {
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 !important;
+  }
 }
 /* Mapa claro original OSM por defecto; filtro oscuro solo si el usuario activa el toggle discreto */
 body.sg2-map-dark #modal-card.stadium-guessr-layout #map-guess-container,
