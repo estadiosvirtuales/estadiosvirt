@@ -565,6 +565,7 @@ let touchPreventClickOrden = false;
 let _orderResuelto = false;
 let _orderMovimientos = 0;
 let _orderUltimoXpTs = 0;
+let _orderUltimaXpGanada = 0;
 
 function intercambiarSlotsOrden(sourceIdx, targetIdx) {
     if (_orderResuelto) return;
@@ -983,6 +984,7 @@ function renderJuegoOrden(revelar = false) {
                 <div class="order-endgame-score-col">
                     <div class="order-endgame-score-lbl">Puntaje obtenido</div>
                     <strong class="order-endgame-score-val">${orderPuntosGanados.toLocaleString('es-AR')} <span class="order-endgame-pts-unit">pts</span></strong>
+                    ${_orderUltimaXpGanada > 0 ? `<div style="margin-top:4px;font-size:.76rem;font-weight:800;color:#34d399;letter-spacing:.3px;">+${_orderUltimaXpGanada.toLocaleString('es-AR')} XP</div>` : ''}
                 </div>
                 <div class="order-endgame-level-col">
                     <span class="order-endgame-level-tag" style="color:${nivelActual.color};">${nivelActual.emoji} ${nivelActual.nombre}</span>
@@ -1073,18 +1075,22 @@ function procesarResultadoOrden() {
     pendingScore = null;
     pendingScoreType = null;
 
+    _orderUltimaXpGanada = 0;
     if (partidaLegitima) {
         const ahoraMs = Date.now();
         const cooldownOk = (ahoraMs - _orderUltimoXpTs) >= 6000;
         userStats['partidas_capacidad'] = (userStats['partidas_capacidad'] || 0) + 1;
-        // 🛡️ Anti-farm suave en Ordenar: 15 partidas diarias con 100% XP, luego 20% XP (el récord al ranking siempre cuenta normal)
+        // 🛡️ Balance justo de XP en Ordenar (el puntaje del ranking sigue 100% intacto):
+        // 15% del puntaje con tope de 1.800 XP por partida; 8 partidas/día al 100% y luego 20% anti-farm
         const hoyOrdenArg = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
         const keyOrdenDia = 'ev_orden_xp_dia_' + idUsuario + '_' + hoyOrdenArg;
         const jugadasHoyOrden = parseInt(localStorage.getItem(keyOrdenDia) || '0', 10) || 0;
         localStorage.setItem(keyOrdenDia, String(jugadasHoyOrden + 1));
-        const xpOrdenFinal = jugadasHoyOrden < 15 ? orderPuntosGanados : Math.round(orderPuntosGanados * 0.20);
+        const xpBaseOrden = Math.min(1800, Math.round(orderPuntosGanados * 0.15));
+        const xpOrdenFinal = jugadasHoyOrden < 8 ? xpBaseOrden : Math.round(xpBaseOrden * 0.20);
         if (cooldownOk && xpOrdenFinal > 0) {
             _orderUltimoXpTs = ahoraMs;
+            _orderUltimaXpGanada = xpOrdenFinal;
             if (typeof agregarXP === 'function') agregarXP(xpOrdenFinal);
             else if (typeof guardarStats === 'function') guardarStats();
         } else if (typeof guardarStats === 'function') {
