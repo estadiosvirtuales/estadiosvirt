@@ -1358,7 +1358,17 @@ window.responderDueloCapacidad = function(lado) {
         }, 1250);
     } else {
         if (typeof reproducirSonido === 'function') reproducirSonido('error');
-        const xpGanada = Math.min(2000, _dcRacha * 120);
+        const xpBaseDuelo = Math.min(2000, _dcRacha * 120);
+        let xpGanada = 0;
+        if (xpBaseDuelo > 0) {
+            // 🛡️ Anti-farm diario en ¿Cuál es más grande?: 6 rachas con 100% XP, luego 20% XP (el récord al ranking siempre cuenta normal)
+            const idUsuarioDc = typeof getUserId === 'function' ? getUserId() : 'guest';
+            const hoyDcArg = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
+            const keyDcDia = 'ev_duelo_cap_xp_dia_' + idUsuarioDc + '_' + hoyDcArg;
+            const jugadasHoyDc = parseInt(localStorage.getItem(keyDcDia) || '0', 10) || 0;
+            localStorage.setItem(keyDcDia, String(jugadasHoyDc + 1));
+            xpGanada = jugadasHoyDc < 6 ? xpBaseDuelo : Math.round(xpBaseDuelo * 0.20);
+        }
         if (typeof userStats !== 'undefined') {
             userStats['partidas_duelo_capacidad'] = (userStats['partidas_duelo_capacidad'] || 0) + 1;
             userStats.mejorRachaCapacidad = Math.max(Number(userStats.mejorRachaCapacidad || 0), _dcRacha);
