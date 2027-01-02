@@ -1081,13 +1081,13 @@ function procesarResultadoOrden() {
         const cooldownOk = (ahoraMs - _orderUltimoXpTs) >= 6000;
         userStats['partidas_capacidad'] = (userStats['partidas_capacidad'] || 0) + 1;
         // 🛡️ Balance justo de XP en Ordenar (el puntaje del ranking sigue 100% intacto):
-        // 15% del puntaje con tope de 1.800 XP por partida; 8 partidas/día al 100% y luego 20% anti-farm
+        // 15% del puntaje con tope de 1.800 XP por partida; 4 partidas/día al 100% y luego 20% anti-farm
         const hoyOrdenArg = (typeof obtenerFechaArgentina === 'function') ? obtenerFechaArgentina() : new Date().toISOString().slice(0, 10);
         const keyOrdenDia = 'ev_orden_xp_dia_' + idUsuario + '_' + hoyOrdenArg;
         const jugadasHoyOrden = parseInt(localStorage.getItem(keyOrdenDia) || '0', 10) || 0;
         localStorage.setItem(keyOrdenDia, String(jugadasHoyOrden + 1));
         const xpBaseOrden = Math.min(1800, Math.round(orderPuntosGanados * 0.15));
-        const xpOrdenFinal = jugadasHoyOrden < 8 ? xpBaseOrden : Math.round(xpBaseOrden * 0.20);
+        const xpOrdenFinal = jugadasHoyOrden < 4 ? xpBaseOrden : Math.round(xpBaseOrden * 0.20);
         if (cooldownOk && xpOrdenFinal > 0) {
             _orderUltimoXpTs = ahoraMs;
             _orderUltimaXpGanada = xpOrdenFinal;
